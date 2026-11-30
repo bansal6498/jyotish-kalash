@@ -1,0 +1,31 @@
+using JyotishKalash.Domain.Admins;
+using JyotishKalash.Domain.Astrologers;
+using JyotishKalash.Domain.Auditing;
+using JyotishKalash.Domain.Auth;
+using JyotishKalash.Domain.Places;
+using JyotishKalash.Domain.Users;
+using Microsoft.EntityFrameworkCore;
+
+namespace JyotishKalash.Application.Common;
+
+/// <summary>Database access for application services. Implemented by the Infrastructure DbContext.</summary>
+public interface IAppDbContext
+{
+    DbSet<User> Users { get; }
+
+    DbSet<BirthProfile> BirthProfiles { get; }
+
+    DbSet<Address> Addresses { get; }
+
+    DbSet<Astrologer> Astrologers { get; }
+
+    DbSet<AdminUser> AdminUsers { get; }
+
+    DbSet<RefreshToken> RefreshTokens { get; }
+
+    DbSet<AuditLog> AuditLogs { get; }
+
+    DbSet<Place> Places { get; }
+
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}

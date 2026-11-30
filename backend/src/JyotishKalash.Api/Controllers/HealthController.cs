@@ -1,11 +1,13 @@
 using System.Reflection;
 using JyotishKalash.Api.Contracts;
+using JyotishKalash.Api.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace JyotishKalash.Api.Controllers;
 
 [ApiController]
-[Route("api/v1/health")]
+[Route($"{ApiRoutes.V1}/health")]
+[Microsoft.AspNetCore.Authorization.AllowAnonymous]
 [Produces("application/json")]
 public sealed class HealthController(TimeProvider timeProvider) : ControllerBase
 {

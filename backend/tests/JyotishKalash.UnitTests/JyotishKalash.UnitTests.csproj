@@ -3,9 +3,12 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\JyotishKalash.Application\JyotishKalash.Application.csproj" />
     <ProjectReference Include="..\..\src\JyotishKalash.Domain\JyotishKalash.Domain.csproj" />
+    <ProjectReference Include="..\..\src\JyotishKalash.Infrastructure\JyotishKalash.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.0.0" />
     <PackageReference Include="xunit.v3" Version="4.0.3" />
   </ItemGroup>
 
