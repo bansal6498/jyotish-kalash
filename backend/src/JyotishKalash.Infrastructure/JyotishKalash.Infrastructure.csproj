@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\JyotishKalash.Application\JyotishKalash.Application.csproj" />
+    <ProjectReference Include="..\JyotishKalash.Domain\JyotishKalash.Domain.csproj" />
+  </ItemGroup>
+</Project>
