@@ -1,1 +1,35 @@
+# OS / editors
 .DS_Store
+Thumbs.db
+.idea/
+.vs/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Secrets / local env (only *.env.example files are committed)
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pfx
+*.pem
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+*.rsuser
+appsettings.*.local.json
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+
+# Expo
+.expo/
+web-build/
