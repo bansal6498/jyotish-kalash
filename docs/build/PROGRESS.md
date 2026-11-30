@@ -4,8 +4,8 @@ Claude updates this file at the end of every sub-phase.
 
 | # | Sub-phase | Status | Branch | Date | Notes |
 |---|---|---|---|---|---|
-| 1.1 | Repo and tooling | Done locally — Docker, emulator and CI checks pending | `feature/1.1-repo-tooling` | 2026-11-30 | API/admin/mobile build, lint, typecheck, test locally. See open questions. |
-| 1.2 | Backend foundation | Not started | | | |
+| 1.1 | Repo and tooling | Merged to `develop` — Docker and device checks pending | `feature/1.1-repo-tooling` | 2026-11-30 | Merged via PR #1. See open questions. |
+| 1.2 | Backend foundation | Built — integration tests and real Firebase login not yet run | `feature/1.2-backend-foundation` | 2026-11-30 | Builds clean; 52 unit tests pass. 30 integration tests need Docker (run in CI). |
 | 1.3 | Mobile foundation | Not started | | | |
 | 1.4 | Admin foundation | Not started | | | |
 | 1.5 | Astrology | Not started | | | |
@@ -19,6 +19,10 @@ Claude updates this file at the end of every sub-phase.
 
 ## Open questions / blockers
 
+- **1.2 – Integration tests not run locally:** they use Testcontainers (SQL Server in Docker). GitHub CI has Docker; locally install Docker Desktop. The first CI run on the 1.2 PR is the first real run.
+- **1.2 – Firebase not connected yet:** acceptance "Firebase ID token from a test phone number logs in" needs the Firebase project id + service-account key in user-secrets, a test phone number (Authentication > Sign-in method > Phone > Phone numbers for testing), and a client to get the ID token (the app in 1.3). Token verification itself is covered by integration tests with a fake verifier.
+- **1.2 – Astrologer name:** seeded as "Astrologer" / "ज्योतिषी" unless `Seed:Astrologer:*` is set; real names/bio come with the admin profile screen (1.4).
+- **1.2 – GeoNames attribution:** CC BY 4.0 requires crediting GeoNames; add it to the app's About screen (1.3) and Play Store listing.
 - **1.1 – Docker not installed** on the dev Mac: `docker compose up -d` (SQL Server 2022) has not been run yet. Install Docker Desktop and enable Rosetta.
 - **1.1 – No Android emulator/device run yet:** the Android bundle compiles (`expo export`), but the health screen hasn't been seen on a device. Run `npx expo start` with Expo Go or an emulator.
 - **1.1 – CI not run:** there's no GitHub remote yet. Push `main`, `develop` and `feature/1.1-repo-tooling`, then open a PR into `develop`.
@@ -42,3 +46,20 @@ Claude updates this file at the end of every sub-phase.
 - 1.1 Mobile: `app.config.ts` reads `API_URL`/`APP_ENV` (`development|staging|production`) into `extra`, read at runtime via `expo-constants`. `API_URL` defaults to `http://10.0.2.2:5080` only in development and is required otherwise. Routes live in `src/app`. Package `com.jyotishkalash.app` (confirmed by owner), scheme `jyotishkalash`.
 - 1.1 EAS profiles: `development` (dev client, internal), `preview` (internal APK, `APP_ENV=staging`), `production` (AAB, autoIncrement); `appVersionSource: remote`. Each uses the matching EAS environment for `API_URL`.
 - 1.1 Placeholder screens keep en + hi strings in a small `strings.ts`; proper i18n comes in 1.3 (mobile) and 1.4 (admin).
+- 1.2 Place search: GeoNames India populated places (549,061 rows, excluding abandoned/historical/destroyed), seeded from committed `backend/data/places-in.tsv.gz` (10.5 MB) by SqlBulkCopy into an empty `Places` table on startup. Shows district + state. Prefix search on ASCII name, ranked exact > admin seats > population. Endpoint requires a token (user or admin).
+- 1.2 Integration tests: Testcontainers SQL Server 2022, one container per run (xUnit v3 assembly fixture); Firebase replaced by a fake verifier (`test:<phone>` tokens).
+- 1.2 JWT: HS256 with `Jwt:SigningKey` (32+ chars) from user-secrets / Key Vault. Claims: `sub`, `token_use` (user|admin), `role`, `astrologer_id`. Inbound claim mapping off.
+- 1.2 Refresh tokens: 256-bit random, stored as SHA-256 hex, rotated on use; reuse of a rotated token revokes the whole family. Logout is idempotent (204 even for unknown tokens).
+- 1.2 Firebase: `FirebaseAdmin` 3.7.1, `VerifyIdTokenAsync(idToken, checkRevoked: true, ct)`; phone from the `phone_number` claim. Credentials from `Firebase:ServiceAccountJson` or Application Default Credentials. Not configured → 500 on login (logged), the rest of the API works.
+- 1.2 `isNewUser` = account created by this login; extra `profileComplete` = has name + primary birth profile, so the app knows when to show profile setup even after an abandoned first attempt.
+- 1.2 Blocked users: refresh and login return 403/401; `/me*` checks status on every request, so blocking is immediate there. Access tokens on other endpoints stay valid until expiry (≤15 min).
+- 1.2 Application layer uses EF Core directly through `IAppDbContext` (no repository layer); controllers never touch EF.
+- 1.2 Versioning by route prefix `/api/v1` (no versioning library). Every endpoint requires a token unless marked anonymous (fallback policy).
+- 1.2 Validation: FluentValidation via an MVC action filter (FluentValidation.AspNetCore auto-validation is deprecated); errors keyed by camelCase field.
+- 1.2 Enums stored as strings in SQL and serialized as camelCase strings in JSON. Gender values: male, female, other.
+- 1.2 Soft delete only on `User` (global query filter, unique phone index filtered on `IsDeleted = 0`). Birth profiles and addresses are hard-deleted.
+- 1.2 "Exactly one primary/default" enforced in services, not with filtered unique indexes (EF may update rows in an order that would trip them inside one SaveChanges).
+- 1.2 Address limit 20 per user (spec gives none; birth profiles 10 per spec). Address phone: Indian mobile, stored +91XXXXXXXXXX. Pincode: 6 digits, not starting with 0.
+- 1.2 Migrations: applied on startup only when `Database:MigrateOnStartup` (true in Development); deployments run them explicitly (1.12). Seeders only insert, never overwrite; admin seeds need 12+ char passwords.
+- 1.2 Rate limit: `/auth/*` and `/admin/auth/*` fixed window 10/min per client IP (forwarded headers trusted for App Service).
+- 1.2 Packages: EF Core 10.0.15, FluentValidation 12.2.0, Serilog.AspNetCore 10.0.0, FirebaseAdmin 3.7.1, Testcontainers.MsSql 4.17.0.

@@ -1,14 +1,110 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using JyotishKalash.Api.Auth;
+using JyotishKalash.Api.Http;
+using JyotishKalash.Api.OpenApi;
+using JyotishKalash.Application;
+using JyotishKalash.Infrastructure;
+using JyotishKalash.Infrastructure.Auth;
+using JyotishKalash.Infrastructure.Seeding;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.Options;
+using Serilog;
+
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
-builder.Services.AddOpenApi();
+// Logging: Serilog, configured from the "Serilog" section. Application Insights sink comes with 1.12.
+builder.Services.AddSerilog((services, logger) => logger
+    .ReadFrom.Configuration(builder.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext());
+
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddApplication(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration);
+
+builder.Services
+    .AddControllers(options => options.Filters.Add<ValidationFilter>())
+    .AddJsonOptions(options =>
+    {
+        // Malformed JSON gets a generic message instead of .NET type names.
+        options.AllowInputFormatterExceptionMessages = false;
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false));
+        options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.Never;
+    });
+builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false)));
+
+builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
+{
+    if (context.HttpContext.Items.TryGetValue(CorrelationIdMiddleware.ItemKey, out var correlationId))
+    {
+        context.ProblemDetails.Extensions["correlationId"] = correlationId;
+    }
+});
+builder.Services.AddExceptionHandler<ExceptionHandler>();
+
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer<BearerSecurityTransformer>();
+    options.AddOperationTransformer<BearerSecurityTransformer>();
+    options.AddSchemaTransformer<ExamplesTransformer>();
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Info.Title = "Jyotish Kalash API";
+        document.Info.Version = "v1";
+        return Task.CompletedTask;
+    });
+});
+
+// Our own JWTs (HS256). Inbound claim mapping is off so "sub" and "role" keep their names.
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<JwtOptions>>((options, jwt) =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new()
+        {
+            ValidIssuer = jwt.Value.Issuer,
+            ValidAudience = jwt.Value.Audience,
+            IssuerSigningKey = JwtAccessTokenIssuer.CreateKey(jwt.Value.SigningKey),
+            ValidAlgorithms = ["HS256"],
+            NameClaimType = AuthClaims.Subject,
+            RoleClaimType = AuthClaims.Role,
+            ClockSkew = TimeSpan.FromSeconds(30),
+        };
+    });
+builder.Services.AddAuthorization(AuthPolicies.Configure);
+
+builder.Services.AddApiRateLimiting(builder.Configuration);
+
+var adminOrigins = builder.Configuration.GetSection("Cors:AdminOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(adminOrigins)
+    .WithHeaders("Authorization", "Content-Type", CorrelationIdMiddleware.HeaderName)
+    .WithExposedHeaders(CorrelationIdMiddleware.HeaderName)
+    .WithMethods("GET", "POST", "PUT", "DELETE")));
+
+// Azure App Service terminates TLS and forwards the client IP (used for rate limiting).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseSerilogRequestLogging();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint("/openapi/v1.json", "Jyotish Kalash API v1");
@@ -21,8 +117,12 @@ if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
 }
 
+app.UseCors();
+app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 
+await app.Services.InitializeDatabaseAsync();
 await app.RunAsync();

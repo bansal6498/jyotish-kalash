@@ -35,20 +35,39 @@ docker compose up -d
 docker compose ps             # sqlserver should become "healthy" after ~30 s
 ```
 
-The database isn't used until sub-phase 1.2; this step only proves the container runs.
+The API creates the `JyotishKalash` database and applies migrations on startup in Development.
 
 ## 3. Run the API
+
+**One-time secrets** (stored outside the repo by `dotnet user-secrets`; full list in `backend/.env.example`):
+
+```bash
+cd backend/src/JyotishKalash.Api
+dotnet user-secrets set "ConnectionStrings:Default" "Server=localhost,1433;Database=JyotishKalash;User Id=sa;Password=<MSSQL_SA_PASSWORD>;TrustServerCertificate=True"
+dotnet user-secrets set "Jwt:SigningKey" "$(openssl rand -base64 48)"
+dotnet user-secrets set "Firebase:ProjectId" "<firebase-project-id>"
+dotnet user-secrets set "Firebase:ServiceAccountJson" "$(cat ~/Downloads/<service-account-key>.json)"
+dotnet user-secrets set "Seed:Admins:0:Email" "<owner-email>"
+dotnet user-secrets set "Seed:Admins:0:Password" "<12+ character password>"
+dotnet user-secrets set "Seed:Admins:0:Role" "Owner"
+```
+
+**Run:**
 
 ```bash
 cd backend
 dotnet build
-dotnet test
+dotnet test                                  # integration tests need Docker running (Testcontainers)
 dotnet run --project src/JyotishKalash.Api
 ```
 
+The first start migrates the database, seeds the astrologer and the admin accounts from your secrets, and
+bulk-loads ~549k Indian places for place search (about a minute, once).
+
 - Health: <http://localhost:5080/api/v1/health> → `{ "status": "ok", "version": "0.1.0", "time": "…" }`
-- Swagger UI: <http://localhost:5080/swagger> (Development and Staging only)
+- Swagger UI: <http://localhost:5080/swagger> (Development and Staging only). Click **Authorize** and paste an access token.
 - OpenAPI JSON: <http://localhost:5080/openapi/v1.json>
+- Endpoint overview: [docs/api/README.md](docs/api/README.md)
 
 To reach the API from a phone on your Wi-Fi, use the `lan` profile (binds to all interfaces):
 
@@ -56,7 +75,15 @@ To reach the API from a phone on your Wi-Fi, use the `lan` profile (binds to all
 dotnet run --project src/JyotishKalash.Api --launch-profile lan
 ```
 
-Secrets use `dotnet user-secrets` (see `backend/.env.example` for the expected keys). Never put secrets in `appsettings*.json`.
+Never put secrets in `appsettings*.json`.
+
+**Schema changes:** add an EF Core migration from `backend/`, named after the change:
+
+```bash
+dotnet ef migrations add AddBookings --project src/JyotishKalash.Infrastructure --startup-project src/JyotishKalash.Api --output-dir Persistence/Migrations
+```
+
+**Place data:** `backend/data/places-in.tsv.gz` is built from [GeoNames](https://www.geonames.org) (CC BY 4.0, attribution required in the app's About screen) by `backend/data/build_places.py`.
 
 ## 4. Run the admin panel
 
