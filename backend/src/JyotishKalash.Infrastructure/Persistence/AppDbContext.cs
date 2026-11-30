@@ -1,0 +1,43 @@
+using JyotishKalash.Application.Common;
+using JyotishKalash.Domain.Admins;
+using JyotishKalash.Domain.Astrologers;
+using JyotishKalash.Domain.Auditing;
+using JyotishKalash.Domain.Auth;
+using JyotishKalash.Domain.Places;
+using JyotishKalash.Domain.Users;
+using Microsoft.EntityFrameworkCore;
+
+namespace JyotishKalash.Infrastructure.Persistence;
+
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IAppDbContext
+{
+    public DbSet<User> Users => Set<User>();
+
+    public DbSet<BirthProfile> BirthProfiles => Set<BirthProfile>();
+
+    public DbSet<Address> Addresses => Set<Address>();
+
+    public DbSet<Astrologer> Astrologers => Set<Astrologer>();
+
+    public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
+
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    public DbSet<Place> Places => Set<Place>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+    }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(configurationBuilder);
+
+        // Enums are stored as readable strings.
+        configurationBuilder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(20);
+    }
+}
