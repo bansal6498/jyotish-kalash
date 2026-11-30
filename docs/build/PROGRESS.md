@@ -5,7 +5,7 @@ Claude updates this file at the end of every sub-phase.
 | # | Sub-phase | Status | Branch | Date | Notes |
 |---|---|---|---|---|---|
 | 1.1 | Repo and tooling | Merged to `develop` — Docker and device checks pending | `feature/1.1-repo-tooling` | 2026-11-30 | Merged via PR #1. See open questions. |
-| 1.2 | Backend foundation | Built — integration tests and real Firebase login not yet run | `feature/1.2-backend-foundation` | 2026-11-30 | Builds clean; 52 unit tests pass. 30 integration tests need Docker (run in CI). |
+| 1.2 | Backend foundation | CI green — real Firebase login not yet tested | `feature/1.2-backend-foundation` | 2026-11-30 | 52 unit + 31 integration tests pass in CI (PR #5). Merged to `main` via PR #3 before CI finished; fix in PR #5. |
 | 1.3 | Mobile foundation | Not started | | | |
 | 1.4 | Admin foundation | Not started | | | |
 | 1.5 | Astrology | Not started | | | |
@@ -19,7 +19,8 @@ Claude updates this file at the end of every sub-phase.
 
 ## Open questions / blockers
 
-- **1.2 – Integration tests not run locally:** they use Testcontainers (SQL Server in Docker). GitHub CI has Docker; locally install Docker Desktop. The first CI run on the 1.2 PR is the first real run.
+- **1.2 – Integration tests run only in CI:** they use Testcontainers (SQL Server in Docker). They pass in GitHub CI; to run them locally, install Docker Desktop.
+- **Branch flow:** 1.1 and 1.2 went feature → `main` → `develop`, and PR #3 was merged before CI finished. CLAUDE.md §9 says feature → `develop` (staging) → `main` (production). From 1.3: open PRs into `develop`, merge only when CI is green (consider GitHub branch protection requiring the CI checks).
 - **1.2 – Firebase not connected yet:** acceptance "Firebase ID token from a test phone number logs in" needs the Firebase project id + service-account key in user-secrets, a test phone number (Authentication > Sign-in method > Phone > Phone numbers for testing), and a client to get the ID token (the app in 1.3). Token verification itself is covered by integration tests with a fake verifier.
 - **1.2 – Astrologer name:** seeded as "Astrologer" / "ज्योतिषी" unless `Seed:Astrologer:*` is set; real names/bio come with the admin profile screen (1.4).
 - **1.2 – GeoNames attribution:** CC BY 4.0 requires crediting GeoNames; add it to the app's About screen (1.3) and Play Store listing.
