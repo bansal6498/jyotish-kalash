@@ -44,7 +44,7 @@ public sealed class ValidationFilter(IServiceProvider services, ProblemDetailsFa
             // The shared factory adds type, traceId and correlationId like every other problem response.
             var problem = problemDetailsFactory.CreateValidationProblemDetails(context.HttpContext, errors, StatusCodes.Status400BadRequest);
             problem.Extensions["code"] = "validation_failed";
-            context.Result = new BadRequestObjectResult(problem) { ContentTypes = { "application/problem+json" } };
+            context.Result = ProblemResults.Json(problem);
             return;
         }
 
