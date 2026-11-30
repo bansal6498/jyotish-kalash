@@ -69,6 +69,19 @@ public sealed class MeTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task MalformedJson_ReturnsValidationProblem()
+    {
+        using var client = await SignedInAsync();
+        using var content = new StringContent("{\"name\": 5", System.Text.Encoding.UTF8, "application/json");
+
+        using var put = await client.PutAsync(new Uri("/api/v1/me", UriKind.Relative), content, _ct);
+
+        var problem = await put.ReadProblemAsync(HttpStatusCode.BadRequest, _ct);
+        Assert.Equal("validation_failed", problem.GetProperty("code").GetString());
+        Assert.DoesNotContain("JyotishKalash", problem.GetRawText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task BirthProfiles_Crud_KeepsExactlyOnePrimary()
     {
         using var client = await SignedInAsync();
