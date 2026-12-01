@@ -1,0 +1,67 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { z } from 'zod';
+import { LANGUAGES } from '@/i18n';
+import { ApiError, apiRequest } from '@/lib/api';
+import { useSession } from '@/stores/session';
+
+import { GENDERS, type Gender } from '@/features/me/gender';
+
+export { GENDERS, type Gender };
+
+export const meSchema = z.object({
+  id: z.string(),
+  phoneNumber: z.string(),
+  name: z.string().nullable(),
+  email: z.string().nullable(),
+  gender: z.enum(GENDERS).nullable(),
+  preferredLanguage: z.enum(LANGUAGES),
+  profileComplete: z.boolean(),
+});
+export type Me = z.infer<typeof meSchema>;
+
+export interface UpdateMeRequest {
+  name: string;
+  email: string | null;
+  gender: Gender | null;
+  preferredLanguage: Me['preferredLanguage'];
+}
+
+export const meKeys = { me: ['me'] as const };
+
+export function useMe() {
+  const query = useQuery({
+    queryKey: meKeys.me,
+    queryFn: ({ signal }) => apiRequest('/me', meSchema, { signal }),
+    meta: { persist: true },
+  });
+
+  // Keep the session flag in sync with the server; log out a blocked user right away.
+  const { data, error } = query;
+  useEffect(() => {
+    if (data && data.profileComplete !== useSession.getState().profileComplete) {
+      void useSession.getState().setProfileComplete(data.profileComplete);
+    }
+  }, [data]);
+  useEffect(() => {
+    if (error instanceof ApiError && (error.code === 'user.blocked' || error.status === 401)) {
+      void useSession.getState().signOut();
+    }
+  }, [error]);
+
+  return query;
+}
+
+export function updateMe(request: UpdateMeRequest): Promise<Me> {
+  return apiRequest('/me', meSchema, { method: 'PUT', body: request });
+}
+
+export function useUpdateMe() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateMe,
+    onSuccess: (me) => {
+      queryClient.setQueryData(meKeys.me, me);
+    },
+  });
+}
