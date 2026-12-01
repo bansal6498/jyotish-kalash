@@ -42,6 +42,9 @@ const BRAND_CREAM = '#FFF8EF';
 const EAS_OWNER = 'bansalpb';
 const EAS_PROJECT_ID = '2229ec0f-509e-4c30-8384-2b576226a7dd';
 
+// Kotlin 2.2-compatible Firebase Android BoM (Expo SDK 58). Remove the pin with Kotlin >= 2.4.
+const FIREBASE_ANDROID_BOM = '34.19.0';
+
 const font = (pkg: string, file: string) => `./node_modules/@expo-google-fonts/${pkg}/${file}`;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
@@ -93,7 +96,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     // Native Firebase needs google-services.json at prebuild time. Without it (fresh clone, Expo Go)
     // the app still builds and phone login shows a "not available in this build" message.
-    ...(firebaseConfigured ? ['@react-native-firebase/app', '@react-native-firebase/auth'] : []),
+    ...(firebaseConfigured
+      ? [
+          // Must come before the RNFB plugins; see plugins/withFirebaseBom.js.
+          ['./plugins/withFirebaseBom.js', { bom: FIREBASE_ANDROID_BOM }] as [string, unknown],
+          '@react-native-firebase/app',
+          '@react-native-firebase/auth',
+        ]
+      : []),
   ],
   experiments: {
     typedRoutes: true,
