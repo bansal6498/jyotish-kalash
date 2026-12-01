@@ -1,0 +1,63 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/AppText';
+import { colors, spacing, touchTarget } from '@/theme';
+
+interface HeaderProps {
+  title: string;
+  /** Show a back button (default: when there is somewhere to go back to). */
+  back?: boolean;
+  right?: ReactNode;
+}
+
+export function Header({ title, back = router.canGoBack(), right }: HeaderProps) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.header}>
+      {back && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.back')}
+          hitSlop={8}
+          onPress={() => router.back()}
+          style={styles.iconButton}
+        >
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
+        </Pressable>
+      )}
+      <AppText
+        variant="heading"
+        weight="bold"
+        numberOfLines={1}
+        style={styles.title}
+        accessibilityRole="header"
+      >
+        {title}
+      </AppText>
+      {right}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 56,
+    paddingHorizontal: spacing.sm,
+    backgroundColor: colors.background,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  iconButton: {
+    width: touchTarget,
+    height: touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: { flex: 1, paddingHorizontal: spacing.sm },
+});
