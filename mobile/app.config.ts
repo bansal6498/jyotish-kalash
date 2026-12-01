@@ -38,6 +38,10 @@ if (!firebaseConfigured && appEnv !== 'development') {
 const BRAND_SAFFRON = '#A64B0A';
 const BRAND_CREAM = '#FFF8EF';
 
+// EAS project (expo.dev/accounts/bansalpb/projects/jyotish-kalash). Not a secret.
+const EAS_OWNER = 'bansalpb';
+const EAS_PROJECT_ID = '2229ec0f-509e-4c30-8384-2b576226a7dd';
+
 const font = (pkg: string, file: string) => `./node_modules/@expo-google-fonts/${pkg}/${file}`;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
@@ -46,6 +50,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   slug: 'jyotish-kalash',
   version: '0.1.0',
   scheme: 'jyotishkalash',
+  owner: EAS_OWNER,
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
@@ -97,5 +102,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     apiUrl,
     appEnv,
     firebaseConfigured,
+    eas: { projectId: EAS_PROJECT_ID },
   },
 });
