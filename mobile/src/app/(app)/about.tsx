@@ -1,0 +1,48 @@
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/AppText';
+import { Card } from '@/components/Card';
+import { Header } from '@/components/Header';
+import { Screen } from '@/components/Screen';
+import { useHealth } from '@/features/health/api';
+import { appVersion, env } from '@/lib/env';
+import { spacing } from '@/theme';
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.row}>
+      <AppText color="textMuted">{label}</AppText>
+      <AppText style={styles.value}>{value}</AppText>
+    </View>
+  );
+}
+
+export default function AboutScreen() {
+  const { t } = useTranslation();
+  const health = useHealth();
+  const server = health.data
+    ? t('about.serverOk', { version: health.data.version })
+    : health.isError
+      ? t('about.serverDown')
+      : t('common.loading');
+
+  return (
+    <Screen header={<Header title={t('nav.about')} />}>
+      <Card>
+        <AppText variant="heading">{t('common.appName')}</AppText>
+        <Row label={t('about.version')} value={appVersion} />
+        <Row label={t('about.environment')} value={env.appEnv} />
+        <Row label={t('about.server')} value={server} />
+      </Card>
+      <Card>
+        <AppText variant="heading">{t('about.credits')}</AppText>
+        <AppText color="textMuted">{t('about.geonames')}</AppText>
+      </Card>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
+  value: { flexShrink: 1, textAlign: 'right' },
+});

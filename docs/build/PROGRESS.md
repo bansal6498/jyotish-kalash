@@ -5,8 +5,8 @@ Claude updates this file at the end of every sub-phase.
 | # | Sub-phase | Status | Branch | Date | Notes |
 |---|---|---|---|---|---|
 | 1.1 | Repo and tooling | Merged to `develop` — Docker and device checks pending | `feature/1.1-repo-tooling` | 2026-11-30 | Merged via PR #1. See open questions. |
-| 1.2 | Backend foundation | CI green — real Firebase login not yet tested | `feature/1.2-backend-foundation` | 2026-11-30 | 52 unit + 31 integration tests pass in CI (PR #5). Merged to `main` via PR #3 before CI finished; fix in PR #5. |
-| 1.3 | Mobile foundation | Not started | | | |
+| 1.2 | Backend foundation | Merged to `develop` — real Firebase login not yet tested | `feature/1.2-backend-foundation` | 2026-11-30 | 52 unit + 31 integration tests pass in CI (PR #5). Merged to `main` via PR #3 before CI finished; fix in PR #5. |
+| 1.3 | Mobile foundation | Code complete — not yet run on a device (no Firebase project, no Android SDK) | `feature/1.3-mobile-foundation` | 2026-12-01 | Lint, typecheck, 30 Jest tests and Android bundle export pass locally. Placeholder brand. |
 | 1.4 | Admin foundation | Not started | | | |
 | 1.5 | Astrology | Not started | | | |
 | 1.6 | Consultations | Not started | | | |
@@ -19,6 +19,10 @@ Claude updates this file at the end of every sub-phase.
 
 ## Open questions / blockers
 
+- **1.3 – Firebase project not created yet (blocks acceptance):** OTP login, "stays logged in" and Hindi/English end-to-end runs need the Firebase Android app (`com.jyotishkalash.app`), Phone sign-in enabled, SHA-1/SHA-256 of the signing key, `mobile/google-services.json`, and the API's `Firebase:*` secrets. Steps: README §5.1. Then build the `development` profile and run all five acceptance checks on a real phone.
+- **1.3 – Not run on any device:** no Android SDK/emulator on the dev Mac and no EAS project yet (`npx eas-cli@latest init`). Verified only by lint, typecheck, unit tests and `expo export --platform android`.
+- **1.3 – Brand assets are placeholders:** saffron/maroon/gold palette and a generated kalash icon/splash. Replace `src/theme/colors.ts`, the two hex values in `app.config.ts` and `assets/*.png` when the real logo/colours arrive.
+- **1.3 – Play Integrity:** real (non-test) numbers on Android need the app's SHA-256 registered; release builds signed by Google Play need the Play App Signing key's fingerprints too (1.12).
 - **1.2 – Integration tests run only in CI:** they use Testcontainers (SQL Server in Docker). They pass in GitHub CI; to run them locally, install Docker Desktop.
 - **Branch flow:** 1.1 and 1.2 went feature → `main` → `develop`, and PR #3 was merged before CI finished. CLAUDE.md §9 says feature → `develop` (staging) → `main` (production). From 1.3: open PRs into `develop`, merge only when CI is green (consider GitHub branch protection requiring the CI checks).
 - **1.2 – Firebase not connected yet:** acceptance "Firebase ID token from a test phone number logs in" needs the Firebase project id + service-account key in user-secrets, a test phone number (Authentication > Sign-in method > Phone > Phone numbers for testing), and a client to get the ID token (the app in 1.3). Token verification itself is covered by integration tests with a fake verifier.
@@ -26,12 +30,23 @@ Claude updates this file at the end of every sub-phase.
 - **1.2 – GeoNames attribution:** CC BY 4.0 requires crediting GeoNames; add it to the app's About screen (1.3) and Play Store listing.
 - **1.1 – Docker not installed** on the dev Mac: `docker compose up -d` (SQL Server 2022) has not been run yet. Install Docker Desktop and enable Rosetta.
 - **1.1 – No Android emulator/device run yet:** the Android bundle compiles (`expo export`), but the health screen hasn't been seen on a device. Run `npx expo start` with Expo Go or an emulator.
-- **1.1 – CI not run:** there's no GitHub remote yet. Push `main`, `develop` and `feature/1.1-repo-tooling`, then open a PR into `develop`.
 - **1.1 – Node 24:** CI and `.nvmrc` use Node 24 LTS; the dev Mac still has Node 22.20 (it works, but install 24 to match).
-- **Before 1.3 – `expo-dev-client`:** `eas.json` `development` uses `developmentClient: true`; install `expo-dev-client` when the first native module (Firebase) lands. Until then `npx expo start` targets Expo Go.
 
 ## Decisions made during build
 
+- 1.3 Brand: placeholder palette (deep saffron `#A64B0A` primary — white text passes WCAG AA, maroon `#7A1F2B`, gold `#E8B030`, cream `#FFF8EF` background); light theme only. Icon/adaptive icon/splash generated placeholders.
+- 1.3 Fonts: Noto Sans (English UI) and Noto Sans Devanagari (Hindi UI), 400/500/700, embedded with the `expo-font` config plugin (no runtime loading). `AppText` picks the family from the current language; Hindi uses taller line heights. Font scaling stays on, capped at 2×.
+- 1.3 Firebase: `@react-native-firebase/app` + `auth` 27.2 (modular API), `verifyPhoneNumber` with 60 s Android auto-retrieval, resend after 30 s via `forceResend`. Firebase is only used to get an ID token; the app signs out of Firebase after `POST /auth/firebase`. Firebase plugins are added only when `google-services.json` exists (development builds work without it; staging/production fail fast).
+- 1.3 Tokens: `expo-secure-store` (`auth.session`: tokens + `profileComplete`). API client = `fetch` with a 20 s timeout; refreshes 30 s before access-token expiry and once on 401; concurrent refreshes share one request (refresh tokens are single use); a rejected refresh (4xx) logs out, a network failure keeps the session.
+- 1.3 Navigation: Expo Router `Stack.Protected` guards. Root: `(auth)` until signed in with a complete profile, else `(app)` (tabs + stack screens). Inside `(auth)`: `language` (first launch only) → `phone` → `otp`; `profile-setup` once signed in. The phone screen has an EN/हिं switch since the language screen shows only once.
+- 1.3 Language: stored on the device (AsyncStorage) and, once the profile has a name, synced to `preferredLanguage` via `PUT /me`. The device choice wins over the server value.
+- 1.3 Profile setup: the user's name and gender come from the same form as their primary birth profile (label "Self"/"स्वयं"); saves `PUT /me` then `POST /me/birth-profiles`.
+- 1.3 Offline: TanStack Query cache persisted to AsyncStorage (7 days, cleared on logout and on app-version change) for queries marked `meta.persist` (me, birth profiles, addresses); NetInfo drives `onlineManager`; an offline banner shows on every screen and Save buttons are disabled offline. Place search and health are not persisted.
+- 1.3 Forms: react-hook-form + zod 4 mirroring the API validators; zod messages are i18n keys. Server 400 field errors map onto fields with a generic translated message (API messages are English-only).
+- 1.3 Addresses: state chosen from 36 states/UTs (names translated in `en.json`/`hi.json`); the API stores the English name. Address phone defaults to the user's number.
+- 1.3 Birth date/time: picked with `@react-native-community/datetimepicker` (Android dialogs), stored as local `YYYY-MM-DD` / `HH:mm:ss` of the birth place, no time-zone conversion on the device.
+- 1.3 Tests: `jest-expo` (Expo's Jest preset) — API client refresh logic, form schemas, phone normalisation, and an en/hi key + placeholder parity check. CI's mobile job now also runs `npm test`. TS 6 no longer loads `@types/*` automatically, so `tsconfig.json` lists `jest`; `app.config.ts` references `node`.
+- 1.3 Packages (via `npx expo install`, 2026-12-01): `@react-native-firebase/app`/`auth` 27.2, `expo-dev-client`, `expo-secure-store`, `expo-localization`, `expo-font`, `expo-splash-screen`, `@expo-google-fonts/noto-sans(-devanagari)`, `@react-native-async-storage/async-storage` 2.2, `@react-native-community/netinfo` 12, `@react-native-community/datetimepicker` 9.2, `@expo/vector-icons`, i18next 27 + react-i18next 18, zustand 5, react-hook-form 7 + zod 4 + `@hookform/resolvers`, TanStack Query persist packages; dev: jest-expo, jest 30, `@types/node` 24.
 - 1.1 Versions checked 2026-11-30: .NET 10 (runtime 10.0.15, SDK 10.0.404 latest), Expo SDK 58 (`expo` 58.1.0, RN 0.88.1, React 19.3.0), Vite 8.4.0.
 - 1.1 Git: `main` ← `develop` ← `feature/*`; feature branches target `develop`.
 - 1.1 `backend/global.json` pins SDK 10.0.300 with `rollForward: latestFeature`; `dotnet test` uses Microsoft Testing Platform (required by xUnit v3 4.x on .NET 10 SDK).

@@ -1,3 +1,5 @@
+/// <reference types="node" />
+import { existsSync } from 'node:fs';
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 // API_URL and APP_ENV come from .env (loaded by Expo CLI) locally,
@@ -23,6 +25,21 @@ if (!apiUrl) {
   throw new Error(`API_URL is required when APP_ENV is "${appEnv}"`);
 }
 
+// google-services.json (Firebase Android config) is never committed. Locally it sits at
+// mobile/google-services.json (git-ignored); on EAS Build, GOOGLE_SERVICES_JSON is a "file"
+// environment variable whose value is the path on the build runner.
+const googleServicesFile = process.env.GOOGLE_SERVICES_JSON || './google-services.json';
+const firebaseConfigured = existsSync(googleServicesFile);
+if (!firebaseConfigured && appEnv !== 'development') {
+  throw new Error(`google-services.json not found at "${googleServicesFile}"`);
+}
+
+// Brand colours used before JS loads (splash, adaptive icon). Keep in sync with src/theme/colors.ts.
+const BRAND_SAFFRON = '#A64B0A';
+const BRAND_CREAM = '#FFF8EF';
+
+const font = (pkg: string, file: string) => `./node_modules/@expo-google-fonts/${pkg}/${file}`;
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Jyotish Kalash',
@@ -35,22 +52,50 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: 'com.jyotishkalash.app',
     adaptiveIcon: {
-      backgroundColor: '#E6F4FE',
+      backgroundColor: BRAND_SAFFRON,
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    ...(firebaseConfigured ? { googleServicesFile } : {}),
   },
   web: {
     favicon: './assets/favicon.png',
   },
-  plugins: ['expo-router'],
+  plugins: [
+    'expo-router',
+    'expo-secure-store',
+    'expo-localization',
+    '@react-native-community/datetimepicker',
+    [
+      'expo-splash-screen',
+      { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: BRAND_CREAM },
+    ],
+    [
+      'expo-font',
+      {
+        // On Android the file name becomes the font family (see src/theme/typography.ts).
+        fonts: [
+          font('noto-sans', '400Regular/NotoSans_400Regular.ttf'),
+          font('noto-sans', '500Medium/NotoSans_500Medium.ttf'),
+          font('noto-sans', '700Bold/NotoSans_700Bold.ttf'),
+          font('noto-sans-devanagari', '400Regular/NotoSansDevanagari_400Regular.ttf'),
+          font('noto-sans-devanagari', '500Medium/NotoSansDevanagari_500Medium.ttf'),
+          font('noto-sans-devanagari', '700Bold/NotoSansDevanagari_700Bold.ttf'),
+        ],
+      },
+    ],
+    // Native Firebase needs google-services.json at prebuild time. Without it (fresh clone, Expo Go)
+    // the app still builds and phone login shows a "not available in this build" message.
+    ...(firebaseConfigured ? ['@react-native-firebase/app', '@react-native-firebase/auth'] : []),
+  ],
   experiments: {
     typedRoutes: true,
   },
   extra: {
     apiUrl,
     appEnv,
+    firebaseConfigured,
   },
 });
