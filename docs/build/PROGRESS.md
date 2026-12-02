@@ -6,7 +6,7 @@ Claude updates this file at the end of every sub-phase.
 |---|---|---|---|---|---|
 | 1.1 | Repo and tooling | Merged to `develop` — Docker and device checks pending | `feature/1.1-repo-tooling` | 2026-11-30 | Merged via PR #1. See open questions. |
 | 1.2 | Backend foundation | Merged to `develop` — real Firebase login not yet tested | `feature/1.2-backend-foundation` | 2026-11-30 | 52 unit + 31 integration tests pass in CI (PR #5). Merged to `main` via PR #3 before CI finished; fix in PR #5. |
-| 1.3 | Mobile foundation | Code complete — not yet run on a device (no Firebase project, no Android SDK) | `feature/1.3-mobile-foundation` | 2026-12-01 | Lint, typecheck, 30 Jest tests and Android bundle export pass locally. Placeholder brand. |
+| 1.3 | Mobile foundation | Done — acceptance checked on a real Android phone (EAS development build) | `feature/1.3-mobile-foundation`, `feature/1.3-eas-project` | 2026-12-02 | Lint, typecheck, 30 Jest tests pass. Placeholder brand. |
 | 1.4 | Admin foundation | Not started | | | |
 | 1.5 | Astrology | Not started | | | |
 | 1.6 | Consultations | Not started | | | |
@@ -19,13 +19,10 @@ Claude updates this file at the end of every sub-phase.
 
 ## Open questions / blockers
 
-- **1.3 – Firebase project not created yet (blocks acceptance):** OTP login, "stays logged in" and Hindi/English end-to-end runs need the Firebase Android app (`com.jyotishkalash.app`), Phone sign-in enabled, SHA-1/SHA-256 of the signing key, `mobile/google-services.json`, and the API's `Firebase:*` secrets. Steps: README §5.1. Then build the `development` profile and run all five acceptance checks on a real phone.
-- **1.3 – Not run on any device:** no Android SDK/emulator on the dev Mac and no EAS project yet (`npx eas-cli@latest init`). Verified only by lint, typecheck, unit tests and `expo export --platform android`.
 - **1.3 – Brand assets are placeholders:** saffron/maroon/gold palette and a generated kalash icon/splash. Replace `src/theme/colors.ts`, the two hex values in `app.config.ts` and `assets/*.png` when the real logo/colours arrive.
 - **1.3 – Play Integrity:** real (non-test) numbers on Android need the app's SHA-256 registered; release builds signed by Google Play need the Play App Signing key's fingerprints too (1.12).
 - **1.2 – Integration tests run only in CI:** they use Testcontainers (SQL Server in Docker). They pass in GitHub CI; to run them locally, install Docker Desktop.
 - **Branch flow:** 1.1 and 1.2 went feature → `main` → `develop`, and PR #3 was merged before CI finished. CLAUDE.md §9 says feature → `develop` (staging) → `main` (production). From 1.3: open PRs into `develop`, merge only when CI is green (consider GitHub branch protection requiring the CI checks).
-- **1.2 – Firebase not connected yet:** acceptance "Firebase ID token from a test phone number logs in" needs the Firebase project id + service-account key in user-secrets, a test phone number (Authentication > Sign-in method > Phone > Phone numbers for testing), and a client to get the ID token (the app in 1.3). Token verification itself is covered by integration tests with a fake verifier.
 - **1.2 – Astrologer name:** seeded as "Astrologer" / "ज्योतिषी" unless `Seed:Astrologer:*` is set; real names/bio come with the admin profile screen (1.4).
 - **1.2 – GeoNames attribution:** CC BY 4.0 requires crediting GeoNames; add it to the app's About screen (1.3) and Play Store listing.
 - **1.1 – Docker not installed** on the dev Mac: `docker compose up -d` (SQL Server 2022) has not been run yet. Install Docker Desktop and enable Rosetta.
@@ -36,6 +33,7 @@ Claude updates this file at the end of every sub-phase.
 
 - 1.3 Firebase Android BoM pinned to 34.19.0 by `mobile/plugins/withFirebaseBom.js` (owner's choice): RNFB 27's default BoM 35 (firebase-auth 25) needs Kotlin 2.4, Expo SDK 58 builds with Kotlin 2.2 and the first EAS build failed to compile `react-native-firebase_auth`. Unsupported override per RNFB maintainers (invertase/react-native-firebase#9418) — remove when the Expo SDK moves to Kotlin ≥ 2.4.
 - 1.3 EAS project `@bansalpb/jyotish-kalash` (`2229ec0f-…`), owner set in `app.config.ts`; `GOOGLE_SERVICES_JSON` is an EAS file variable.
+- 1.3 Dev API address: with `API_URL` empty in development the app calls port 5080 on the Metro host (`Constants.expoConfig.hostUri`), so a changing Wi-Fi IP needs no config change. Staging/production must set `API_URL`.
 - 1.3 Brand: placeholder palette (deep saffron `#A64B0A` primary — white text passes WCAG AA, maroon `#7A1F2B`, gold `#E8B030`, cream `#FFF8EF` background); light theme only. Icon/adaptive icon/splash generated placeholders.
 - 1.3 Fonts: Noto Sans (English UI) and Noto Sans Devanagari (Hindi UI), 400/500/700, embedded with the `expo-font` config plugin (no runtime loading). `AppText` picks the family from the current language; Hindi uses taller line heights. Font scaling stays on, capped at 2×.
 - 1.3 Firebase: `@react-native-firebase/app` + `auth` 27.2 (modular API), `verifyPhoneNumber` with 60 s Android auto-retrieval, resend after 30 s via `forceResend`. Firebase is only used to get an ID token; the app signs out of Firebase after `POST /auth/firebase`. Firebase plugins are added only when `google-services.json` exists (development builds work without it; staging/production fail fast).
@@ -44,6 +42,7 @@ Claude updates this file at the end of every sub-phase.
 - 1.3 Language: stored on the device (AsyncStorage) and, once the profile has a name, synced to `preferredLanguage` via `PUT /me`. The device choice wins over the server value.
 - 1.3 Profile setup: the user's name and gender come from the same form as their primary birth profile (label "Self"/"स्वयं"); saves `PUT /me` then `POST /me/birth-profiles`.
 - 1.3 Offline: TanStack Query cache persisted to AsyncStorage (7 days, cleared on logout and on app-version change) for queries marked `meta.persist` (me, birth profiles, addresses); NetInfo drives `onlineManager`; an offline banner shows on every screen and Save buttons are disabled offline. Place search and health are not persisted.
+- 1.3 Offline (checked on device 2026-12-02): forms can be filled offline, Save stays disabled until the connection returns; drafts are not queued. Writes need the server by design.
 - 1.3 Forms: react-hook-form + zod 4 mirroring the API validators; zod messages are i18n keys. Server 400 field errors map onto fields with a generic translated message (API messages are English-only).
 - 1.3 Addresses: state chosen from 36 states/UTs (names translated in `en.json`/`hi.json`); the API stores the English name. Address phone defaults to the user's number.
 - 1.3 Birth date/time: picked with `@react-native-community/datetimepicker` (Android dialogs), stored as local `YYYY-MM-DD` / `HH:mm:ss` of the birth place, no time-zone conversion on the device.

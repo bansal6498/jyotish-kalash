@@ -32,11 +32,11 @@ A branded Android app where a user picks a language, logs in with phone OTP, com
 Real Kundli/horoscope/booking/shop data (later sub-phases), push notifications.
 
 ## Acceptance criteria
-- [ ] Fresh install → language → OTP login → profile setup → home, in Hindi and in English.
-- [ ] Kill and reopen the app: user stays logged in; expired access token refreshes silently.
-- [ ] Birth profiles and addresses persist via the API.
-- [ ] Every visible string comes from `en.json`/`hi.json`.
-- [ ] Runs on a development build (EAS `development` profile) on a real Android phone.
+- [x] Fresh install → language → OTP login → profile setup → home, in Hindi and in English.
+- [x] Kill and reopen the app: user stays logged in; expired access token refreshes silently.
+- [x] Birth profiles and addresses persist via the API.
+- [x] Every visible string comes from `en.json`/`hi.json`.
+- [x] Runs on a development build (EAS `development` profile) on a real Android phone.
 
 ## Prompt
 ```
