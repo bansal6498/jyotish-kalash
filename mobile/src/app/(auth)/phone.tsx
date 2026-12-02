@@ -8,7 +8,7 @@ import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { useIsOnline } from '@/components/useIsOnline';
 import { useLanguage } from '@/components/useLanguage';
-import { authErrorMessage } from '@/features/auth/authErrors';
+import { authErrorMessage, logAuthError } from '@/features/auth/authErrors';
 import { useOtpFlow } from '@/features/auth/otpFlow';
 import { normaliseIndianMobile } from '@/features/auth/phoneNumber';
 import { usePreferences } from '@/stores/preferences';
@@ -35,6 +35,7 @@ export default function PhoneScreen() {
       await sendCode(phone);
       router.push('/otp');
     } catch (e) {
+      logAuthError('send code', e);
       setError(authErrorMessage(e, t));
     }
   };

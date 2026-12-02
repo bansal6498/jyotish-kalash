@@ -19,9 +19,10 @@ function readAppEnv(): AppEnv {
 const appEnv = readAppEnv();
 
 // Android emulator reaches the host machine's localhost at 10.0.2.2.
-const apiUrl =
-  process.env.API_URL || (appEnv === 'development' ? 'http://10.0.2.2:5080' : undefined);
-if (!apiUrl) {
+// In development API_URL may be left empty: the app then calls port 5080 on the computer that
+// serves the JS bundle (see src/lib/env.ts), so a changing Wi-Fi IP needs no config change.
+const apiUrl = process.env.API_URL || null;
+if (!apiUrl && appEnv !== 'development') {
   throw new Error(`API_URL is required when APP_ENV is "${appEnv}"`);
 }
 
@@ -38,6 +39,13 @@ if (!firebaseConfigured && appEnv !== 'development') {
 const BRAND_SAFFRON = '#A64B0A';
 const BRAND_CREAM = '#FFF8EF';
 
+// EAS project (expo.dev/accounts/bansalpb/projects/jyotish-kalash). Not a secret.
+const EAS_OWNER = 'bansalpb';
+const EAS_PROJECT_ID = '2229ec0f-509e-4c30-8384-2b576226a7dd';
+
+// Kotlin 2.2-compatible Firebase Android BoM (Expo SDK 58). Remove the pin with Kotlin >= 2.4.
+const FIREBASE_ANDROID_BOM = '34.19.0';
+
 const font = (pkg: string, file: string) => `./node_modules/@expo-google-fonts/${pkg}/${file}`;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
@@ -46,6 +54,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   slug: 'jyotish-kalash',
   version: '0.1.0',
   scheme: 'jyotishkalash',
+  owner: EAS_OWNER,
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
@@ -88,7 +97,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     // Native Firebase needs google-services.json at prebuild time. Without it (fresh clone, Expo Go)
     // the app still builds and phone login shows a "not available in this build" message.
-    ...(firebaseConfigured ? ['@react-native-firebase/app', '@react-native-firebase/auth'] : []),
+    ...(firebaseConfigured
+      ? [
+          // Must come before the RNFB plugins; see plugins/withFirebaseBom.js.
+          ['./plugins/withFirebaseBom.js', { bom: FIREBASE_ANDROID_BOM }] as [string, unknown],
+          '@react-native-firebase/app',
+          '@react-native-firebase/auth',
+        ]
+      : []),
   ],
   experiments: {
     typedRoutes: true,
@@ -97,5 +113,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     apiUrl,
     appEnv,
     firebaseConfigured,
+    eas: { projectId: EAS_PROJECT_ID },
   },
 });

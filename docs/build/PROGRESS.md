@@ -34,6 +34,8 @@ Claude updates this file at the end of every sub-phase.
 
 ## Decisions made during build
 
+- 1.3 Firebase Android BoM pinned to 34.19.0 by `mobile/plugins/withFirebaseBom.js` (owner's choice): RNFB 27's default BoM 35 (firebase-auth 25) needs Kotlin 2.4, Expo SDK 58 builds with Kotlin 2.2 and the first EAS build failed to compile `react-native-firebase_auth`. Unsupported override per RNFB maintainers (invertase/react-native-firebase#9418) — remove when the Expo SDK moves to Kotlin ≥ 2.4.
+- 1.3 EAS project `@bansalpb/jyotish-kalash` (`2229ec0f-…`), owner set in `app.config.ts`; `GOOGLE_SERVICES_JSON` is an EAS file variable.
 - 1.3 Brand: placeholder palette (deep saffron `#A64B0A` primary — white text passes WCAG AA, maroon `#7A1F2B`, gold `#E8B030`, cream `#FFF8EF` background); light theme only. Icon/adaptive icon/splash generated placeholders.
 - 1.3 Fonts: Noto Sans (English UI) and Noto Sans Devanagari (Hindi UI), 400/500/700, embedded with the `expo-font` config plugin (no runtime loading). `AppText` picks the family from the current language; Hindi uses taller line heights. Font scaling stays on, capped at 2×.
 - 1.3 Firebase: `@react-native-firebase/app` + `auth` 27.2 (modular API), `verifyPhoneNumber` with 60 s Android auto-retrieval, resend after 30 s via `forceResend`. Firebase is only used to get an ID token; the app signs out of Firebase after `POST /auth/firebase`. Firebase plugins are added only when `google-services.json` exists (development builds work without it; staging/production fail fast).

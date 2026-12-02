@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useCanGoBack } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -13,11 +13,13 @@ interface HeaderProps {
   right?: ReactNode;
 }
 
-export function Header({ title, back = router.canGoBack(), right }: HeaderProps) {
+export function Header({ title, back, right }: HeaderProps) {
+  const canGoBack = useCanGoBack();
+  const showBack = back ?? canGoBack;
   const { t } = useTranslation();
   return (
     <View style={styles.header}>
-      {back && (
+      {showBack && (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
