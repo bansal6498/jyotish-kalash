@@ -1,0 +1,197 @@
+import type { TFunction } from 'i18next';
+import { kootaValueLabel, tithiKey } from '@/features/astrology/labels';
+import { defaultMatchForm, matchFormSchema, toParty } from '@/features/astrology/matchingSchema';
+import {
+  currentChain,
+  formatDegrees,
+  housesFrom,
+  panchangResponseSchema,
+  wallDate,
+  wallTime,
+  type DashaPeriod,
+} from '@/features/astrology/types';
+import type { BirthProfile } from '@/features/birth-profiles/api';
+import { addDays, todayIst } from '@/lib/dates';
+
+describe('chart helpers', () => {
+  it('places houses from the lagna and wraps the signs', () => {
+    const houses = housesFrom('scorpio', [
+      { planet: 'moon', sign: 'scorpio' },
+      { planet: 'sun', sign: 'aries' },
+    ]);
+    expect(houses[0]).toEqual({ house: 1, sign: 'scorpio', signNumber: 8, planets: ['moon'] });
+    expect(houses[5]).toMatchObject({ house: 6, sign: 'aries', signNumber: 1, planets: ['sun'] });
+    expect(houses[11]).toMatchObject({ house: 12, sign: 'libra', signNumber: 7 });
+  });
+
+  it('finds the running dasha chain', () => {
+    const period = (
+      lord: DashaPeriod['lord'],
+      start: string,
+      end: string,
+      sub: DashaPeriod[] = [],
+    ) => ({
+      lord,
+      level: 1,
+      start,
+      end,
+      subPeriods: sub,
+    });
+    const dasha = [
+      period('venus', '2000-01-01T00:00:00+05:30', '2020-01-01T00:00:00+05:30'),
+      period('sun', '2020-01-01T00:00:00+05:30', '2026-01-01T00:00:00+05:30', [
+        period('sun', '2020-01-01T00:00:00+05:30', '2020-04-19T00:00:00+05:30'),
+        period('moon', '2020-04-19T00:00:00+05:30', '2020-10-19T00:00:00+05:30'),
+      ]),
+    ];
+    expect(currentChain(dasha, new Date('2020-06-01T00:00:00Z')).map((p) => p.lord)).toEqual([
+      'sun',
+      'moon',
+    ]);
+    expect(currentChain(dasha, new Date('2030-01-01T00:00:00Z'))).toEqual([]);
+  });
+
+  it('formats degrees and minutes', () => {
+    expect(formatDegrees(12.5)).toBe('12°30′');
+    expect(formatDegrees(3.9999)).toBe('4°00′');
+  });
+
+  it('keeps the place time of API date-times', () => {
+    expect(wallTime('2026-12-02T12:13:00-05:00')).toBe('12:13');
+    expect(wallDate('2026-12-03T00:41:00+05:30')).toBe('2026-12-03');
+  });
+});
+
+describe('labels', () => {
+  it('names tithis in both pakshas', () => {
+    expect(tithiKey(1)).toBe('t1');
+    expect(tithiKey(15)).toBe('purnima');
+    expect(tithiKey(16)).toBe('t1');
+    expect(tithiKey(24)).toBe('t9');
+    expect(tithiKey(30)).toBe('amavasya');
+  });
+
+  it('translates koota values by koota and passes unknown ones through', () => {
+    const t = ((key: string) => `[${key}]`) as unknown as TFunction;
+    expect(kootaValueLabel(t, 'yoni', 'horse')).toBe('[astro.yoniValue.horse]');
+    expect(kootaValueLabel(t, 'grahaMaitri', 'jupiter')).toBe('[astro.planet.jupiter]');
+    expect(kootaValueLabel(t, 'bhakoot', 'leo')).toBe('[astro.sign.leo]');
+    expect(kootaValueLabel(t, 'gana', 'unknown')).toBe('unknown');
+  });
+});
+
+describe('API shapes', () => {
+  it('parses a Panchang response with no Abhijit (Wednesday)', () => {
+    const window = { start: '2026-12-02T12:13:00+05:30', end: '2026-12-02T13:33:00+05:30' };
+    const parsed = panchangResponseSchema.parse({
+      panchang: {
+        date: '2026-12-02',
+        latitude: 25.1,
+        longitude: 76.5,
+        timeZoneId: 'Asia/Kolkata',
+        sunrise: '2026-12-02T06:53:00+05:30',
+        sunset: '2026-12-02T17:34:00+05:30',
+        vara: 'wednesday',
+        tithi: { number: 24, paksha: 'krishna', endsAt: '2026-12-02T22:51:00+05:30' },
+        paksha: 'krishna',
+        nakshatra: { nakshatra: 'purvaPhalguni', pada: 4, endsAt: null },
+        yoga: 'vishkambha',
+        karana: 'taitila',
+        lunarMonth: 'kartika',
+        isAdhikaMonth: false,
+        rahuKaal: window,
+        yamaganda: window,
+        gulika: window,
+        abhijit: null,
+      },
+      provider: 'VedAstro',
+      settings: {},
+    });
+    expect(parsed.panchang.abhijit).toBeNull();
+  });
+});
+
+const profile = (id: string, gender: BirthProfile['gender']): BirthProfile => ({
+  id,
+  label: 'Self',
+  name: id,
+  gender,
+  birthDate: '1990-01-01',
+  birthTime: '10:00:00',
+  timeUnknown: false,
+  placeName: 'Delhi',
+  latitude: 28.6,
+  longitude: 77.2,
+  timeZoneId: 'Asia/Kolkata',
+  isPrimary: gender === 'male',
+});
+
+describe('matching form', () => {
+  it('starts with saved male and female profiles', () => {
+    const form = defaultMatchForm([profile('a', 'male'), profile('b', 'female')]);
+    expect(form.boy).toMatchObject({ mode: 'saved', profileId: 'a' });
+    expect(form.girl).toMatchObject({ mode: 'saved', profileId: 'b' });
+  });
+
+  it('asks for details when there is no saved profile of that gender', () => {
+    const form = defaultMatchForm([profile('a', 'male')]);
+    expect(form.girl).toMatchObject({ mode: 'new', profileId: null });
+    const result = matchFormSchema.safeParse(form);
+    expect(result.success).toBe(false);
+    const paths = result.error?.issues.map((i) => i.path.join('.'));
+    expect(paths).toEqual(
+      expect.arrayContaining(['girl.name', 'girl.birthDate', 'girl.birthTime', 'girl.place']),
+    );
+  });
+
+  it('rejects the same profile on both sides', () => {
+    const form = defaultMatchForm([profile('a', 'male')]);
+    form.girl = { ...form.boy };
+    const result = matchFormSchema.safeParse(form);
+    expect(result.error?.issues[0]?.message).toBe('validation.sameProfile');
+  });
+
+  it('builds the request party', () => {
+    expect(toParty({ ...defaultMatchForm([profile('a', 'male')]).boy }, 'male')).toEqual({
+      birthProfileId: 'a',
+    });
+    expect(
+      toParty(
+        {
+          mode: 'new',
+          profileId: null,
+          name: ' Asha ',
+          birthDate: '1995-05-05',
+          birthTime: '07:30:00',
+          timeUnknown: true,
+          place: { placeName: 'Pune', latitude: 18.5, longitude: 73.8, timeZoneId: 'Asia/Kolkata' },
+        },
+        'female',
+      ),
+    ).toEqual({
+      details: {
+        name: 'Asha',
+        gender: 'female',
+        birthDate: '1995-05-05',
+        birthTime: null,
+        timeUnknown: true,
+        placeName: 'Pune',
+        latitude: 18.5,
+        longitude: 73.8,
+        timeZoneId: 'Asia/Kolkata',
+      },
+    });
+  });
+});
+
+describe('dates', () => {
+  it('uses the IST date for horoscopes', () => {
+    expect(todayIst(new Date('2026-12-01T19:00:00Z'))).toBe('2026-12-02');
+    expect(todayIst(new Date('2026-12-01T18:00:00Z'))).toBe('2026-12-01');
+  });
+
+  it('adds calendar days across month ends', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+});

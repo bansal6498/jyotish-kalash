@@ -2,12 +2,19 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
+import { useDailyHoroscopes, usePanchang } from '@/features/astrology/api';
+import { tithiKey } from '@/features/astrology/labels';
+import { wallTime } from '@/features/astrology/types';
+import { useMoonSign } from '@/features/astrology/useMoonSign';
+import { useEffectivePanchangPlace } from '@/features/astrology/usePanchangPlace';
 import { useMe } from '@/features/me/api';
+import { toIsoDate, todayIst } from '@/lib/dates';
+import { errorMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme';
 
 function greetingKey(hour: number) {
@@ -16,7 +23,7 @@ function greetingKey(hour: number) {
   return 'home.greetingEvening' as const;
 }
 
-function PlaceholderCard({
+function FeatureCard({
   icon,
   title,
   body,
@@ -25,9 +32,8 @@ function PlaceholderCard({
   icon: ComponentProps<typeof Ionicons>['name'];
   title: string;
   body: string;
-  onPress?: () => void;
+  onPress: () => void;
 }) {
-  const { t } = useTranslation();
   return (
     <Card onPress={onPress} accessibilityLabel={title}>
       <View style={styles.cardTitle}>
@@ -35,11 +41,97 @@ function PlaceholderCard({
         <AppText variant="heading" style={styles.flex}>
           {title}
         </AppText>
-        <AppText variant="caption" color="secondary">
-          {t('common.comingSoon')}
-        </AppText>
+        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
       </View>
       <AppText color="textMuted">{body}</AppText>
+    </Card>
+  );
+}
+
+/** Today's Panchang for the chosen city (or the primary birth place). */
+function PanchangCard() {
+  const { t } = useTranslation();
+  const { place } = useEffectivePanchangPlace();
+  const query = usePanchang(toIsoDate(new Date()), place);
+  const p = query.data;
+  const title = t('home.panchangTitle');
+  return (
+    <Card onPress={() => router.push('/panchang')} accessibilityLabel={title}>
+      <View style={styles.cardTitle}>
+        <Ionicons name="sunny-outline" size={22} color={colors.primary} />
+        <AppText variant="heading" style={styles.flex}>
+          {title}
+        </AppText>
+        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+      </View>
+      {place === null ? (
+        <AppText color="textMuted">{t('panchang.homeSetPlace')}</AppText>
+      ) : p ? (
+        <>
+          <AppText weight="medium">
+            {t('panchang.homeSummary', {
+              tithi: `${t(`astro.tithi.${tithiKey(p.tithi.number)}`)}, ${t(`astro.paksha.${p.paksha}`)}`,
+              nakshatra: t(`astro.nakshatra.${p.nakshatra.nakshatra}`),
+            })}
+          </AppText>
+          <AppText variant="caption" color="textMuted">
+            {`${t('panchang.sunrise')} ${wallTime(p.sunrise)} · ${t('panchang.sunset')} ${wallTime(p.sunset)}`}
+          </AppText>
+          <AppText variant="caption" color="textMuted">
+            {t('panchang.homeRahu', {
+              range: t('panchang.range', {
+                from: wallTime(p.rahuKaal.start),
+                to: wallTime(p.rahuKaal.end),
+              }),
+            })}
+          </AppText>
+        </>
+      ) : query.isError ? (
+        <AppText color="textMuted">{errorMessage(query.error, t)}</AppText>
+      ) : (
+        <ActivityIndicator color={colors.primary} />
+      )}
+    </Card>
+  );
+}
+
+/** Today's horoscope for the user's Moon sign. */
+function HoroscopeCard() {
+  const { t, i18n } = useTranslation();
+  const moonSign = useMoonSign();
+  const query = useDailyHoroscopes(todayIst());
+  const entry = moonSign ? query.data?.find((h) => h.sign === moonSign) : undefined;
+  const text = entry?.available ? (i18n.language === 'hi' ? entry.textHi : entry.textEn) : null;
+  const title = moonSign
+    ? t('horoscope.homeTitle', { sign: t(`astro.sign.${moonSign}`) })
+    : t('home.horoscopeTitle');
+  return (
+    <Card
+      onPress={() =>
+        router.push(
+          moonSign ? { pathname: '/horoscope', params: { sign: moonSign } } : '/horoscope',
+        )
+      }
+      accessibilityLabel={title}
+    >
+      <View style={styles.cardTitle}>
+        <Ionicons name="star-outline" size={22} color={colors.primary} />
+        <AppText variant="heading" style={styles.flex}>
+          {title}
+        </AppText>
+        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+      </View>
+      {moonSign === undefined ? (
+        <AppText color="textMuted">{t('horoscope.homeNoSign')}</AppText>
+      ) : text ? (
+        <AppText numberOfLines={4}>{text}</AppText>
+      ) : query.data !== undefined ? (
+        <AppText color="textMuted">
+          {t('horoscope.notPublished', { sign: t(`astro.sign.${moonSign}`) })}
+        </AppText>
+      ) : (
+        <ActivityIndicator color={colors.primary} />
+      )}
     </Card>
   );
 }
@@ -57,16 +149,8 @@ export default function HomeScreen() {
           : t('home.greetingNoName')}
       </AppText>
 
-      <PlaceholderCard
-        icon="sunny-outline"
-        title={t('home.panchangTitle')}
-        body={t('home.panchangBody')}
-      />
-      <PlaceholderCard
-        icon="star-outline"
-        title={t('home.horoscopeTitle')}
-        body={t('home.horoscopeBody')}
-      />
+      <PanchangCard />
+      <HoroscopeCard />
 
       <Card tone="primary">
         <AppText variant="heading" color="secondary">
@@ -76,11 +160,17 @@ export default function HomeScreen() {
         <Button title={t('home.consultCta')} onPress={() => router.navigate('/consult')} />
       </Card>
 
-      <PlaceholderCard
+      <FeatureCard
         icon="planet-outline"
         title={t('home.kundliTitle')}
         body={t('home.kundliBody')}
         onPress={() => router.navigate('/kundli')}
+      />
+      <FeatureCard
+        icon="heart-outline"
+        title={t('home.matchingTitle')}
+        body={t('home.matchingBody')}
+        onPress={() => router.push('/matching')}
       />
 
       <View style={styles.tiles}>

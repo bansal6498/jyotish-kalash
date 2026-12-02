@@ -59,6 +59,8 @@ function useInvalidate() {
       queryClient.invalidateQueries({ queryKey: birthProfileKeys.all }),
       // profileComplete depends on having a primary birth profile.
       queryClient.invalidateQueries({ queryKey: meKeys.me }),
+      // Kundlis follow the birth details (the API recalculates them).
+      queryClient.invalidateQueries({ queryKey: ['kundli'] }),
     ]);
 }
 
