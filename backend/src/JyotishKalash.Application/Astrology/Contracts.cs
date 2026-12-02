@@ -178,7 +178,8 @@ public sealed record KootaScore(Koota Koota, double Obtained, int Max, string Bo
 /// <param name="NadiDosha">Same nadi (0 of 8).</param>
 /// <param name="BhakootDosha">Bhakoot 0 of 7 (2/12, 5/9 or 6/8 moon signs).</param>
 /// <param name="ManglikMismatch">Exactly one of the two is Manglik.</param>
-/// <param name="Verdict">Verdict from the total.</param>
+/// <param name="Verdict">Verdict from the raw total (cancellations do not change it).</param>
+/// <param name="Cancellations">Approved exceptions that cancel a present Nadi or Bhakoot dosha. The raw score is kept.</param>
 public sealed record MatchResult(
     MatchPerson Boy,
     MatchPerson Girl,
@@ -188,7 +189,20 @@ public sealed record MatchResult(
     bool NadiDosha,
     bool BhakootDosha,
     bool ManglikMismatch,
-    MatchVerdict Verdict);
+    MatchVerdict Verdict,
+    IReadOnlyList<DoshaCancellation> Cancellations)
+{
+    /// <summary>Nadi dosha present and not cancelled.</summary>
+    public bool NadiDoshaActive => NadiDosha && !(Cancellations ?? []).Any(c => c.Dosha == Koota.Nadi);
+
+    /// <summary>Bhakoot dosha present and not cancelled.</summary>
+    public bool BhakootDoshaActive => BhakootDosha && !(Cancellations ?? []).Any(c => c.Dosha == Koota.Bhakoot);
+}
+
+/// <summary>A dosha cancelled by an approved exception. Apps explain <paramref name="Rule"/> in their own language.</summary>
+/// <param name="Dosha"><c>nadi</c> or <c>bhakoot</c>.</param>
+/// <param name="Rule">The exception that applies.</param>
+public sealed record DoshaCancellation(Koota Dosha, DoshaCancellationRule Rule);
 
 // ---------- Panchang ----------
 

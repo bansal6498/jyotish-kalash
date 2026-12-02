@@ -154,6 +154,25 @@ public enum Koota
     Nadi,
 }
 
+/// <summary>Approved exceptions that cancel Nadi or Bhakoot dosha. Points are never restored; the cancellation is shown beside the raw score.</summary>
+public enum DoshaCancellationRule
+{
+    /// <summary>Nadi: both Moons in the same sign but different nakshatras.</summary>
+    NadiSameSignDifferentNakshatra,
+
+    /// <summary>Nadi: both Moons in the same nakshatra but different signs.</summary>
+    NadiSameNakshatraDifferentSign,
+
+    /// <summary>Nadi: same nakshatra and sign, different padas.</summary>
+    NadiSameNakshatraDifferentPada,
+
+    /// <summary>Bhakoot: both Moon signs have the same lord (e.g. Aries–Scorpio, Taurus–Libra, Capricorn–Aquarius).</summary>
+    BhakootSameLord,
+
+    /// <summary>Bhakoot: the two Moon-sign lords are mutual natural friends.</summary>
+    BhakootFriendlyLords,
+}
+
 public enum MatchVerdict
 {
     /// <summary>Under 18 of 36.</summary>

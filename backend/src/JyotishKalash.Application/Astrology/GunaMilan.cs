@@ -4,12 +4,12 @@ namespace JyotishKalash.Application.Astrology;
 
 /// <summary>
 /// Ashtakoota (Guna Milan, 36 points) from the boy's and girl's Moon sign and nakshatra.
-/// Standard North Indian tables; no dosha cancellations are applied (the astrologer reads those).
-/// Every table is in this file so the astrologer can review it; bump <see cref="TablesVersion"/> on any change.
+/// Standard North Indian tables. Nadi and Bhakoot dosha are detected; approved cancellation exceptions are listed
+/// separately and never restore points (astrologer's decision, 2026-12-02). Every table is in this file so the astrologer can review it; bump <see cref="TablesVersion"/> on any change.
 /// </summary>
 public static class GunaMilan
 {
-    public const string TablesVersion = "ashtakoota-v1";
+    public const string TablesVersion = "ashtakoota-v2";
 
     public const int MaxTotal = 36;
 
@@ -122,16 +122,57 @@ public static class GunaMilan
         };
 
         var total = kootas.Sum(k => k.Obtained);
+        var nadiDosha = kootas[(int)Koota.Nadi].Obtained == 0;
+        var bhakootDosha = kootas[(int)Koota.Bhakoot].Obtained == 0;
         return new MatchResult(
             boy,
             girl,
             kootas,
             total,
             MaxTotal,
-            NadiDosha: kootas[(int)Koota.Nadi].Obtained == 0,
-            BhakootDosha: kootas[(int)Koota.Bhakoot].Obtained == 0,
+            NadiDosha: nadiDosha,
+            BhakootDosha: bhakootDosha,
             ManglikMismatch: boy.Manglik.IsManglik != girl.Manglik.IsManglik,
-            Verdict: VerdictFor(total));
+            Verdict: VerdictFor(total),
+            Cancellations: Cancellations(boy, girl, nadiDosha, bhakootDosha));
+    }
+
+    /// <summary>Approved exceptions (2026-12-02). At most one rule per dosha; the first that applies is reported.</summary>
+    internal static IReadOnlyList<DoshaCancellation> Cancellations(MatchPerson boy, MatchPerson girl, bool nadiDosha, bool bhakootDosha)
+    {
+        var list = new List<DoshaCancellation>();
+        if (nadiDosha)
+        {
+            var sameSign = boy.MoonSign == girl.MoonSign;
+            var sameNakshatra = boy.Nakshatra == girl.Nakshatra;
+            DoshaCancellationRule? rule = (sameSign, sameNakshatra) switch
+            {
+                (true, false) => DoshaCancellationRule.NadiSameSignDifferentNakshatra,
+                (false, true) => DoshaCancellationRule.NadiSameNakshatraDifferentSign,
+                (true, true) when boy.Pada != girl.Pada => DoshaCancellationRule.NadiSameNakshatraDifferentPada,
+                _ => null,
+            };
+            if (rule is { } r)
+            {
+                list.Add(new DoshaCancellation(Koota.Nadi, r));
+            }
+        }
+
+        if (bhakootDosha)
+        {
+            var b = Zodiac.LordOf(boy.MoonSign);
+            var g = Zodiac.LordOf(girl.MoonSign);
+            if (b == g)
+            {
+                list.Add(new DoshaCancellation(Koota.Bhakoot, DoshaCancellationRule.BhakootSameLord));
+            }
+            else if (NaturalRelation[(int)b, (int)g] == 2 && NaturalRelation[(int)g, (int)b] == 2)
+            {
+                list.Add(new DoshaCancellation(Koota.Bhakoot, DoshaCancellationRule.BhakootFriendlyLords));
+            }
+        }
+
+        return list;
     }
 
     public static MatchVerdict VerdictFor(double total) => total switch

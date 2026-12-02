@@ -28,8 +28,10 @@ When VedAstro fails, the last stored result is served (`isStale: true` on Kundli
 ## Gaps and how they are handled
 
 1. **No Ashtakoota.** `MatchReport` is the South Indian kuta set (percentage). We compute the 8 kootas (36 points) in
-   `Application/Astrology/GunaMilan.cs` from both Moon nakshatras/signs. Tables version `ashtakoota-v1`, stored with every
-   match. Astrologer decision (2026-12-02): North Indian Ashtakoota, raw 36-point score kept; Nadi/Bhakoot dosha detected and approved cancellations shown separately without restoring points (exception list pending).
+   `Application/Astrology/GunaMilan.cs` from both Moon nakshatras/signs. Tables version `ashtakoota-v2`, stored with every
+   match. Astrologer decision (2026-12-02): North Indian Ashtakoota, raw 36-point score kept; Nadi/Bhakoot dosha detected and approved cancellations (`DoshaCancellationRule`: Nadi same sign/different nakshatra, same nakshatra/different sign,
+   same nakshatra and sign/different pada; Bhakoot same lord, mutual natural friends) are listed in `cancellations`
+   without restoring points.
 2. **Node is mean only** (not configurable in VedAstro). `Astrology:NodeType` must be `Mean`; startup fails otherwise.
    VedAstro returns `IsPlanetRetrograde=False` for Rahu; we always mark Rahu/Ketu retrograde.
 3. **Vimshottari year length:** `Astrology:DasaYearConvention` = `TrueSiderealSolar` (default, confirmed by the astrologer)

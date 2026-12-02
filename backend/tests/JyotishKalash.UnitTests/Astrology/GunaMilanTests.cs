@@ -126,5 +126,84 @@ public sealed class GunaMilanTests
         Assert.True(result.ManglikMismatch);
     }
 
+    private static MatchPerson At(ZodiacSign sign, Nakshatra nakshatra, int pada = 1) => new("p", sign, 10, nakshatra, pada, NotManglik);
+
+    [Fact]
+    public void Nadi_cancelled_when_same_sign_different_nakshatra()
+    {
+        // Ardra and Punarvasu are both Adi nadi; both can fall in Gemini.
+        var result = GunaMilan.Calculate(At(ZodiacSign.Gemini, Nakshatra.Ardra), At(ZodiacSign.Gemini, Nakshatra.Punarvasu));
+
+        Assert.True(result.NadiDosha);
+        Assert.Equal([new DoshaCancellation(Koota.Nadi, DoshaCancellationRule.NadiSameSignDifferentNakshatra)], result.Cancellations);
+        Assert.False(result.NadiDoshaActive);
+        Assert.Equal(0, result.Kootas[(int)Koota.Nadi].Obtained); // raw score kept
+    }
+
+    [Fact]
+    public void Nadi_cancelled_when_same_nakshatra_different_sign()
+    {
+        // Krittika spans Aries and Taurus. Aries–Taurus is also 2/12 Bhakoot; Mars–Venus are not friends, so that stays.
+        var result = GunaMilan.Calculate(At(ZodiacSign.Aries, Nakshatra.Krittika, 1), At(ZodiacSign.Taurus, Nakshatra.Krittika, 2));
+
+        Assert.Equal([new DoshaCancellation(Koota.Nadi, DoshaCancellationRule.NadiSameNakshatraDifferentSign)], result.Cancellations);
+        Assert.False(result.NadiDoshaActive);
+        Assert.True(result.BhakootDoshaActive);
+    }
+
+    [Fact]
+    public void Nadi_cancelled_when_only_pada_differs_but_not_when_pada_is_same()
+    {
+        var differentPada = GunaMilan.Calculate(At(ZodiacSign.Taurus, Nakshatra.Rohini, 1), At(ZodiacSign.Taurus, Nakshatra.Rohini, 3));
+        var samePada = GunaMilan.Calculate(At(ZodiacSign.Taurus, Nakshatra.Rohini, 2), At(ZodiacSign.Taurus, Nakshatra.Rohini, 2));
+
+        Assert.Equal([new DoshaCancellation(Koota.Nadi, DoshaCancellationRule.NadiSameNakshatraDifferentPada)], differentPada.Cancellations);
+        Assert.Empty(samePada.Cancellations);
+        Assert.True(samePada.NadiDoshaActive);
+        Assert.Equal(differentPada.Total, samePada.Total);
+    }
+
+    [Theory]
+    [InlineData(ZodiacSign.Aries, ZodiacSign.Scorpio, DoshaCancellationRule.BhakootSameLord)]        // 6/8, both Mars
+    [InlineData(ZodiacSign.Taurus, ZodiacSign.Libra, DoshaCancellationRule.BhakootSameLord)]         // 6/8, both Venus
+    [InlineData(ZodiacSign.Capricorn, ZodiacSign.Aquarius, DoshaCancellationRule.BhakootSameLord)]   // 2/12, both Saturn
+    [InlineData(ZodiacSign.Aries, ZodiacSign.Leo, DoshaCancellationRule.BhakootFriendlyLords)]       // 5/9, Mars–Sun
+    [InlineData(ZodiacSign.Cancer, ZodiacSign.Leo, DoshaCancellationRule.BhakootFriendlyLords)]      // 2/12, Moon–Sun
+    public void Bhakoot_cancellations(ZodiacSign boy, ZodiacSign girl, DoshaCancellationRule rule)
+    {
+        var result = GunaMilan.Calculate(At(boy, FirstNakshatraIn(boy)), At(girl, FirstNakshatraIn(girl)));
+
+        Assert.True(result.BhakootDosha);
+        Assert.Equal(0, result.Kootas[(int)Koota.Bhakoot].Obtained);
+        Assert.Contains(new DoshaCancellation(Koota.Bhakoot, rule), result.Cancellations);
+        Assert.False(result.BhakootDoshaActive);
+    }
+
+    [Theory]
+    [InlineData(ZodiacSign.Aries, ZodiacSign.Virgo)]    // 6/8, Mars–Mercury not friends
+    [InlineData(ZodiacSign.Leo, ZodiacSign.Capricorn)]  // 6/8, Sun–Saturn enemies
+    [InlineData(ZodiacSign.Gemini, ZodiacSign.Cancer)]  // 2/12, Mercury treats Moon as enemy
+    public void Bhakoot_not_cancelled(ZodiacSign boy, ZodiacSign girl)
+    {
+        var result = GunaMilan.Calculate(At(boy, FirstNakshatraIn(boy)), At(girl, FirstNakshatraIn(girl)));
+
+        Assert.True(result.BhakootDosha);
+        Assert.DoesNotContain(result.Cancellations, c => c.Dosha == Koota.Bhakoot);
+        Assert.True(result.BhakootDoshaActive);
+    }
+
+    [Fact]
+    public void No_cancellations_without_dosha()
+    {
+        var result = GunaMilan.Calculate(At(ZodiacSign.Aquarius, Nakshatra.Shatabhisha), At(ZodiacSign.Taurus, Nakshatra.Rohini));
+
+        Assert.False(result.NadiDosha);
+        Assert.False(result.BhakootDosha);
+        Assert.Empty(result.Cancellations);
+    }
+
+    private static Nakshatra FirstNakshatraIn(ZodiacSign sign) =>
+        Enum.GetValues<Nakshatra>().First(n => (int)n * 4 / 9 == (int)sign || ((int)n * 4 + 3) / 9 == (int)sign);
+
     private static ZodiacSign SignOf(Nakshatra n) => (ZodiacSign)((int)n * 4 / 9);
 }

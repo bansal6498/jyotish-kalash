@@ -52,8 +52,9 @@ public sealed class FakeAstrologyProvider : IAstrologyProvider
 
         var none = ManglikInfo.From(ZodiacSign.Aries, ZodiacSign.Aries, ZodiacSign.Taurus, 0);
         var result = GunaMilan.Calculate(
-            new MatchPerson(boy.Name, ZodiacSign.Aquarius, 10, Nakshatra.Shatabhisha, 1, none),
-            new MatchPerson(girl.Name, ZodiacSign.Taurus, 15, Nakshatra.Rohini, 2, none));
+            // Aries–Scorpio: 6/8 Bhakoot dosha, cancelled because both signs are ruled by Mars.
+            new MatchPerson(boy.Name, ZodiacSign.Aries, 10, Nakshatra.Ashwini, 1, none),
+            new MatchPerson(girl.Name, ZodiacSign.Scorpio, 15, Nakshatra.Anuradha, 2, none));
         return Task.FromResult(new ProviderResult<MatchResult>(result, "{}", Settings));
     }
 

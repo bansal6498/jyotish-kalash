@@ -137,7 +137,10 @@ public sealed class AstrologyTests(ApiFactory factory)
         using var created = await client.PostAsJsonAsync("/api/v1/matching",
             new MatchRequest(new MatchPartyRequest(boy.Id, null), new MatchPartyRequest(null, Details("Girl", Gender.Female))), TestClient.Json, _ct);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        var match = await created.Content.ReadFromJsonAsync<MatchReportDto>(TestClient.Json, _ct);
+        var json = await created.Content.ReadAsStringAsync(_ct);
+        Assert.Contains("\"cancellations\":[{\"dosha\":\"bhakoot\",\"rule\":\"bhakootSameLord\"}]", json, StringComparison.Ordinal);
+        Assert.Contains("\"bhakootDoshaActive\":false", json, StringComparison.Ordinal);
+        var match = JsonSerializer.Deserialize<MatchReportDto>(json, TestClient.Json);
 
         Assert.Equal(8, match!.Result.Kootas.Count);
         Assert.Equal([1, 2, 3, 4, 5, 6, 7, 8], match.Result.Kootas.Select(k => k.Max));
@@ -150,6 +153,9 @@ public sealed class AstrologyTests(ApiFactory factory)
 
         var again = await client.GetFromJsonAsync<MatchReportDto>($"/api/v1/me/matching/{match.Id}", TestClient.Json, _ct);
         Assert.Equal(match.Result.Total, again!.Result.Total);
+        Assert.Equal(match.Result.Cancellations, again.Result.Cancellations);
+        Assert.True(again.Result.BhakootDosha);
+        Assert.Equal(0, again.Result.Kootas[(int)Koota.Bhakoot].Obtained);
 
         using var deleted = await client.DeleteAsync($"/api/v1/me/matching/{match.Id}", _ct);
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
