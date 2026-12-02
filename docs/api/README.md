@@ -46,3 +46,26 @@ any signed-in token (`/places/search`). Every endpoint requires a token unless i
 
 Birth date and time are stored as the **local** wall-clock values plus the IANA time zone and lat/long of the
 birth place (CLAUDE.md §4.5). `timeUnknown: true` stores no time. Place search returns the time zone to save.
+
+## Endpoints (1.4)
+
+| Method | Path | Auth | Notes |
+|---|---|---|---|
+| GET | `/app-config` | anonymous | support contact, links, maintenance, `minAppVersion`; `Cache-Control: max-age=60` |
+| GET | `/admin/me` | admin | signed-in admin; 401 once deactivated |
+| GET / PUT | `/admin/astrologer` | admin | astrologer admins get their own; the owner gets the (single) astrologer. `photoUrl` must come from `/admin/uploads` |
+| POST | `/admin/uploads` | admin | multipart field `file`; JPEG/PNG/WebP ≤ 5 MB (413/415 otherwise). Decoded, EXIF-rotated, longest side ≤ 1600 px, re-encoded as JPEG (metadata stripped) → `{ url, contentType, width, height, sizeBytes }` |
+| GET / PUT | `/admin/settings` | owner | phones normalised to +91XXXXXXXXXX; links must be https; messages required (en + hi) while maintenance is on |
+| GET / POST | `/admin/accounts` | owner | admin logins; astrologer admins are linked to the astrologer; 409 on duplicate email |
+| POST | `/admin/accounts/{id}/deactivate` · `/activate` | owner | deactivating revokes their sessions; you cannot deactivate yourself |
+| POST | `/admin/accounts/{id}/reset-password` | owner | `{ password }` (12–128 chars); revokes their sessions |
+| GET | `/admin/audit?action=&entityType=&entityId=&actorId=&from=&to=&page=&pageSize=` | owner | newest first, with admin names |
+| GET | `/admin/audit/filters` | owner | distinct actions and entity types |
+| GET | `/admin/users/{id}` | admin | now also returns `addresses` (replaces `addressCount`) |
+
+Audited actions: `admin.login`, `user.block`, `user.unblock`, `astrologer.update` and `settings.update` (with
+before/after values), `upload.create`, `admin.create`, `admin.deactivate`, `admin.activate`, `admin.reset_password`
+(the password is never logged).
+
+Files live in the Blob container `Storage:Container` (default `media`) under `images/yyyy/MM/<id>.jpg`, served with
+`Cache-Control: public, max-age=31536000, immutable`. `Storage:PublicBaseUrl` switches URLs to a CDN.

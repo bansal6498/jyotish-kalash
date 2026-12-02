@@ -7,7 +7,7 @@ Claude updates this file at the end of every sub-phase.
 | 1.1 | Repo and tooling | Merged to `develop` — Docker and device checks pending | `feature/1.1-repo-tooling` | 2026-11-30 | Merged via PR #1. See open questions. |
 | 1.2 | Backend foundation | Merged to `develop` — real Firebase login not yet tested | `feature/1.2-backend-foundation` | 2026-11-30 | 52 unit + 31 integration tests pass in CI (PR #5). Merged to `main` via PR #3 before CI finished; fix in PR #5. |
 | 1.3 | Mobile foundation | Done — acceptance checked on a real Android phone (EAS development build) | `feature/1.3-mobile-foundation`, `feature/1.3-eas-project` | 2026-12-02 | Lint, typecheck, 30 Jest tests pass. Placeholder brand. |
-| 1.4 | Admin foundation | Not started | | | |
+| 1.4 | Admin foundation | Built on branch — mobile Help screen not yet seen on a device; PR not opened | `feature/1.4-admin-foundation` | 2026-12-02 | 76 unit + 42 integration tests (Azurite in Testcontainers), admin lint/typecheck/build, 33 mobile Jest tests pass locally. Admin checked in the browser as owner and astrologer (en + hi, tablet width). |
 | 1.5 | Astrology | Not started | | | |
 | 1.6 | Consultations | Not started | | | |
 | 1.7 | Payments | Not started | | | |
@@ -18,6 +18,12 @@ Claude updates this file at the end of every sub-phase.
 | 1.12 | Infra and release | Not started | | | |
 
 ## Open questions / blockers
+
+- **1.4 – Mobile Help screen not seen on a device:** typecheck, lint and tests pass; open Profile → Help on the Android dev build to check it. Needs a JS reload only (no new native modules).
+- **1.4 – Forced update and maintenance are configured but not enforced in the app:** `/app-config` returns `minAppVersion` and the maintenance message; the app only shows the support contact so far. Suggest adding the blocking screens in 1.11 (hardening).
+- **1.4 – Production image hosting (1.12):** URLs point at the container (`Storage:PublicBaseUrl` empty) and the container is created only in Development. In Azure either enable anonymous blob read on the `media` container (account setting *Allow Blob anonymous access* + container level *Blob*) or put Azure CDN/Front Door in front and set `Storage:PublicBaseUrl`. Decide in 1.12.
+- **1.4 – Admin refresh token in `localStorage`:** keeps the panel signed in across reloads/tabs but is readable by any script on the page (XSS). Consider an httpOnly, SameSite=Strict cookie for the admin refresh token in 1.11. Two tabs refreshing at the same instant can trip refresh-token reuse detection and sign both out (rare; re-login fixes it).
+- **1.4 – Admin bundle is ~600 kB** (Vite warns at 500 kB). Split routes with `lazy()` when more pages arrive.
 
 - **1.3 – Brand assets are placeholders:** saffron/maroon/gold palette and a generated kalash icon/splash. Replace `src/theme/colors.ts`, the two hex values in `app.config.ts` and `assets/*.png` when the real logo/colours arrive.
 - **1.3 – Play Integrity:** real (non-test) numbers on Android need the app's SHA-256 registered; release builds signed by Google Play need the Play App Signing key's fingerprints too (1.12).
@@ -30,6 +36,17 @@ Claude updates this file at the end of every sub-phase.
 - **1.1 – Node 24:** CI and `.nvmrc` use Node 24 LTS; the dev Mac still has Node 22.20 (it works, but install 24 to match).
 
 ## Decisions made during build
+
+- 1.4 Uploads: `POST /admin/uploads` (multipart `file`, ≤ 5 MB, JPEG/PNG/WebP by declared type **and** decoded content). SkiaSharp 4.158 (MIT; `SkiaSharp.NativeAssets.Linux.NoDependencies` for App Service Linux) decodes, applies EXIF orientation, shrinks to ≤ 1600 px, flattens transparency on white and re-encodes JPEG q85 — this also strips EXIF/GPS. ImageSharp was not used because of its split commercial licence. Decompression bombs refused above 40 MP.
+- 1.4 Storage: `Azure.Storage.Blobs` 12.30.2 behind `IFileStorage`; one public container `media`, files `images/yyyy/MM/<uuid v7>.jpg`, `Cache-Control: public, max-age=31536000, immutable`. Local: Azurite (`mcr.microsoft.com/azure-storage/azurite`, blob only, `--skipApiVersionCheck`) in `docker-compose.yml`; `UseDevelopmentStorage=true` + `Storage:CreateContainer=true` in `appsettings.Development.json`. Integration tests use `Testcontainers.Azurite` 4.17.
+- 1.4 Astrologer photo: `PUT /admin/astrologer` only accepts a `photoUrl` from our storage (prefix check). Consultation languages limited to 13 ISO 639-1 codes (hi, en, bn, gu, kn, ml, mr, or, pa, sa, ta, te, ur). Astrologer admins edit their linked astrologer; the owner edits the first (only) astrologer.
+- 1.4 Settings: one `AppSettings` row (created on first save; defaults are empty). Fields: support phone/WhatsApp/email, Play Store/website/privacy/terms links (https only), maintenance on/off + en/hi message (both required while on), `minAppVersion` (`x.y.z`). Support phone accepts mobiles and landlines (+91 + 10 digits); WhatsApp must be a mobile. Public `GET /app-config` (anonymous, 60 s cache header) reshapes it for the app.
+- 1.4 Admin accounts: routes `/admin/accounts*` (not `/admin/users`, which are app users). Owner only. Accounts are deactivated, never deleted; deactivation and password reset revoke all their refresh tokens; an owner cannot deactivate themself. New astrologer admins are linked to the single astrologer. `GET /admin/me` (any admin) restores the panel after a reload and returns 401 once deactivated.
+- 1.4 Audit: `before`/`after` values stored for astrologer and settings updates (business data, no personal data); passwords never logged. Audit page filters by action, entity type and IST date range; `GET /admin/audit/filters` feeds the dropdowns. Added indexes on `AuditLogs.Action` and `ActorId` (migration `AddAppSettingsAndAuditIndexes`).
+- 1.4 Admin UI: React Router 8 data router; `AuthProvider` + `RequireAuth`/`RequireRole` guards (owner-only pages show 404 to astrologers; the API enforces 403). Sidebar ≥ 1024 px, sheet menu below. shadcn components added: input, label, textarea, table, dialog, alert-dialog, dropdown-menu, select, switch, checkbox, separator, skeleton, avatar, sheet, sonner (without `next-themes`; light only), tooltip. Forms: react-hook-form 7 + zod 4 (messages are i18n keys); server 400 field errors map onto fields. Dates shown in IST.
+- 1.4 Admin i18n: i18next 27 + react-i18next 18, `en`/`hi` JSON with typed keys; language saved in `localStorage`; `npm run lint` also runs `scripts/check-i18n.mjs` (same keys, same placeholders, no empty strings). The 1.1 `strings.ts` and health page are removed.
+- 1.4 Mobile: Profile → Help (`src/app/(app)/help.tsx`) reads `/app-config` (no token, persisted for offline) and offers call / WhatsApp (`wa.me`) / email plus website, privacy and terms links.
+- 1.4 Errors: request bodies over a size limit now return a 413 problem (`request.too_large`) instead of a 500.
 
 - 1.3 Firebase Android BoM pinned to 34.19.0 by `mobile/plugins/withFirebaseBom.js` (owner's choice): RNFB 27's default BoM 35 (firebase-auth 25) needs Kotlin 2.4, Expo SDK 58 builds with Kotlin 2.2 and the first EAS build failed to compile `react-native-firebase_auth`. Unsupported override per RNFB maintainers (invertase/react-native-firebase#9418) — remove when the Expo SDK moves to Kotlin ≥ 2.4.
 - 1.3 EAS project `@bansalpb/jyotish-kalash` (`2229ec0f-…`), owner set in `app.config.ts`; `GOOGLE_SERVICES_JSON` is an EAS file variable.

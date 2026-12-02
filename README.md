@@ -27,7 +27,7 @@ Check:
 dotnet --version && node --version && docker --version
 ```
 
-## 2. Start SQL Server (Docker)
+## 2. Start SQL Server and Azurite (Docker)
 
 ```bash
 cp .env.example .env          # then set MSSQL_SA_PASSWORD (8+ chars, upper/lower/digit/symbol)
@@ -36,6 +36,10 @@ docker compose ps             # sqlserver should become "healthy" after ~30 s
 ```
 
 The API creates the `JyotishKalash` database and applies migrations on startup in Development.
+
+Azurite (the Azure Storage emulator, Blob only) listens on <http://127.0.0.1:10000/devstoreaccount1>. In Development
+the API uses `UseDevelopmentStorage=true` and creates the public `media` container on the first upload, so
+uploaded images open at `http://127.0.0.1:10000/devstoreaccount1/media/images/…`. No secret is needed.
 
 ## 3. Run the API
 
@@ -94,7 +98,15 @@ npm install
 npm run dev                   # http://localhost:5173
 ```
 
-The page calls `/api/v1/health`; Vite proxies `/api` to `http://localhost:5080`, so the API must be running.
+Vite proxies `/api` to `http://localhost:5080` (override with `API_PROXY_TARGET`), so the API must be running.
+Sign in with an admin account seeded from your user-secrets (`Seed:Admins:*`); the owner adds more admins under
+**Admin users**.
+
+- Sidebar items are role-aware: the astrologer does not see Settings, Admin users or Audit log (the API returns 403
+  for those endpoints too). Horoscopes, Consultations, Shop, Pooja and Payments are greyed out until their sub-phase.
+- English and Hindi: switch in the user menu (top right) or on the login page. Strings live in
+  `admin/src/i18n/locales/{en,hi}.json`; `npm run lint` fails if the two files differ in keys or placeholders.
+- Sessions: the access token stays in memory; the refresh token is kept in `localStorage` so a reload stays signed in.
 
 Scripts: `npm run lint`, `npm run typecheck`, `npm run format`, `npm run build`.
 
