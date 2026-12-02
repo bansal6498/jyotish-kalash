@@ -23,7 +23,7 @@ Claude updates this file at the end of every sub-phase.
 - **1.4 – Forced update and maintenance are configured but not enforced in the app:** `/app-config` returns `minAppVersion` and the maintenance message; the app only shows the support contact so far. Suggest adding the blocking screens in 1.11 (hardening).
 - **1.4 – Production image hosting (1.12):** URLs point at the container (`Storage:PublicBaseUrl` empty) and the container is created only in Development. In Azure either enable anonymous blob read on the `media` container (account setting *Allow Blob anonymous access* + container level *Blob*) or put Azure CDN/Front Door in front and set `Storage:PublicBaseUrl`. Decide in 1.12.
 - **1.4 – Admin refresh token in `localStorage`:** keeps the panel signed in across reloads/tabs but is readable by any script on the page (XSS). Consider an httpOnly, SameSite=Strict cookie for the admin refresh token in 1.11. Two tabs refreshing at the same instant can trip refresh-token reuse detection and sign both out (rare; re-login fixes it).
-- **1.4 – Admin bundle is ~600 kB** (Vite warns at 500 kB). Split routes with `lazy()` when more pages arrive.
+- **1.4 – Admin bundle is ~820 kB of JS (before gzip)** (Vite warns at 500 kB). Split routes with `lazy()` when more pages arrive.
 
 - **1.3 – Brand assets are placeholders:** saffron/maroon/gold palette and a generated kalash icon/splash. Replace `src/theme/colors.ts`, the two hex values in `app.config.ts` and `assets/*.png` when the real logo/colours arrive.
 - **1.3 – Play Integrity:** real (non-test) numbers on Android need the app's SHA-256 registered; release builds signed by Google Play need the Play App Signing key's fingerprints too (1.12).
