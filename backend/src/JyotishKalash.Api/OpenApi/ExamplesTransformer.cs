@@ -188,6 +188,10 @@ public sealed class ExamplesTransformer : IOpenApiSchemaTransformer
         {
             schema.Examples = [example()];
         }
+        else if (AstrologyExamples.TryGet(context.JsonTypeInfo.Type, out var astrology))
+        {
+            schema.Examples = [astrology!];
+        }
 
         return Task.CompletedTask;
     }

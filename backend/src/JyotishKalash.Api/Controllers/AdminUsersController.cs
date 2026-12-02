@@ -12,7 +12,7 @@ namespace JyotishKalash.Api.Controllers;
 [Route($"{ApiRoutes.V1}/admin/users")]
 [Authorize(Policy = AuthPolicies.AdminAny)]
 [Produces("application/json")]
-public sealed class AdminUsersController(AdminUsersService users) : ControllerBase
+public sealed class AdminUsersController(AdminUsersService users, Application.Astrology.KundliService kundli) : ControllerBase
 {
     /// <summary>List users, newest first. Search matches phone digits or name.</summary>
     /// <response code="200">One page of users.</response>
@@ -56,4 +56,15 @@ public sealed class AdminUsersController(AdminUsersService users) : ControllerBa
         await users.UnblockAsync(User.GetSubjectId(), id, cancellationToken);
         return NoContent();
     }
+
+    /// <summary>Kundli of one of the user's birth profiles (e.g. before a consultation). Uses and fills the same cache as the app.</summary>
+    /// <response code="404">User or birth profile not found.</response>
+    /// <response code="503">Provider down and nothing cached yet.</response>
+    [HttpGet("{id:guid}/kundli/{birthProfileId:guid}")]
+    [ProducesResponseType<Application.Astrology.KundliResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, "application/problem+json")]
+    public async Task<ActionResult<Application.Astrology.KundliResponse>> Kundli(Guid id, Guid birthProfileId, CancellationToken cancellationToken) =>
+        Ok(await kundli.GetForAdminAsync(id, birthProfileId, cancellationToken));
 }

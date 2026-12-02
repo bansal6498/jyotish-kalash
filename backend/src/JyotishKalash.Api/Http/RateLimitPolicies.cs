@@ -11,11 +11,16 @@ public sealed class RateLimitOptions
     public int AuthPermitLimit { get; set; } = 10;
 
     public int AuthWindowSeconds { get; set; } = 60;
+
+    /// <summary>Astrology calculations (provider calls) per signed-in user per minute.</summary>
+    public int AstrologyPermitLimit { get; set; } = 20;
 }
 
 public static class RateLimitPolicies
 {
     public const string Auth = "auth";
+
+    public const string Astrology = "astrology";
 
     public static IServiceCollection AddApiRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {
@@ -30,6 +35,14 @@ public static class RateLimitPolicies
                 {
                     PermitLimit = settings.AuthPermitLimit,
                     Window = TimeSpan.FromSeconds(settings.AuthWindowSeconds),
+                    QueueLimit = 0,
+                }));
+            options.AddPolicy(Astrology, context => RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: context.User.FindFirst("sub")?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = settings.AstrologyPermitLimit,
+                    Window = TimeSpan.FromMinutes(1),
                     QueueLimit = 0,
                 }));
             options.OnRejected = async (context, cancellationToken) =>

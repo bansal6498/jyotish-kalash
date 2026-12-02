@@ -1,5 +1,6 @@
 using JyotishKalash.Domain.Admins;
 using JyotishKalash.Domain.Astrologers;
+using JyotishKalash.Domain.Astrology;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Auth;
 using JyotishKalash.Domain.Places;
@@ -29,6 +30,14 @@ public interface IAppDbContext
     DbSet<Place> Places { get; }
 
     DbSet<AppSettings> AppSettings { get; }
+
+    DbSet<Chart> Charts { get; }
+
+    DbSet<MatchReport> MatchReports { get; }
+
+    DbSet<PanchangCache> PanchangCache { get; }
+
+    DbSet<Horoscope> Horoscopes { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
