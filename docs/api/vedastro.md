@@ -1,0 +1,62 @@
+# VedAstro integration (sub-phase 1.5)
+
+Read from vedastro.org/API.html, the official Postman collection and live calls on 2026-12-02.
+Apps never call VedAstro: everything goes through `IAstrologyProvider` → `VedAstroProvider`
+(`backend/src/JyotishKalash.Infrastructure/Astrology/`).
+
+## Basics
+
+- `POST https://vedastro.zaishi.net/api/Calculate/{Method}`, PascalCase JSON body, header `x-api-key`.
+  Without a key: 5 requests/minute (HTTP 429 after that). One Kundli needs 12 calls, so **a paid key is required**.
+- Every body sends `"Ayanamsa": "LAHIRI"` (from `Astrology:Ayanamsa`).
+- Time: `{"StdTime":"HH:mm dd/MM/yyyy +05:30","Location":{"Name","Longitude","Latitude"}}`. We send the UTC offset
+  that the IANA zone had on the birth date, and only coordinates (no place name, so no personal label leaves us).
+- Response: `{Status:"Pass"|"Fail", Input, Payload:{<Method>: …}}`; many numbers and booleans come back as strings.
+- HttpClient: 10 s per attempt, 2 retries (exponential + jitter), circuit breaker (`Microsoft.Extensions.Http.Resilience`).
+
+## Calls
+
+| Feature | Calls | Cached |
+|---|---|---|
+| Kundli | `AllPlanetData` ×9, `AllHouseData` (House1), `DasaForLife` (`VimshottariJanma`, depth 3, `Options.YearConvention`), `KujaDosaScore` — in parallel | `Charts` row per birth profile, keyed by SHA-256 of birth input + provider + settings |
+| Matching | `MatchReport` (stored raw only), `AllPlanetData` Moon + Mars per person | `MatchReports` row per request (last 50 per user) |
+| Panchang | `SunriseTime`, `SunsetTime`, `RahuKala`, `YamaGhantakaKala`, `GulikaKala` (noon), `PanchangaTable` (sunrise + 2 min), `GetConstellationTransitStartTime` (Moon), `LunarDay` probes for the tithi end (~28 calls, k-ary search to the minute) | `PanchangCache` row per IST date + place rounded to 0.01° + zone |
+
+When VedAstro fails, the last stored result is served (`isStale: true` on Kundli); with nothing stored the API returns
+503 `astrology.unavailable`.
+
+## Gaps and how they are handled
+
+1. **No Ashtakoota.** `MatchReport` is the South Indian kuta set (percentage). We compute the 8 kootas (36 points) in
+   `Application/Astrology/GunaMilan.cs` from both Moon nakshatras/signs. Tables version `ashtakoota-v1`, stored with every
+   match. No dosha cancellations applied. **Astrologer to confirm the table variant.**
+2. **Node is mean only** (not configurable in VedAstro). `Astrology:NodeType` must be `Mean`; startup fails otherwise.
+   VedAstro returns `IsPlanetRetrograde=False` for Rahu; we always mark Rahu/Ketu retrograde.
+3. **Vimshottari year length:** `Astrology:DasaYearConvention` = `TrueSiderealSolar` (default, pending the astrologer)
+   or `Fixed360Days`.
+4. **No tithi end time:** found by searching `LunarDay` (`ChangeFinder`). Nakshatra end uses the transit call. Yoga and
+   karana end times are not shown.
+5. **No Abhijit muhurta:** derived as the 8th of 15 day muhurtas between sunrise and sunset.
+6. **Manglik is a score only** (`KujaDosaScore`). Our flag: Mars in house 1, 2, 4, 7, 8 or 12 from lagna or Moon; the
+   VedAstro score is shown beside it. **Astrologer to confirm the rule and whether a score threshold applies.**
+7. VedAstro spellings (Jyesta, Pubba, Kaarteeka, Taitula…) are mapped to our enums in `VedAstroNames.cs`.
+
+## Settings (`appsettings.json`)
+
+```json
+"Astrology": { "Ayanamsa": "LAHIRI", "NodeType": "Mean", "DasaYearConvention": "TrueSiderealSolar", "HomeTimeZoneId": "Asia/Kolkata" },
+"VedAstro": { "BaseUrl": "https://vedastro.zaishi.net/api/", "ApiKey": "", "TimeoutSeconds": 10, "MaxRetries": 2 }
+```
+
+Changing a setting invalidates cached charts (the settings are part of the cache key); they are recalculated on the next
+request. The key is set with user-secrets locally and Key Vault in Azure:
+
+```bash
+cd /Users/priyanshu/JyotishKalash/jyotish-kalash/backend/src/JyotishKalash.Api && dotnet user-secrets set "VedAstro:ApiKey" "<your key>"
+```
+
+## Golden set
+
+`backend/tests/JyotishKalash.UnitTests/Astrology/golden-set.json` (empty for now) holds reference charts checked by
+`GoldenSetTests` against the live API when `VEDASTRO_API_KEY` is set. Mapping tests use saved real responses in
+`Astrology/Fixtures/` (VedAstro's own sample: 16/10/1918 14:20, Bangalore; Panchang: Delhi, 02/12/2026).
