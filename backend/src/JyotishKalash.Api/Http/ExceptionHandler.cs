@@ -17,6 +17,22 @@ public sealed partial class ExceptionHandler(IProblemDetailsService problemDetai
             problem = new ProblemDetails { Status = app.StatusCode, Title = app.Title, Detail = app.Detail };
             problem.Extensions["code"] = app.Code;
         }
+        else if (exception is BadHttpRequestException badRequest)
+        {
+            // e.g. a request body over the endpoint's size limit (413).
+            problem = new ProblemDetails
+            {
+                Status = badRequest.StatusCode,
+                Title = badRequest.StatusCode == StatusCodes.Status413PayloadTooLarge ? "The request is too large." : "The request is invalid.",
+            };
+            problem.Extensions["code"] = badRequest.StatusCode == StatusCodes.Status413PayloadTooLarge ? "request.too_large" : "request.invalid";
+        }
+        else if (exception is InvalidDataException && httpContext.Request.HasFormContentType)
+        {
+            // Multipart body over RequestFormLimits.
+            problem = new ProblemDetails { Status = StatusCodes.Status413PayloadTooLarge, Title = "The request is too large." };
+            problem.Extensions["code"] = "request.too_large";
+        }
         else if (exception is OperationCanceledException && httpContext.RequestAborted.IsCancellationRequested)
         {
             // Client went away; nothing useful to send.

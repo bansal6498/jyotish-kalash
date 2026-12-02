@@ -4,6 +4,7 @@ using JyotishKalash.Domain.Astrologers;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Auth;
 using JyotishKalash.Domain.Places;
+using JyotishKalash.Domain.Settings;
 using JyotishKalash.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,6 +27,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     public DbSet<Place> Places => Set<Place>();
+
+    public DbSet<AppSettings> AppSettings => Set<AppSettings>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

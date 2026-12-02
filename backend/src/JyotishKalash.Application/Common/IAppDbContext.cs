@@ -3,6 +3,7 @@ using JyotishKalash.Domain.Astrologers;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Auth;
 using JyotishKalash.Domain.Places;
+using JyotishKalash.Domain.Settings;
 using JyotishKalash.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,6 +27,8 @@ public interface IAppDbContext
     DbSet<AuditLog> AuditLogs { get; }
 
     DbSet<Place> Places { get; }
+
+    DbSet<AppSettings> AppSettings { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

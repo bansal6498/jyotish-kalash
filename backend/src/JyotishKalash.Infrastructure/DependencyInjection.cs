@@ -1,8 +1,10 @@
 using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Uploads;
 using JyotishKalash.Infrastructure.Auth;
 using JyotishKalash.Infrastructure.Persistence;
 using JyotishKalash.Infrastructure.Seeding;
+using JyotishKalash.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +22,7 @@ public static class DependencyInjection
         services.AddOptions<FirebaseOptions>().Bind(configuration.GetSection(FirebaseOptions.SectionName));
         services.AddOptions<SeedOptions>().Bind(configuration.GetSection(SeedOptions.SectionName));
         services.AddOptions<DatabaseOptions>().Bind(configuration.GetSection(DatabaseOptions.SectionName));
+        services.AddOptions<StorageOptions>().Bind(configuration.GetSection(StorageOptions.SectionName));
 
         services.AddSingleton<AuditableInterceptor>();
         services.AddDbContext<AppDbContext>((sp, options) =>
@@ -34,6 +37,8 @@ public static class DependencyInjection
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
         services.AddSingleton<IAdminPasswordHasher, AdminPasswordHasher>();
         services.AddSingleton<IFirebaseTokenVerifier, FirebaseTokenVerifier>();
+        services.AddSingleton<IFileStorage, BlobFileStorage>();
+        services.AddSingleton<IImageProcessor, SkiaImageProcessor>();
 
         services.AddScoped<DatabaseSeeder>();
         services.AddScoped<PlaceSeeder>();

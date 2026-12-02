@@ -3,6 +3,7 @@ using JyotishKalash.Domain.Astrologers;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Auth;
 using JyotishKalash.Domain.Places;
+using JyotishKalash.Domain.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -52,6 +53,26 @@ internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         builder.Property(a => a.EntityId).HasMaxLength(100);
         builder.HasIndex(a => new { a.EntityType, a.EntityId });
         builder.HasIndex(a => a.CreatedAt);
+        builder.HasIndex(a => a.Action);
+        builder.HasIndex(a => a.ActorId);
+    }
+}
+
+internal sealed class AppSettingsConfiguration : IEntityTypeConfiguration<AppSettings>
+{
+    public void Configure(EntityTypeBuilder<AppSettings> builder)
+    {
+        builder.ToTable("AppSettings");
+        builder.Property(s => s.SupportPhone).HasMaxLength(16).IsUnicode(false);
+        builder.Property(s => s.SupportEmail).HasMaxLength(256);
+        builder.Property(s => s.SupportWhatsApp).HasMaxLength(16).IsUnicode(false);
+        builder.Property(s => s.PlayStoreUrl).HasMaxLength(500);
+        builder.Property(s => s.WebsiteUrl).HasMaxLength(500);
+        builder.Property(s => s.PrivacyPolicyUrl).HasMaxLength(500);
+        builder.Property(s => s.TermsUrl).HasMaxLength(500);
+        builder.Property(s => s.MaintenanceMessageEn).HasMaxLength(500);
+        builder.Property(s => s.MaintenanceMessageHi).HasMaxLength(500);
+        builder.Property(s => s.MinAppVersion).HasMaxLength(20).IsUnicode(false);
     }
 }
 

@@ -23,5 +23,19 @@ services:
       start_period: 30s
     restart: unless-stopped
 
+  azurite:
+    # Azure Storage emulator (Blob only) for uploads: http://127.0.0.1:10000/devstoreaccount1
+    # The API uses the well-known dev connection string "UseDevelopmentStorage=true".
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    container_name: jyotishkalash-azurite
+    # --skipApiVersionCheck: the Azure SDK can be a few service versions ahead of the emulator.
+    command: azurite-blob --blobHost 0.0.0.0 --blobPort 10000 --location /data --skipApiVersionCheck
+    ports:
+      - "${AZURITE_BLOB_PORT:-10000}:10000"
+    volumes:
+      - azurite-data:/data
+    restart: unless-stopped
+
 volumes:
   sqlserver-data:
+  azurite-data:

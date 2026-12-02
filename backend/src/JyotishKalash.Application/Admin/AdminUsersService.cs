@@ -34,7 +34,7 @@ public sealed record AdminUserListItem(Guid Id, string PhoneNumber, string? Name
 /// <param name="CreatedAt">Sign-up time (UTC).</param>
 /// <param name="LastLoginAt">Last login (UTC).</param>
 /// <param name="BirthProfiles">The user's birth profiles.</param>
-/// <param name="AddressCount">Number of saved addresses.</param>
+/// <param name="Addresses">The user's saved addresses.</param>
 public sealed record AdminUserDetail(
     Guid Id,
     string PhoneNumber,
@@ -46,7 +46,7 @@ public sealed record AdminUserDetail(
     DateTimeOffset CreatedAt,
     DateTimeOffset? LastLoginAt,
     IReadOnlyList<Users.BirthProfileDto> BirthProfiles,
-    int AddressCount);
+    IReadOnlyList<Users.AddressDto> Addresses);
 
 public sealed class AdminUserListQueryValidator : AbstractValidator<AdminUserListQuery>
 {
@@ -93,10 +93,14 @@ public sealed class AdminUsersService(IAppDbContext db, RefreshTokenService refr
             .Where(p => p.UserId == id)
             .OrderByDescending(p => p.IsPrimary).ThenBy(p => p.CreatedAt)
             .ToListAsync(cancellationToken);
-        var addressCount = await db.Addresses.CountAsync(a => a.UserId == id, cancellationToken);
+        var addresses = await db.Addresses.AsNoTracking()
+            .Where(a => a.UserId == id)
+            .OrderByDescending(a => a.IsDefault).ThenBy(a => a.CreatedAt)
+            .ToListAsync(cancellationToken);
 
         return new AdminUserDetail(user.Id, user.PhoneNumber, user.Name, user.Email, user.Gender, user.PreferredLanguage,
-            user.Status, user.CreatedAt, user.LastLoginAt, profiles.Select(Users.BirthProfileService.ToDto).ToList(), addressCount);
+            user.Status, user.CreatedAt, user.LastLoginAt, profiles.Select(Users.BirthProfileService.ToDto).ToList(),
+            addresses.Select(Users.AddressService.ToDto).ToList());
     }
 
     /// <summary>Blocks a user and signs them out everywhere (all refresh tokens revoked).</summary>
