@@ -29,7 +29,8 @@
     "editBirthProfile": "Edit birth profile",
     "addresses": "Addresses",
     "addAddress": "Add address",
-    "editAddress": "Edit address"
+    "editAddress": "Edit address",
+    "help": "Help"
   },
   "language": {
     "title": "Choose your language",
@@ -249,5 +250,18 @@
     "saved": "Saved",
     "deleted": "Deleted",
     "languageSaved": "Language changed"
+  },
+  "help": {
+    "intro": "Questions about a booking, an order or the app? We are happy to help.",
+    "contact": "Contact us",
+    "call": "Call us",
+    "whatsApp": "Chat on WhatsApp",
+    "email": "Email us",
+    "noContact": "Support contact details will be available soon.",
+    "more": "More",
+    "website": "Website",
+    "privacyPolicy": "Privacy policy",
+    "terms": "Terms of service",
+    "cannotOpen": "Could not open this on your phone."
   }
 }

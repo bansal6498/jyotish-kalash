@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Testcontainers.Azurite;
 using Testcontainers.MsSql;
 
 [assembly: AssemblyFixture(typeof(JyotishKalash.IntegrationTests.ApiFactory))]
@@ -25,9 +26,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     private readonly MsSqlContainer _sql = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
 
+    private readonly AzuriteContainer _azurite = new AzuriteBuilder("mcr.microsoft.com/azure-storage/azurite:latest")
+        .WithInMemoryPersistence()
+        .Build();
+
     public async ValueTask InitializeAsync()
     {
-        await _sql.StartAsync();
+        await Task.WhenAll(_sql.StartAsync(), _azurite.StartAsync());
 
         // Building the server runs migrations + seeding (Program.cs).
         _ = Server;
@@ -45,6 +50,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         await base.DisposeAsync();
         await _sql.DisposeAsync();
+        await _azurite.DisposeAsync();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -63,6 +69,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Seed:Admins:1:Role", "Astrologer");
         builder.UseSetting("Seed:Admins:1:Password", AstrologerPassword);
         builder.UseSetting("RateLimiting:AuthPermitLimit", "10000");
+        builder.UseSetting("Storage:ConnectionString", _azurite.GetConnectionString());
+        builder.UseSetting("Storage:CreateContainer", "true");
 
         builder.ConfigureServices(services =>
         {

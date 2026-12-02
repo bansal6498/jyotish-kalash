@@ -1,8 +1,11 @@
 using FluentValidation;
 using JyotishKalash.Application.Admin;
+using JyotishKalash.Application.Astrologers;
 using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
 using JyotishKalash.Application.Places;
+using JyotishKalash.Application.Settings;
+using JyotishKalash.Application.Uploads;
 using JyotishKalash.Application.Users;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -29,6 +32,11 @@ public static class DependencyInjection
         services.AddScoped<AddressService>();
         services.AddScoped<PlaceSearchService>();
         services.AddScoped<AdminUsersService>();
+        services.AddScoped<AdminAccountsService>();
+        services.AddScoped<AdminAstrologerService>();
+        services.AddScoped<AppSettingsService>();
+        services.AddScoped<AuditLogService>();
+        services.AddScoped<UploadService>();
         return services;
     }
 }
