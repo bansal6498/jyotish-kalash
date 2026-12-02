@@ -50,6 +50,11 @@ export default function ProfileTab() {
           onPress={() => router.push('/settings')}
         />
         <ListItem
+          icon="help-buoy-outline"
+          title={t('nav.help')}
+          onPress={() => router.push('/help')}
+        />
+        <ListItem
           icon="information-circle-outline"
           title={t('nav.about')}
           onPress={() => router.push('/about')}
