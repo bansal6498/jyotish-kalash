@@ -8,7 +8,7 @@ import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { showToast } from '@/components/Toast';
-import { authErrorMessage } from '@/features/auth/authErrors';
+import { authErrorMessage, logAuthError } from '@/features/auth/authErrors';
 import { useOtpFlow } from '@/features/auth/otpFlow';
 import { formatIndianMobile } from '@/features/auth/phoneNumber';
 import { colors, spacing } from '@/theme';
@@ -36,6 +36,10 @@ export default function OtpScreen() {
   }, [phone]);
 
   const signingIn = status === 'signingIn';
+
+  useEffect(() => {
+    if (error) logAuthError('verify code', error);
+  }, [error]);
 
   const verify = (value: string) => {
     if (value.length !== CODE_LENGTH || signingIn) return;
