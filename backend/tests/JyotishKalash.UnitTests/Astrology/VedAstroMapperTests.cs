@@ -133,19 +133,17 @@ public sealed class VedAstroMapperTests
         var tithiEnd = new DateTimeOffset(2026, 12, 2, 18, 40, 0, TimeSpan.FromMinutes(330));
         var transits = VedAstroMapper.ParseTransits(Fixtures.Payload("Transit", "GetConstellationTransitStartTime"));
 
+        var ist = TimeSpan.FromMinutes(330);
         var p = VedAstroMapper.MapPanchang(
             new DateOnly(2026, 12, 2),
             place,
-            Fixtures.Payload("SunriseTime", "SunriseTime"),
-            Fixtures.Payload("SunsetTime", "SunsetTime"),
+            new DateTimeOffset(2026, 12, 2, 7, 1, 0, ist),
+            new DateTimeOffset(2026, 12, 2, 17, 19, 0, ist),
             Fixtures.Payload("PanchangaTable", "PanchangaTable"),
-            Fixtures.Payload("RahuKala", "RahuKala"),
-            Fixtures.Payload("YamaGhantakaKala", "YamaGhantakaKala"),
-            Fixtures.Payload("GulikaKala", "GulikaKala"),
             transits[0].Time,
-            tithiEnd);
+            tithiEnd,
+            (LunarMonth.Kartika, false));
 
-        var ist = TimeSpan.FromMinutes(330);
         Assert.Equal(new DateTimeOffset(2026, 12, 2, 7, 1, 0, ist), p.Sunrise);
         Assert.Equal(new DateTimeOffset(2026, 12, 2, 17, 19, 0, ist), p.Sunset);
         Assert.Equal(24, p.Tithi.Number);
@@ -158,14 +156,13 @@ public sealed class VedAstroMapperTests
         Assert.Equal(LunarMonth.Kartika, p.LunarMonth);
         Assert.False(p.IsAdhikaMonth);
 
-        // The fixture table was taken at 06:00, before sunrise, so the Vedic day is still Tuesday.
-        Assert.Equal(DayOfWeek.Tuesday, p.Vara);
+        // The fixture table was taken at 06:00 (VedAstro's Vara still says Tuesday); the day comes from the date: Wednesday.
+        // Rahu Kaal is the 5th eighth of 10 h 18 min (77.25 min each); times drop the seconds as drikpanchang prints them.
+        Assert.Equal(DayOfWeek.Wednesday, p.Vara);
         Assert.Equal(new TimeWindow(new DateTimeOffset(2026, 12, 2, 12, 10, 0, ist), new DateTimeOffset(2026, 12, 2, 13, 27, 0, ist)), p.RahuKaal);
-        Assert.True(p.Yamaganda.End > p.Yamaganda.Start);
-        Assert.True(p.Gulika.End > p.Gulika.Start);
 
-        // 10 h 18 min of daylight: muhurta 41.2 min, Abhijit 11:49–12:30.
-        Assert.Equal(new TimeWindow(new DateTimeOffset(2026, 12, 2, 11, 49, 0, ist), new DateTimeOffset(2026, 12, 2, 12, 30, 0, ist)), p.Abhijit);
+        // No Abhijit on Wednesdays.
+        Assert.Null(p.Abhijit);
     }
 
     [Fact]

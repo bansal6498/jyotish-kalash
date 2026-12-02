@@ -107,13 +107,13 @@ public sealed class VedAstroProvider(VedAstroClient client, IOptions<AstrologyOp
         var noon = LocalTime(zone, localDate, new TimeOnly(12, 0));
         var sunriseTask = Call("SunriseTime", new { Time = At(noon) }, cancellationToken);
         var sunsetTask = Call("SunsetTime", new { Time = At(noon) }, cancellationToken);
-        var rahuTask = Call("RahuKala", new { Time = At(noon) }, cancellationToken);
-        var yamaTask = Call("YamaGhantakaKala", new { Time = At(noon) }, cancellationToken);
-        var gulikaTask = Call("GulikaKala", new { Time = At(noon) }, cancellationToken);
-        await WhenAll([sunriseTask]);
+        await WhenAll([sunriseTask, sunsetTask]);
 
-        // Sunrise is reported to the minute; look 2 minutes later so the Vedic day has surely begun.
-        var sunrise = VedAstroMapper.ParseStdTime(sunriseTask.Result.GetProperty("StdTime").GetString()!);
+        // VedAstro gives the Sun's centre on the horizon; Panchangs use the visible upper limb (~4–5 minutes apart).
+        var (sunrise, sunset) = Map(() => PanchangMath.ApparentSunTimes(
+            VedAstroMapper.ParseTimeOf(sunriseTask.Result), VedAstroMapper.ParseTimeOf(sunsetTask.Result), place.Latitude));
+
+        // Look 2 minutes after sunrise so the Vedic day has surely begun.
         var at = sunrise.AddMinutes(2);
         var tableTask = Call("PanchangaTable", new { InputTime = At(at) }, cancellationToken);
         var transitTask = Call("GetConstellationTransitStartTime", new
@@ -133,14 +133,19 @@ public sealed class VedAstroProvider(VedAstroClient client, IOptions<AstrologyOp
             return Map(() => VedAstroMapper.TithiNumber(lunarDay));
         });
 
-        await WhenAll([sunsetTask, rahuTask, yamaTask, gulikaTask, transitTask, tithiEndTask]);
+        // The new moons around sunrise: tithi n has run for about n − ½ tithis (0.984 days each).
+        const double tithiDays = 29.530589 / 30;
+        var openingTask = NewMoonAsync(at.AddDays(-(tithiAtSunrise - 0.5) * tithiDays), location, cancellationToken);
+        var closingTask = NewMoonAsync(at.AddDays((30 - tithiAtSunrise + 0.5) * tithiDays), location, cancellationToken);
+
+        await WhenAll([transitTask, tithiEndTask, openingTask, closingTask]);
 
         var result = Map(() =>
         {
             var nakshatraEnd = VedAstroMapper.ParseTransits(transitTask.Result).Select(x => (DateTimeOffset?)x.Time).FirstOrDefault(x => x > at);
             return VedAstroMapper.MapPanchang(
-                localDate, place, sunriseTask.Result, sunsetTask.Result, tableTask.Result, rahuTask.Result, yamaTask.Result, gulikaTask.Result,
-                nakshatraEnd, tithiEndTask.Result);
+                localDate, place, sunrise, sunset, tableTask.Result, nakshatraEnd, tithiEndTask.Result,
+                PanchangMath.AmantaMonth(openingTask.Result.SunLongitude, closingTask.Result.SunLongitude));
         });
 
         var raw = new Dictionary<string, object>
@@ -148,13 +153,41 @@ public sealed class VedAstroProvider(VedAstroClient client, IOptions<AstrologyOp
             ["SunriseTime"] = sunriseTask.Result,
             ["SunsetTime"] = sunsetTask.Result,
             ["PanchangaTable"] = tableTask.Result,
-            ["RahuKala"] = rahuTask.Result,
-            ["YamaGhantakaKala"] = yamaTask.Result,
-            ["GulikaKala"] = gulikaTask.Result,
             ["GetConstellationTransitStartTime"] = transitTask.Result,
             ["LunarDayProbes"] = probes,
+            ["OpeningNewMoon"] = new { openingTask.Result.Time, openingTask.Result.SunLongitude },
+            ["ClosingNewMoon"] = new { closingTask.Result.Time, closingTask.Result.SunLongitude },
         };
         return new ProviderResult<PanchangResult>(result, AstroJson.Serialize(raw), Settings);
+    }
+
+    /// <summary>
+    /// New moon nearest <paramref name="guess"/> (within ~1 day) by Newton steps on the Moon–Sun elongation, using VedAstro's
+    /// sidereal longitudes and speeds (2 calls per step, usually 2–3 steps). Returns its time and the Sun's longitude then.
+    /// </summary>
+    private async Task<(DateTimeOffset Time, double SunLongitude)> NewMoonAsync(DateTimeOffset guess, object location, CancellationToken cancellationToken)
+    {
+        var t = guess;
+        for (var step = 0; step < 5; step++)
+        {
+            var time = new { StdTime = VedAstroMapper.FormatStdTime(t), Location = location };
+            var sunTask = Call("AllPlanetData", new { PlanetName = new { Name = "Sun" }, Time = time }, cancellationToken);
+            var moonTask = Call("AllPlanetData", new { PlanetName = new { Name = "Moon" }, Time = time }, cancellationToken);
+            await WhenAll([sunTask, moonTask]);
+            var (sun, sunSpeed) = Map(() => VedAstroMapper.LongitudeAndSpeed(sunTask.Result));
+            var (moon, moonSpeed) = Map(() => VedAstroMapper.LongitudeAndSpeed(moonTask.Result));
+
+            var elongation = ((moon - sun) % 360 + 540) % 360 - 180; // −180..180, 0 at new moon
+            var days = -elongation / (moonSpeed - sunSpeed);
+            if (Math.Abs(days) < 2.0 / 1440)
+            {
+                return (t.AddDays(days), sun + (sunSpeed * days));
+            }
+
+            t = t.AddDays(days);
+        }
+
+        throw new AstrologyProviderException("New moon search did not converge.");
     }
 
     /// <summary>Local birth date/time with the zone's UTC offset on that date.</summary>

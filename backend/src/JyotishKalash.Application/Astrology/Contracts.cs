@@ -223,8 +223,8 @@ public sealed record PanchangNakshatra(Nakshatra Nakshatra, int Pada, DateTimeOf
 /// <param name="Latitude">Latitude.</param>
 /// <param name="Longitude">Longitude.</param>
 /// <param name="TimeZoneId">IANA zone; all times carry this zone's offset.</param>
-/// <param name="Sunrise">Sunrise.</param>
-/// <param name="Sunset">Sunset.</param>
+/// <param name="Sunrise">Visible sunrise (upper limb with refraction), to the minute.</param>
+/// <param name="Sunset">Visible sunset, to the minute.</param>
 /// <param name="Vara">Weekday (Vedic day runs sunrise to sunrise).</param>
 /// <param name="Tithi">Tithi at sunrise.</param>
 /// <param name="Paksha">Paksha at sunrise.</param>
@@ -236,7 +236,7 @@ public sealed record PanchangNakshatra(Nakshatra Nakshatra, int Pada, DateTimeOf
 /// <param name="RahuKaal">Rahu Kaal.</param>
 /// <param name="Yamaganda">Yamaganda.</param>
 /// <param name="Gulika">Gulika Kaal.</param>
-/// <param name="Abhijit">Abhijit muhurta (8th of 15 day muhurtas).</param>
+/// <param name="Abhijit">Abhijit muhurta (8th of 15 day muhurtas); none on Wednesdays.</param>
 public sealed record PanchangResult(
     DateOnly Date,
     double Latitude,
@@ -255,4 +255,4 @@ public sealed record PanchangResult(
     TimeWindow RahuKaal,
     TimeWindow Yamaganda,
     TimeWindow Gulika,
-    TimeWindow Abhijit);
+    TimeWindow? Abhijit);

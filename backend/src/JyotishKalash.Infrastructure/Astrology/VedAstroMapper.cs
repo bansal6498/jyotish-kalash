@@ -187,51 +187,57 @@ public static partial class VedAstroMapper
 
     // ---------- Panchang ----------
 
+    /// <summary>
+    /// Panchang in our shape. <paramref name="sunrise"/>/<paramref name="sunset"/> are the visible times (see
+    /// <see cref="PanchangMath.ApparentSunTimes"/>); Rahu Kaal, Yamaganda, Gulika and Abhijit follow from them. The month comes
+    /// from our own new-moon/sankranti rule because VedAstro's LunarMonth labels the wrong month of an Adhika pair.
+    /// </summary>
     public static PanchangResult MapPanchang(
         DateOnly date,
         PlaceInput place,
-        JsonElement sunrise,
-        JsonElement sunset,
+        DateTimeOffset sunrise,
+        DateTimeOffset sunset,
         JsonElement table,
-        JsonElement rahuKala,
-        JsonElement yamaghantaka,
-        JsonElement gulika,
         DateTimeOffset? nakshatraEnd,
-        DateTimeOffset? tithiEnd)
+        DateTimeOffset? tithiEnd,
+        (LunarMonth Month, bool IsAdhika) month)
     {
         ArgumentNullException.ThrowIfNull(place);
 
-        var rise = ParseTime(sunrise);
-        var set = ParseTime(sunset);
         var tithiNumber = TithiNumber(table.GetProperty("Tithi"));
         var paksha = tithiNumber <= 15 ? Paksha.Shukla : Paksha.Krishna;
         var (nakshatra, pada) = ParseConstellation(table.GetProperty("Nakshatra").GetString()!);
-        var (month, adhika) = VedAstroNames.Month(table.GetProperty("LunarMonth").GetString()!);
-
-        // Abhijit: 8th of the 15 equal day muhurtas (centred on local midday).
-        var muhurta = (set - rise) / 15;
-        var abhijit = new TimeWindow(rise + (muhurta * 7), rise + (muhurta * 8));
+        // The Panchang day starts at this date's sunrise. VedAstro's Vara turns at the geometric sunrise (~4 min after the
+        // visible one), so a table read just after visible sunrise can still give the previous day; use the date instead.
+        var vara = date.DayOfWeek;
 
         return new PanchangResult(
             date,
             place.Latitude,
             place.Longitude,
             place.TimeZoneId,
-            rise,
-            set,
-            VedAstroNames.Weekday(table.GetProperty("Vara").GetString()!),
+            PanchangMath.TrimToMinute(sunrise),
+            PanchangMath.TrimToMinute(sunset),
+            vara,
             new TithiInfo(tithiNumber, paksha, tithiEnd),
             paksha,
             new PanchangNakshatra(nakshatra, pada, nakshatraEnd),
             VedAstroNames.Yoga(table.GetProperty("Yoga").GetProperty("Name").GetString()!),
             VedAstroNames.Karana(table.GetProperty("Karana").GetString()!),
-            month,
-            adhika,
-            ParseRange(rahuKala),
-            ParseRange(yamaghantaka),
-            ParseRange(gulika),
-            new TimeWindow(TrimToMinute(abhijit.Start), TrimToMinute(abhijit.End)));
+            month.Month,
+            month.IsAdhika,
+            PanchangMath.RahuKaal(sunrise, sunset, vara),
+            PanchangMath.Yamaganda(sunrise, sunset, vara),
+            PanchangMath.Gulika(sunrise, sunset, vara),
+            PanchangMath.Abhijit(sunrise, sunset, vara));
     }
+
+    /// <summary>Sidereal longitude and daily speed (degrees/day) from an AllPlanetData payload.</summary>
+    public static (double Longitude, double Speed) LongitudeAndSpeed(JsonElement planetData) =>
+        (Degrees(planetData.GetProperty("PlanetNirayanaLongitude")),
+         ParseNumber(planetData.GetProperty("PlanetSpeed")) ?? throw new FormatException("PlanetSpeed missing."));
+
+    public static DateTimeOffset ParseTimeOf(JsonElement time) => ParseTime(time);
 
     /// <summary>Tithi number 1–30 from a LunarDay object (<c>"Date": "24/30"</c>).</summary>
     public static int TithiNumber(JsonElement lunarDay)
@@ -281,8 +287,6 @@ public static partial class VedAstroMapper
     };
 
     private static DateTimeOffset ParseTime(JsonElement time) => ParseStdTime(time.GetProperty("StdTime").GetString()!);
-
-    private static TimeWindow ParseRange(JsonElement range) => new(ParseTime(range.GetProperty("Start")), ParseTime(range.GetProperty("End")));
 
     private static ZodiacSign SignOf(JsonElement data, string property) =>
         VedAstroNames.Sign(data.GetProperty(property).GetProperty("Name").GetString()!);

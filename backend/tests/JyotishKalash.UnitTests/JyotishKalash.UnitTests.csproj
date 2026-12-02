@@ -20,6 +20,7 @@
   <ItemGroup>
     <None Include="Astrology/Fixtures/*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Astrology/golden-set.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Astrology/panchang-golden.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
