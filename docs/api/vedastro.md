@@ -35,8 +35,8 @@ When VedAstro fails, the last stored result is served (`isStale: true` on Kundli
 2. **Node is mean only** (not configurable in VedAstro). `Astrology:NodeType` must be `Mean`; startup fails otherwise.
    VedAstro returns `IsPlanetRetrograde=False` for Rahu; we always mark Rahu/Ketu retrograde. The flag is also wrong
    for a planet just before it stations direct, so retrograde comes from the sign of `PlanetSpeed`.
-3. **Vimshottari year length:** `Astrology:DasaYearConvention` = `TrueSiderealSolar` (default, confirmed by the astrologer)
-   or `Fixed360Days`.
+3. **Vimshottari year length:** `Astrology:DasaYearConvention` = `TrueSiderealSolar` (default, confirmed by the astrologer),
+   `MeanTropical` or `Fixed360Days` (all three checked live).
 4. **No tithi end time:** found by searching `LunarDay` (`ChangeFinder`). Nakshatra end uses the transit call. Yoga and
    karana end times are not shown.
 5. **No Abhijit muhurta:** derived as the 8th of 15 day muhurtas between sunrise and sunset.
@@ -65,7 +65,8 @@ cd /Users/priyanshu/JyotishKalash/jyotish-kalash/backend/src/JyotishKalash.Api &
 - Mars houses (Manglik) agree.
 - Mahadasha dates: 2 charts within 2 days, 2 charts 5–6 days earlier than AstroSage. Causes: the true solar year
   measures part-years by the Sun's real motion (AstroSage uses 365.25-day years) and the ~20″ Moon difference.
-  VedAstro also accepts `YearConvention: "MeanTropical"` (checked live), which lands within ~3 days of AstroSage.
+  `MeanTropical` was tried on all 4 charts and is not closer (3–6 days earlier vs 2–6), because the gap comes from the
+  birth balance (Moon position), not the year length; the astrologer kept `TrueSiderealSolar`.
 
 ## Golden set
 

@@ -60,7 +60,7 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddOptions<AstrologyOptions>()
             .Validate(o => o.NodeType == "Mean", "Astrology:NodeType must be Mean: VedAstro only calculates the mean Rahu/Ketu node.")
-            .Validate(o => o.DasaYearConvention is "TrueSiderealSolar" or "Fixed360Days", "Astrology:DasaYearConvention must be TrueSiderealSolar or Fixed360Days.")
+            .Validate(o => o.DasaYearConvention is "MeanTropical" or "TrueSiderealSolar" or "Fixed360Days", "Astrology:DasaYearConvention must be MeanTropical, TrueSiderealSolar or Fixed360Days.")
             .Validate(o => !string.IsNullOrWhiteSpace(o.Ayanamsa), "Astrology:Ayanamsa is required.")
             .ValidateOnStart();
 

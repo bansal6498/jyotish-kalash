@@ -37,7 +37,7 @@ public sealed record PlaceInput(double Latitude, double Longitude, string TimeZo
 /// <param name="Ayanamsa">Ayanamsa, e.g. LAHIRI.</param>
 /// <param name="NodeType">Rahu/Ketu node: mean or true.</param>
 /// <param name="DasaSystem">Dasha system and starting point, e.g. VimshottariJanma.</param>
-/// <param name="DasaYearConvention">Year length used for dasha dates, e.g. TrueSiderealSolar or Fixed360Days.</param>
+/// <param name="DasaYearConvention">Year length used for dasha dates, e.g. MeanTropical, TrueSiderealSolar or Fixed360Days.</param>
 /// <param name="MatchingTables">Version of our Ashtakoota tables.</param>
 public sealed record AstrologySettings(
     string Ayanamsa,

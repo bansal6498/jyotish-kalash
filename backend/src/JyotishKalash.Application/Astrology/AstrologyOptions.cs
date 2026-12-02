@@ -11,7 +11,7 @@ public sealed class AstrologyOptions
     /// <summary><c>Mean</c> or <c>True</c> Rahu/Ketu. VedAstro supports only the mean node.</summary>
     public string NodeType { get; set; } = "Mean";
 
-    /// <summary>Year length for dasha dates: <c>TrueSiderealSolar</c> or <c>Fixed360Days</c>.</summary>
+    /// <summary>Year length for dasha dates: <c>TrueSiderealSolar</c> (astrologer's choice), <c>MeanTropical</c> or <c>Fixed360Days</c>.</summary>
     public string DasaYearConvention { get; set; } = "TrueSiderealSolar";
 
     /// <summary>Zone that defines "today" for horoscopes and the default Panchang date.</summary>
