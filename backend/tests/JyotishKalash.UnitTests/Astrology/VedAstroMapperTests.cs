@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using JyotishKalash.Application.Astrology;
 using JyotishKalash.Domain.Astrology;
 using JyotishKalash.Infrastructure.Astrology;
@@ -203,5 +205,21 @@ public sealed class VedAstroMapperTests
         var input = new BirthInput("x", Domain.Common.Gender.Male, new DateOnly(1990, 7, 1), new TimeOnly(9, 15), "London", 51.5, -0.12, "Europe/London");
         var json = System.Text.Json.JsonSerializer.SerializeToElement(VedAstroProvider.BirthTime(input));
         Assert.Equal("09:15 01/07/1990 +01:00", json.GetProperty("StdTime").GetString());
+    }
+
+    [Theory]
+    [InlineData("-0.0007532236278607364", "False", true)] // just before station direct: VedAstro's flag is wrong
+    [InlineData("0.0074", "True", false)]
+    [InlineData("0.0888", "False", false)]
+    public void Retrograde_follows_the_speed_sign(string speed, string flag, bool expected)
+    {
+        var json = Fixtures.Payload("AllPlanetData-Saturn", "AllPlanetData").GetRawText();
+        json = Regex.Replace(json, "\"PlanetSpeed\":\\s*\"[^\"]*\"", $"\"PlanetSpeed\": \"{speed}\"");
+        json = Regex.Replace(json, "\"IsPlanetRetrograde\":\\s*\"[^\"]*\"", $"\"IsPlanetRetrograde\": \"{flag}\"");
+        using var doc = JsonDocument.Parse(json);
+
+        var saturn = VedAstroMapper.MapPlanet(Planet.Saturn, doc.RootElement, ZodiacSign.Capricorn);
+
+        Assert.Equal(expected, saturn.IsRetrograde);
     }
 }

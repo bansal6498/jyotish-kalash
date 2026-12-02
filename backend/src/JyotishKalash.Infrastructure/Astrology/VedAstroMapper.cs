@@ -82,8 +82,12 @@ public static partial class VedAstroMapper
         var longitude = Degrees(data.GetProperty("PlanetNirayanaLongitude"));
         var (nakshatra, pada) = ParseConstellation(data.GetProperty("PlanetConstellation").GetString()!);
 
-        // VedAstro reports IsPlanetRetrograde "False" for the nodes even though they always move backwards.
-        var retrograde = planet is Planet.Rahu or Planet.Ketu || Flag(data, "IsPlanetRetrograde");
+        // Retrograde = negative daily speed. VedAstro's IsPlanetRetrograde flag is "False" for the nodes and also for
+        // planets a day before they station direct (golden set case-4: Saturn speed −0.00075°/day, flag False).
+        var retrograde = planet is Planet.Rahu or Planet.Ketu
+            || (data.TryGetProperty("PlanetSpeed", out var speed) && ParseNumber(speed) is { } perDay
+                ? perDay < 0
+                : Flag(data, "IsPlanetRetrograde"));
         return new PlanetPosition(
             planet,
             sign,

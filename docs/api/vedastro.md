@@ -33,7 +33,8 @@ When VedAstro fails, the last stored result is served (`isStale: true` on Kundli
    same nakshatra and sign/different pada; Bhakoot same lord, mutual natural friends) are listed in `cancellations`
    without restoring points.
 2. **Node is mean only** (not configurable in VedAstro). `Astrology:NodeType` must be `Mean`; startup fails otherwise.
-   VedAstro returns `IsPlanetRetrograde=False` for Rahu; we always mark Rahu/Ketu retrograde.
+   VedAstro returns `IsPlanetRetrograde=False` for Rahu; we always mark Rahu/Ketu retrograde. The flag is also wrong
+   for a planet just before it stations direct, so retrograde comes from the sign of `PlanetSpeed`.
 3. **Vimshottari year length:** `Astrology:DasaYearConvention` = `TrueSiderealSolar` (default, confirmed by the astrologer)
    or `Fixed360Days`.
 4. **No tithi end time:** found by searching `LunarDay` (`ChangeFinder`). Nakshatra end uses the transit call. Yoga and
@@ -56,6 +57,15 @@ request. The key is set with user-secrets locally and Key Vault in Azure:
 ```bash
 cd /Users/priyanshu/JyotishKalash/jyotish-kalash/backend/src/JyotishKalash.Api && dotnet user-secrets set "VedAstro:ApiKey" "<your key>"
 ```
+
+## Golden set results (2026-12-02, 4 AstroSage charts)
+
+- Lagna and all 9 planets: same sign, nakshatra, pada and D9; VedAstro's Lahiri is ~15–25″ ahead of AstroSage's
+  (lagna ~20″). Rahu/Ketu agree, so AstroSage also uses the mean node.
+- Mars houses (Manglik) agree.
+- Mahadasha dates: 2 charts within 2 days, 2 charts 5–6 days earlier than AstroSage. Causes: the true solar year
+  measures part-years by the Sun's real motion (AstroSage uses 365.25-day years) and the ~20″ Moon difference.
+  VedAstro also accepts `YearConvention: "MeanTropical"` (checked live), which lands within ~3 days of AstroSage.
 
 ## Golden set
 

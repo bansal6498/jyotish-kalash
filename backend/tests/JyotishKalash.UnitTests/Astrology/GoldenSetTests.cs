@@ -22,8 +22,12 @@ public sealed class GoldenSetTests
     /// <summary>Lagna moves ~1° per 4 minutes; the reference coordinates are rounded to 1′.</summary>
     private const double LagnaTolerance = 0.1;
 
-    /// <summary>AstroSage counts dasha years as calendar years; we use the true sidereal solar year (~1.7 days over 120 years).</summary>
-    private const int DashaDaysTolerance = 3;
+    /// <summary>
+    /// Mahadasha dates differ by up to ~6 days (seen 2026-12-02): AstroSage counts fixed 365.25-day years, while the true solar
+    /// year (astrologer's choice) measures the part-year by the Sun's actual motion, which runs fast or slow by season; and
+    /// VedAstro's Lahiri puts the Moon ~20″ further on (≈ 1–3 days of dasha balance).
+    /// </summary>
+    private const int DashaDaysTolerance = 7;
 
     public sealed record GoldenLagna(ZodiacSign Sign, double DegreeInSign, Nakshatra Nakshatra, int Pada, ZodiacSign Navamsa);
 
