@@ -137,8 +137,8 @@ npx expo start                # then open the installed development build
 
 Rebuild the development build after adding a package with native code or changing `app.config.ts` plugins.
 
-- **Emulator:** default `API_URL` is `http://10.0.2.2:5080` (the emulator's alias for your computer). Nothing to set.
-- **Real phone:** set `API_URL=http://<your-computer-LAN-IP>:5080` in `mobile/.env.local`, run the API with the `lan` profile, and keep phone + computer on the same Wi-Fi.
+- **API address in development:** leave `API_URL` empty. The app calls port 5080 on the computer running `npx expo start`, so it keeps working when your Wi-Fi IP changes.
+- **Real phone:** run the API with the `lan` profile and keep phone + computer on the same Wi-Fi (no VPN, no guest network).
 
 `app.config.ts` reads `API_URL`, `APP_ENV` (`development` | `staging` | `production`) and `GOOGLE_SERVICES_JSON` from `.env*` files locally and from `eas.json` / EAS environment variables on EAS Build. `API_URL`/`APP_ENV` are bundled into the app, so never put secrets there.
 

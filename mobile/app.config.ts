@@ -19,9 +19,10 @@ function readAppEnv(): AppEnv {
 const appEnv = readAppEnv();
 
 // Android emulator reaches the host machine's localhost at 10.0.2.2.
-const apiUrl =
-  process.env.API_URL || (appEnv === 'development' ? 'http://10.0.2.2:5080' : undefined);
-if (!apiUrl) {
+// In development API_URL may be left empty: the app then calls port 5080 on the computer that
+// serves the JS bundle (see src/lib/env.ts), so a changing Wi-Fi IP needs no config change.
+const apiUrl = process.env.API_URL || null;
+if (!apiUrl && appEnv !== 'development') {
   throw new Error(`API_URL is required when APP_ENV is "${appEnv}"`);
 }
 
