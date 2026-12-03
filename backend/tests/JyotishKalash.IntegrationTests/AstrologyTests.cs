@@ -162,6 +162,31 @@ public sealed class AstrologyTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Matching_edit_recalculates_in_place()
+    {
+        var (client, _) = await SignedInAsync();
+        using var _c = client;
+        var girl = new MatchPartyRequest(null, Details("Girl", Gender.Female));
+        using var created = await client.PostAsJsonAsync("/api/v1/matching",
+            new MatchRequest(new MatchPartyRequest(null, Details("Boy", Gender.Male)), girl), TestClient.Json, _ct);
+        var match = await created.Content.ReadFromJsonAsync<MatchReportDto>(TestClient.Json, _ct);
+
+        using var updated = await client.PutAsJsonAsync($"/api/v1/me/matching/{match!.Id}",
+            new MatchRequest(new MatchPartyRequest(null, Details("Boy renamed", Gender.Male)), girl), TestClient.Json, _ct);
+
+        updated.EnsureSuccessStatusCode();
+        var edited = await updated.Content.ReadFromJsonAsync<MatchReportDto>(TestClient.Json, _ct);
+        Assert.Equal(match.Id, edited!.Id);
+        Assert.Equal("Boy renamed", edited.Boy.Name);
+        var list = await client.GetFromJsonAsync<PagedResult<MatchListItem>>("/api/v1/me/matching?page=1&pageSize=10", TestClient.Json, _ct);
+        Assert.Equal("Boy renamed", Assert.Single(list!.Items).BoyName);
+
+        using var missing = await client.PutAsJsonAsync($"/api/v1/me/matching/{Guid.NewGuid()}",
+            new MatchRequest(new MatchPartyRequest(null, Details("Boy", Gender.Male)), girl), TestClient.Json, _ct);
+        await missing.ReadProblemAsync(HttpStatusCode.NotFound, _ct);
+    }
+
+    [Fact]
     public async Task Matching_validates_each_side()
     {
         var (client, _) = await SignedInAsync();

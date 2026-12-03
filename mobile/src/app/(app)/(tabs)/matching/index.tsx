@@ -2,16 +2,20 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AddButton } from '@/components/AddButton';
 import { Header } from '@/components/Header';
+import { IconButton } from '@/components/IconButton';
 import { ListItem } from '@/components/ListItem';
 import { ResourceList } from '@/components/ResourceList';
 import { Screen } from '@/components/Screen';
 import { EmptyState } from '@/components/StateViews';
 import { useMatchHistory } from '@/features/astrology/api';
+import { useConfirmDeleteMatch } from '@/features/astrology/useConfirmDeleteMatch';
 import { formatShortDate } from '@/lib/dates';
+import { colors } from '@/theme';
 
 export default function MatchHistoryScreen() {
   const { t, i18n } = useTranslation();
   const query = useMatchHistory();
+  const remove = useConfirmDeleteMatch();
   const add = () => router.push('/matching/new');
 
   return (
@@ -37,16 +41,37 @@ export default function MatchHistoryScreen() {
             onAction={add}
           />
         }
-        renderItem={(m) => (
-          <ListItem
-            icon="heart-outline"
-            title={t('matching.listItem', { boy: m.boyName, girl: m.girlName })}
-            subtitle={`${t('matching.score', { total: m.total, max: 36 })} · ${t(
-              `matching.verdict.${m.verdict}`,
-            )} · ${formatShortDate(m.createdAt.slice(0, 10), i18n.language)}`}
-            onPress={() => router.push({ pathname: '/matching/[id]', params: { id: m.id } })}
-          />
-        )}
+        renderItem={(m) => {
+          const names = t('matching.listItem', { boy: m.boyName, girl: m.girlName });
+          return (
+            <ListItem
+              icon="heart-outline"
+              title={names}
+              subtitle={`${t('matching.score', { total: m.total, max: 36 })} · ${t(
+                `matching.verdict.${m.verdict}`,
+              )} · ${formatShortDate(m.createdAt.slice(0, 10), i18n.language)}`}
+              onPress={() => router.push({ pathname: '/matching/[id]', params: { id: m.id } })}
+              actions={
+                <>
+                  <IconButton
+                    icon="create-outline"
+                    label={t('matching.editNamed', { names })}
+                    onPress={() =>
+                      router.push({ pathname: '/matching/edit/[id]', params: { id: m.id } })
+                    }
+                  />
+                  <IconButton
+                    icon="trash-outline"
+                    color={colors.error}
+                    label={t('matching.deleteNamed', { names })}
+                    disabled={remove.isPending}
+                    onPress={() => remove.confirm(m.id)}
+                  />
+                </>
+              }
+            />
+          );
+        }}
       />
     </Screen>
   );

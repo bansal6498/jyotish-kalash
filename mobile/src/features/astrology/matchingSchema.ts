@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { BirthProfile } from '@/features/birth-profiles/api';
-import type { MatchParty } from '@/features/astrology/types';
+import type { BirthInput, MatchParty } from '@/features/astrology/types';
+import { findSameBirth } from '@/features/birth-profiles/sameBirth';
 import { isFutureDate } from '@/lib/dates';
 
 const placeSchema = z.object({
@@ -93,5 +94,28 @@ export function defaultMatchForm(profiles: BirthProfile[]): MatchFormValues {
   return {
     boy: emptyParty(profilesFor('boy', profiles)[0]),
     girl: emptyParty(profilesFor('girl', profiles)[0]),
+  };
+}
+
+/**
+ * One side of a saved match, for the edit form: details filled in from the match, and the saved
+ * profile picked when that side's person is one of them.
+ */
+export function partyFromInput(
+  who: 'boy' | 'girl',
+  input: BirthInput,
+  profiles: BirthProfile[],
+): PartyValues {
+  const timeUnknown = input.birthTime === null;
+  const saved = findSameBirth(profilesFor(who, profiles), { ...input, timeUnknown });
+  const { placeName, latitude, longitude, timeZoneId } = input;
+  return {
+    mode: saved ? 'saved' : 'new',
+    profileId: saved?.id ?? null,
+    name: input.name,
+    birthDate: input.birthDate,
+    birthTime: input.birthTime,
+    timeUnknown,
+    place: { placeName, latitude, longitude, timeZoneId },
   };
 }

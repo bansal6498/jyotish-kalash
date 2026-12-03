@@ -284,8 +284,23 @@ export const matchResultSchema = z.object({
 export type MatchResult = z.infer<typeof matchResultSchema>;
 export type KootaScore = MatchResult['kootas'][number];
 
+/** Birth details a match was calculated from (the API's BirthInput); null time = not known. */
+export const birthInputSchema = z.object({
+  name: z.string(),
+  gender: z.enum(GENDERS),
+  birthDate: z.string(),
+  birthTime: z.string().nullable(), // HH:mm:ss, local
+  placeName: z.string(),
+  latitude: z.number(),
+  longitude: z.number(),
+  timeZoneId: z.string(),
+});
+export type BirthInput = z.infer<typeof birthInputSchema>;
+
 export const matchReportSchema = z.object({
   id: z.string(),
+  boy: birthInputSchema,
+  girl: birthInputSchema,
   result: matchResultSchema,
   createdAt: z.string(),
 });
@@ -315,6 +330,10 @@ export interface BirthDetailsRequest {
 }
 
 export type MatchParty = { birthProfileId: string } | { details: BirthDetailsRequest };
+export interface MatchRequest {
+  boy: MatchParty;
+  girl: MatchParty;
+}
 
 // ---------- Panchang ----------
 

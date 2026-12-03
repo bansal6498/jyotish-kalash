@@ -3,6 +3,7 @@ import { kootaValueLabel, tithiKey } from '@/features/astrology/labels';
 import {
   defaultMatchForm,
   matchFormSchema,
+  partyFromInput,
   profilesFor,
   toParty,
 } from '@/features/astrology/matchingSchema';
@@ -172,6 +173,31 @@ describe('matching form', () => {
     expect(profilesFor('boy', all).map((p) => p.id)).toEqual(['b', 'd']);
     expect(profilesFor('girl', all).map((p) => p.id)).toEqual(['a']);
     expect(defaultMatchForm(all).boy).toMatchObject({ mode: 'saved', profileId: 'b' });
+  });
+
+  it('fills the edit form from a saved match, picking the saved profile when it is one', () => {
+    const input = {
+      name: 'b',
+      gender: 'male' as const,
+      birthDate: '1990-01-01',
+      birthTime: '10:00:00',
+      placeName: 'Delhi',
+      latitude: 28.6,
+      longitude: 77.2,
+      timeZoneId: 'Asia/Kolkata',
+    };
+    const profiles = [profile('b', 'male')];
+    expect(partyFromInput('boy', input, profiles)).toMatchObject({ mode: 'saved', profileId: 'b' });
+    const typed = partyFromInput('boy', { ...input, name: 'Ravi', birthTime: null }, profiles);
+    expect(typed).toMatchObject({ mode: 'new', name: 'Ravi', timeUnknown: true });
+    expect(typed.place).toEqual({
+      placeName: 'Delhi',
+      latitude: 28.6,
+      longitude: 77.2,
+      timeZoneId: 'Asia/Kolkata',
+    });
+    // A male profile is never picked for the girl's side.
+    expect(partyFromInput('girl', input, profiles).mode).toBe('new');
   });
 
   it('asks for details when there is no saved profile of that gender', () => {

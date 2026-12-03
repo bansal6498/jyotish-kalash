@@ -47,6 +47,20 @@ public sealed class MatchingController(MatchingService matching) : ControllerBas
     public async Task<ActionResult<MatchReportDto>> Get(Guid id, CancellationToken cancellationToken) =>
         Ok(await matching.GetAsync(User.GetSubjectId(), id, cancellationToken));
 
+    /// <summary>Change the birth details of one of my matches and recalculate it. Keeps its id and place in my history.</summary>
+    /// <response code="200">The recalculated match.</response>
+    /// <response code="400">Validation failed.</response>
+    /// <response code="404">Match or a birth profile not found (or not mine).</response>
+    /// <response code="503">Provider down; the match is left unchanged.</response>
+    [HttpPut("me/matching/{id:guid}")]
+    [EnableRateLimiting(RateLimitPolicies.Astrology)]
+    [ProducesResponseType<MatchReportDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, "application/problem+json")]
+    public async Task<ActionResult<MatchReportDto>> Update(Guid id, MatchRequest request, CancellationToken cancellationToken) =>
+        Ok(await matching.UpdateAsync(User.GetSubjectId(), id, request, cancellationToken));
+
     /// <summary>Delete one of my matches.</summary>
     /// <response code="204">Deleted.</response>
     /// <response code="404">Not found (or not mine).</response>

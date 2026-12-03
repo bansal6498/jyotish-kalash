@@ -1,17 +1,18 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Header } from '@/components/Header';
+import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
 import { ErrorState, LoadingState } from '@/components/StateViews';
-import { showToast } from '@/components/Toast';
-import { useDeleteMatch, useMatch } from '@/features/astrology/api';
+import { useMatch } from '@/features/astrology/api';
 import { kootaValueLabel } from '@/features/astrology/labels';
 import { ScoreRing } from '@/features/astrology/ScoreRing';
 import type { MatchResult } from '@/features/astrology/types';
+import { useConfirmDeleteMatch } from '@/features/astrology/useConfirmDeleteMatch';
 import { errorMessage } from '@/lib/errors';
 import { colors, radius, spacing } from '@/theme';
 
@@ -19,8 +20,28 @@ export default function MatchResultScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const query = useMatch(id);
-  const remove = useDeleteMatch();
-  const header = <Header title={t('matching.resultTitle')} />;
+  const remove = useConfirmDeleteMatch();
+  const header = (
+    <Header
+      title={t('matching.resultTitle')}
+      right={
+        <View style={styles.actions}>
+          <IconButton
+            icon="create-outline"
+            label={t('matching.edit')}
+            onPress={() => router.push({ pathname: '/matching/edit/[id]', params: { id } })}
+          />
+          <IconButton
+            icon="trash-outline"
+            color={colors.error}
+            label={t('matching.delete')}
+            disabled={remove.isPending}
+            onPress={() => remove.confirm(id, () => router.back())}
+          />
+        </View>
+      }
+    />
+  );
 
   if (query.data === undefined) {
     return (
@@ -34,32 +55,9 @@ export default function MatchResultScreen() {
     );
   }
 
-  const confirmDelete = () =>
-    Alert.alert(t('matching.delete'), t('matching.deleteConfirm'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('common.delete'),
-        style: 'destructive',
-        onPress: () =>
-          remove.mutate(id, {
-            onSuccess: () => {
-              showToast(t('matching.deleted'));
-              router.back();
-            },
-            onError: (error) => showToast(errorMessage(error, t), 'error'),
-          }),
-      },
-    ]);
-
   return (
     <Screen header={header}>
       <MatchResultView result={query.data.result} />
-      <Button
-        title={t('matching.delete')}
-        variant="danger"
-        loading={remove.isPending}
-        onPress={confirmDelete}
-      />
     </Screen>
   );
 }
@@ -174,6 +172,7 @@ function MatchResultView({ result }: { result: MatchResult }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  actions: { flexDirection: 'row' },
   header: { gap: spacing.sm, alignItems: 'center' },
   section: { gap: spacing.sm },
   table: {

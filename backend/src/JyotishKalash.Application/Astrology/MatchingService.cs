@@ -72,6 +72,44 @@ public sealed partial class MatchingService(IAppDbContext db, IAstrologyProvider
         ArgumentNullException.ThrowIfNull(request);
         await CurrentUser.GetActiveAsync(db, userId, cancellationToken);
 
+        var report = new MatchReport
+        {
+            UserId = userId,
+            BoyName = "",
+            GirlName = "",
+            BoyInputJson = "",
+            GirlInputJson = "",
+            Provider = "",
+            SettingsJson = "",
+            ResultJson = "",
+            RawJson = "",
+        };
+        await CalculateAsync(userId, request, report, cancellationToken);
+        db.MatchReports.Add(report);
+
+        var old = await db.MatchReports.Where(m => m.UserId == userId)
+            .OrderByDescending(m => m.CreatedAt).Skip(MaxHistory - 1).ToListAsync(cancellationToken);
+        db.MatchReports.RemoveRange(old);
+
+        await db.SaveChangesAsync(cancellationToken);
+        return ToDto(report);
+    }
+
+    /// <summary>Recalculates one of my matches with changed birth details; it keeps its id and place in the history.</summary>
+    public async Task<MatchReportDto> UpdateAsync(Guid userId, Guid id, MatchRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        await CurrentUser.GetActiveAsync(db, userId, cancellationToken);
+        var report = await db.MatchReports.FirstOrDefaultAsync(m => m.Id == id && m.UserId == userId, cancellationToken)
+            ?? throw new NotFoundException("Match");
+
+        await CalculateAsync(userId, request, report, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+        return ToDto(report);
+    }
+
+    private async Task CalculateAsync(Guid userId, MatchRequest request, MatchReport report, CancellationToken cancellationToken)
+    {
         var boy = await ResolveAsync(userId, request.Boy, cancellationToken);
         var girl = await ResolveAsync(userId, request.Girl, cancellationToken);
 
@@ -86,27 +124,15 @@ public sealed partial class MatchingService(IAppDbContext db, IAstrologyProvider
             throw new AstrologyUnavailableException();
         }
 
-        var report = new MatchReport
-        {
-            UserId = userId,
-            BoyName = boy.Name,
-            GirlName = girl.Name,
-            BoyInputJson = AstroJson.Serialize(boy),
-            GirlInputJson = AstroJson.Serialize(girl),
-            TotalPoints = result.Result.Total,
-            Provider = provider.Name,
-            SettingsJson = AstroJson.Serialize(result.Settings),
-            ResultJson = AstroJson.Serialize(result.Result),
-            RawJson = result.RawJson,
-        };
-        db.MatchReports.Add(report);
-
-        var old = await db.MatchReports.Where(m => m.UserId == userId)
-            .OrderByDescending(m => m.CreatedAt).Skip(MaxHistory - 1).ToListAsync(cancellationToken);
-        db.MatchReports.RemoveRange(old);
-
-        await db.SaveChangesAsync(cancellationToken);
-        return ToDto(report);
+        report.BoyName = boy.Name;
+        report.GirlName = girl.Name;
+        report.BoyInputJson = AstroJson.Serialize(boy);
+        report.GirlInputJson = AstroJson.Serialize(girl);
+        report.TotalPoints = result.Result.Total;
+        report.Provider = provider.Name;
+        report.SettingsJson = AstroJson.Serialize(result.Settings);
+        report.ResultJson = AstroJson.Serialize(result.Result);
+        report.RawJson = result.RawJson;
     }
 
     public async Task<PagedResult<MatchListItem>> ListAsync(Guid userId, PageRequest page, CancellationToken cancellationToken)

@@ -8,7 +8,7 @@ import {
   panchangResponseSchema,
   type BirthDetailsRequest,
   type KundliResponse,
-  type MatchParty,
+  type MatchRequest,
   type MatchReport,
 } from '@/features/astrology/types';
 import { apiRequest } from '@/lib/api';
@@ -88,11 +88,37 @@ export function useMatch(id: string) {
   });
 }
 
+/**
+ * A match fresh from the server for the edit form. Not persisted: copies saved on the device
+ * before the birth details were part of the report don't have them.
+ */
+export function useMatchForEdit(id: string) {
+  return useQuery({
+    queryKey: [...astrologyKeys.match(id), 'edit'],
+    queryFn: ({ signal }) => apiRequest(`/me/matching/${id}`, matchReportSchema, { signal }),
+    staleTime: 0,
+    gcTime: 0,
+  });
+}
+
 export function useCreateMatch() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (request: { boy: MatchParty; girl: MatchParty }) =>
+    mutationFn: (request: MatchRequest) =>
       apiRequest('/matching', matchReportSchema, { method: 'POST', body: request }),
+    onSuccess: (report: MatchReport) => {
+      queryClient.setQueryData(astrologyKeys.match(report.id), report);
+      return queryClient.invalidateQueries({ queryKey: astrologyKeys.matches, exact: true });
+    },
+  });
+}
+
+/** Recalculates a saved match with changed details; it keeps its id. */
+export function useUpdateMatch(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (request: MatchRequest) =>
+      apiRequest(`/me/matching/${id}`, matchReportSchema, { method: 'PUT', body: request }),
     onSuccess: (report: MatchReport) => {
       queryClient.setQueryData(astrologyKeys.match(report.id), report);
       return queryClient.invalidateQueries({ queryKey: astrologyKeys.matches, exact: true });
