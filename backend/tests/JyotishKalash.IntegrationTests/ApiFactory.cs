@@ -1,3 +1,4 @@
+using JyotishKalash.Application.Astrology;
 using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
 using JyotishKalash.Domain.Places;
@@ -29,6 +30,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private readonly AzuriteContainer _azurite = new AzuriteBuilder("mcr.microsoft.com/azure-storage/azurite:latest")
         .WithInMemoryPersistence()
         .Build();
+
+    public FakeAstrologyProvider Astrology { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -69,6 +72,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Seed:Admins:1:Role", "Astrologer");
         builder.UseSetting("Seed:Admins:1:Password", AstrologerPassword);
         builder.UseSetting("RateLimiting:AuthPermitLimit", "10000");
+        builder.UseSetting("RateLimiting:AstrologyPermitLimit", "10000");
         builder.UseSetting("Storage:ConnectionString", _azurite.GetConnectionString());
         builder.UseSetting("Storage:CreateContainer", "true");
 
@@ -76,6 +80,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             services.RemoveAll<IFirebaseTokenVerifier>();
             services.AddSingleton<IFirebaseTokenVerifier, FakeFirebaseVerifier>();
+            services.RemoveAll<IAstrologyProvider>();
+            services.AddSingleton<IAstrologyProvider>(Astrology);
         });
     }
 }

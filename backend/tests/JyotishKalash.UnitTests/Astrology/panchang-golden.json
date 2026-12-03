@@ -1,0 +1,157 @@
+[
+  {
+    "place": "Baran, India",
+    "date": "2026-12-02",
+    "latitude": 25.1,
+    "longitude": 76.51667,
+    "timeZoneId": "Asia/Kolkata",
+    "sunrise": "06:53",
+    "sunset": "17:34",
+    "tithi": 24,
+    "tithiEndsAt": "2026-12-02T22:51",
+    "nakshatra": "purvaPhalguni",
+    "nakshatraEndsAt": "2026-12-02T08:55",
+    "yoga": "vishkambha",
+    "karana": "taitila",
+    "paksha": "krishna",
+    "lunarMonth": "kartika",
+    "isAdhikaMonth": false,
+    "rahuKaal": [
+      "12:13",
+      "13:33"
+    ],
+    "yamaganda": [
+      "08:13",
+      "09:33"
+    ],
+    "gulika": [
+      "10:53",
+      "12:13"
+    ],
+    "abhijit": null
+  },
+  {
+    "place": "Toronto, Canada",
+    "date": "2026-12-02",
+    "latitude": 43.70011,
+    "longitude": -79.4163,
+    "timeZoneId": "America/Toronto",
+    "sunrise": "07:32",
+    "sunset": "16:41",
+    "tithi": 24,
+    "tithiEndsAt": "2026-12-02T12:21",
+    "nakshatra": "uttaraPhalguni",
+    "nakshatraEndsAt": "2026-12-02T22:53",
+    "yoga": "priti",
+    "karana": "gara",
+    "paksha": "krishna",
+    "lunarMonth": "kartika",
+    "isAdhikaMonth": false,
+    "rahuKaal": [
+      "12:07",
+      "13:16"
+    ],
+    "yamaganda": [
+      "08:41",
+      "09:50"
+    ],
+    "gulika": [
+      "10:58",
+      "12:07"
+    ],
+    "abhijit": null
+  },
+  {
+    "place": "Shivpuri, India (war time +06:30)",
+    "date": "1944-12-13",
+    "latitude": 25.42378,
+    "longitude": 77.66223,
+    "timeZoneId": "Asia/Kolkata",
+    "sunrise": "07:56",
+    "sunset": "18:31",
+    "tithi": 28,
+    "tithiEndsAt": "1944-12-13T20:31",
+    "nakshatra": "vishakha",
+    "nakshatraEndsAt": "1944-12-13T18:33",
+    "yoga": "sukarma",
+    "karana": "gara",
+    "paksha": "krishna",
+    "lunarMonth": "margashirsha",
+    "isAdhikaMonth": false,
+    "rahuKaal": [
+      "13:14",
+      "14:33"
+    ],
+    "yamaganda": [
+      "09:16",
+      "10:35"
+    ],
+    "gulika": [
+      "11:54",
+      "13:14"
+    ],
+    "abhijit": null
+  },
+  {
+    "place": "Ajmer, India",
+    "date": "2026-05-20",
+    "latitude": 26.4521,
+    "longitude": 74.63867,
+    "timeZoneId": "Asia/Kolkata",
+    "sunrise": "05:42",
+    "sunset": "19:14",
+    "tithi": 4,
+    "tithiEndsAt": "2026-05-20T11:06",
+    "nakshatra": "ardra",
+    "nakshatraEndsAt": "2026-05-20T06:12",
+    "yoga": "shula",
+    "karana": "vishti",
+    "paksha": "shukla",
+    "lunarMonth": "jyeshtha",
+    "isAdhikaMonth": true,
+    "rahuKaal": [
+      "12:28",
+      "14:10"
+    ],
+    "yamaganda": [
+      "07:24",
+      "09:05"
+    ],
+    "gulika": [
+      "10:47",
+      "12:28"
+    ],
+    "abhijit": null
+  },
+  {
+    "place": "New York, United States",
+    "date": "2026-05-20",
+    "latitude": 40.71427,
+    "longitude": -74.00597,
+    "timeZoneId": "America/New_York",
+    "sunrise": "05:35",
+    "sunset": "20:11",
+    "tithi": 5,
+    "tithiEndsAt": "2026-05-20T22:56",
+    "nakshatra": "punarvasu",
+    "nakshatraEndsAt": "2026-05-20T18:42",
+    "yoga": "ganda",
+    "karana": "bava",
+    "paksha": "shukla",
+    "lunarMonth": "jyeshtha",
+    "isAdhikaMonth": true,
+    "rahuKaal": [
+      "12:53",
+      "14:42"
+    ],
+    "yamaganda": [
+      "07:24",
+      "09:14"
+    ],
+    "gulika": [
+      "11:03",
+      "12:53"
+    ],
+    "abhijit": null
+  }
+]

@@ -4,7 +4,7 @@ import { useLanguage } from '@/components/useLanguage';
 import { updateMe, useMe } from '@/features/me/api';
 import { colors } from '@/theme';
 
-/** Signed-in area: tabs plus stack screens (settings, birth profiles, addresses…). */
+/** Signed-in area. Every screen lives in a tab's own stack, so the tab bar is always shown. */
 export default function AppLayout() {
   useSyncLanguageToProfile();
   return (

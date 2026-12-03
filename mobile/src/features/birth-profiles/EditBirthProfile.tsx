@@ -1,26 +1,30 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert } from 'react-native';
 import { Button } from '@/components/Button';
 import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
 import { EmptyState, LoadingState } from '@/components/StateViews';
 import { showToast } from '@/components/Toast';
-import {
-  useBirthProfiles,
-  useDeleteBirthProfile,
-  useSaveBirthProfile,
-} from '@/features/birth-profiles/api';
+import { useBirthProfiles, useSaveBirthProfile } from '@/features/birth-profiles/api';
 import { BirthProfileForm } from '@/features/birth-profiles/BirthProfileForm';
 import { birthProfileToForm } from '@/features/birth-profiles/schema';
-import { errorMessage } from '@/lib/errors';
+import { useConfirmDeleteBirthProfile } from '@/features/birth-profiles/useConfirmDeleteBirthProfile';
 
-export default function EditBirthProfileScreen() {
+/**
+ * Edit (or delete) a birth profile. Used from Profile › Birth details and from a saved Kundli.
+ * `onDeleted` decides where to go afterwards (default: back).
+ */
+export function EditBirthProfile({
+  id,
+  onDeleted = () => router.back(),
+}: {
+  id: string;
+  onDeleted?: () => void;
+}) {
   const { t } = useTranslation();
-  const { id } = useLocalSearchParams<{ id: string }>();
   const list = useBirthProfiles();
   const save = useSaveBirthProfile(id);
-  const remove = useDeleteBirthProfile();
+  const remove = useConfirmDeleteBirthProfile();
   const profile = list.data?.find((p) => p.id === id);
   const header = <Header title={t('nav.editBirthProfile')} />;
 
@@ -35,27 +39,6 @@ export default function EditBirthProfileScreen() {
       </Screen>
     );
   }
-
-  const confirmDelete = () =>
-    Alert.alert(
-      t('birthProfile.deleteTitle'),
-      t('birthProfile.deleteMessage', { name: profile.name }),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('common.delete'),
-          style: 'destructive',
-          onPress: () =>
-            remove.mutate(profile.id, {
-              onSuccess: () => {
-                showToast(t('toast.deleted'));
-                router.back();
-              },
-              onError: (error) => showToast(errorMessage(error, t), 'error'),
-            }),
-        },
-      ],
-    );
 
   return (
     <BirthProfileForm
@@ -72,7 +55,7 @@ export default function EditBirthProfileScreen() {
           title={t('common.delete')}
           variant="danger"
           loading={remove.isPending}
-          onPress={confirmDelete}
+          onPress={() => remove.confirm(profile, onDeleted)}
         />
       }
     />

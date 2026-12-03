@@ -1,6 +1,7 @@
 using JyotishKalash.Application.Common;
 using JyotishKalash.Domain.Admins;
 using JyotishKalash.Domain.Astrologers;
+using JyotishKalash.Domain.Astrology;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Auth;
 using JyotishKalash.Domain.Places;
@@ -29,6 +30,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Place> Places => Set<Place>();
 
     public DbSet<AppSettings> AppSettings => Set<AppSettings>();
+
+    public DbSet<Chart> Charts => Set<Chart>();
+
+    public DbSet<MatchReport> MatchReports => Set<MatchReport>();
+
+    public DbSet<PanchangCache> PanchangCache => Set<PanchangCache>();
+
+    public DbSet<Horoscope> Horoscopes => Set<Horoscope>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

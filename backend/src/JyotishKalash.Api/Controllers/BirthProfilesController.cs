@@ -30,7 +30,8 @@ public sealed class BirthProfilesController(BirthProfileService profiles) : Cont
     /// <summary>Add a birth profile. The first one becomes primary automatically.</summary>
     /// <response code="201">Created.</response>
     /// <response code="400">Validation failed.</response>
-    /// <response code="409">Already 10 profiles.</response>
+    /// <response code="409">`birth_profile.duplicate` (same name, date, time and place already saved, in any
+    /// language) or `birth_profile.limit_reached` (already 10 profiles).</response>
     [HttpPost]
     [ProducesResponseType<BirthProfileDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
@@ -44,10 +45,12 @@ public sealed class BirthProfilesController(BirthProfileService profiles) : Cont
     /// <summary>Replace a birth profile.</summary>
     /// <response code="400">Validation failed.</response>
     /// <response code="404">Not found (or not mine).</response>
+    /// <response code="409">`birth_profile.duplicate`: another profile already has these birth details.</response>
     [HttpPut("{id:guid}")]
     [ProducesResponseType<BirthProfileDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     public async Task<ActionResult<BirthProfileDto>> Update(Guid id, BirthProfileRequest request, CancellationToken cancellationToken) =>
         Ok(await profiles.UpdateAsync(User.GetSubjectId(), id, request, cancellationToken));
 

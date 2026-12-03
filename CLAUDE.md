@@ -130,7 +130,8 @@ Before adding any package, check the latest stable version and its compatibility
 | Decision | Choice |
 |---|---|
 | Astrology engine | VedAstro paid tier behind `IAstrologyProvider` (Phase 1); own Swiss Ephemeris engine (Phase 2) |
-| Ayanamsa / nodes | Lahiri; true or mean node — **confirm with astrologer**, keep configurable |
+| Ayanamsa / nodes | Lahiri, mean node, true sidereal solar year for Vimshottari (astrologer confirmed 2026-12-02); keep configurable |
+| Matching | North Indian Ashtakoota, raw 36-point score; Nadi/Bhakoot cancellations shown separately, points not restored; Manglik outside the score |
 | Consultation format | Slot booking, fixed price, audio/video on Google Meet |
 | Payments | Razorpay |
 | Login | Phone OTP (Firebase phone auth) |

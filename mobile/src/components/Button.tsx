@@ -52,7 +52,8 @@ export function Button({
     >
       <View style={styles.content}>
         {loading && <ActivityIndicator color={colors[v.text]} />}
-        <AppText variant="label" weight="bold" color={v.text} align="center">
+        {/* One line: Android can measure Devanagari slightly narrow and wrap the last word out of view. */}
+        <AppText variant="label" weight="bold" color={v.text} align="center" numberOfLines={1}>
           {title}
         </AppText>
       </View>

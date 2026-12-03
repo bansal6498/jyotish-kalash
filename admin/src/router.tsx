@@ -5,6 +5,9 @@ import { AdminsPage } from '@/features/admins/AdminsPage';
 import { AstrologerPage } from '@/features/astrologer/AstrologerPage';
 import { AuditPage } from '@/features/audit/AuditPage';
 import { AuthProvider } from '@/features/auth/AuthProvider';
+import { HoroscopeDayPage } from '@/features/horoscopes/HoroscopeDayPage';
+import { HoroscopesPage } from '@/features/horoscopes/HoroscopesPage';
+import { KundliPage } from '@/features/kundli/KundliPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { UserDetailPage } from '@/features/users/UserDetailPage';
 import { UsersPage } from '@/features/users/UsersPage';
@@ -33,6 +36,9 @@ export const router = createBrowserRouter([
           { index: true, element: <DashboardPage /> },
           { path: 'users', element: <UsersPage /> },
           { path: 'users/:id', element: <UserDetailPage /> },
+          { path: 'users/:id/kundli/:profileId', element: <KundliPage /> },
+          { path: 'horoscopes', element: <HoroscopesPage /> },
+          { path: 'horoscopes/:date', element: <HoroscopeDayPage /> },
           { path: 'astrologer', element: <AstrologerPage /> },
           {
             path: 'settings',

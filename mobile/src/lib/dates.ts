@@ -45,3 +45,25 @@ export function formatDisplayTime(value: string, language: string): string {
 export function isFutureDate(value: string, today = new Date()): boolean {
   return value > toIsoDate(today);
 }
+
+export function formatShortDate(value: string, language: string): string {
+  return fromIsoDate(value).toLocaleDateString(locale(language), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+/** "YYYY-MM-DD" plus `days` (calendar arithmetic, no time zones). */
+export function addDays(value: string, days: number): string {
+  const date = fromIsoDate(value);
+  date.setDate(date.getDate() + days);
+  return toIsoDate(date);
+}
+
+const IST_OFFSET_MS = 330 * 60 * 1000;
+
+/** Today's date in India (horoscopes are published per IST date). */
+export function todayIst(now = new Date()): string {
+  return new Date(now.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
+}

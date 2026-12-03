@@ -1,6 +1,7 @@
 using FluentValidation;
 using JyotishKalash.Application.Admin;
 using JyotishKalash.Application.Astrologers;
+using JyotishKalash.Application.Astrology;
 using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
 using JyotishKalash.Application.Places;
@@ -21,6 +22,11 @@ public static class DependencyInjection
             .Validate(o => o.AccessTokenMinutes is > 0 and <= 60 && o.RefreshTokenDays is > 0 and <= 90, "Invalid Auth token lifetimes.")
             .ValidateOnStart();
 
+        services.AddOptions<AstrologyOptions>()
+            .Bind(configuration.GetSection(AstrologyOptions.SectionName))
+            .Validate(o => TimeZones.IsIanaId(o.HomeTimeZoneId), "Astrology:HomeTimeZoneId must be an IANA id.")
+            .ValidateOnStart();
+
         services.AddValidatorsFromAssemblyContaining<RefreshTokenService>(includeInternalTypes: false);
 
         services.AddScoped<IAuditLogger, AuditLogger>();
@@ -37,6 +43,10 @@ public static class DependencyInjection
         services.AddScoped<AppSettingsService>();
         services.AddScoped<AuditLogService>();
         services.AddScoped<UploadService>();
+        services.AddScoped<KundliService>();
+        services.AddScoped<MatchingService>();
+        services.AddScoped<PanchangService>();
+        services.AddScoped<HoroscopeService>();
         return services;
     }
 }

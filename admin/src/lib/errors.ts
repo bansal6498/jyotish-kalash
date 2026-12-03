@@ -12,6 +12,10 @@ const KNOWN_CODES = {
   'upload.unsupported_type': 'errors.uploadType',
   'upload.invalid_image': 'errors.uploadInvalid',
   'storage.not_configured': 'errors.storageNotConfigured',
+  'astrology.unavailable': 'errors.astrologyUnavailable',
+  'horoscope.incomplete': 'errors.horoscopeIncomplete',
+  'horoscope.nothing_to_copy': 'errors.nothingToCopy',
+  'horoscope.published_text_required': 'errors.publishedTextRequired',
   validation_failed: 'errors.validation',
 } as const;
 

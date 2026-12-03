@@ -9,6 +9,7 @@ export function errorMessage(error: unknown, t: TFunction): string {
     if (error.status === 429) return t('errors.rateLimited');
     if (error.status === 404) return t('errors.notFound');
     if (error.code === 'user.blocked') return t('auth.errors.blocked');
+    if (error.code === 'birth_profile.duplicate') return t('birthProfile.duplicate');
   }
   return t('errors.generic');
 }

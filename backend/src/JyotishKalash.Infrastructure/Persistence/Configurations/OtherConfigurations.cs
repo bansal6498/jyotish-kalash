@@ -94,3 +94,56 @@ internal sealed class PlaceConfiguration : IEntityTypeConfiguration<Place>
             .IncludeProperties(p => new { p.District, p.State, p.Population, p.FeatureCode, p.Latitude, p.Longitude, p.TimeZoneId, p.CountryCode });
     }
 }
+
+internal sealed class ChartConfiguration : IEntityTypeConfiguration<Domain.Astrology.Chart>
+{
+    public void Configure(EntityTypeBuilder<Domain.Astrology.Chart> builder)
+    {
+        builder.Property(c => c.Provider).HasMaxLength(40);
+        builder.Property(c => c.InputHash).HasMaxLength(64).IsUnicode(false);
+        builder.Property(c => c.ResultJson).IsGzipJson();
+        builder.Property(c => c.RawJson).IsGzipJson();
+        builder.HasIndex(c => c.BirthProfileId).IsUnique();
+
+        // Deleting a birth profile (or the account) removes its chart.
+        builder.HasOne<Domain.Users.BirthProfile>().WithMany().HasForeignKey(c => c.BirthProfileId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class MatchReportConfiguration : IEntityTypeConfiguration<Domain.Astrology.MatchReport>
+{
+    public void Configure(EntityTypeBuilder<Domain.Astrology.MatchReport> builder)
+    {
+        builder.Property(m => m.BoyName).HasMaxLength(100);
+        builder.Property(m => m.GirlName).HasMaxLength(100);
+        builder.Property(m => m.Provider).HasMaxLength(40);
+        builder.Property(m => m.ResultJson).IsGzipJson();
+        builder.Property(m => m.RawJson).IsGzipJson();
+        builder.HasIndex(m => new { m.UserId, m.CreatedAt });
+        builder.HasOne<Domain.Users.User>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class PanchangCacheConfiguration : IEntityTypeConfiguration<Domain.Astrology.PanchangCache>
+{
+    public void Configure(EntityTypeBuilder<Domain.Astrology.PanchangCache> builder)
+    {
+        builder.ToTable("PanchangCache");
+        builder.Property(p => p.PlaceKey).HasMaxLength(100).IsUnicode(false);
+        builder.Property(p => p.Provider).HasMaxLength(40);
+        builder.Property(p => p.ResultJson).IsGzipJson();
+        builder.Property(p => p.RawJson).IsGzipJson();
+        builder.HasIndex(p => new { p.DateLocal, p.PlaceKey, p.Provider }).IsUnique();
+    }
+}
+
+internal sealed class HoroscopeConfiguration : IEntityTypeConfiguration<Domain.Astrology.Horoscope>
+{
+    public void Configure(EntityTypeBuilder<Domain.Astrology.Horoscope> builder)
+    {
+        builder.Property(h => h.TextEn).HasMaxLength(4000);
+        builder.Property(h => h.TextHi).HasMaxLength(4000);
+        builder.HasIndex(h => new { h.AstrologerId, h.Date, h.Period, h.Sign }).IsUnique();
+        builder.HasOne<Astrologer>().WithMany().HasForeignKey(h => h.AstrologerId).OnDelete(DeleteBehavior.Restrict);
+    }
+}

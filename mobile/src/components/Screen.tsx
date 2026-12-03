@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { useInTabs } from '@/components/TabStack';
 import { colors, spacing } from '@/theme';
 
 interface ScreenProps {
@@ -30,8 +31,11 @@ export function Screen({
   footer,
   refreshing,
   onRefresh,
-  edges = ['top', 'bottom'],
+  edges: edgesProp,
 }: ScreenProps) {
+  // Under the tab bar the bottom inset is already taken care of.
+  const inTabs = useInTabs();
+  const edges = edgesProp ?? (inTabs ? ['top'] : ['top', 'bottom']);
   return (
     <SafeAreaView style={styles.safe} edges={edges}>
       {header}

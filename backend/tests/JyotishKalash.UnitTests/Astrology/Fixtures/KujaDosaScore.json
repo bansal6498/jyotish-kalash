@@ -1,0 +1,25 @@
+{
+  "Status": "Pass",
+  "Input": {
+    "CalculatorName": "KujaDosaScore",
+    "Type": "SingleCall",
+    "Ayanamsa": 1,
+    "Parameters": [
+      {
+        "Name": "birthTime",
+        "Type": "Time",
+        "Value": {
+          "StdTime": "14:20 16/10/1918 +05:30",
+          "Location": {
+            "Name": "Bangalore, India",
+            "Longitude": 77.5946,
+            "Latitude": 12.9716
+          }
+        }
+      }
+    ]
+  },
+  "Payload": {
+    "KujaDosaScore": "60"
+  }
+}

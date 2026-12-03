@@ -3,6 +3,7 @@ import { apiRequest, onSessionEnded } from '@/lib/api';
 import { clearQueryCache } from '@/lib/queryClient';
 import { tokenStore, type AuthTokens } from '@/lib/tokenStore';
 import { firebaseSignOut } from '@/features/auth/phoneAuth';
+import { usePanchangPlace } from '@/stores/panchangPlace';
 
 type SessionStatus = 'loading' | 'signedOut' | 'signedIn';
 
@@ -17,6 +18,7 @@ interface SessionState {
 }
 
 async function clearLocalSession() {
+  usePanchangPlace.getState().setPlace(null); // a location; not kept after logout
   await Promise.allSettled([tokenStore.clear(), clearQueryCache(), firebaseSignOut()]);
 }
 

@@ -1,4 +1,4 @@
-import { ArrowLeft, Ban, CheckCircle2, Star } from 'lucide-react';
+import { ArrowLeft, Ban, CheckCircle2, Sparkles, Star } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
@@ -131,6 +131,12 @@ function UserDetailView({ user }: { user: UserDetail }) {
                             {t('users.primary')}
                           </Badge>
                         )}
+                        <Button asChild variant="outline" size="xs" className="ml-auto">
+                          <Link to={`/users/${user.id}/kundli/${p.id}`}>
+                            <Sparkles />
+                            {t('kundli.view')}
+                          </Link>
+                        </Button>
                       </div>
                       <p className="text-sm text-muted-foreground">
                         {t(`gender.${p.gender}`)} · {formatLocalDate(p.birthDate)} ·{' '}

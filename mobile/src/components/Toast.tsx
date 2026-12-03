@@ -69,7 +69,9 @@ export function ToastHost() {
 
 const styles = StyleSheet.create({
   container: { position: 'absolute', left: spacing.lg, right: spacing.lg, alignItems: 'center' },
+  // Full width, not sized to the text: Android measures Devanagari too narrow and clips the last word.
   toast: {
+    alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
@@ -79,5 +81,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.text,
   },
-  text: { flexShrink: 1 },
+  text: { flex: 1 },
 });

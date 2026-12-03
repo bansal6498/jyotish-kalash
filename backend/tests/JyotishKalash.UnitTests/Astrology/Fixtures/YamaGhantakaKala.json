@@ -1,0 +1,43 @@
+{
+  "Status": "Pass",
+  "Input": {
+    "CalculatorName": "YamaGhantakaKala",
+    "Type": "SingleCall",
+    "Ayanamsa": 1,
+    "Parameters": [
+      {
+        "Name": "time",
+        "Type": "Time",
+        "Value": {
+          "StdTime": "12:00 02/12/2026 +05:30",
+          "Location": {
+            "Name": "Delhi",
+            "Longitude": 77.209,
+            "Latitude": 28.6139
+          }
+        }
+      }
+    ]
+  },
+  "Payload": {
+    "YamaGhantakaKala": {
+      "Start": {
+        "StdTime": "08:18 02/12/2026 +05:30",
+        "Location": {
+          "Name": "Delhi",
+          "Longitude": 77.209,
+          "Latitude": 28.6139
+        }
+      },
+      "End": {
+        "StdTime": "09:35 02/12/2026 +05:30",
+        "Location": {
+          "Name": "Delhi",
+          "Longitude": 77.209,
+          "Latitude": 28.6139
+        }
+      },
+      "DaysBetween": 0.053687789350694445
+    }
+  }
+}
