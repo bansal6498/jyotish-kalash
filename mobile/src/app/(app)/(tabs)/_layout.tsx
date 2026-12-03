@@ -14,15 +14,15 @@ const TABS: {
   title: 'nav.home' | 'nav.kundli' | 'nav.matching' | 'nav.consult' | 'nav.shop' | 'nav.profile';
   icon: IconName;
 }[] = [
-  { name: 'index', title: 'nav.home', icon: 'home-outline' },
+  { name: '(home)', title: 'nav.home', icon: 'home-outline' },
   { name: 'kundli', title: 'nav.kundli', icon: 'planet-outline' },
   { name: 'matching', title: 'nav.matching', icon: 'heart-outline' },
   { name: 'consult', title: 'nav.consult', icon: 'videocam-outline' },
   { name: 'shop', title: 'nav.shop', icon: 'bag-handle-outline' },
-  { name: 'profile', title: 'nav.profile', icon: 'person-circle-outline' },
+  { name: '(profile)', title: 'nav.profile', icon: 'person-circle-outline' },
 ];
 
-const TAB_BAR_HEIGHT = 62;
+const TAB_BAR_HEIGHT = 66;
 
 export default function TabsLayout() {
   const { t } = useTranslation();
@@ -56,11 +56,14 @@ export default function TabsLayout() {
                   color,
                   fontFamily: fontFamily(language, 'medium'),
                   fontSize: 11,
-                  lineHeight: 13,
+                  lineHeight: language === 'hi' ? 16 : 13, // Devanagari needs taller lines
                   textAlign: 'center',
                 }}
               >
-                {t(tab.title)}
+                {
+                  // Android measures Devanagari too narrow and clips its own wrap, so break it here.
+                  language === 'hi' ? t(tab.title).replace(' ', '\n') : t(tab.title)
+                }
               </Text>
             ),
             tabBarIcon: ({ color, size }) => (
