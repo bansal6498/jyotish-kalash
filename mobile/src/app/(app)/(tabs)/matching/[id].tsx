@@ -7,8 +7,8 @@ import { Card } from '@/components/Card';
 import { Header } from '@/components/Header';
 import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
-import { ErrorState, LoadingState } from '@/components/StateViews';
-import { useMatch } from '@/features/astrology/api';
+import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
+import { MATCH_PREVIEW_ID, useLastMatchPreview, useMatch } from '@/features/astrology/api';
 import { kootaValueLabel } from '@/features/astrology/labels';
 import { ScoreRing } from '@/features/astrology/ScoreRing';
 import type { MatchResult } from '@/features/astrology/types';
@@ -17,8 +17,31 @@ import { errorMessage } from '@/lib/errors';
 import { colors, radius, spacing } from '@/theme';
 
 export default function MatchResultScreen() {
-  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
+  return id === MATCH_PREVIEW_ID ? <PreviewMatch /> : <SavedMatch id={id} />;
+}
+
+/** A guest's match: not saved, so no edit or delete. */
+function PreviewMatch() {
+  const { t } = useTranslation();
+  const preview = useLastMatchPreview().data;
+  const header = <Header title={t('matching.resultTitle')} />;
+  if (!preview) {
+    return (
+      <Screen header={header} scroll={false}>
+        <EmptyState icon="alert-circle-outline" title={t('errors.notFound')} />
+      </Screen>
+    );
+  }
+  return (
+    <Screen header={header}>
+      <MatchResultView result={preview.result} />
+    </Screen>
+  );
+}
+
+function SavedMatch({ id }: { id: string }) {
+  const { t } = useTranslation();
   const query = useMatch(id);
   const remove = useConfirmDeleteMatch();
   const header = (

@@ -18,9 +18,6 @@ export default function AuthLayout() {
         <Stack.Screen name="phone" />
         <Stack.Screen name="otp" />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn}>
-        <Stack.Screen name="profile-setup" />
-      </Stack.Protected>
     </Stack>
   );
 }

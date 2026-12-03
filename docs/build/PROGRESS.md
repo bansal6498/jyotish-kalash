@@ -125,3 +125,10 @@ Claude updates this file at the end of every sub-phase.
 - Places: staging was loaded with bcp from the local database (549,061 rows) because the first start was killed by the App Service startup probe mid-load. `PlaceSeeder` is now one transaction, so an interrupted load rolls back. `WEBSITES_CONTAINER_START_TIME_LIMIT=600`.
 - First start gotcha: the app started before its new Key Vault role had spread, so `Seed__Admins__0__Password` arrived as the literal `@Microsoft.KeyVault(...)` text and the owner admin was created with it (seeding never overwrites). Fixed by deleting the never-used admin row and restarting. On a fresh environment, check `config/configreferences/appsettings` shows every reference `Resolved` before the first start that seeds admins.
 - Mobile: `preview` profile builds an APK against staging; `API_URL` is in `eas.json` (EAS reads app.config before loading environment variables). `app.config.ts` accepts the `GOOGLE_SERVICES_JSON` file variable when EAS CLI evaluates it locally.
+
+## Owner feedback on the first staging APK (2026-12-03)
+
+- New logo: app icon, adaptive icon, splash and in-app logo (`BrandLogo`) from `mobile/assets/brand/logo-primary.webp` via `mobile/scripts/generate-brand-assets.py`.
+- No profile setup step: after OTP the user goes straight into the app. Name and birth details are optional (Edit profile / Kundli save). `profileComplete` is still returned by the API but no longer gates the app.
+- Guest mode: "Skip for now" on the phone screen. Guests get Kundli (not saved), Kundli matching (not saved), Panchang, horoscope and place search; Profile shows a Log in button. The choice is kept on the device (`preferences.guest`). API: `POST /kundli/preview`, `POST /matching/preview` (new, never stored), `GET /panchang` and `GET /places/search` are anonymous; the astrology rate limit is per IP for guests.
+- Birth profiles no longer ask for a relationship label (Self, Spouse, …). `label` is optional in the API (stored empty) and not shown in the app.

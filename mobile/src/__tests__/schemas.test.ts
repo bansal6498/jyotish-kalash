@@ -10,7 +10,6 @@ const place = {
 
 describe('birth profile form', () => {
   const valid = emptyBirthProfileForm({
-    label: 'Self',
     name: 'Asha',
     gender: 'female',
     birthDate: '1990-05-17',
@@ -20,7 +19,6 @@ describe('birth profile form', () => {
 
   it('maps to the API request', () => {
     expect(birthProfileFormSchema.parse(valid)).toEqual({
-      label: 'Self',
       name: 'Asha',
       gender: 'female',
       birthDate: '1990-05-17',

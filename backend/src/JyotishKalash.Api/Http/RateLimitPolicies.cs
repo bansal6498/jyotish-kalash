@@ -12,7 +12,7 @@ public sealed class RateLimitOptions
 
     public int AuthWindowSeconds { get; set; } = 60;
 
-    /// <summary>Astrology calculations (provider calls) per signed-in user per minute.</summary>
+    /// <summary>Astrology calculations (provider calls) per signed-in user (or per IP for guests) per minute.</summary>
     public int AstrologyPermitLimit { get; set; } = 20;
 }
 

@@ -1,4 +1,3 @@
-using JyotishKalash.Api.Auth;
 using JyotishKalash.Api.Http;
 using JyotishKalash.Application.Places;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +8,7 @@ namespace JyotishKalash.Api.Controllers;
 /// <summary>Birth place lookup (GeoNames India data, CC BY 4.0).</summary>
 [ApiController]
 [Route($"{ApiRoutes.V1}/places")]
-[Authorize(Policy = AuthPolicies.AnyAuthenticated)]
+[AllowAnonymous] // guests (no login) pick birth places too
 [Produces("application/json")]
 public sealed class PlacesController(PlaceSearchService places) : ControllerBase
 {

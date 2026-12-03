@@ -13,8 +13,23 @@ namespace JyotishKalash.Api.Controllers;
 [Route(ApiRoutes.V1)]
 [Authorize(Policy = AuthPolicies.UserOnly)]
 [Produces("application/json")]
-public sealed class MatchingController(MatchingService matching) : ControllerBase
+public sealed class MatchingController(MatchingService matching, TimeProvider timeProvider) : ControllerBase
 {
+    /// <summary>Match a boy and a girl from typed-in details without saving it. Open to guests (no login).</summary>
+    /// <response code="200">The match; its id is empty because it is not stored.</response>
+    /// <response code="400">Validation failed.</response>
+    /// <response code="404">A saved birth profile was given (guests have none).</response>
+    /// <response code="503">Provider down.</response>
+    [HttpPost("matching/preview")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Astrology)]
+    [ProducesResponseType<MatchReportDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, "application/problem+json")]
+    public async Task<ActionResult<MatchReportDto>> Preview(MatchRequest request, CancellationToken cancellationToken) =>
+        Ok(await matching.PreviewAsync(request, timeProvider.GetUtcNow(), cancellationToken));
+
     /// <summary>Match a boy and a girl (saved profiles or typed details). Saved to my history.</summary>
     /// <response code="201">The match.</response>
     /// <response code="400">Validation failed.</response>

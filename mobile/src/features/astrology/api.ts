@@ -12,11 +12,14 @@ import {
   type MatchReport,
 } from '@/features/astrology/types';
 import { apiRequest } from '@/lib/api';
+import { useSignedIn } from '@/stores/session';
 
 export const astrologyKeys = {
   kundli: (profileId: string) => ['kundli', profileId] as const,
   /** The last unsaved Kundli (memory only, never persisted). */
   kundliPreview: ['kundli-preview'] as const,
+  /** The last unsaved match (guests; memory only, never persisted). */
+  matchPreview: ['match-preview'] as const,
   matches: ['matching'] as const,
   match: (id: string) => ['matching', id] as const,
   panchang: (date: string, lat: number, long: number, tz: string) =>
@@ -47,7 +50,11 @@ export function useKundliPreview() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (details: BirthDetailsRequest) =>
-      apiRequest('/kundli/preview', kundliResponseSchema, { method: 'POST', body: details }),
+      apiRequest('/kundli/preview', kundliResponseSchema, {
+        method: 'POST',
+        body: details,
+        auth: 'optional', // open to guests
+      }),
     onSuccess: (kundli) => queryClient.setQueryData(astrologyKeys.kundliPreview, kundli),
   });
 }
@@ -65,7 +72,9 @@ export function useLastKundliPreview() {
 const MATCH_HISTORY_SIZE = 50; // the API keeps the last 50
 
 export function useMatchHistory() {
+  const signedIn = useSignedIn();
   return useQuery({
+    enabled: signedIn,
     queryKey: astrologyKeys.matches,
     queryFn: async ({ signal }) =>
       (
@@ -76,6 +85,33 @@ export function useMatchHistory() {
         )
       ).items,
     meta: { persist: true },
+  });
+}
+
+/** Route id of the unsaved match screen (/matching/preview), used by guests. */
+export const MATCH_PREVIEW_ID = 'preview';
+
+/** A match calculated without saving it (guests have no history). Kept in memory for the result screen. */
+export function useMatchPreview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (request: MatchRequest) =>
+      apiRequest('/matching/preview', matchReportSchema, {
+        method: 'POST',
+        body: request,
+        auth: 'optional',
+      }),
+    onSuccess: (report) => queryClient.setQueryData(astrologyKeys.matchPreview, report),
+  });
+}
+
+/** The unsaved match shown after a guest's "Match". */
+export function useLastMatchPreview() {
+  return useQuery({
+    queryKey: astrologyKeys.matchPreview,
+    queryFn: (): MatchReport | null => null, // only ever filled by useMatchPreview
+    enabled: false,
+    staleTime: Infinity,
   });
 }
 
@@ -158,7 +194,10 @@ export function usePanchang(date: string, place: PanchangPlace | null) {
         tz,
       });
       return (
-        await apiRequest(`/panchang?${params.toString()}`, panchangResponseSchema, { signal })
+        await apiRequest(`/panchang?${params.toString()}`, panchangResponseSchema, {
+          signal,
+          auth: 'optional', // open to guests
+        })
       ).panchang;
     },
     enabled: place !== null,

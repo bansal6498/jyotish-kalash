@@ -18,7 +18,7 @@ public sealed class BirthProfileRequestValidator : AbstractValidator<BirthProfil
 {
     public BirthProfileRequestValidator(TimeProvider timeProvider)
     {
-        RuleFor(x => x.Label).NotEmpty().MaximumLength(50);
+        RuleFor(x => x.Label).MaximumLength(50);
         RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
         RuleFor(x => x.Gender).IsInEnum();
         RuleFor(x => x.BirthDate)

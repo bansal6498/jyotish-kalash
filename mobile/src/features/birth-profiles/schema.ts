@@ -13,7 +13,6 @@ const placeSchema = z.object({
 // Messages are i18n keys (see components/formErrors.ts). Mirrors the API's validator.
 export const birthProfileFormSchema = z
   .object({
-    label: z.string().trim().min(1, 'validation.required').max(50, 'validation.tooLong'),
     name: z.string().trim().min(1, 'validation.required').max(100, 'validation.tooLong'),
     gender: z.enum(GENDERS, { message: 'validation.required' }).nullable(),
     birthDate: z.string().nullable(),
@@ -40,7 +39,6 @@ export const birthProfileFormSchema = z
     // superRefine guarantees these are set; the fallbacks only satisfy the type checker.
     const place = v.place ?? { placeName: '', latitude: 0, longitude: 0, timeZoneId: '' };
     return {
-      label: v.label,
       name: v.name,
       gender: v.gender ?? 'other',
       birthDate: v.birthDate ?? '',
@@ -57,7 +55,6 @@ export function emptyBirthProfileForm(
   overrides: Partial<BirthProfileFormValues> = {},
 ): BirthProfileFormValues {
   return {
-    label: '',
     name: '',
     gender: null,
     birthDate: null,
@@ -71,7 +68,6 @@ export function emptyBirthProfileForm(
 
 export function birthProfileToForm(p: BirthProfile): BirthProfileFormValues {
   return {
-    label: p.label,
     name: p.name,
     gender: p.gender,
     birthDate: p.birthDate,
@@ -89,7 +85,6 @@ export function birthProfileToForm(p: BirthProfile): BirthProfileFormValues {
 
 /** API field name → form field, for server-side validation errors. */
 export const birthProfileServerFields = {
-  label: 'label',
   name: 'name',
   gender: 'gender',
   birthDate: 'birthDate',

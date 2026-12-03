@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { z } from 'zod';
 import { LANGUAGES } from '@/i18n';
 import { ApiError, apiRequest } from '@/lib/api';
-import { useSession } from '@/stores/session';
+import { useSession, useSignedIn } from '@/stores/session';
 
 import { GENDERS, type Gender } from '@/features/me/gender';
 
@@ -29,10 +29,13 @@ export interface UpdateMeRequest {
 
 export const meKeys = { me: ['me'] as const };
 
+/** My account. Guests have none: the query stays idle (data undefined). */
 export function useMe() {
+  const signedIn = useSignedIn();
   const query = useQuery({
     queryKey: meKeys.me,
     queryFn: ({ signal }) => apiRequest('/me', meSchema, { signal }),
+    enabled: signedIn,
     meta: { persist: true },
   });
 

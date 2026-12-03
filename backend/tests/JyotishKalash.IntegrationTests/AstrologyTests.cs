@@ -115,6 +115,44 @@ public sealed class AstrologyTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Guests_get_kundli_match_and_panchang_without_login()
+    {
+        using var guest = factory.CreateClient();
+
+        using var kundli = await guest.PostAsJsonAsync("/api/v1/kundli/preview", Details("Guest", Gender.Female), TestClient.Json, _ct);
+        kundli.EnsureSuccessStatusCode();
+
+        using var match = await guest.PostAsJsonAsync("/api/v1/matching/preview",
+            new MatchRequest(new MatchPartyRequest(null, Details("Boy", Gender.Male)), new MatchPartyRequest(null, Details("Girl", Gender.Female))), TestClient.Json, _ct);
+        match.EnsureSuccessStatusCode();
+        var report = await match.Content.ReadFromJsonAsync<MatchReportDto>(TestClient.Json, _ct);
+        Assert.Equal(Guid.Empty, report!.Id);
+        Assert.Equal(36, report.Result.Max);
+
+        using var panchang = await guest.GetAsync(new Uri("/api/v1/panchang?date=2026-12-02&lat=25.3176&long=82.9739&tz=Asia/Kolkata", UriKind.Relative), _ct);
+        panchang.EnsureSuccessStatusCode();
+
+        // Saved-profile ids need an account.
+        using var withProfile = await guest.PostAsJsonAsync("/api/v1/matching/preview",
+            new MatchRequest(new MatchPartyRequest(Guid.NewGuid(), null), new MatchPartyRequest(null, Details("Girl", Gender.Female))), TestClient.Json, _ct);
+        await withProfile.ReadProblemAsync(HttpStatusCode.NotFound, _ct);
+    }
+
+    [Fact]
+    public async Task Matching_preview_is_not_saved()
+    {
+        var (client, _) = await SignedInAsync();
+        using var _c = client;
+
+        using var match = await client.PostAsJsonAsync("/api/v1/matching/preview",
+            new MatchRequest(new MatchPartyRequest(null, Details("Boy", Gender.Male)), new MatchPartyRequest(null, Details("Girl", Gender.Female))), TestClient.Json, _ct);
+        match.EnsureSuccessStatusCode();
+
+        var list = await client.GetFromJsonAsync<PagedResult<MatchListItem>>("/api/v1/me/matching?page=1&pageSize=10", TestClient.Json, _ct);
+        Assert.Empty(list!.Items);
+    }
+
+    [Fact]
     public async Task Kundli_json_uses_camel_case_enums()
     {
         var (client, _) = await SignedInAsync();

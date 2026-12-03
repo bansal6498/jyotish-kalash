@@ -49,12 +49,12 @@ public sealed class PlacesTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Search_RequiresAuth()
+    public async Task Search_IsOpenToGuests()
     {
         using var client = factory.CreateClient();
 
         using var response = await client.GetAsync(new Uri("/api/v1/places/search?q=kanpur", UriKind.Relative), _ct);
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 }

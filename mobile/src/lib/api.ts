@@ -56,8 +56,11 @@ const REQUEST_TIMEOUT_MS = 20_000;
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   body?: unknown;
-  /** Send the access token (default true). */
-  auth?: boolean;
+  /**
+   * Send the access token (default true). 'optional': send it when logged in, else call without
+   * one (endpoints open to guests).
+   */
+  auth?: boolean | 'optional';
   signal?: AbortSignal;
 }
 
@@ -170,7 +173,8 @@ export async function apiRequest<T>(
   schema: z.ZodType<T> | null,
   options: RequestOptions = {},
 ): Promise<T> {
-  const useAuth = options.auth ?? true;
+  const auth = options.auth ?? true;
+  const useAuth = auth === 'optional' ? tokenStore.current() !== null : auth;
   let response = await send(path, options, useAuth ? await validAccessToken() : undefined);
 
   if (response.status === 401 && useAuth) {

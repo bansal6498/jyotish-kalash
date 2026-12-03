@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
+import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { CheckboxRow } from '@/components/CheckboxRow';
 import { ChipGroup } from '@/components/ChipGroup';
@@ -30,11 +31,13 @@ import { GENDERS } from '@/features/me/api';
 import { PlaceField } from '@/features/places/PlaceField';
 import { ApiError } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
+import { useSignedIn } from '@/stores/session';
 import { spacing } from '@/theme';
 
-/** Kundli tab: enter birth details (optionally saving them) or open a saved Kundli. */
+/** Kundli tab: enter birth details (optionally saving them) or open a saved Kundli. Guests can't save. */
 export default function KundliFormScreen() {
   const { t } = useTranslation();
+  const signedIn = useSignedIn();
   const fieldError = useFieldError();
   const profiles = useBirthProfiles();
   const saveProfile = useSaveBirthProfile(undefined);
@@ -56,10 +59,9 @@ export default function KundliFormScreen() {
       if (existing) {
         showToast(t('kundli.alreadySaved', { name: existing.name }));
         openKundli(existing.id);
-      } else if (values.save && !atLimit) {
+      } else if (signedIn && values.save && !atLimit) {
         const saved = await saveProfile.mutateAsync({
           ...details,
-          label: t('kundli.savedLabel'),
           isPrimary: (profiles.data?.length ?? 0) === 0,
         });
         openKundli(saved.id);
@@ -108,14 +110,16 @@ export default function KundliFormScreen() {
             />
           )}
         />
-        <View style={styles.savedLink}>
-          <Button
-            title={t('kundli.openSaved')}
-            variant="ghost"
-            fullWidth={false}
-            onPress={() => router.push('/kundli/saved')}
-          />
-        </View>
+        {signedIn && (
+          <View style={styles.savedLink}>
+            <Button
+              title={t('kundli.openSaved')}
+              variant="ghost"
+              fullWidth={false}
+              onPress={() => router.push('/kundli/saved')}
+            />
+          </View>
+        )}
       </View>
 
       <Controller
@@ -182,18 +186,26 @@ export default function KundliFormScreen() {
           />
         )}
       />
-      <Controller
-        control={control}
-        name="save"
-        render={({ field }) => (
-          <CheckboxRow
-            label={atLimit ? t('kundli.saveLimit', { max: MAX_BIRTH_PROFILES }) : t('kundli.save')}
-            value={field.value && !atLimit}
-            onChange={field.onChange}
-            disabled={atLimit}
-          />
-        )}
-      />
+      {signedIn ? (
+        <Controller
+          control={control}
+          name="save"
+          render={({ field }) => (
+            <CheckboxRow
+              label={
+                atLimit ? t('kundli.saveLimit', { max: MAX_BIRTH_PROFILES }) : t('kundli.save')
+              }
+              value={field.value && !atLimit}
+              onChange={field.onChange}
+              disabled={atLimit}
+            />
+          )}
+        />
+      ) : (
+        <AppText variant="caption" color="textMuted">
+          {t('guest.kundliNotSaved')}
+        </AppText>
+      )}
     </Screen>
   );
 }

@@ -47,6 +47,7 @@
     "phonePlaceholder": "10-digit mobile number",
     "countryCode": "+91",
     "sendCode": "Send code",
+    "skip": "Skip for now",
     "otpTitle": "Enter the code",
     "otpSubtitle": "We sent a 6-digit code to {{phone}}.",
     "otpLabel": "6-digit code",
@@ -69,12 +70,12 @@
       "generic": "Something went wrong while logging in. Please try again."
     }
   },
-  "setup": {
-    "title": "Tell us about yourself",
-    "subtitle": "Your birth details are used to prepare your Kundli and horoscope.",
-    "aboutYou": "About you",
-    "birthDetails": "Your birth details",
-    "finish": "Finish"
+  "guest": {
+    "title": "Using as guest",
+    "body": "Log in with your phone number to save Kundlis, matches and your profile.",
+    "logIn": "Log in",
+    "kundliNotSaved": "As a guest, this Kundli is shown but not saved. Log in to save it.",
+    "matchNotSaved": "As a guest, matches are not saved."
   },
   "profile": {
     "name": "Full name",
@@ -89,17 +90,6 @@
     "noName": "Add your name"
   },
   "birthProfile": {
-    "label": "Relationship",
-    "labels": {
-      "self": "Self",
-      "spouse": "Spouse",
-      "son": "Son",
-      "daughter": "Daughter",
-      "father": "Father",
-      "mother": "Mother",
-      "sibling": "Sibling",
-      "friend": "Friend"
-    },
     "name": "Name",
     "gender": "Gender",
     "date": "Date of birth",
@@ -556,7 +546,6 @@
     "saveLimit": "Save (limit of {{max}} reached)",
     "savedTitle": "Saved Kundlis",
     "savedEmpty": "Kundlis you save appear here.",
-    "savedLabel": "Kundli",
     "alreadySaved": "{{name}} is already saved. Opening the saved Kundli.",
     "editNamed": "Edit {{name}}",
     "deleteNamed": "Delete {{name}}"

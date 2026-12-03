@@ -16,7 +16,7 @@ void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const status = useSession((s) => s.status);
-  const profileComplete = useSession((s) => s.profileComplete);
+  const guest = usePreferences((s) => s.guest);
   const preferencesLoaded = usePreferences((s) => s.hydrated);
   const ready = status !== 'loading' && preferencesLoaded;
 
@@ -28,7 +28,8 @@ export default function RootLayout() {
     if (ready) SplashScreen.hide();
   }, [ready]);
 
-  const inApp = status === 'signedIn' && profileComplete;
+  // Logged in, or skipped login (guest). Name and birth details are optional, so there is no setup step.
+  const inApp = status === 'signedIn' || (status === 'signedOut' && guest);
 
   return (
     <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
@@ -36,7 +37,7 @@ export default function RootLayout() {
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
       >
-        {/* Language → phone → OTP → profile setup. */}
+        {/* Language → phone → OTP (or skip). */}
         <Stack.Protected guard={!inApp}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>

@@ -121,7 +121,7 @@ function PartyFields({
             <SelectField
               label={t('matching.profile')}
               placeholder={t('matching.chooseProfile')}
-              options={saved.map((p) => ({ value: p.id, label: `${p.name} · ${p.label}` }))}
+              options={saved.map((p) => ({ value: p.id, label: p.name }))}
               value={field.value ?? undefined}
               onChange={field.onChange}
               error={fieldError(fieldState.error)}

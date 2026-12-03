@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { BrandLogo } from '@/components/BrandLogo';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
@@ -18,6 +19,7 @@ export default function PhoneScreen() {
   const { t } = useTranslation();
   const language = useLanguage();
   const setLanguage = usePreferences((s) => s.setLanguage);
+  const setGuest = usePreferences((s) => s.setGuest);
   const sendCode = useOtpFlow((s) => s.sendCode);
   const sending = useOtpFlow((s) => s.status === 'sending');
   const online = useIsOnline();
@@ -45,12 +47,20 @@ export default function PhoneScreen() {
   return (
     <Screen
       footer={
-        <Button
-          title={t('auth.sendCode')}
-          onPress={() => void submit()}
-          loading={sending}
-          disabled={!online}
-        />
+        <>
+          <Button
+            title={t('auth.sendCode')}
+            onPress={() => void submit()}
+            loading={sending}
+            disabled={!online}
+          />
+          <Button
+            title={t('auth.skip')}
+            variant="ghost"
+            disabled={sending}
+            onPress={() => setGuest(true)}
+          />
+        </>
       }
     >
       <View style={styles.topRow}>
@@ -65,6 +75,7 @@ export default function PhoneScreen() {
           </AppText>
         </Pressable>
       </View>
+      <BrandLogo height={112} style={styles.logo} />
       <AppText variant="title">{t('auth.phoneTitle')}</AppText>
       <AppText color="textMuted">{t('auth.phoneSubtitle')}</AppText>
       <TextField
@@ -88,6 +99,7 @@ export default function PhoneScreen() {
 
 const styles = StyleSheet.create({
   topRow: { flexDirection: 'row', justifyContent: 'flex-end' },
+  logo: { alignSelf: 'center' },
   languageChip: {
     minHeight: touchTarget - 8,
     justifyContent: 'center',

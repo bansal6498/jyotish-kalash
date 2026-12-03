@@ -31,7 +31,7 @@ export default function SavedKundlisScreen() {
           <ListItem
             icon="planet-outline"
             title={p.name}
-            subtitle={`${p.label} · ${formatDisplayDate(p.birthDate, i18n.language)} · ${p.placeName}`}
+            subtitle={`${formatDisplayDate(p.birthDate, i18n.language)} · ${p.placeName}`}
             badge={p.isPrimary ? t('birthProfile.primaryBadge') : undefined}
             onPress={() => router.push({ pathname: '/kundli/[id]', params: { id: p.id } })}
             actions={

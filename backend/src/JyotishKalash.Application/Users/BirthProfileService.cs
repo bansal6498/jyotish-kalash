@@ -105,7 +105,7 @@ public sealed class BirthProfileService(IAppDbContext db)
 
     private static void Apply(BirthProfile profile, BirthProfileRequest request)
     {
-        profile.Label = request.Label.Trim();
+        profile.Label = request.Label?.Trim() ?? string.Empty;
         profile.Name = request.Name.Trim();
         profile.Gender = request.Gender;
         profile.BirthDateLocal = request.BirthDate;
