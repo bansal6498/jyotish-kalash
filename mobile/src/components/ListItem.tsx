@@ -12,6 +12,8 @@ interface ListItemProps {
   icon?: IconName;
   badge?: string | undefined;
   right?: ReactNode;
+  /** Buttons at the end of a tappable row (e.g. edit, delete), kept outside its press area. */
+  actions?: ReactNode;
   onPress?: () => void;
   destructive?: boolean;
 }
@@ -22,6 +24,7 @@ export function ListItem({
   icon,
   badge,
   right,
+  actions,
   onPress,
   destructive,
 }: ListItemProps) {
@@ -49,19 +52,34 @@ export function ListItem({
           </AppText>
         )}
       </View>
-      {right ?? (onPress && <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />)}
+      {right ??
+        (onPress && actions === undefined && (
+          <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+        ))}
     </>
   );
 
   if (!onPress) return <View style={styles.row}>{content}</View>;
-  return (
+  const pressable = (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.row,
+        actions !== undefined && styles.withActions,
+        pressed && styles.pressed,
+      ]}
     >
       {content}
     </Pressable>
+  );
+  if (actions === undefined) return pressable;
+  // Siblings, not children: nested buttons would be merged into the row for screen readers.
+  return (
+    <View style={styles.actionsRow}>
+      {pressable}
+      <View style={styles.actions}>{actions}</View>
+    </View>
   );
 }
 
@@ -76,6 +94,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   pressed: { backgroundColor: colors.surfaceMuted },
+  actionsRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface },
+  withActions: { flex: 1, paddingRight: 0 },
+  actions: { flexDirection: 'row', paddingRight: spacing.xs },
   text: { flex: 1, gap: 2 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   badge: {

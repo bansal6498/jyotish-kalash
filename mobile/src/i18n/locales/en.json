@@ -557,7 +557,9 @@
     "savedTitle": "Saved Kundlis",
     "savedEmpty": "Kundlis you save appear here.",
     "savedLabel": "Kundli",
-    "alreadySaved": "{{name}} is already saved. Opening the saved Kundli."
+    "alreadySaved": "{{name}} is already saved. Opening the saved Kundli.",
+    "editNamed": "Edit {{name}}",
+    "deleteNamed": "Delete {{name}}"
   },
   "matching": {
     "title": "Kundli Matching",
@@ -658,6 +660,6 @@
     "date": "Horoscope for {{date}}",
     "notPublished": "Today’s horoscope for {{sign}} will be published soon.",
     "homeNoSign": "Add your birth details to see your sign’s horoscope.",
-    "homeTitle": "Today for {{sign}}"
+    "homeTitle": "Your day today"
   }
 }

@@ -102,9 +102,7 @@ function HoroscopeCard() {
   const query = useDailyHoroscopes(todayIst());
   const entry = moonSign ? query.data?.find((h) => h.sign === moonSign) : undefined;
   const text = entry?.available ? (i18n.language === 'hi' ? entry.textHi : entry.textEn) : null;
-  const title = moonSign
-    ? t('horoscope.homeTitle', { sign: t(`astro.sign.${moonSign}`) })
-    : t('home.horoscopeTitle');
+  const title = moonSign ? t('horoscope.homeTitle') : t('home.horoscopeTitle');
   return (
     <Card
       onPress={() =>

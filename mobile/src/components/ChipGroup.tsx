@@ -32,7 +32,12 @@ export function ChipGroup<T extends string>({
               onPress={() => onChange(option.value)}
               style={[styles.chip, selected && styles.selected]}
             >
-              <AppText variant="label" color={selected ? 'textOnPrimary' : 'text'}>
+              {/* One line: Android can measure Devanagari too narrow, wrap it and clip the rest. */}
+              <AppText
+                variant="label"
+                color={selected ? 'textOnPrimary' : 'text'}
+                numberOfLines={1}
+              >
                 {option.label}
               </AppText>
             </Pressable>

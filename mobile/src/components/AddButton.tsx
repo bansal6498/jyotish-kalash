@@ -1,6 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet } from 'react-native';
-import { colors, touchTarget } from '@/theme';
+import { IconButton } from '@/components/IconButton';
 
 export function AddButton({
   label,
@@ -11,26 +9,5 @@ export function AddButton({
   onPress: () => void;
   disabled?: boolean;
 }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled: disabled === true }}
-      disabled={disabled}
-      onPress={onPress}
-      style={[styles.button, disabled && styles.disabled]}
-    >
-      <Ionicons name="add" size={28} color={colors.primary} />
-    </Pressable>
-  );
+  return <IconButton icon="add" size={28} label={label} onPress={onPress} disabled={disabled} />;
 }
-
-const styles = StyleSheet.create({
-  button: {
-    width: touchTarget,
-    height: touchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  disabled: { opacity: 0.4 },
-});

@@ -1,11 +1,15 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
 import { Header } from '@/components/Header';
+import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
 import { KUNDLI_PREVIEW_ID, useKundli, useLastKundliPreview } from '@/features/astrology/api';
 import { KundliView } from '@/features/astrology/KundliView';
+import { useConfirmDeleteBirthProfile } from '@/features/birth-profiles/useConfirmDeleteBirthProfile';
 import { errorMessage } from '@/lib/errors';
+import { colors } from '@/theme';
 
 /** A saved birth profile's Kundli, or the last unsaved one (id = KUNDLI_PREVIEW_ID). */
 export default function KundliScreen() {
@@ -16,7 +20,29 @@ export default function KundliScreen() {
 function SavedKundli({ id }: { id: string }) {
   const { t } = useTranslation();
   const kundli = useKundli(id);
-  const header = <Header title={kundli.data?.name ?? t('kundli.title')} />;
+  const remove = useConfirmDeleteBirthProfile();
+  const name = kundli.data?.name ?? t('kundli.title');
+  const header = (
+    <Header
+      title={name}
+      right={
+        <View style={styles.actions}>
+          <IconButton
+            icon="create-outline"
+            label={t('kundli.editNamed', { name })}
+            onPress={() => router.push({ pathname: '/kundli/edit/[id]', params: { id } })}
+          />
+          <IconButton
+            icon="trash-outline"
+            color={colors.error}
+            label={t('kundli.deleteNamed', { name })}
+            disabled={remove.isPending}
+            onPress={() => remove.confirm({ id, name }, () => router.back())}
+          />
+        </View>
+      }
+    />
+  );
 
   if (kundli.data === undefined) {
     return (
@@ -59,3 +85,7 @@ function PreviewKundli() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  actions: { flexDirection: 'row' },
+});
