@@ -1,6 +1,11 @@
 import type { TFunction } from 'i18next';
 import { kootaValueLabel, tithiKey } from '@/features/astrology/labels';
-import { defaultMatchForm, matchFormSchema, toParty } from '@/features/astrology/matchingSchema';
+import {
+  defaultMatchForm,
+  matchFormSchema,
+  profilesFor,
+  toParty,
+} from '@/features/astrology/matchingSchema';
 import {
   currentChain,
   formatDegrees,
@@ -155,6 +160,18 @@ describe('matching form', () => {
     const form = defaultMatchForm([profile('a', 'male'), profile('b', 'female')]);
     expect(form.boy).toMatchObject({ mode: 'saved', profileId: 'a' });
     expect(form.girl).toMatchObject({ mode: 'saved', profileId: 'b' });
+  });
+
+  it('offers only male profiles for the boy and female ones for the girl', () => {
+    const all = [
+      profile('a', 'female'),
+      profile('b', 'male'),
+      profile('c', 'other'),
+      profile('d', 'male'),
+    ];
+    expect(profilesFor('boy', all).map((p) => p.id)).toEqual(['b', 'd']);
+    expect(profilesFor('girl', all).map((p) => p.id)).toEqual(['a']);
+    expect(defaultMatchForm(all).boy).toMatchObject({ mode: 'saved', profileId: 'b' });
   });
 
   it('asks for details when there is no saved profile of that gender', () => {

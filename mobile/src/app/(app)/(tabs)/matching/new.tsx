@@ -20,6 +20,7 @@ import { useCreateMatch } from '@/features/astrology/api';
 import {
   defaultMatchForm,
   matchFormSchema,
+  profilesFor,
   toParty,
   type MatchFormValues,
 } from '@/features/astrology/matchingSchema';
@@ -90,6 +91,7 @@ function PartyFields({
 }) {
   const { t } = useTranslation();
   const fieldError = useFieldError();
+  const saved = profilesFor(who, profiles);
   const mode = useWatch({ control, name: `${who}.mode` });
   const timeUnknown = useWatch({ control, name: `${who}.timeUnknown` });
   const whoLabel = t(`matching.${who}`);
@@ -100,7 +102,7 @@ function PartyFields({
         {whoLabel}
       </AppText>
 
-      {profiles.length > 0 && (
+      {saved.length > 0 && (
         <Controller
           control={control}
           name={`${who}.mode`}
@@ -126,7 +128,7 @@ function PartyFields({
             <SelectField
               label={t('matching.profile')}
               placeholder={t('matching.chooseProfile')}
-              options={profiles.map((p) => ({ value: p.id, label: `${p.name} · ${p.label}` }))}
+              options={saved.map((p) => ({ value: p.id, label: `${p.name} · ${p.label}` }))}
               value={field.value ?? undefined}
               onChange={field.onChange}
               error={fieldError(fieldState.error)}

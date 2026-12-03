@@ -82,10 +82,16 @@ function emptyParty(profile: BirthProfile | undefined): PartyValues {
   };
 }
 
+/** Saved profiles that can stand in for this side: male ones for the boy, female ones for the girl. */
+export function profilesFor(who: 'boy' | 'girl', profiles: BirthProfile[]): BirthProfile[] {
+  const gender = who === 'boy' ? 'male' : 'female';
+  return profiles.filter((p) => p.gender === gender);
+}
+
 /** Starts with a saved male profile for the boy and a saved female one for the girl, when there are. */
 export function defaultMatchForm(profiles: BirthProfile[]): MatchFormValues {
   return {
-    boy: emptyParty(profiles.find((p) => p.gender === 'male')),
-    girl: emptyParty(profiles.find((p) => p.gender === 'female')),
+    boy: emptyParty(profilesFor('boy', profiles)[0]),
+    girl: emptyParty(profilesFor('girl', profiles)[0]),
   };
 }
