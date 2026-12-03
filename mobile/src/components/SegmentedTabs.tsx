@@ -20,6 +20,8 @@ export function SegmentedTabs<T extends string>({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
+      // ScrollViews grow by default; without this the tabs stretch to fill a short page.
+      style={styles.scroll}
       contentContainerStyle={styles.row}
       accessibilityRole="tablist"
       accessibilityLabel={accessibilityLabel}
@@ -45,7 +47,8 @@ export function SegmentedTabs<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  row: { gap: spacing.sm },
+  scroll: { flexGrow: 0, flexShrink: 0 },
+  row: { gap: spacing.sm, alignItems: 'center' },
   tab: {
     minHeight: touchTarget - 8,
     justifyContent: 'center',
