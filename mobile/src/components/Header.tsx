@@ -39,7 +39,7 @@ export function Header({ title, back, right }: HeaderProps) {
       >
         {title}
       </AppText>
-      {right}
+      {right !== undefined && <View style={styles.right}>{right}</View>}
     </View>
   );
 }
@@ -62,4 +62,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   title: { flex: 1, paddingHorizontal: spacing.sm },
+  // Keep actions at their natural width; the title truncates instead.
+  right: { flexShrink: 0 },
 });

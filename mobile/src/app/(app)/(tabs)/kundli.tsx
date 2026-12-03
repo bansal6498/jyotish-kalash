@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -19,19 +18,17 @@ import {
 } from '@/features/astrology/KundliSections';
 import { useBirthProfiles } from '@/features/birth-profiles/api';
 import { errorMessage } from '@/lib/errors';
-import { spacing } from '@/theme';
 
 type Section = 'charts' | 'planets' | 'dasha' | 'manglik';
 
 export default function KundliScreen() {
   const { t } = useTranslation();
   const profiles = useBirthProfiles();
-  const [chosenId, setChosenId] = useState<string>();
   const [section, setSection] = useState<Section>('charts');
 
   const list = profiles.data ?? [];
-  const profileId =
-    list.find((p) => p.id === chosenId)?.id ?? (list.find((p) => p.isPrimary) ?? list[0])?.id;
+  // The user's own Kundli: the primary birth profile.
+  const profileId = (list.find((p) => p.isPrimary) ?? list[0])?.id;
   const kundli = useKundli(profileId);
 
   const header = (
@@ -86,18 +83,6 @@ export default function KundliScreen() {
       refreshing={kundli.isRefetching}
       onRefresh={() => void kundli.refetch()}
     >
-      {list.length > 1 && (
-        <View style={styles.group}>
-          <AppText variant="label">{t('kundli.chooseProfile')}</AppText>
-          <SegmentedTabs
-            accessibilityLabel={t('kundli.chooseProfile')}
-            options={list.map((p) => ({ value: p.id, label: p.name }))}
-            value={profileId ?? ''}
-            onChange={setChosenId}
-          />
-        </View>
-      )}
-
       {data === undefined ? (
         kundli.isError ? (
           <ErrorState
@@ -140,7 +125,3 @@ export default function KundliScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  group: { gap: spacing.xs },
-});

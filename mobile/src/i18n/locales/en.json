@@ -509,7 +509,6 @@
   },
   "kundli": {
     "title": "Kundli",
-    "chooseProfile": "Whose Kundli",
     "calculating": "Preparing the Kundli…",
     "noProfiles": "No birth details yet",
     "noProfilesHint": "Add birth details to see a Kundli.",
@@ -534,7 +533,7 @@
     "retrograde": "Retrograde",
     "combust": "Combust",
     "houseValue": "House {{house}}",
-    "retrogradeNote": "R = retrograde",
+    "retrogradeNote": "(R) = retrograde. Rahu and Ketu are always retrograde.",
     "lordOf": "Nakshatra lord: {{lord}}",
     "dashaTitle": "Vimshottari dasha",
     "current": "Running now",

@@ -78,7 +78,11 @@ export function NorthIndianChart({
             (p) => ({
               key: p,
               text:
-                t(`astro.planetShort.${p}`) + (retrograde.has(p) ? t('astro.retrogradeShort') : ''),
+                t(`astro.planetShort.${p}`) +
+                // Rahu and Ketu are always retrograde, so charts do not mark them.
+                (retrograde.has(p) && p !== 'rahu' && p !== 'ketu'
+                  ? `(${t('astro.retrogradeShort')})`
+                  : ''),
               strong: false,
             }),
           );

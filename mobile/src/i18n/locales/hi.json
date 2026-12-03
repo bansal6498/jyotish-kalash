@@ -291,7 +291,7 @@
     },
     "planetShort": {
       "sun": "सू",
-      "moon": "चं",
+      "moon": "च",
       "mars": "मं",
       "mercury": "बु",
       "jupiter": "गु",
@@ -348,7 +348,7 @@
       "d12": "D12 · द्वादशांश"
     },
     "retrogradeShort": "व",
-    "ascendantShort": "लग्न",
+    "ascendantShort": "ल",
     "yoga": {
       "vishkambha": "विष्कम्भ",
       "priti": "प्रीति",
@@ -509,7 +509,6 @@
   },
   "kundli": {
     "title": "कुंडली",
-    "chooseProfile": "किसकी कुंडली",
     "calculating": "कुंडली बन रही है…",
     "noProfiles": "अभी कोई जन्म विवरण नहीं",
     "noProfilesHint": "कुंडली देखने के लिए जन्म विवरण जोड़ें।",
@@ -534,7 +533,7 @@
     "retrograde": "वक्री",
     "combust": "अस्त",
     "houseValue": "{{house}} भाव",
-    "retrogradeNote": "व = वक्री",
+    "retrogradeNote": "(व) = वक्री। राहु और केतु सदा वक्री होते हैं।",
     "lordOf": "नक्षत्र स्वामी: {{lord}}",
     "dashaTitle": "विंशोत्तरी दशा",
     "current": "अभी चल रही",
