@@ -101,6 +101,8 @@ internal sealed class ChartConfiguration : IEntityTypeConfiguration<Domain.Astro
     {
         builder.Property(c => c.Provider).HasMaxLength(40);
         builder.Property(c => c.InputHash).HasMaxLength(64).IsUnicode(false);
+        builder.Property(c => c.ResultJson).IsGzipJson();
+        builder.Property(c => c.RawJson).IsGzipJson();
         builder.HasIndex(c => c.BirthProfileId).IsUnique();
 
         // Deleting a birth profile (or the account) removes its chart.
@@ -115,6 +117,8 @@ internal sealed class MatchReportConfiguration : IEntityTypeConfiguration<Domain
         builder.Property(m => m.BoyName).HasMaxLength(100);
         builder.Property(m => m.GirlName).HasMaxLength(100);
         builder.Property(m => m.Provider).HasMaxLength(40);
+        builder.Property(m => m.ResultJson).IsGzipJson();
+        builder.Property(m => m.RawJson).IsGzipJson();
         builder.HasIndex(m => new { m.UserId, m.CreatedAt });
         builder.HasOne<Domain.Users.User>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
     }
@@ -127,6 +131,8 @@ internal sealed class PanchangCacheConfiguration : IEntityTypeConfiguration<Doma
         builder.ToTable("PanchangCache");
         builder.Property(p => p.PlaceKey).HasMaxLength(100).IsUnicode(false);
         builder.Property(p => p.Provider).HasMaxLength(40);
+        builder.Property(p => p.ResultJson).IsGzipJson();
+        builder.Property(p => p.RawJson).IsGzipJson();
         builder.HasIndex(p => new { p.DateLocal, p.PlaceKey, p.Provider }).IsUnique();
     }
 }
