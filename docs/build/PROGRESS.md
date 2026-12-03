@@ -8,16 +8,19 @@ Claude updates this file at the end of every sub-phase.
 | 1.2 | Backend foundation | Merged to `develop` — real Firebase login not yet tested | `feature/1.2-backend-foundation` | 2026-11-30 | 52 unit + 31 integration tests pass in CI (PR #5). Merged to `main` via PR #3 before CI finished; fix in PR #5. |
 | 1.3 | Mobile foundation | Done — acceptance checked on a real Android phone (EAS development build) | `feature/1.3-mobile-foundation`, `feature/1.3-eas-project` | 2026-12-02 | Lint, typecheck, 30 Jest tests pass. Placeholder brand. |
 | 1.4 | Admin foundation | Built on branch — mobile Help screen not yet seen on a device; PR not opened | `feature/1.4-admin-foundation` | 2026-12-02 | 76 unit + 42 integration tests (Azurite in Testcontainers), admin lint/typecheck/build, 33 mobile Jest tests pass locally. Admin checked in the browser as owner and astrologer (en + hi, tablet width). |
-| 1.5 | Astrology | Backend, admin and mobile built on branch — **mobile not yet seen on a device** (needs a new EAS development build for `react-native-svg`); PR not opened | `feature/1.5-astrology` | 2026-12-02 | 228 backend tests pass locally (171 unit incl. live golden Kundli + Panchang, 57 integration); admin lint/typecheck/build pass; mobile lint, typecheck, format and 46 Jest tests pass, Android bundle compiles (`expo export`). Horoscope editor checked in the browser (save, copy, schedule, guard); Kundli view checked with real mapped VedAstro data. See open questions. |
+| 1.5 | Astrology | Merged to `develop` and `main` (2026-12-03); emulator-checked in Hindi; golden set 4 of 10+, Manglik rule to confirm | `feature/1.5-astrology` | 2026-12-02 | 228 backend tests pass locally (171 unit incl. live golden Kundli + Panchang, 57 integration); admin lint/typecheck/build pass; mobile lint, typecheck, format and 46 Jest tests pass, Android bundle compiles (`expo export`). Horoscope editor checked in the browser (save, copy, schedule, guard); Kundli view checked with real mapped VedAstro data. See open questions. |
 | 1.6 | Consultations | Not started | | | |
 | 1.7 | Payments | Not started | | | |
 | 1.8 | Notifications | Not started | | | |
 | 1.9 | Shop | Not started | | | |
 | 1.10 | Pooja | Not started | | | |
 | 1.11 | Hardening | Not started | | | |
-| 1.12 | Infra and release | Not started | | | |
+| 1.12 | Infra and release | **Staging only** deployed (2026-12-03) for client testing; production, CI deploys, domains, store kit not started | `feature/1.12-staging` | 2026-12-03 | Bicep + `infra/scripts/deploy-staging.sh`; see "1.12 Staging" below. |
 
 ## Open questions / blockers
+
+- **1.12 – Staging deploys are manual:** run `infra/scripts/deploy-staging.sh api` / `admin` / `migrate` (signed in with `az login`). GitHub Actions deploy on merge to `develop` is still to do (rest of 1.12).
+- **1.12 – Free trial:** the subscription is an Azure free account (US$200 credit, 30 days, from 2026-12-03). Upgrade to Pay-As-You-Go before it ends or staging stops.
 
 - **1.5 – Mobile not checked on a device:** Kundli tab, matching, Panchang and horoscope screens pass lint/typecheck/tests and the Android bundle compiles, but nobody has opened them yet. `react-native-svg` is a new native module, so build a new development client first (`cd /Users/priyanshu/JyotishKalash/jyotish-kalash/mobile && npx eas-cli@latest build --profile development --platform android`), then check: Kundli D1/D9 charts, dasha expand, matching with saved and typed details, Panchang place/date change, horoscope in en + hi, and Kundli load time < 2 s on a second open.
 - **1.5 – VedAstro paid key needed:** the free tier is 5 calls/min; one Kundli is 12 calls, a new Panchang city/day ~40. Set it yourself (never in chat or committed config): `cd /Users/priyanshu/JyotishKalash/jyotish-kalash/backend/src/JyotishKalash.Api && dotnet user-secrets set "VedAstro:ApiKey" "<your key>"`; in Azure it goes in Key Vault as `VedAstro--ApiKey` (1.12).
@@ -112,3 +115,13 @@ Claude updates this file at the end of every sub-phase.
 - 1.2 Migrations: applied on startup only when `Database:MigrateOnStartup` (true in Development); deployments run them explicitly (1.12). Seeders only insert, never overwrite; admin seeds need 12+ char passwords.
 - 1.2 Rate limit: `/auth/*` and `/admin/auth/*` fixed window 10/min per client IP (forwarded headers trusted for App Service).
 - 1.2 Packages: EF Core 10.0.15, FluentValidation 12.2.0, Serilog.AspNetCore 10.0.0, FirebaseAdmin 3.7.1, Testcontainers.MsSql 4.17.0.
+
+## 1.12 Staging (2026-12-03)
+
+- Resource group `rg-jyotishkalash-staging` (Central India): App Service plan B1 Linux + Web App `app-jyotishkalash-stg-347vha` (.NET 10, Always On, health check `/api/v1/health`, system identity), Azure SQL Basic `sql-jk-stg-347vha`/`JyotishKalash`, storage `stjkstg347vha` (public `media` container), Key Vault `kv-jk-stg-347vha` (RBAC; app has Key Vault Secrets User), Log Analytics (1 GB/day cap) + Application Insights, Static Web App `swa-jk-admin-stg` (Free, East Asia — Static Web Apps is not offered in Central India). About ₹1,750/month at pay-as-you-go prices (B1 ₹1.67/h, SQL Basic ₹17.10/day).
+- API: https://app-jyotishkalash-stg-347vha.azurewebsites.net · Admin: https://ambitious-wave-0abe1ab00.6.azurestaticapps.net
+- Secrets live only in Key Vault and reach the app as App Service Key Vault references: `SqlConnectionString`, `SqlAdminPassword`, `JwtSigningKey` (generated by the script, never printed), `StorageConnectionString` (from the storage account), and owner-set `VedAstroApiKey`, `FirebaseServiceAccountJson`, `AdminPassword` (staging owner admin = the owner's email).
+- Migrations run from the deploy machine with an EF migrations bundle (firewall rule `DeployClient` for its IP); `Database:MigrateOnStartup` is false.
+- Places: staging was loaded with bcp from the local database (549,061 rows) because the first start was killed by the App Service startup probe mid-load. `PlaceSeeder` is now one transaction, so an interrupted load rolls back. `WEBSITES_CONTAINER_START_TIME_LIMIT=600`.
+- First start gotcha: the app started before its new Key Vault role had spread, so `Seed__Admins__0__Password` arrived as the literal `@Microsoft.KeyVault(...)` text and the owner admin was created with it (seeding never overwrites). Fixed by deleting the never-used admin row and restarting. On a fresh environment, check `config/configreferences/appsettings` shows every reference `Resolved` before the first start that seeds admins.
+- Mobile: `preview` profile builds an APK against staging; `API_URL` is in `eas.json` (EAS reads app.config before loading environment variables). `app.config.ts` accepts the `GOOGLE_SERVICES_JSON` file variable when EAS CLI evaluates it locally.
