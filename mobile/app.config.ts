@@ -29,8 +29,12 @@ if (!apiUrl && appEnv !== 'development') {
 // google-services.json (Firebase Android config) is never committed. Locally it sits at
 // mobile/google-services.json (git-ignored); on EAS Build, GOOGLE_SERVICES_JSON is a "file"
 // environment variable whose value is the path on the build runner.
+// EAS CLI also evaluates this file on the developer's machine before uploading, where that path
+// doesn't exist yet; trust the variable there and check the file only on the build runner.
 const googleServicesFile = process.env.GOOGLE_SERVICES_JSON || './google-services.json';
-const firebaseConfigured = existsSync(googleServicesFile);
+const firebaseConfigured =
+  existsSync(googleServicesFile) ||
+  (Boolean(process.env.GOOGLE_SERVICES_JSON) && process.env.EAS_BUILD !== 'true');
 if (!firebaseConfigured && appEnv !== 'development') {
   throw new Error(`google-services.json not found at "${googleServicesFile}"`);
 }
