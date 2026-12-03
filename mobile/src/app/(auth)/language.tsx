@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { BrandLogo } from '@/components/BrandLogo';
 import { Button } from '@/components/Button';
 import { LanguageOption } from '@/components/LanguageOption';
 import { Screen } from '@/components/Screen';
@@ -23,14 +24,7 @@ export default function LanguageScreen() {
   return (
     <Screen footer={<Button title={t('common.continue')} onPress={() => setLanguage(selected)} />}>
       <View style={styles.hero}>
-        <Image
-          source={require('../../../assets/icon.png')}
-          style={styles.logo}
-          accessibilityIgnoresInvertColors
-        />
-        <AppText variant="display" color="primary" align="center">
-          {t('common.appName')}
-        </AppText>
+        <BrandLogo variant="full" height={220} />
       </View>
       <AppText variant="title">{t('language.title')}</AppText>
       <AppText color="textMuted">{t('language.subtitle')}</AppText>
@@ -50,7 +44,6 @@ export default function LanguageScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xl },
-  logo: { width: 96, height: 96, borderRadius: 24 },
+  hero: { alignItems: 'center', paddingVertical: spacing.lg },
   options: { gap: spacing.md },
 });

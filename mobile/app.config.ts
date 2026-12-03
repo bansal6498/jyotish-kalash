@@ -40,6 +40,7 @@ if (!firebaseConfigured && appEnv !== 'development') {
 }
 
 // Brand colours used before JS loads (splash, adaptive icon). Keep in sync with src/theme/colors.ts.
+// Icon and splash images come from the primary logo: scripts/generate-brand-assets.py.
 const BRAND_SAFFRON = '#A64B0A';
 const BRAND_CREAM = '#FFF8EF';
 

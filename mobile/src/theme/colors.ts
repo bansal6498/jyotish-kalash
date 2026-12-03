@@ -1,5 +1,6 @@
 // Placeholder brand palette (owner to supply final brand colours). app.config.ts repeats
-// saffron and cream for the splash screen and adaptive icon.
+// saffron and cream for the splash screen and adaptive icon, and
+// scripts/generate-brand-assets.py uses saffron, maroon, gold and cream to colour the logo.
 export const colors = {
   primary: '#A64B0A', // deep saffron; white text on it passes WCAG AA
   primaryPressed: '#843B07',
