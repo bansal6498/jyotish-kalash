@@ -1,9 +1,12 @@
 using System.Text.Json.Nodes;
 using JyotishKalash.Api.Contracts;
 using JyotishKalash.Application.Admin;
+using JyotishKalash.Application.Astrologers;
 using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
 using JyotishKalash.Application.Places;
+using JyotishKalash.Application.Settings;
+using JyotishKalash.Application.Uploads;
 using JyotishKalash.Application.Users;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
@@ -52,8 +55,86 @@ public sealed class ExamplesTransformer : IOpenApiSchemaTransformer
         ["isDefault"] = true,
     };
 
+    private const string PhotoUrl = "http://127.0.0.1:10000/devstoreaccount1/media/images/2026/12/0193a8f25c1e7b3a9d4e2f6a8b1c3d5e.jpg";
+
+    private static readonly JsonObject AstrologerBody = new()
+    {
+        ["displayNameEn"] = "Pt. Ramesh Shastri",
+        ["displayNameHi"] = "पं. रमेश शास्त्री",
+        ["bioEn"] = "Vedic astrologer with 20 years of experience in kundli reading and matching.",
+        ["bioHi"] = "कुंडली विश्लेषण और मिलान में 20 वर्षों का अनुभव रखने वाले वैदिक ज्योतिषी।",
+        ["photoUrl"] = PhotoUrl,
+        ["languages"] = new JsonArray("hi", "en"),
+    };
+
+    private static readonly JsonObject SettingsBody = new()
+    {
+        ["supportPhone"] = "+919876543210",
+        ["supportEmail"] = "support@example.com",
+        ["supportWhatsApp"] = "+919876543210",
+        ["playStoreUrl"] = "https://play.google.com/store/apps/details?id=com.jyotishkalash.app",
+        ["websiteUrl"] = "https://example.com",
+        ["privacyPolicyUrl"] = "https://example.com/privacy",
+        ["termsUrl"] = "https://example.com/terms",
+        ["maintenanceEnabled"] = false,
+        ["maintenanceMessageEn"] = null,
+        ["maintenanceMessageHi"] = null,
+        ["minAppVersion"] = "1.0.0",
+    };
+
+    private static readonly JsonObject AuditItem = new()
+    {
+        ["id"] = 1042, ["createdAt"] = Time, ["actorType"] = "admin", ["actorId"] = Uuid, ["actorName"] = "Owner",
+        ["action"] = "user.block", ["entityType"] = "User", ["entityId"] = Uuid, ["dataJson"] = null,
+    };
+
+    private static readonly JsonObject AdminAccount = new()
+    {
+        ["id"] = Uuid, ["name"] = "Pt. Ramesh Shastri", ["email"] = "astrologer@example.com", ["role"] = "astrologer",
+        ["astrologerId"] = Uuid, ["isActive"] = true, ["createdAt"] = Time, ["lastLoginAt"] = Time,
+    };
+
     private static readonly Dictionary<Type, Func<JsonNode>> Examples = new()
     {
+        [typeof(UpdateAstrologerRequest)] = () => AstrologerBody.DeepClone(),
+        [typeof(AstrologerDto)] = () =>
+        {
+            var copy = WithId(AstrologerBody);
+            copy["isActive"] = true;
+            return copy;
+        },
+        [typeof(UploadResultDto)] = () => new JsonObject
+        {
+            ["url"] = PhotoUrl, ["contentType"] = "image/jpeg", ["width"] = 1200, ["height"] = 1600, ["sizeBytes"] = 248311,
+        },
+        [typeof(AppSettingsDto)] = () => SettingsBody.DeepClone(),
+        [typeof(AppConfigDto)] = () => new JsonObject
+        {
+            ["support"] = new JsonObject { ["phone"] = "+919876543210", ["email"] = "support@example.com", ["whatsApp"] = "+919876543210" },
+            ["links"] = new JsonObject
+            {
+                ["playStore"] = "https://play.google.com/store/apps/details?id=com.jyotishkalash.app", ["website"] = "https://example.com",
+                ["privacyPolicy"] = "https://example.com/privacy", ["terms"] = "https://example.com/terms",
+            },
+            ["maintenance"] = new JsonObject { ["enabled"] = false, ["messageEn"] = null, ["messageHi"] = null },
+            ["minAppVersion"] = "1.0.0",
+        },
+        [typeof(AdminAccountDto)] = () => AdminAccount.DeepClone(),
+        [typeof(CreateAdminAccountRequest)] = () => new JsonObject
+        {
+            ["name"] = "Pt. Ramesh Shastri", ["email"] = "astrologer@example.com", ["role"] = "astrologer", ["password"] = "a long initial password",
+        },
+        [typeof(ResetAdminPasswordRequest)] = () => new JsonObject { ["password"] = "a new long password" },
+        [typeof(AuditLogItem)] = () => AuditItem.DeepClone(),
+        [typeof(PagedResult<AuditLogItem>)] = () => new JsonObject
+        {
+            ["items"] = new JsonArray(AuditItem.DeepClone()), ["page"] = 1, ["pageSize"] = 50, ["totalCount"] = 1,
+        },
+        [typeof(AuditLogFilters)] = () => new JsonObject
+        {
+            ["actions"] = new JsonArray("admin.login", "astrologer.update", "settings.update", "user.block"),
+            ["entityTypes"] = new JsonArray("AdminUser", "AppSettings", "Astrologer", "User"),
+        },
         [typeof(HealthResponse)] = () => new JsonObject { ["status"] = "ok", ["version"] = "0.1.0", ["time"] = Time },
         [typeof(FirebaseLoginRequest)] = () => new JsonObject { ["idToken"] = "eyJhbGciOiJSUzI1NiIsImtpZCI6Ij..." },
         [typeof(RefreshRequest)] = () => new JsonObject { ["refreshToken"] = "kq3Z0d0bB5m9rXc7tV2yH8wP4nL6sJ1fA0eQ9uR3iKo" },
@@ -106,6 +187,10 @@ public sealed class ExamplesTransformer : IOpenApiSchemaTransformer
         if (Examples.TryGetValue(context.JsonTypeInfo.Type, out var example))
         {
             schema.Examples = [example()];
+        }
+        else if (AstrologyExamples.TryGet(context.JsonTypeInfo.Type, out var astrology))
+        {
+            schema.Examples = [astrology!];
         }
 
         return Task.CompletedTask;

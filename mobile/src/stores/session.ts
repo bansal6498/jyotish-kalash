@@ -1,0 +1,71 @@
+import { create } from 'zustand';
+import { apiRequest, onSessionEnded } from '@/lib/api';
+import { clearQueryCache } from '@/lib/queryClient';
+import { tokenStore, type AuthTokens } from '@/lib/tokenStore';
+import { firebaseSignOut } from '@/features/auth/phoneAuth';
+import { usePanchangPlace } from '@/stores/panchangPlace';
+
+type SessionStatus = 'loading' | 'signedOut' | 'signedIn';
+
+interface SessionState {
+  status: SessionStatus;
+  /** Has a name and a primary birth profile; until then the app shows profile setup. */
+  profileComplete: boolean;
+  bootstrap: () => Promise<void>;
+  signIn: (tokens: AuthTokens, profileComplete: boolean) => Promise<void>;
+  setProfileComplete: (profileComplete: boolean) => Promise<void>;
+  signOut: () => Promise<void>;
+}
+
+async function clearLocalSession() {
+  usePanchangPlace.getState().setPlace(null); // a location; not kept after logout
+  await Promise.allSettled([tokenStore.clear(), clearQueryCache(), firebaseSignOut()]);
+}
+
+export const useSession = create<SessionState>()((set) => ({
+  status: 'loading',
+  profileComplete: false,
+
+  bootstrap: async () => {
+    // A stored refresh token keeps the user logged in across restarts; an expired access
+    // token is refreshed silently on the first API call.
+    const stored = await tokenStore.load().catch(() => null);
+    set(
+      stored
+        ? { status: 'signedIn', profileComplete: stored.profileComplete }
+        : { status: 'signedOut', profileComplete: false },
+    );
+  },
+
+  signIn: async (tokens, profileComplete) => {
+    await clearQueryCache(); // never show a previous user's cached data
+    await tokenStore.save({ tokens, profileComplete });
+    set({ status: 'signedIn', profileComplete });
+  },
+
+  setProfileComplete: async (profileComplete) => {
+    const current = tokenStore.current();
+    if (current) await tokenStore.save({ ...current, profileComplete });
+    set({ profileComplete });
+  },
+
+  signOut: async () => {
+    const refreshToken = tokenStore.current()?.tokens.refreshToken;
+    if (refreshToken) {
+      // Best effort: revoke on the server; local logout happens even when offline.
+      await apiRequest('/auth/logout', null, {
+        method: 'POST',
+        auth: false,
+        body: { refreshToken },
+      }).catch(() => undefined);
+    }
+    await clearLocalSession();
+    set({ status: 'signedOut', profileComplete: false });
+  },
+}));
+
+// The API client ends the session when a refresh token is rejected (expired, revoked, blocked).
+onSessionEnded(() => {
+  void clearLocalSession();
+  useSession.setState({ status: 'signedOut', profileComplete: false });
+});

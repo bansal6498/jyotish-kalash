@@ -1,0 +1,194 @@
+{
+  "Status": "Pass",
+  "Input": {
+    "CalculatorName": "DasaForLife",
+    "Type": "SingleCall",
+    "Ayanamsa": 1,
+    "Parameters": [
+      {
+        "Name": "birthTime",
+        "Type": "Time",
+        "Value": {
+          "StdTime": "14:20 16/10/1918 +05:30",
+          "Location": {
+            "Name": "Bangalore, India",
+            "Longitude": 77.5946,
+            "Latitude": 12.9716
+          }
+        }
+      },
+      {
+        "Name": "system",
+        "Type": "DasaSystem",
+        "Value": "VimshottariJanma"
+      },
+      {
+        "Name": "depth",
+        "Type": "Int32",
+        "Value": "1"
+      },
+      {
+        "Name": "options",
+        "Type": "DasaOptions",
+        "Value": "DasaOptions { YearConvention = TrueSiderealSolar, Kalachakra = , ShoolaAntardasa = , NarayanaSama =  }"
+      }
+    ]
+  },
+  "Payload": {
+    "DasaForLife": {
+      "System": "VimshottariJanma",
+      "Method": "Janma Vimshottari",
+      "MethodReason": "Moon's birth nakshatra",
+      "YearConvention": "TrueSiderealSolar",
+      "Birth": "1918-10-16T14:20:00+05:30",
+      "End": "2038-10-17T08:38:56.9326043+05:30",
+      "Ayanamsa": "LAHIRI",
+      "LifeSpanYears": 120.0,
+      "IsApplicable": true,
+      "ApplicabilityReason": "Universally applicable to all charts.",
+      "Periods": [
+        {
+          "Id": 1,
+          "ParentId": null,
+          "Level": 1,
+          "Lord": {
+            "Kind": "Planet",
+            "Name": "Rahu"
+          },
+          "Start": "1918-10-16T14:20:00+05:30",
+          "End": "1932-08-08T05:53:40.7886161+05:30",
+          "TrueStart": "1914-08-08T15:11:06.5128768+05:30",
+          "IsClipped": true,
+          "Track": null
+        },
+        {
+          "Id": 2,
+          "ParentId": null,
+          "Level": 1,
+          "Lord": {
+            "Kind": "Planet",
+            "Name": "Jupiter"
+          },
+          "Start": "1932-08-08T05:53:40.7886161+05:30",
+          "End": "1948-08-08T08:18:01.400757+05:30",
+          "TrueStart": "1932-08-08T05:53:40.7886161+05:30",
+          "IsClipped": false,
+          "Track": null
+        },
+        {
+          "Id": 3,
+          "ParentId": null,
+          "Level": 1,
+          "Lord": {
+            "Kind": "Planet",
+            "Name": "Saturn"
+          },
+          "Start": "1948-08-08T08:18:01.400757+05:30",
+          "End": "1967-08-09T05:05:47.4658901+05:30",
+          "TrueStart": "1948-08-08T08:18:01.400757+05:30",
+          "IsClipped": false,
+          "Track": null
+        },
+        {
+          "Id": 4,
+          "ParentId": null,
+          "Level": 1,
+          "Lord": {
+            "Kind": "Planet",
+            "Name": "Mercury"
+          },
+          "Start": "1967-08-09T05:05:47.4658901+05:30",
+          "End": "1984-08-08T13:43:44.5161925+05:30",
+          "TrueStart": "1967-08-09T05:05:47.4658901+05:30",
+          "IsClipped": false,
+          "Track": null
+        },
+        {
+          "Id": 5,
+          "ParentId": null,
+          "Level": 1,
+          "Lord": {
+            "Kind": "Planet",
+            "Name": "Ketu"
+          },
+          "Start": "1984-08-08T13:43:44.5161925+05:30",
+          "End": "1991-08-09T08:42:07.444207+05:30",
+          "TrueStart": "1984-08-08T13:43:44.5161925+05:30",
+          "IsClipped": false,
+          "Track": null
+        },
+        {
+          "Id": 6,
+          "ParentId": null,
+          "Level": 1,
+          "Lord": {
+            "Kind": "Planet",
+            "Name": "Venus"
+          },
+          "Start": "1991-08-09T08:42:07.444207+05:30",
+          "End": "2011-08-09T11:39:27.1066692+05:30",
+          "TrueStart": "1991-08-09T08:42:07.444207+05:30",
+          "IsClipped": false,
+          "Track": null
+        },
+        {
+          "Id": 7,
+          "ParentId": null,
+          "Level": 1,
+          "Lord": {
+            "Kind": "Planet",
+            "Name": "Sun"
+          },
+          "Start": "2011-08-09T11:39:27.1066692+05:30",
+          "End": "2017-08-09T00:41:00.5679356+05:30",
+          "TrueStart": "2011-08-09T11:39:27.1066692+05:30",
+          "IsClipped": false,
+          "Track": null
+        },
+        {
+          "Id": 8,
+          "ParentId": null,
+          "Level": 1,
+          "Lord": {
+            "Kind": "Planet",
+            "Name": "Moon"
+          },
+          "Start": "2017-08-09T00:41:00.5679356+05:30",
+          "End": "2027-08-09T14:06:09.0065133+05:30",
+          "TrueStart": "2017-08-09T00:41:00.5679356+05:30",
+          "IsClipped": false,
+          "Track": null
+        },
+        {
+          "Id": 9,
+          "ParentId": null,
+          "Level": 1,
+          "Lord": {
+            "Kind": "Planet",
+            "Name": "Mars"
+          },
+          "Start": "2027-08-09T14:06:09.0065133+05:30",
+          "End": "2034-08-09T09:09:34.0580474+05:30",
+          "TrueStart": "2027-08-09T14:06:09.0065133+05:30",
+          "IsClipped": false,
+          "Track": null
+        },
+        {
+          "Id": 10,
+          "ParentId": null,
+          "Level": 1,
+          "Lord": {
+            "Kind": "Planet",
+            "Name": "Rahu"
+          },
+          "Start": "2034-08-09T09:09:34.0580474+05:30",
+          "End": "2038-10-17T08:38:56.9326043+05:30",
+          "TrueStart": "2034-08-09T09:09:34.0580474+05:30",
+          "IsClipped": false,
+          "Track": null
+        }
+      ],
+      "Notes": []
+    }
+  }
+}

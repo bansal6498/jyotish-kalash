@@ -28,12 +28,6 @@ public sealed class BirthProfileService(IAppDbContext db)
 
         await CurrentUser.GetActiveAsync(db, userId, cancellationToken);
         var profiles = await LoadAsync(userId, cancellationToken);
-        if (profiles.Count >= BirthProfile.MaxPerUser)
-        {
-            throw new ConflictException("birth_profile.limit_reached",
-                $"A user can have at most {BirthProfile.MaxPerUser} birth profiles.");
-        }
-
         var profile = new BirthProfile
         {
             UserId = userId,
@@ -43,6 +37,13 @@ public sealed class BirthProfileService(IAppDbContext db)
             TimeZoneId = string.Empty,
         };
         Apply(profile, request);
+        RejectDuplicate(profiles, profile);
+        if (profiles.Count >= BirthProfile.MaxPerUser)
+        {
+            throw new ConflictException("birth_profile.limit_reached",
+                $"A user can have at most {BirthProfile.MaxPerUser} birth profiles.");
+        }
+
         db.BirthProfiles.Add(profile);
         profiles.Add(profile);
 
@@ -65,6 +66,7 @@ public sealed class BirthProfileService(IAppDbContext db)
         var profile = profiles.FirstOrDefault(p => p.Id == id) ?? throw new NotFoundException("Birth profile");
 
         Apply(profile, request);
+        RejectDuplicate(profiles.Where(p => p.Id != id), profile);
         if (request.IsPrimary)
         {
             SingleFlagRule.Choose(profiles, profile, p => p.IsPrimary, (p, v) => p.IsPrimary = v);
@@ -73,6 +75,17 @@ public sealed class BirthProfileService(IAppDbContext db)
         SingleFlagRule.EnsureOne(profiles, p => p.IsPrimary, (p, v) => p.IsPrimary = v);
         await db.SaveChangesAsync(cancellationToken);
         return ToDto(profile);
+    }
+
+    /// <summary>One profile per birth: saving the same person again (in any language) is refused.</summary>
+    private static void RejectDuplicate(IEnumerable<BirthProfile> others, BirthProfile candidate)
+    {
+        var existing = others.FirstOrDefault(candidate.IsSameBirthAs);
+        if (existing is not null)
+        {
+            throw new ConflictException("birth_profile.duplicate",
+                "These birth details are already saved.", $"Existing birth profile: {existing.Id}");
+        }
     }
 
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken cancellationToken)

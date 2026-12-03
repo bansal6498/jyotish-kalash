@@ -42,4 +42,11 @@ public static class AuthPolicies
         var value = principal.FindFirstValue(AuthClaims.Subject);
         return Guid.TryParse(value, out var id) ? id : throw new InvalidOperationException("Access token has no valid subject.");
     }
+
+    /// <summary>The astrologer linked to an astrologer admin's token; null for owners.</summary>
+    public static Guid? GetAstrologerId(this ClaimsPrincipal principal)
+    {
+        ArgumentNullException.ThrowIfNull(principal);
+        return Guid.TryParse(principal.FindFirstValue(AuthClaims.AstrologerId), out var id) ? id : null;
+    }
 }

@@ -3,6 +3,7 @@ using JyotishKalash.Domain.Astrologers;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Auth;
 using JyotishKalash.Domain.Places;
+using JyotishKalash.Domain.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -52,6 +53,26 @@ internal sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         builder.Property(a => a.EntityId).HasMaxLength(100);
         builder.HasIndex(a => new { a.EntityType, a.EntityId });
         builder.HasIndex(a => a.CreatedAt);
+        builder.HasIndex(a => a.Action);
+        builder.HasIndex(a => a.ActorId);
+    }
+}
+
+internal sealed class AppSettingsConfiguration : IEntityTypeConfiguration<AppSettings>
+{
+    public void Configure(EntityTypeBuilder<AppSettings> builder)
+    {
+        builder.ToTable("AppSettings");
+        builder.Property(s => s.SupportPhone).HasMaxLength(16).IsUnicode(false);
+        builder.Property(s => s.SupportEmail).HasMaxLength(256);
+        builder.Property(s => s.SupportWhatsApp).HasMaxLength(16).IsUnicode(false);
+        builder.Property(s => s.PlayStoreUrl).HasMaxLength(500);
+        builder.Property(s => s.WebsiteUrl).HasMaxLength(500);
+        builder.Property(s => s.PrivacyPolicyUrl).HasMaxLength(500);
+        builder.Property(s => s.TermsUrl).HasMaxLength(500);
+        builder.Property(s => s.MaintenanceMessageEn).HasMaxLength(500);
+        builder.Property(s => s.MaintenanceMessageHi).HasMaxLength(500);
+        builder.Property(s => s.MinAppVersion).HasMaxLength(20).IsUnicode(false);
     }
 }
 
@@ -71,5 +92,58 @@ internal sealed class PlaceConfiguration : IEntityTypeConfiguration<Place>
         // Prefix search: AsciiName LIKE 'q%'. Includes the columns returned/ordered on to avoid lookups.
         builder.HasIndex(p => p.AsciiName)
             .IncludeProperties(p => new { p.District, p.State, p.Population, p.FeatureCode, p.Latitude, p.Longitude, p.TimeZoneId, p.CountryCode });
+    }
+}
+
+internal sealed class ChartConfiguration : IEntityTypeConfiguration<Domain.Astrology.Chart>
+{
+    public void Configure(EntityTypeBuilder<Domain.Astrology.Chart> builder)
+    {
+        builder.Property(c => c.Provider).HasMaxLength(40);
+        builder.Property(c => c.InputHash).HasMaxLength(64).IsUnicode(false);
+        builder.Property(c => c.ResultJson).IsGzipJson();
+        builder.Property(c => c.RawJson).IsGzipJson();
+        builder.HasIndex(c => c.BirthProfileId).IsUnique();
+
+        // Deleting a birth profile (or the account) removes its chart.
+        builder.HasOne<Domain.Users.BirthProfile>().WithMany().HasForeignKey(c => c.BirthProfileId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class MatchReportConfiguration : IEntityTypeConfiguration<Domain.Astrology.MatchReport>
+{
+    public void Configure(EntityTypeBuilder<Domain.Astrology.MatchReport> builder)
+    {
+        builder.Property(m => m.BoyName).HasMaxLength(100);
+        builder.Property(m => m.GirlName).HasMaxLength(100);
+        builder.Property(m => m.Provider).HasMaxLength(40);
+        builder.Property(m => m.ResultJson).IsGzipJson();
+        builder.Property(m => m.RawJson).IsGzipJson();
+        builder.HasIndex(m => new { m.UserId, m.CreatedAt });
+        builder.HasOne<Domain.Users.User>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class PanchangCacheConfiguration : IEntityTypeConfiguration<Domain.Astrology.PanchangCache>
+{
+    public void Configure(EntityTypeBuilder<Domain.Astrology.PanchangCache> builder)
+    {
+        builder.ToTable("PanchangCache");
+        builder.Property(p => p.PlaceKey).HasMaxLength(100).IsUnicode(false);
+        builder.Property(p => p.Provider).HasMaxLength(40);
+        builder.Property(p => p.ResultJson).IsGzipJson();
+        builder.Property(p => p.RawJson).IsGzipJson();
+        builder.HasIndex(p => new { p.DateLocal, p.PlaceKey, p.Provider }).IsUnique();
+    }
+}
+
+internal sealed class HoroscopeConfiguration : IEntityTypeConfiguration<Domain.Astrology.Horoscope>
+{
+    public void Configure(EntityTypeBuilder<Domain.Astrology.Horoscope> builder)
+    {
+        builder.Property(h => h.TextEn).HasMaxLength(4000);
+        builder.Property(h => h.TextHi).HasMaxLength(4000);
+        builder.HasIndex(h => new { h.AstrologerId, h.Date, h.Period, h.Sign }).IsUnique();
+        builder.HasOne<Astrologer>().WithMany().HasForeignKey(h => h.AstrologerId).OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -1,0 +1,558 @@
+[
+  {
+    "name": "case-1",
+    "source": "AstroSage PDF (Lahiri), 2026-12-02",
+    "birthDate": "1965-03-17",
+    "birthTime": "04:45:00",
+    "latitude": 25.1,
+    "longitude": 76.5167,
+    "timeZoneId": "Asia/Kolkata",
+    "lagna": {
+      "sign": "capricorn",
+      "degreeInSign": 26.7058,
+      "nakshatra": "dhanishta",
+      "pada": 2,
+      "navamsa": "virgo"
+    },
+    "planets": [
+      {
+        "planet": "sun",
+        "sign": "pisces",
+        "degreeInSign": 2.8011,
+        "nakshatra": "purvaBhadrapada",
+        "pada": 4,
+        "isRetrograde": false,
+        "navamsa": "cancer"
+      },
+      {
+        "planet": "moon",
+        "sign": "leo",
+        "degreeInSign": 26.0758,
+        "nakshatra": "purvaPhalguni",
+        "pada": 4,
+        "isRetrograde": false,
+        "navamsa": "scorpio"
+      },
+      {
+        "planet": "mars",
+        "sign": "leo",
+        "degreeInSign": 22.4717,
+        "nakshatra": "purvaPhalguni",
+        "pada": 3,
+        "isRetrograde": true,
+        "navamsa": "libra"
+      },
+      {
+        "planet": "mercury",
+        "sign": "pisces",
+        "degreeInSign": 20.1203,
+        "nakshatra": "revati",
+        "pada": 2,
+        "isRetrograde": false,
+        "navamsa": "capricorn"
+      },
+      {
+        "planet": "jupiter",
+        "sign": "aries",
+        "degreeInSign": 29.2197,
+        "nakshatra": "krittika",
+        "pada": 1,
+        "isRetrograde": false,
+        "navamsa": "sagittarius"
+      },
+      {
+        "planet": "venus",
+        "sign": "aquarius",
+        "degreeInSign": 26.1436,
+        "nakshatra": "purvaBhadrapada",
+        "pada": 2,
+        "isRetrograde": false,
+        "navamsa": "taurus"
+      },
+      {
+        "planet": "saturn",
+        "sign": "aquarius",
+        "degreeInSign": 16.4658,
+        "nakshatra": "shatabhisha",
+        "pada": 3,
+        "isRetrograde": false,
+        "navamsa": "aquarius"
+      },
+      {
+        "planet": "rahu",
+        "sign": "taurus",
+        "degreeInSign": 24.6358,
+        "nakshatra": "mrigashira",
+        "pada": 1,
+        "isRetrograde": true,
+        "navamsa": "leo"
+      },
+      {
+        "planet": "ketu",
+        "sign": "scorpio",
+        "degreeInSign": 24.6358,
+        "nakshatra": "jyeshtha",
+        "pada": 3,
+        "isRetrograde": true,
+        "navamsa": "aquarius"
+      }
+    ],
+    "mahadashas": [
+      {
+        "lord": "venus",
+        "end": "1966-02-07"
+      },
+      {
+        "lord": "sun",
+        "end": "1972-02-07"
+      },
+      {
+        "lord": "moon",
+        "end": "1982-02-07"
+      },
+      {
+        "lord": "mars",
+        "end": "1989-02-07"
+      },
+      {
+        "lord": "rahu",
+        "end": "2007-02-07"
+      },
+      {
+        "lord": "jupiter",
+        "end": "2023-02-07"
+      },
+      {
+        "lord": "saturn",
+        "end": "2042-02-07"
+      },
+      {
+        "lord": "mercury",
+        "end": "2059-02-07"
+      },
+      {
+        "lord": "ketu",
+        "end": "2066-02-07"
+      }
+    ],
+    "marsHouseFromLagna": 8,
+    "marsHouseFromMoon": 1
+  },
+  {
+    "name": "case-2",
+    "source": "AstroSage PDF (Lahiri), 2026-12-02",
+    "birthDate": "1998-04-06",
+    "birthTime": "20:15:00",
+    "latitude": 25.2667,
+    "longitude": 77.3667,
+    "timeZoneId": "Asia/Kolkata",
+    "lagna": {
+      "sign": "libra",
+      "degreeInSign": 14.8847,
+      "nakshatra": "swati",
+      "pada": 3,
+      "navamsa": "aquarius"
+    },
+    "planets": [
+      {
+        "planet": "sun",
+        "sign": "pisces",
+        "degreeInSign": 22.775,
+        "nakshatra": "revati",
+        "pada": 2,
+        "isRetrograde": false,
+        "navamsa": "capricorn"
+      },
+      {
+        "planet": "moon",
+        "sign": "cancer",
+        "degreeInSign": 24.7597,
+        "nakshatra": "ashlesha",
+        "pada": 3,
+        "isRetrograde": false,
+        "navamsa": "aquarius"
+      },
+      {
+        "planet": "mars",
+        "sign": "aries",
+        "degreeInSign": 1.3458,
+        "nakshatra": "ashwini",
+        "pada": 1,
+        "isRetrograde": false,
+        "navamsa": "aries"
+      },
+      {
+        "planet": "mercury",
+        "sign": "pisces",
+        "degreeInSign": 22.9089,
+        "nakshatra": "revati",
+        "pada": 2,
+        "isRetrograde": true,
+        "navamsa": "capricorn"
+      },
+      {
+        "planet": "jupiter",
+        "sign": "aquarius",
+        "degreeInSign": 20.6475,
+        "nakshatra": "purvaBhadrapada",
+        "pada": 1,
+        "isRetrograde": false,
+        "navamsa": "aries"
+      },
+      {
+        "planet": "venus",
+        "sign": "aquarius",
+        "degreeInSign": 6.5731,
+        "nakshatra": "dhanishta",
+        "pada": 4,
+        "isRetrograde": false,
+        "navamsa": "scorpio"
+      },
+      {
+        "planet": "saturn",
+        "sign": "pisces",
+        "degreeInSign": 28.64,
+        "nakshatra": "revati",
+        "pada": 4,
+        "isRetrograde": false,
+        "navamsa": "pisces"
+      },
+      {
+        "planet": "rahu",
+        "sign": "leo",
+        "degreeInSign": 14.8272,
+        "nakshatra": "purvaPhalguni",
+        "pada": 1,
+        "isRetrograde": true,
+        "navamsa": "leo"
+      },
+      {
+        "planet": "ketu",
+        "sign": "aquarius",
+        "degreeInSign": 14.8272,
+        "nakshatra": "shatabhisha",
+        "pada": 3,
+        "isRetrograde": true,
+        "navamsa": "aquarius"
+      }
+    ],
+    "mahadashas": [
+      {
+        "lord": "mercury",
+        "end": "2004-12-12"
+      },
+      {
+        "lord": "ketu",
+        "end": "2011-12-12"
+      },
+      {
+        "lord": "venus",
+        "end": "2031-12-12"
+      },
+      {
+        "lord": "sun",
+        "end": "2037-12-12"
+      },
+      {
+        "lord": "moon",
+        "end": "2047-12-12"
+      },
+      {
+        "lord": "mars",
+        "end": "2054-12-12"
+      },
+      {
+        "lord": "rahu",
+        "end": "2072-12-12"
+      },
+      {
+        "lord": "jupiter",
+        "end": "2088-12-12"
+      },
+      {
+        "lord": "saturn",
+        "end": "2107-12-12"
+      }
+    ],
+    "marsHouseFromLagna": 7,
+    "marsHouseFromMoon": 10
+  },
+  {
+    "name": "case-3",
+    "source": "AstroSage PDF (Lahiri), 2026-12-02",
+    "birthDate": "1997-12-27",
+    "birthTime": "03:15:00",
+    "latitude": 21.4167,
+    "longitude": 79.2667,
+    "timeZoneId": "Asia/Kolkata",
+    "lagna": {
+      "sign": "libra",
+      "degreeInSign": 22.7722,
+      "nakshatra": "vishakha",
+      "pada": 1,
+      "navamsa": "aries"
+    },
+    "planets": [
+      {
+        "planet": "sun",
+        "sign": "sagittarius",
+        "degreeInSign": 11.3494,
+        "nakshatra": "mula",
+        "pada": 4,
+        "isRetrograde": false,
+        "navamsa": "cancer"
+      },
+      {
+        "planet": "moon",
+        "sign": "scorpio",
+        "degreeInSign": 7.0361,
+        "nakshatra": "anuradha",
+        "pada": 2,
+        "isRetrograde": false,
+        "navamsa": "virgo"
+      },
+      {
+        "planet": "mars",
+        "sign": "capricorn",
+        "degreeInSign": 12.9492,
+        "nakshatra": "shravana",
+        "pada": 1,
+        "isRetrograde": false,
+        "navamsa": "aries"
+      },
+      {
+        "planet": "mercury",
+        "sign": "scorpio",
+        "degreeInSign": 23.2689,
+        "nakshatra": "jyeshtha",
+        "pada": 2,
+        "isRetrograde": true,
+        "navamsa": "capricorn"
+      },
+      {
+        "planet": "jupiter",
+        "sign": "capricorn",
+        "degreeInSign": 27.4194,
+        "nakshatra": "dhanishta",
+        "pada": 2,
+        "isRetrograde": false,
+        "navamsa": "virgo"
+      },
+      {
+        "planet": "venus",
+        "sign": "capricorn",
+        "degreeInSign": 10.1342,
+        "nakshatra": "shravana",
+        "pada": 1,
+        "isRetrograde": true,
+        "navamsa": "aries"
+      },
+      {
+        "planet": "saturn",
+        "sign": "pisces",
+        "degreeInSign": 19.7944,
+        "nakshatra": "revati",
+        "pada": 1,
+        "isRetrograde": false,
+        "navamsa": "sagittarius"
+      },
+      {
+        "planet": "rahu",
+        "sign": "leo",
+        "degreeInSign": 20.1642,
+        "nakshatra": "purvaPhalguni",
+        "pada": 3,
+        "isRetrograde": true,
+        "navamsa": "libra"
+      },
+      {
+        "planet": "ketu",
+        "sign": "aquarius",
+        "degreeInSign": 20.1642,
+        "nakshatra": "purvaBhadrapada",
+        "pada": 1,
+        "isRetrograde": true,
+        "navamsa": "aries"
+      }
+    ],
+    "mahadashas": [
+      {
+        "lord": "saturn",
+        "end": "2011-09-18"
+      },
+      {
+        "lord": "mercury",
+        "end": "2028-09-18"
+      },
+      {
+        "lord": "ketu",
+        "end": "2035-09-18"
+      },
+      {
+        "lord": "venus",
+        "end": "2055-09-18"
+      },
+      {
+        "lord": "sun",
+        "end": "2061-09-18"
+      },
+      {
+        "lord": "moon",
+        "end": "2071-09-18"
+      },
+      {
+        "lord": "mars",
+        "end": "2078-09-18"
+      },
+      {
+        "lord": "rahu",
+        "end": "2096-09-18"
+      },
+      {
+        "lord": "jupiter",
+        "end": "2112-09-18"
+      }
+    ],
+    "marsHouseFromLagna": 4,
+    "marsHouseFromMoon": 3
+  },
+  {
+    "name": "case-4",
+    "source": "AstroSage PDF (Lahiri), 2026-12-02",
+    "birthDate": "1988-08-30",
+    "birthTime": "04:30:00",
+    "latitude": 26.2167,
+    "longitude": 78.1833,
+    "timeZoneId": "Asia/Kolkata",
+    "lagna": {
+      "sign": "cancer",
+      "degreeInSign": 23.3586,
+      "nakshatra": "ashlesha",
+      "pada": 3,
+      "navamsa": "aquarius"
+    },
+    "planets": [
+      {
+        "planet": "sun",
+        "sign": "leo",
+        "degreeInSign": 13.1081,
+        "nakshatra": "magha",
+        "pada": 4,
+        "isRetrograde": false,
+        "navamsa": "cancer"
+      },
+      {
+        "planet": "moon",
+        "sign": "pisces",
+        "degreeInSign": 18.4344,
+        "nakshatra": "revati",
+        "pada": 1,
+        "isRetrograde": false,
+        "navamsa": "sagittarius"
+      },
+      {
+        "planet": "mars",
+        "sign": "pisces",
+        "degreeInSign": 17.6853,
+        "nakshatra": "revati",
+        "pada": 1,
+        "isRetrograde": true,
+        "navamsa": "sagittarius"
+      },
+      {
+        "planet": "mercury",
+        "sign": "virgo",
+        "degreeInSign": 5.0114,
+        "nakshatra": "uttaraPhalguni",
+        "pada": 3,
+        "isRetrograde": false,
+        "navamsa": "aquarius"
+      },
+      {
+        "planet": "jupiter",
+        "sign": "taurus",
+        "degreeInSign": 11.3567,
+        "nakshatra": "rohini",
+        "pada": 1,
+        "isRetrograde": false,
+        "navamsa": "aries"
+      },
+      {
+        "planet": "venus",
+        "sign": "gemini",
+        "degreeInSign": 27.4967,
+        "nakshatra": "punarvasu",
+        "pada": 3,
+        "isRetrograde": false,
+        "navamsa": "gemini"
+      },
+      {
+        "planet": "saturn",
+        "sign": "sagittarius",
+        "degreeInSign": 2.2336,
+        "nakshatra": "mula",
+        "pada": 1,
+        "isRetrograde": true,
+        "navamsa": "aries"
+      },
+      {
+        "planet": "rahu",
+        "sign": "aquarius",
+        "degreeInSign": 20.6525,
+        "nakshatra": "purvaBhadrapada",
+        "pada": 1,
+        "isRetrograde": true,
+        "navamsa": "aries"
+      },
+      {
+        "planet": "ketu",
+        "sign": "leo",
+        "degreeInSign": 20.6525,
+        "nakshatra": "purvaPhalguni",
+        "pada": 3,
+        "isRetrograde": true,
+        "navamsa": "libra"
+      }
+    ],
+    "mahadashas": [
+      {
+        "lord": "mercury",
+        "end": "2003-05-29"
+      },
+      {
+        "lord": "ketu",
+        "end": "2010-05-29"
+      },
+      {
+        "lord": "venus",
+        "end": "2030-05-29"
+      },
+      {
+        "lord": "sun",
+        "end": "2036-05-29"
+      },
+      {
+        "lord": "moon",
+        "end": "2046-05-29"
+      },
+      {
+        "lord": "mars",
+        "end": "2053-05-29"
+      },
+      {
+        "lord": "rahu",
+        "end": "2071-05-29"
+      },
+      {
+        "lord": "jupiter",
+        "end": "2087-05-29"
+      },
+      {
+        "lord": "saturn",
+        "end": "2106-05-29"
+      }
+    ],
+    "marsHouseFromLagna": 9,
+    "marsHouseFromMoon": 1
+  }
+]

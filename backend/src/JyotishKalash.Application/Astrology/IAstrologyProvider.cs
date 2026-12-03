@@ -1,0 +1,26 @@
+namespace JyotishKalash.Application.Astrology;
+
+/// <summary>
+/// The only way the API gets astrology calculations. Phase 1: VedAstro. Phase 2 adds our own engine behind the same
+/// interface, so apps and stored results don't change.
+/// </summary>
+public interface IAstrologyProvider
+{
+    /// <summary>Provider name stored with each result, e.g. <c>VedAstro</c>.</summary>
+    string Name { get; }
+
+    /// <summary>Settings this provider calculates with.</summary>
+    AstrologySettings Settings { get; }
+
+    /// <exception cref="AstrologyProviderException">The provider failed or is unreachable.</exception>
+    Task<ProviderResult<ChartResult>> GetChartAsync(BirthInput input, CancellationToken cancellationToken);
+
+    /// <exception cref="AstrologyProviderException">The provider failed or is unreachable.</exception>
+    Task<ProviderResult<MatchResult>> GetMatchAsync(BirthInput boy, BirthInput girl, CancellationToken cancellationToken);
+
+    /// <exception cref="AstrologyProviderException">The provider failed or is unreachable.</exception>
+    Task<ProviderResult<PanchangResult>> GetPanchangAsync(DateOnly localDate, PlaceInput place, CancellationToken cancellationToken);
+}
+
+/// <summary>The astrology provider failed (HTTP error, timeout, open circuit, or an unexpected response).</summary>
+public sealed class AstrologyProviderException(string message, Exception? inner = null) : Exception(message, inner);

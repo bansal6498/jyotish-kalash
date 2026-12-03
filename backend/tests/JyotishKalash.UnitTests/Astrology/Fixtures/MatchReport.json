@@ -1,0 +1,342 @@
+{
+  "Status": "Pass",
+  "Input": {
+    "CalculatorName": "MatchReport",
+    "Type": "SingleCall",
+    "Ayanamsa": 1,
+    "Parameters": [
+      {
+        "Name": "maleBirthTime",
+        "Type": "Time",
+        "Value": {
+          "StdTime": "14:20 16/10/1918 +05:30",
+          "Location": {
+            "Name": "Bangalore, India",
+            "Longitude": 77.5946,
+            "Latitude": 12.9716
+          }
+        }
+      },
+      {
+        "Name": "femaleBirthTime",
+        "Type": "Time",
+        "Value": {
+          "StdTime": "09:10 02/03/1925 +05:30",
+          "Location": {
+            "Name": "Delhi",
+            "Longitude": 77.209,
+            "Latitude": 28.6139
+          }
+        }
+      }
+    ]
+  },
+  "Payload": {
+    "MatchReport": {
+      "Embeddings": [
+        0.0,
+        2.0,
+        8.0,
+        7.0,
+        5.0,
+        0.0,
+        0.0,
+        2.0
+      ],
+      "KutaScore": 65.0,
+      "Notes": "...",
+      "Male": {
+        "PersonId": "924e2cf691b9477c8624e7c04d5114b9",
+        "Name": "",
+        "Notes": "",
+        "BirthTime": {
+          "StdTime": "14:20 16/10/1918 +05:30",
+          "Location": {
+            "Name": "Bangalore, India",
+            "Longitude": 77.5946,
+            "Latitude": 12.9716
+          }
+        },
+        "Gender": "Male",
+        "OwnerId": "101",
+        "LifeEventList": []
+      },
+      "Female": {
+        "PersonId": "234c7a7ff8e34c2aba862760642f2134",
+        "Name": "",
+        "Notes": "",
+        "BirthTime": {
+          "StdTime": "09:10 02/03/1925 +05:30",
+          "Location": {
+            "Name": "Delhi",
+            "Longitude": 77.209,
+            "Latitude": 28.6139
+          }
+        },
+        "Gender": "Female",
+        "OwnerId": "101",
+        "LifeEventList": []
+      },
+      "PredictionList": [
+        {
+          "Name": "Longevity Check",
+          "Nature": "Bad",
+          "MaleInfo": "Alpayu: (n) No benefics in Kendras, planet in 8th — 30 yrs",
+          "FemaleInfo": "No Alpayu combinations found",
+          "Info": "Male chart show(s) Alpayu (short life) combinations. The textbook warns that charts with short life should be assessed very carefully before matching. Male: 1 combination(s), Female: 0 combination(s).",
+          "Description": "longevity assessment — checks for Alpayu (short life under 32 years)"
+        },
+        {
+          "Name": "Mental Health",
+          "Nature": "Bad",
+          "MaleInfo": "Concerns: (4) 3rd lord eclipsed/debilitated/in 6th with malefic aspect — mental abnormality",
+          "FemaleInfo": "No mental health concerns",
+          "Info": "Male chart show(s) combinations indicating potential mental/psychological concerns. Male: 1, Female: 0. Exonerating factors (strong Ascendant, benefic aspects) should be assessed.",
+          "Description": "mental and psychological health screening"
+        },
+        {
+          "Name": "Marriage Stability",
+          "Nature": "Neutral",
+          "MaleInfo": "No multiple marriage combinations",
+          "FemaleInfo": "Risk factors: (6) 8th lord in 1th house",
+          "Info": "Minor indications for marriage instability found. Male: 0, Female: 1.",
+          "Description": "checks for combinations indicating more than one marriage"
+        },
+        {
+          "Name": "Dosha Samya",
+          "Nature": "Bad",
+          "MaleInfo": "Doshas: Saturn in 8th from Lagna, Saturn in 7th from Moon, Saturn in 12th from Venus, Sun in 8th from Moon, Sun in 1th from Venus, Ketu in 4th from Moon",
+          "FemaleInfo": "Doshas: Mars in 1th from Lagna, Mars in 12th from Moon, Saturn in 7th from Lagna, Sun in 1th from Venus, Rahu in 4th from Lagna, Ketu in 12th from Venus",
+          "Info": "Significant Dosha imbalance detected. Male: 6 doshas (3 severe), Female: 6 doshas (1 severe). Like-for-like matching is needed for severe doshas (7th/8th houses).",
+          "Description": "balancing of malefic content between charts"
+        },
+        {
+          "Name": "Sun Dasa Risk",
+          "Nature": "Good",
+          "MaleInfo": "Sun not in marital houses",
+          "FemaleInfo": "Sun not in marital houses",
+          "Info": "Sun Dasa does not pose significant marital risk.",
+          "Description": "Sun in marital houses — risk of marital disaster in Sun Dasa"
+        },
+        {
+          "Name": "Spouse Loss Risk",
+          "Nature": "Good",
+          "MaleInfo": "No spouse loss indicators",
+          "FemaleInfo": "No spouse loss indicators",
+          "Info": "Neither chart shows strong indicators for premature loss of spouse.",
+          "Description": "indicators for premature loss of spouse"
+        },
+        {
+          "Name": "Graha Maitram",
+          "Nature": "Good",
+          "MaleInfo": "Friend Sign",
+          "FemaleInfo": "Friend Sign",
+          "Info": "both friends, Graha Maitri obtains in full (5 pts).",
+          "Description": "happiness, mental compatibility (important)",
+          "Score": 5.0
+        },
+        {
+          "Name": "Rajju",
+          "Nature": "Bad",
+          "MaleInfo": "Kanta",
+          "FemaleInfo": "Kanta",
+          "Info": "Kantha (neck) the wife may die",
+          "Description": "strength/duration of married life (important)"
+        },
+        {
+          "Name": "Nadi Kuta",
+          "Nature": "Good",
+          "MaleInfo": "Vatha (wind)",
+          "FemaleInfo": "Sleshma (phlegm)",
+          "Info": "agreement between the couple will be good",
+          "Description": "nervous energy compatibility (important)"
+        },
+        {
+          "Name": "Vasya Kuta",
+          "Nature": "Bad",
+          "MaleInfo": "Aquarius",
+          "FemaleInfo": "Taurus",
+          "Info": "neither controls the other",
+          "Description": "degree of magnetic control"
+        },
+        {
+          "Name": "Dina Kuta",
+          "Nature": "Bad",
+          "MaleInfo": "Satabhisha - 1",
+          "FemaleInfo": "Rohini - 2",
+          "Info": "remainder is 3",
+          "Description": "day to day living compatibility"
+        },
+        {
+          "Name": "Guna Kuta",
+          "Nature": "Good",
+          "MaleInfo": "RakshasaDemon",
+          "FemaleInfo": "ManushaHuman",
+          "Info": "marriage between a Rakshasa boy and a Deva/Manusha girl is passable (2 pts)",
+          "Description": "temperament and character compatibility",
+          "Score": 2.0
+        },
+        {
+          "Name": "Mahendra",
+          "Nature": "Bad",
+          "MaleInfo": "Satabhisha - 1",
+          "FemaleInfo": "Rohini - 2",
+          "Info": "no well-being and no longevity, count 21",
+          "Description": "well-being and longevity"
+        },
+        {
+          "Name": "Stree Deergha",
+          "Nature": "Good",
+          "MaleInfo": "Satabhisha - 1",
+          "FemaleInfo": "Rohini - 2",
+          "Info": "constellation count beyond 9, it is 21",
+          "Description": "husband well being, longevity and prosperity"
+        },
+        {
+          "Name": "Rasi Kuta",
+          "Nature": "Good",
+          "MaleInfo": "Aquarius",
+          "FemaleInfo": "Taurus",
+          "Info": "great wealth",
+          "Description": "rasi compatibility"
+        },
+        {
+          "Name": "Vedha",
+          "Nature": "Good",
+          "MaleInfo": "Satabhisha",
+          "FemaleInfo": "Rohini",
+          "Info": "constellation pair not hostile",
+          "Description": "birth constellations compatibility"
+        },
+        {
+          "Name": "Varna",
+          "Nature": "Bad",
+          "MaleInfo": "Sudra Servant",
+          "FemaleInfo": "Vaisya Workmen",
+          "Info": "girl higher Varna not good match to boy lower Varna",
+          "Description": "spiritual/ego compatibility"
+        },
+        {
+          "Name": "Yoni Kuta",
+          "Nature": "Good",
+          "MaleInfo": "Horse - Female",
+          "FemaleInfo": "Serpent - Male",
+          "Info": "passable, not best but ok (2 pts)",
+          "Description": "sex compatibility",
+          "Score": 2.0
+        },
+        {
+          "Name": "Empty",
+          "Nature": "Empty",
+          "MaleInfo": "",
+          "FemaleInfo": "",
+          "Info": "",
+          "Description": ""
+        },
+        {
+          "Name": "Kuja Dosa",
+          "Nature": "Bad",
+          "MaleInfo": "60",
+          "FemaleInfo": "86.25",
+          "Info": "charts cannot be matched, female chart has more dosha",
+          "Description": "if bad, may cause death/bad health to spouse"
+        },
+        {
+          "Name": "Bad Constellation",
+          "Nature": "Good",
+          "MaleInfo": "",
+          "FemaleInfo": "",
+          "Info": "no evil constellation in either person",
+          "Description": "checks if evil constellation is in chart"
+        },
+        {
+          "Name": "Sex Energy",
+          "Nature": "Neutral",
+          "MaleInfo": "",
+          "FemaleInfo": "",
+          "Info": "no evil or good, neutral result",
+          "Description": "sexual compatibility based on planets in 7th house"
+        },
+        {
+          "Name": "Partners Death",
+          "Nature": "Neutral",
+          "MaleInfo": "2nd:False 7th:False",
+          "FemaleInfo": "2nd:False 7th:True",
+          "Info": "no matching 2nd+7th malefic affliction",
+          "Description": "If malefic planets occupy both the 2nd and 7th houses, spouse death unless both are similarly afflicted"
+        },
+        {
+          "Name": "Planetary Trine Harmony",
+          "Nature": "Bad",
+          "MaleInfo": "",
+          "FemaleInfo": "",
+          "Info": "Unfavorable: No trikona alignment between Venus/Mars/Jupiter",
+          "Description": "Venus, Mars, Jupiter in trine houses (1/5/9) between charts"
+        },
+        {
+          "Name": "Sun-Moon Harmony",
+          "Nature": "Good",
+          "MaleInfo": "",
+          "FemaleInfo": "",
+          "Info": "Strong attachment: Sun and Moon are in harmonious positions (not 2nd/12th).",
+          "Description": "Sun–Sun and Moon–Moon positions (avoid 2nd or 12th)"
+        },
+        {
+          "Name": "Mars Seventh No Benefic",
+          "Nature": "Neutral",
+          "MaleInfo": "",
+          "FemaleInfo": "",
+          "Info": "No un-aspected Mars in the 7th detected.",
+          "Description": "Mars in 7th without benefic aspects → quarrels"
+        },
+        {
+          "Name": "Sun-Moon-Mars-Venus 12th",
+          "Nature": "Empty",
+          "MaleInfo": "",
+          "FemaleInfo": "",
+          "Info": "",
+          "Description": "Mars–Venus 12th linkage vs. Sun–Moon harmony"
+        },
+        {
+          "Name": "Venus-Saturn Connection",
+          "Nature": "Neutral",
+          "MaleInfo": "",
+          "FemaleInfo": "",
+          "Info": "No overlap of Venus with the other's Saturn‐sign.",
+          "Description": "Venus in one = Saturn sign in the other → serious, industrious"
+        },
+        {
+          "Name": "Saturn Seventh Stability With Coldness",
+          "Nature": "Good",
+          "MaleInfo": "",
+          "FemaleInfo": "Saturn in 7th",
+          "Info": "Stable marriage but manifests coldness and reserve (Saturn in 7th).",
+          "Description": "Saturn in 7th → stability + coldness"
+        },
+        {
+          "Name": "Mars Seventh No Benefic",
+          "Nature": "Neutral",
+          "MaleInfo": "",
+          "FemaleInfo": "",
+          "Info": "No un-neutralised malefic in 4th found.",
+          "Description": "Strong malefic in 4th unless neutralised"
+        },
+        {
+          "Name": "Saturn Eighth Aspected By Mars",
+          "Nature": "Neutral",
+          "MaleInfo": "",
+          "FemaleInfo": "",
+          "Info": "No Saturn-in-8th with 4th/8th Mars aspect detected.",
+          "Description": "Saturn in 8th aspected by Mars (4th or 8th) → poor understanding"
+        }
+      ],
+      "Summary": {
+        "HeartIcon": "mdi:heart-plus",
+        "ScoreColor": "#00a702",
+        "ScoreSummary": "Near perfect match, overall happiness"
+      },
+      "UserId": "101",
+      "Id": "a50c3ac6ac0c4b559ae4176f6009a950"
+    }
+  }
+}

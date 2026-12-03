@@ -58,7 +58,7 @@ jobs:
       - run: npm run build
 
   mobile:
-    name: Mobile lint + typecheck
+    name: Mobile lint + typecheck + test
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -74,3 +74,4 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run format:check
+      - run: npm test -- --ci

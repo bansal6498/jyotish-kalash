@@ -1,0 +1,182 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
+import {
+  dailyHoroscopeSchema,
+  kundliResponseSchema,
+  matchListItemSchema,
+  matchReportSchema,
+  panchangResponseSchema,
+  type BirthDetailsRequest,
+  type KundliResponse,
+  type MatchRequest,
+  type MatchReport,
+} from '@/features/astrology/types';
+import { apiRequest } from '@/lib/api';
+
+export const astrologyKeys = {
+  kundli: (profileId: string) => ['kundli', profileId] as const,
+  /** The last unsaved Kundli (memory only, never persisted). */
+  kundliPreview: ['kundli-preview'] as const,
+  matches: ['matching'] as const,
+  match: (id: string) => ['matching', id] as const,
+  panchang: (date: string, lat: number, long: number, tz: string) =>
+    ['panchang', date, lat.toFixed(2), long.toFixed(2), tz] as const,
+  horoscopes: (date: string) => ['horoscopes', date] as const,
+};
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/** Kundli for a saved birth profile. The server caches it; we keep it offline too. */
+export function useKundli(profileId: string | undefined) {
+  return useQuery({
+    queryKey: astrologyKeys.kundli(profileId ?? ''),
+    queryFn: ({ signal }) =>
+      apiRequest(`/me/birth-profiles/${profileId ?? ''}/kundli`, kundliResponseSchema, { signal }),
+    enabled: profileId !== undefined,
+    // A chart only changes when the birth details change (the profile screens invalidate it).
+    staleTime: 24 * HOUR_MS,
+    meta: { persist: true },
+  });
+}
+
+/** Route id of the unsaved Kundli screen (/kundli/preview). */
+export const KUNDLI_PREVIEW_ID = 'preview';
+
+/** Kundli for someone not saved; the result is kept in memory for the view screen. */
+export function useKundliPreview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (details: BirthDetailsRequest) =>
+      apiRequest('/kundli/preview', kundliResponseSchema, { method: 'POST', body: details }),
+    onSuccess: (kundli) => queryClient.setQueryData(astrologyKeys.kundliPreview, kundli),
+  });
+}
+
+/** The unsaved Kundli shown after "Show Kundli" with Save unticked. */
+export function useLastKundliPreview() {
+  return useQuery({
+    queryKey: astrologyKeys.kundliPreview,
+    queryFn: (): KundliResponse | null => null, // only ever filled by useKundliPreview
+    enabled: false,
+    staleTime: Infinity,
+  });
+}
+
+const MATCH_HISTORY_SIZE = 50; // the API keeps the last 50
+
+export function useMatchHistory() {
+  return useQuery({
+    queryKey: astrologyKeys.matches,
+    queryFn: async ({ signal }) =>
+      (
+        await apiRequest(
+          `/me/matching?page=1&pageSize=${String(MATCH_HISTORY_SIZE)}`,
+          z.object({ items: z.array(matchListItemSchema) }),
+          { signal },
+        )
+      ).items,
+    meta: { persist: true },
+  });
+}
+
+export function useMatch(id: string) {
+  return useQuery({
+    queryKey: astrologyKeys.match(id),
+    queryFn: ({ signal }) => apiRequest(`/me/matching/${id}`, matchReportSchema, { signal }),
+    staleTime: Infinity, // a saved match never changes
+    meta: { persist: true },
+  });
+}
+
+/**
+ * A match fresh from the server for the edit form. Not persisted: copies saved on the device
+ * before the birth details were part of the report don't have them.
+ */
+export function useMatchForEdit(id: string) {
+  return useQuery({
+    queryKey: [...astrologyKeys.match(id), 'edit'],
+    queryFn: ({ signal }) => apiRequest(`/me/matching/${id}`, matchReportSchema, { signal }),
+    staleTime: 0,
+    gcTime: 0,
+  });
+}
+
+export function useCreateMatch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (request: MatchRequest) =>
+      apiRequest('/matching', matchReportSchema, { method: 'POST', body: request }),
+    onSuccess: (report: MatchReport) => {
+      queryClient.setQueryData(astrologyKeys.match(report.id), report);
+      return queryClient.invalidateQueries({ queryKey: astrologyKeys.matches, exact: true });
+    },
+  });
+}
+
+/** Recalculates a saved match with changed details; it keeps its id. */
+export function useUpdateMatch(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (request: MatchRequest) =>
+      apiRequest(`/me/matching/${id}`, matchReportSchema, { method: 'PUT', body: request }),
+    onSuccess: (report: MatchReport) => {
+      queryClient.setQueryData(astrologyKeys.match(report.id), report);
+      return queryClient.invalidateQueries({ queryKey: astrologyKeys.matches, exact: true });
+    },
+  });
+}
+
+export function useDeleteMatch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiRequest(`/me/matching/${id}`, null, { method: 'DELETE' }),
+    onSuccess: (_data, id) => {
+      queryClient.removeQueries({ queryKey: astrologyKeys.match(id) });
+      return queryClient.invalidateQueries({ queryKey: astrologyKeys.matches, exact: true });
+    },
+  });
+}
+
+export interface PanchangPlace {
+  placeName: string;
+  latitude: number;
+  longitude: number;
+  timeZoneId: string;
+}
+
+export function usePanchang(date: string, place: PanchangPlace | null) {
+  const lat = place?.latitude ?? 0;
+  const long = place?.longitude ?? 0;
+  const tz = place?.timeZoneId ?? '';
+  return useQuery({
+    queryKey: astrologyKeys.panchang(date, lat, long, tz),
+    queryFn: async ({ signal }) => {
+      const params = new URLSearchParams({
+        date,
+        lat: lat.toFixed(5),
+        long: long.toFixed(5),
+        tz,
+      });
+      return (
+        await apiRequest(`/panchang?${params.toString()}`, panchangResponseSchema, { signal })
+      ).panchang;
+    },
+    enabled: place !== null,
+    staleTime: 12 * HOUR_MS, // a day's Panchang does not change
+    meta: { persist: true },
+  });
+}
+
+/** All 12 signs for a date (IST). Public endpoint. */
+export function useDailyHoroscopes(date: string) {
+  return useQuery({
+    queryKey: astrologyKeys.horoscopes(date),
+    queryFn: ({ signal }) =>
+      apiRequest(`/horoscopes/daily?date=${date}`, z.array(dailyHoroscopeSchema), {
+        signal,
+        auth: false,
+      }),
+    staleTime: 5 * 60 * 1000, // the astrologer may publish later in the day
+    meta: { persist: true },
+  });
+}

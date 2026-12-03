@@ -1,0 +1,66 @@
+{
+  "Status": "Pass",
+  "Input": {
+    "CalculatorName": "PanchangaTable",
+    "Type": "SingleCall",
+    "Ayanamsa": 1,
+    "Parameters": [
+      {
+        "Name": "inputTime",
+        "Type": "Time",
+        "Value": {
+          "StdTime": "06:00 02/12/2026 +05:30",
+          "Location": {
+            "Name": "Delhi",
+            "Longitude": 77.209,
+            "Latitude": 28.6139
+          }
+        }
+      }
+    ]
+  },
+  "Payload": {
+    "PanchangaTable": {
+      "Ayanamsa": "24° 14' 8",
+      "Tithi": {
+        "Name": "Navami",
+        "Paksha": "Krishna",
+        "Date": "24/30",
+        "Day": "9/15",
+        "Phase": "DarkHalf"
+      },
+      "LunarMonth": "Kaarteeka",
+      "Vara": "Tuesday",
+      "Nakshatra": "Pubba - 4",
+      "Yoga": {
+        "Name": "Vishkambha",
+        "Description": "Door bolt/supporting pillar"
+      },
+      "Karana": "Taitula",
+      "HoraLord": {
+        "Name": "Sun"
+      },
+      "DishaShool": "North",
+      "Sunrise": {
+        "StdTime": "07:01 02/12/2026 +05:30",
+        "Location": {
+          "Name": "Delhi",
+          "Longitude": 77.209,
+          "Latitude": 28.6139
+        }
+      },
+      "Sunset": {
+        "StdTime": "17:19 02/12/2026 +05:30",
+        "Location": {
+          "Name": "Delhi",
+          "Longitude": 77.209,
+          "Latitude": 28.6139
+        }
+      },
+      "IshtaKaala": {
+        "DegreeMinuteSecond": "57° 29' 5",
+        "TotalDegrees": "57.484722222222224"
+      }
+    }
+  }
+}

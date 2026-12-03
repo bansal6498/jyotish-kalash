@@ -27,7 +27,7 @@ Check:
 dotnet --version && node --version && docker --version
 ```
 
-## 2. Start SQL Server (Docker)
+## 2. Start SQL Server and Azurite (Docker)
 
 ```bash
 cp .env.example .env          # then set MSSQL_SA_PASSWORD (8+ chars, upper/lower/digit/symbol)
@@ -36,6 +36,10 @@ docker compose ps             # sqlserver should become "healthy" after ~30 s
 ```
 
 The API creates the `JyotishKalash` database and applies migrations on startup in Development.
+
+Azurite (the Azure Storage emulator, Blob only) listens on <http://127.0.0.1:10000/devstoreaccount1>. In Development
+the API uses `UseDevelopmentStorage=true` and creates the public `media` container on the first upload, so
+uploaded images open at `http://127.0.0.1:10000/devstoreaccount1/media/images/…`. No secret is needed.
 
 ## 3. Run the API
 
@@ -94,31 +98,84 @@ npm install
 npm run dev                   # http://localhost:5173
 ```
 
-The page calls `/api/v1/health`; Vite proxies `/api` to `http://localhost:5080`, so the API must be running.
+Vite proxies `/api` to `http://localhost:5080` (override with `API_PROXY_TARGET`), so the API must be running.
+Sign in with an admin account seeded from your user-secrets (`Seed:Admins:*`); the owner adds more admins under
+**Admin users**.
+
+- Sidebar items are role-aware: the astrologer does not see Settings, Admin users or Audit log (the API returns 403
+  for those endpoints too). Horoscopes, Consultations, Shop, Pooja and Payments are greyed out until their sub-phase.
+- English and Hindi: switch in the user menu (top right) or on the login page. Strings live in
+  `admin/src/i18n/locales/{en,hi}.json`; `npm run lint` fails if the two files differ in keys or placeholders.
+- Sessions: the access token stays in memory; the refresh token is kept in `localStorage` so a reload stays signed in.
 
 Scripts: `npm run lint`, `npm run typecheck`, `npm run format`, `npm run build`.
 
 ## 5. Run the mobile app
 
+Phone login uses native Firebase (`@react-native-firebase/auth`), so the app runs in a **development build**,
+not Expo Go. Everything except login also works in a development build made without Firebase config.
+
 ```bash
 cd mobile
 cp .env.example .env.local    # optional; see below
 npm install
-npx expo start
+npm test                      # unit tests (Jest, no device needed)
 ```
 
-Then press `a` to open it on a running Android emulator, or scan the QR code with **Expo Go** on an Android phone.
+### 5.1 One-time Firebase setup (phone OTP)
 
-- **Emulator:** default `API_URL` is `http://10.0.2.2:5080` (the emulator's alias for your computer). Nothing to set.
-- **Real phone:** set `API_URL=http://<your-computer-LAN-IP>:5080` in `mobile/.env.local`, run the API with the `lan` profile, and keep phone + computer on the same Wi-Fi.
+1. In the [Firebase console](https://console.firebase.google.com), open the project whose id is in the API's
+   `Firebase:ProjectId` secret, then **Add app → Android** with package name `com.jyotishkalash.app`.
+2. **Authentication → Sign-in method → Phone → Enable.** For testing without SMS, add numbers under
+   *Phone numbers for testing* (e.g. `+91 99999 00001` with code `123456`).
+3. Add the **SHA-1 and SHA-256** fingerprints of the key that signs your build (Project settings → Your apps):
+   - EAS builds: `npx eas-cli@latest credentials -p android` shows them.
+   - Local `npx expo run:android`: `keytool -list -v -keystore android/app/debug.keystore -alias androiddebugkey -storepass android -keypass android`.
+4. Download `google-services.json` into `mobile/google-services.json` (git-ignored; never commit it).
+   For EAS Build, upload it as a **file** environment variable named `GOOGLE_SERVICES_JSON` with visibility
+   *sensitive* (not *secret*, which `app.config.ts` cannot read).
 
-`app.config.ts` reads `API_URL` and `APP_ENV` (`development` | `staging` | `production`) from `.env*` files locally and from `eas.json` / EAS environment variables on EAS Build. Values are bundled into the app, so never put secrets there.
+`app.config.ts` adds the Firebase config plugins only when the file exists. Staging and production builds fail
+without it; development builds without it show "Phone login is not available in this build".
 
-Scripts: `npm run lint`, `npm run typecheck`, `npm run format`, `npm run doctor`.
+### 5.2 Build and run
+
+```bash
+npx expo run:android          # local build: needs Android Studio + an emulator or a USB phone
+# or, in the cloud (after `npx eas-cli@latest init`):
+npx eas-cli@latest build --profile development --platform android
+npx expo start                # then open the installed development build
+```
+
+Rebuild the development build after adding a package with native code or changing `app.config.ts` plugins.
+
+- **API address in development:** leave `API_URL` empty. The app calls port 5080 on the computer running `npx expo start`, so it keeps working when your Wi-Fi IP changes.
+- **Real phone:** run the API with the `lan` profile and keep phone + computer on the same Wi-Fi (no VPN, no guest network).
+
+`app.config.ts` reads `API_URL`, `APP_ENV` (`development` | `staging` | `production`) and `GOOGLE_SERVICES_JSON` from `.env*` files locally and from `eas.json` / EAS environment variables on EAS Build. `API_URL`/`APP_ENV` are bundled into the app, so never put secrets there.
+
+### 5.3 Code layout
+
+```
+src/app/(auth)/       language → phone → otp → profile-setup (guarded with Stack.Protected)
+src/app/(app)/        (tabs) Home, Kundli, Consult, Shop, Profile + settings, about, edit-profile,
+                      birth-profiles/, addresses/
+src/components/       design system: AppText, Button, TextField, Card, ListItem, Screen, Header,
+                      Loading/Error/Empty states, Toast, form fields
+src/theme/            colours, spacing, typography (Noto Sans / Noto Sans Devanagari)
+src/i18n/locales/     en.json, hi.json (every visible string)
+src/lib/              API client (token refresh), secure token store, offline query cache
+src/features/         API hooks, schemas and forms per feature
+```
+
+Brand colours and the icon/splash art are placeholders: change `src/theme/colors.ts`, the two hex values at
+the top of `app.config.ts`, and the PNGs in `assets/`.
+
+Scripts: `npm run lint`, `npm run typecheck`, `npm test`, `npm run format`, `npm run doctor`.
 
 Add packages with `npx expo install <pkg>` so versions match the Expo SDK.
 
-EAS profiles (`eas.json`): `development` (dev client, internal), `preview` (internal APK, `APP_ENV=staging`), `production` (store AAB). EAS setup (`eas init`, project id) happens in a later sub-phase.
+EAS profiles (`eas.json`): `development` (dev client, internal), `preview` (internal APK, `APP_ENV=staging`), `production` (store AAB).
 
 ## 6. Branches and pull requests
 
@@ -132,4 +189,4 @@ Every PR uses `.github/pull_request_template.md`. CI (`.github/workflows/ci.yml`
 
 - **backend:** `dotnet build` + `dotnet test`
 - **admin:** lint, typecheck, format check, build
-- **mobile:** lint, typecheck, format check
+- **mobile:** lint, typecheck, format check, unit tests

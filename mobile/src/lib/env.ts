@@ -3,6 +3,21 @@ import Constants from 'expo-constants';
 interface AppExtra {
   apiUrl: string;
   appEnv: string;
+  firebaseConfigured: boolean;
+}
+
+const DEV_API_PORT = 5080;
+
+/**
+ * Development without API_URL: use the host that serves the JS bundle (Metro), which is the
+ * developer's computer as the phone or emulator sees it, e.g. "192.168.1.35:8081".
+ */
+function devApiUrl(appEnv: string): string {
+  const host = Constants.expoConfig?.hostUri?.split(':')[0];
+  if (appEnv !== 'development' || !host) {
+    throw new Error('API_URL is not set (see mobile/.env.example)');
+  }
+  return `http://${host}:${String(DEV_API_PORT)}`;
 }
 
 function readExtra(): AppExtra {
@@ -10,11 +25,17 @@ function readExtra(): AppExtra {
   if (typeof extra !== 'object' || extra === null) {
     throw new Error('Missing app config extra; check app.config.ts');
   }
-  const { apiUrl, appEnv } = extra as Record<string, unknown>;
-  if (typeof apiUrl !== 'string' || typeof appEnv !== 'string') {
-    throw new Error('app config extra must contain apiUrl and appEnv strings');
+  const { apiUrl, appEnv, firebaseConfigured } = extra as Record<string, unknown>;
+  if (typeof appEnv !== 'string') {
+    throw new Error('app config extra must contain an appEnv string');
   }
-  return { apiUrl: apiUrl.replace(/\/$/, ''), appEnv };
+  const url = typeof apiUrl === 'string' && apiUrl !== '' ? apiUrl : devApiUrl(appEnv);
+  return {
+    apiUrl: url.replace(/\/$/, ''),
+    appEnv,
+    firebaseConfigured: firebaseConfigured === true,
+  };
 }
 
 export const env = readExtra();
+export const appVersion = Constants.expoConfig?.version ?? '0.0.0';

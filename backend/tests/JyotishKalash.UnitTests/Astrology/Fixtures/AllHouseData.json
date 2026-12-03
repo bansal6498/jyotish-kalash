@@ -1,0 +1,179 @@
+{
+  "Status": "Pass",
+  "Input": {
+    "CalculatorName": "AllHouseData",
+    "Type": "SingleCall",
+    "Ayanamsa": 1,
+    "Parameters": [
+      {
+        "Name": "houseName",
+        "Type": "HouseName",
+        "Value": "House1"
+      },
+      {
+        "Name": "time",
+        "Type": "Time",
+        "Value": {
+          "StdTime": "14:20 16/10/1918 +05:30",
+          "Location": {
+            "Name": "Bangalore, India",
+            "Longitude": 77.5946,
+            "Latitude": 12.9716
+          }
+        }
+      }
+    ]
+  },
+  "Payload": {
+    "AllHouseData": {
+      "AllPlanetsInBadAspectToHouse": [],
+      "ArudhaOfHouse": "House3",
+      "BeneficPlanetsAspectingHouse": [],
+      "HouseAkshavedamshaD45Sign": {
+        "Name": "Gemini",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "0° 35' 15",
+          "TotalDegrees": "0.5875"
+        }
+      },
+      "HouseBhamshaD27Sign": {
+        "Name": "Taurus",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "24° 21' 8",
+          "TotalDegrees": "24.35222222222222"
+        }
+      },
+      "HouseBhavaChalitSign": {
+        "Name": "Capricorn",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "25° 20' 47",
+          "TotalDegrees": "25.34638888888889"
+        }
+      },
+      "HouseChaturthamshaD4Sign": {
+        "Name": "Libra",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "11° 23' 8",
+          "TotalDegrees": "11.385555555555555"
+        }
+      },
+      "HouseChaturvimshamshaD24Sign": {
+        "Name": "Pisces",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "8° 18' 47",
+          "TotalDegrees": "8.313055555555556"
+        }
+      },
+      "HouseConstellation": "Dhanishta - 1",
+      "HouseConstellationLord": {
+        "Name": "Mars"
+      },
+      "HouseDashamamshaD10Sign": {
+        "Name": "Taurus",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "13° 27' 50",
+          "TotalDegrees": "13.463888888888889"
+        }
+      },
+      "HouseDrekkanaD3Sign": {
+        "Name": "Virgo",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "16° 2' 20",
+          "TotalDegrees": "16.038888888888888"
+        }
+      },
+      "HouseDwadashamshaD12Sign": {
+        "Name": "Scorpio",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "4° 9' 23",
+          "TotalDegrees": "4.1563888888888885"
+        }
+      },
+      "HouseHoraD2Sign": {
+        "Name": "Leo",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "20° 41' 34",
+          "TotalDegrees": "20.692777777777778"
+        }
+      },
+      "HouseKhavedamshaD40Sign": {
+        "Name": "Cancer",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "23° 51' 20",
+          "TotalDegrees": "23.855555555555554"
+        }
+      },
+      "HouseLongitude": "Begin:281.745, Middle:295.3464, End:311.7453",
+      "HouseNatureScore": "-1.866020025142852",
+      "HouseNavamshaD9Sign": {
+        "Name": "Leo",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "18° 7' 3",
+          "TotalDegrees": "18.1175"
+        }
+      },
+      "HouseRasiSign": {
+        "Name": "Capricorn",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "25° 20' 47",
+          "TotalDegrees": "25.34638888888889"
+        }
+      },
+      "HouseSaptamshaD7Sign": {
+        "Name": "Gemini",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "27° 25' 28",
+          "TotalDegrees": "27.424444444444443"
+        }
+      },
+      "HouseShashtyamshaD60Sign": {
+        "Name": "Pisces",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "20° 46' 59",
+          "TotalDegrees": "20.783055555555556"
+        }
+      },
+      "HouseShodashamshaD16Sign": {
+        "Name": "Taurus",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "15° 32' 32",
+          "TotalDegrees": "15.542222222222222"
+        }
+      },
+      "HouseSignName": "Capricorn",
+      "HouseStrength": "361.18642361111114",
+      "HouseStrengthCategory": "Average",
+      "HouseTrimshamshaD30Sign": {
+        "Name": "Scorpio",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "10° 23' 29",
+          "TotalDegrees": "10.391388888888889"
+        }
+      },
+      "HouseVimshamshaD20Sign": {
+        "Name": "Leo",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "26° 55' 40",
+          "TotalDegrees": "26.927777777777777"
+        }
+      },
+      "IsBeneficPlanetAspectHouse": "False",
+      "IsBeneficPlanetInHouse": "False",
+      "IsHarmfulPlanetAspectingHouse": "False",
+      "IsHouseStrongInShadbala": "False",
+      "IsHouseWeakInShadbala": "False",
+      "IsMaleficPlanetAspectHouse": "False",
+      "IsMaleficPlanetInHouse": "False",
+      "IsPlanetInBadAspectToHouse": "False",
+      "LordOfHouse": {
+        "Name": "Saturn"
+      },
+      "PhysicallyHarmfulPlanetsAspectingHouse": [],
+      "PlanetsAspectingHouse": [],
+      "PlanetsInHouseBasedOnLongitudes": [
+        "Moon"
+      ],
+      "PlanetsInHouseBasedOnSign": []
+    }
+  }
+}

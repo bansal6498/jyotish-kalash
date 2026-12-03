@@ -1,0 +1,369 @@
+{
+  "Status": "Pass",
+  "Input": {
+    "CalculatorName": "AllPlanetData",
+    "Type": "SingleCall",
+    "Ayanamsa": 1,
+    "Parameters": [
+      {
+        "Name": "planetName",
+        "Type": "PlanetName",
+        "Value": {
+          "Name": "Mars"
+        }
+      },
+      {
+        "Name": "time",
+        "Type": "Time",
+        "Value": {
+          "StdTime": "14:20 16/10/1918 +05:30",
+          "Location": {
+            "Name": "Bangalore, India",
+            "Longitude": 77.5946,
+            "Latitude": 12.9716
+          }
+        }
+      }
+    ]
+  },
+  "Payload": {
+    "AllPlanetData": {
+      "AllBeneficPlanetsInGoodConjunctionWith": [],
+      "AllHarmfulPlanetsInBadConjunctionWith": [
+        "Rahu"
+      ],
+      "AllMaleficPlanetsAspecting": [
+        "Ketu"
+      ],
+      "AllPhysicallyHarmfulPlanetsAspecting": [
+        "Ketu"
+      ],
+      "AllPhysicallyHarmfulPlanetsConjunctWith": [
+        "Rahu"
+      ],
+      "AllPlanetsInBadAspectToPlanet": [
+        "Ketu"
+      ],
+      "AllPlanetsInEnemyConjunctionWith": [],
+      "AllPlanetsInFriendConjunctionWith": [],
+      "AspectReceivedByDispositor": [
+        "Ketu"
+      ],
+      "BeneficPlanetsAspectingPlanet": [],
+      "DispositorConjunctWith": [
+        "Rahu"
+      ],
+      "DispositorFromLagna": "11",
+      "DispositorFromMoon": "10",
+      "DispositorFromOwnHouses": "8, 1",
+      "HousePlanetOccupiesBasedOnLongitudes": "House11",
+      "HousePlanetOccupiesBasedOnSign": "House11",
+      "HousesInAspect": "House2, House5, House6",
+      "HousesOwnedByPlanet": "House3, House10",
+      "IsPlanetAfflicted": "True",
+      "IsPlanetAspectedByBeneficPlanets": "False",
+      "IsPlanetAspectedByEnemyPlanets": "False",
+      "IsPlanetAspectedByFriendPlanets": "False",
+      "IsPlanetAspectedByMaleficPlanets": "True",
+      "IsPlanetAspectedByPhysicallyHarmfulPlanets": "True",
+      "IsPlanetAspectingOwnHouse": "False",
+      "IsPlanetBenefic": "False",
+      "IsPlanetBeneficLordForLagna": "False",
+      "IsPlanetBeneficToLagna": "False",
+      "IsPlanetCombust": "False",
+      "IsPlanetConjunctWithBeneficPlanets": "False",
+      "IsPlanetConjunctWithEnemyPlanets": "False",
+      "IsPlanetConjunctWithFriendPlanets": "False",
+      "IsPlanetConjunctWithMaleficPlanets": "True",
+      "IsPlanetConjunctWithPhysicallyHarmfulPlanets": "True",
+      "IsPlanetDebilitated": "False",
+      "IsPlanetDefeatedInPlanetaryWar": "False",
+      "IsPlanetExalted": "False",
+      "IsPlanetExaltedDegree": "False",
+      "IsPlanetExaltedSign": "False",
+      "IsPlanetFortified": "False",
+      "IsPlanetFunctionalMalefic": "True",
+      "IsPlanetHemmedByMalefics": "False",
+      "IsPlanetInBeneficSign": "False",
+      "IsPlanetInEnemyHouse": "False",
+      "IsPlanetInEnemySign": "False",
+      "IsPlanetInFriendHouse": "False",
+      "IsPlanetInFriendlyDrekkana": "False",
+      "IsPlanetInFriendSign": "False",
+      "IsPlanetInGandanta": "False",
+      "IsPlanetInGarvitaAvasta": "False",
+      "IsPlanetInGopuraAmsha": "False",
+      "IsPlanetInKendra": "False",
+      "IsPlanetInKshobhitaAvasta": "False",
+      "IsPlanetInKshuditaAvasta": "False",
+      "IsPlanetInLajjitaAvasta": "False",
+      "IsPlanetInMoolatrikona": "False",
+      "IsPlanetInMuditaAvasta": "False",
+      "IsPlanetInOwnHouse": "True",
+      "IsPlanetInOwnSign": "True",
+      "IsPlanetInTrashitaAvasta": "False",
+      "IsPlanetInTrikona": "False",
+      "IsPlanetInUpachaya": "True",
+      "IsPlanetInWaterySign": "True",
+      "IsPlanetMaleficForLagna": "True",
+      "IsPlanetMaleficLordForLagna": "True",
+      "IsPlanetMaleficToLagna": "True",
+      "IsPlanetMarakaToLagna": "True",
+      "IsPlanetNeutralForLagna": "False",
+      "IsPlanetPhysicallyHarmful": "True",
+      "IsPlanetReceivingBadAspects": "True",
+      "IsPlanetReceivingHarmfulConjunctions": "True",
+      "IsPlanetRetrograde": "False",
+      "IsPlanetStrongInShadbala": "False",
+      "IsPlanetVargottama": "False",
+      "IsPlanetWeak": "False",
+      "IsPlanetYogakarakaToLagna": "False",
+      "MaleficPlanetsAspectingPlanet": [
+        "Ketu"
+      ],
+      "PlanetAbdaBala": "0",
+      "PlanetAkshavedamshaD45Sign": {
+        "Name": "Scorpio",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "0° 13' 29",
+          "TotalDegrees": "0.2247222222222222"
+        }
+      },
+      "PlanetAshtakavargaReductions": {
+        "RawTotal": 39,
+        "AfterTrikonaTotal": 15,
+        "FinalTotal": 13,
+        "Raw": {
+          "Aries": 4,
+          "Taurus": 3,
+          "Gemini": 4,
+          "Cancer": 3,
+          "Leo": 4,
+          "Virgo": 1,
+          "Libra": 1,
+          "Scorpio": 5,
+          "Sagittarius": 3,
+          "Capricorn": 2,
+          "Aquarius": 5,
+          "Pisces": 4
+        },
+        "AfterTrikona": {
+          "Aries": 1,
+          "Taurus": 2,
+          "Gemini": 3,
+          "Cancer": 0,
+          "Leo": 1,
+          "Virgo": 0,
+          "Libra": 0,
+          "Scorpio": 2,
+          "Sagittarius": 0,
+          "Capricorn": 1,
+          "Aquarius": 4,
+          "Pisces": 1
+        },
+        "AfterEkadhipatya": {
+          "Aries": 0,
+          "Taurus": 2,
+          "Gemini": 3,
+          "Cancer": 0,
+          "Leo": 1,
+          "Virgo": 0,
+          "Libra": 0,
+          "Scorpio": 2,
+          "Sagittarius": 0,
+          "Capricorn": 0,
+          "Aquarius": 4,
+          "Pisces": 1
+        }
+      },
+      "PlanetAvasta": "",
+      "PlanetAyanaBala": "0.30822839506172706",
+      "PlanetBhamshaD27Sign": {
+        "Name": "Taurus",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "6° 8' 5",
+          "TotalDegrees": "6.134722222222222"
+        }
+      },
+      "PlanetChaturthamshaD4Sign": {
+        "Name": "Taurus",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "12° 1' 11",
+          "TotalDegrees": "12.019722222222223"
+        }
+      },
+      "PlanetChaturvimshamshaD24Sign": {
+        "Name": "Virgo",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "12° 7' 12",
+          "TotalDegrees": "12.12"
+        }
+      },
+      "PlanetConstellation": "Jyesta - 1",
+      "PlanetDashamamshaD10Sign": {
+        "Name": "Capricorn",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "0° 2' 59",
+          "TotalDegrees": "0.04972222222222222"
+        }
+      },
+      "PlanetDeclination": "-23.75341728395062",
+      "PlanetDigBala": "55.24509259259259",
+      "PlanetDignity": "OwnSign",
+      "PlanetDrekkanaBala": "0",
+      "PlanetDrekkanaD3Sign": {
+        "Name": "Pisces",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "24° 0' 54",
+          "TotalDegrees": "24.015"
+        }
+      },
+      "PlanetDrikBala": "-4.999756944444444",
+      "PlanetDwadashamshaD12Sign": {
+        "Name": "Gemini",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "6° 3' 36",
+          "TotalDegrees": "6.06"
+        }
+      },
+      "PlanetDwadashamshaSignOLD": "Gemini",
+      "PlanetEphemerisLongitude": {
+        "DegreeMinuteSecond": "250° 43' 56",
+        "TotalDegrees": "250.73222222222222"
+      },
+      "PlanetHoraBala": "0",
+      "PlanetHoraD2Signs": {
+        "Name": "Pisces",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "24° 0' 54",
+          "TotalDegrees": "24.015"
+        }
+      },
+      "PlanetIshtaKashtaScoreDegree": "-0.094",
+      "PlanetIshtaScore": "28.405899082427652",
+      "PlanetKalaBala": "28.054709876543207",
+      "PlanetKashtaScore": "29.773836040340115",
+      "PlanetKendraBala": "30",
+      "PlanetKhavedamshaD40Sign": {
+        "Name": "Libra",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "0° 11' 59",
+          "TotalDegrees": "0.19972222222222222"
+        }
+      },
+      "PlanetLordOfConstellation": {
+        "Name": "Mercury"
+      },
+      "PlanetLordOfZodiacSign": {
+        "Name": "Mars"
+      },
+      "PlanetMasaBala": "0",
+      "PlanetMotionName": "Sama",
+      "PlanetNaisargikaBala": "17.14",
+      "PlanetNathonnathaBala": "11.183333333333334",
+      "PlanetNatureScore": "-2",
+      "PlanetNavamshaD9Sign": {
+        "Name": "Sagittarius",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "12° 2' 41",
+          "TotalDegrees": "12.044722222222223"
+        }
+      },
+      "PlanetNirayanaLongitude": {
+        "DegreeMinuteSecond": "228° 0' 18",
+        "TotalDegrees": "228.005"
+      },
+      "PlanetOchchaBala": "36.66833333333333",
+      "PlanetOjayugmarasyamsaBala": "15",
+      "PlanetOwnAshtakvargaBindu": "5",
+      "PlanetPakshaBala": "16.563148148148144",
+      "PlanetPowerPercentage": "0",
+      "PlanetRasiD1Sign": {
+        "Name": "Scorpio",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "18° 0' 18",
+          "TotalDegrees": "18.005"
+        }
+      },
+      "PlanetSaptamshaD7Sign": {
+        "Name": "Pisces",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "6° 2' 5",
+          "TotalDegrees": "6.034722222222222"
+        }
+      },
+      "PlanetSaptamshaSignOLD": "Virgo",
+      "PlanetSaptavargajaBala": "75",
+      "PlanetsAspectingPlanet": [
+        "Ketu"
+      ],
+      "PlanetSayanaLatitude": {
+        "DegreeMinuteSecond": "-1° 7' 45",
+        "TotalDegrees": "-1.1291666666666667"
+      },
+      "PlanetSayanaLongitude": {
+        "DegreeMinuteSecond": "250° 43' 56",
+        "TotalDegrees": "250.73222222222222"
+      },
+      "PlanetShadbalaPinda": "274.11",
+      "PlanetShashtyamshaD60Sign": {
+        "Name": "Scorpio",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "0° 17' 59",
+          "TotalDegrees": "0.2997222222222222"
+        }
+      },
+      "PlanetShodashamshaD16Sign": {
+        "Name": "Taurus",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "18° 4' 47",
+          "TotalDegrees": "18.079722222222223"
+        }
+      },
+      "PlanetsInAspect": [
+        "Moon",
+        "Jupiter",
+        "Ketu"
+      ],
+      "PlanetsInConjunction": [
+        "Rahu"
+      ],
+      "PlanetSpeed": "0.7234971632349655",
+      "PlanetSthanaBala": "156.66833333333332",
+      "PlanetStrength": "274.11",
+      "PlanetTemporaryFriendList": [
+        "Moon",
+        "Saturn",
+        "Sun",
+        "Venus",
+        "Mercury"
+      ],
+      "PlanetTribhagaBala": "0",
+      "PlanetTrimshamshaD30Sign": {
+        "Name": "Sagittarius",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "0° 8' 59",
+          "TotalDegrees": "0.14972222222222223"
+        }
+      },
+      "PlanetVaraBala": "0",
+      "PlanetVimshamshaD20Sign": {
+        "Name": "Sagittarius",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "0° 5' 59",
+          "TotalDegrees": "0.09972222222222223"
+        }
+      },
+      "PlanetZodiacSignBasedOnHouseLongitudes": {
+        "Name": "Sagittarius",
+        "DegreesIn": {
+          "DegreeMinuteSecond": "0° 56' 31",
+          "TotalDegrees": "0.9419444444444445"
+        }
+      },
+      "ResidentialStrength": "0.04881137161996569",
+      "SignsPlanetIsAspecting": "Aquarius, Gemini, Taurus",
+      "SwissEphemeris": "{ Longitude = 250.73244854739644, Latitude = -1.129374926387737, DistanceAU = 1.8774498405157365, SpeedLongitude = 0, SpeedLatitude = 0, SpeedDistance = 0 }"
+    }
+  }
+}
