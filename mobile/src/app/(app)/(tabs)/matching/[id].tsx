@@ -1,17 +1,20 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Header } from '@/components/Header';
 import { IconButton } from '@/components/IconButton';
+import { SegmentedTabs } from '@/components/SegmentedTabs';
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
 import { MATCH_PREVIEW_ID, useLastMatchPreview, useMatch } from '@/features/astrology/api';
 import { kootaValueLabel } from '@/features/astrology/labels';
+import { MatchBirthDetails } from '@/features/astrology/MatchBirthDetails';
 import { ScoreRing } from '@/features/astrology/ScoreRing';
-import type { MatchResult } from '@/features/astrology/types';
+import type { MatchReport } from '@/features/astrology/types';
 import { useConfirmDeleteMatch } from '@/features/astrology/useConfirmDeleteMatch';
 import { errorMessage } from '@/lib/errors';
 import { colors, radius, spacing } from '@/theme';
@@ -35,7 +38,7 @@ function PreviewMatch() {
   }
   return (
     <Screen header={header}>
-      <MatchResultView result={preview.result} />
+      <MatchResultView report={preview} />
     </Screen>
   );
 }
@@ -80,13 +83,14 @@ function SavedMatch({ id }: { id: string }) {
 
   return (
     <Screen header={header}>
-      <MatchResultView result={query.data.result} />
+      <MatchResultView report={query.data} />
     </Screen>
   );
 }
 
-function MatchResultView({ result }: { result: MatchResult }) {
+function MatchResultView({ report }: { report: MatchReport }) {
   const { t } = useTranslation();
+  const { result } = report;
   const { boy, girl } = result;
   const score = t('matching.score', { total: result.total, max: result.max });
   const verdict = t(`matching.verdict.${result.verdict}`);
@@ -119,37 +123,55 @@ function MatchResultView({ result }: { result: MatchResult }) {
         </AppText>
       </View>
 
-      <View style={styles.section}>
-        <AppText variant="heading" accessibilityRole="header">
-          {t('matching.kootaTable')}
-        </AppText>
-        <View style={styles.table}>
-          {result.kootas.map((k) => (
-            <View
-              key={k.koota}
-              style={[styles.kootaRow, k.obtained === 0 && styles.kootaZero]}
-              accessible
-            >
-              <View style={styles.kootaHead}>
-                <AppText weight="bold" style={styles.flex}>
-                  {t(`astro.koota.${k.koota}`)}
-                </AppText>
-                <AppText weight="bold" color={k.obtained === 0 ? 'error' : 'text'}>
-                  {t('matching.pointsValue', { obtained: k.obtained, max: k.max })}
-                </AppText>
+      <MatchPager
+        accessibilityLabel={t('matching.detailsTabs')}
+        pages={[
+          {
+            key: 'kootas',
+            label: t('matching.kootaTable'),
+            content: (
+              <View style={styles.table}>
+                {result.kootas.map((k) => (
+                  <View
+                    key={k.koota}
+                    style={[styles.kootaRow, k.obtained === 0 && styles.kootaZero]}
+                    accessible
+                  >
+                    <View style={styles.kootaHead}>
+                      <AppText weight="bold" style={styles.flex}>
+                        {t(`astro.koota.${k.koota}`)}
+                      </AppText>
+                      <AppText weight="bold" color={k.obtained === 0 ? 'error' : 'text'}>
+                        {t('matching.pointsValue', { obtained: k.obtained, max: k.max })}
+                      </AppText>
+                    </View>
+                    <AppText variant="caption" color="textMuted">
+                      {t(`astro.kootaMeaning.${k.koota}`)}
+                    </AppText>
+                    <AppText variant="caption">
+                      {`${t('matching.boy')}: ${kootaValueLabel(t, k.koota, k.boyValue)} · ${t(
+                        'matching.girl',
+                      )}: ${kootaValueLabel(t, k.koota, k.girlValue)}`}
+                    </AppText>
+                  </View>
+                ))}
               </View>
-              <AppText variant="caption" color="textMuted">
-                {t(`astro.kootaMeaning.${k.koota}`)}
-              </AppText>
-              <AppText variant="caption">
-                {`${t('matching.boy')}: ${kootaValueLabel(t, k.koota, k.boyValue)} · ${t(
-                  'matching.girl',
-                )}: ${kootaValueLabel(t, k.koota, k.girlValue)}`}
-              </AppText>
-            </View>
-          ))}
-        </View>
-      </View>
+            ),
+          },
+          // Matches cached on the device before birth details were part of the report lack them.
+          ...(report.boy && report.girl
+            ? [
+                {
+                  key: 'birth',
+                  label: t('matching.birthDetails'),
+                  content: (
+                    <MatchBirthDetails boy={report.boy} girl={report.girl} result={result} />
+                  ),
+                },
+              ]
+            : []),
+        ]}
+      />
 
       <Card>
         <AppText variant="heading" accessibilityRole="header">
@@ -190,6 +212,75 @@ function MatchResultView({ result }: { result: MatchResult }) {
         />
       </Card>
     </>
+  );
+}
+
+interface PagerPage {
+  key: string;
+  label: string;
+  content: ReactNode;
+}
+
+/** Tabs over pages that also swipe sideways; the pager takes the height of the page shown. */
+function MatchPager({
+  pages,
+  accessibilityLabel,
+}: {
+  pages: PagerPage[];
+  accessibilityLabel: string;
+}) {
+  const scroller = useRef<ScrollViewInstance>(null);
+  const [width, setWidth] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [heights, setHeights] = useState<Record<string, number>>({});
+  const current = pages[index] ?? pages[0];
+
+  const show = (key: string) => {
+    const next = pages.findIndex((p) => p.key === key);
+    if (next < 0) return;
+    setIndex(next);
+    scroller.current?.scrollTo({ x: next * width, animated: true });
+  };
+
+  return (
+    <View style={styles.section} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      {pages.length > 1 ? (
+        <SegmentedTabs
+          accessibilityLabel={accessibilityLabel}
+          options={pages.map((p) => ({ value: p.key, label: p.label }))}
+          value={current?.key ?? ''}
+          onChange={show}
+        />
+      ) : (
+        <AppText variant="heading" accessibilityRole="header">
+          {current?.label}
+        </AppText>
+      )}
+      {width > 0 && (
+        <ScrollView
+          ref={scroller}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          scrollEnabled={pages.length > 1}
+          style={{ height: current ? heights[current.key] : undefined }}
+          onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
+        >
+          {pages.map((page) => (
+            <View key={page.key} style={{ width }}>
+              <View
+                onLayout={(e) => {
+                  const height = e.nativeEvent.layout.height;
+                  setHeights((h) => (h[page.key] === height ? h : { ...h, [page.key]: height }));
+                }}
+              >
+                {page.content}
+              </View>
+            </View>
+          ))}
+        </ScrollView>
+      )}
+    </View>
   );
 }
 
