@@ -103,6 +103,47 @@ public sealed class BirthProfileServiceTests
     }
 
     [Fact]
+    public async Task SameBirth_IsRejected_WhateverTheLabelGenderOrPlaceText()
+    {
+        await AddAsync("Asha Devi");
+
+        var again = Request(" asha  DEVI ") with
+        {
+            Label = "कुंडली",
+            Gender = Gender.Male,
+            BirthTime = new TimeOnly(6, 30, 45),
+            PlaceName = "कानपुर",
+            Latitude = 26.4604,
+        };
+        var ex = await Assert.ThrowsAsync<ConflictException>(() => _service.CreateAsync(_userId, again, _ct));
+        Assert.Equal("birth_profile.duplicate", ex.Code);
+        Assert.Equal(1, await _db.BirthProfiles.CountAsync(_ct));
+    }
+
+    [Fact]
+    public async Task DifferentTimeOrPlace_IsNotADuplicate()
+    {
+        await AddAsync("A");
+
+        await _service.CreateAsync(_userId, Request("A") with { BirthTime = new TimeOnly(6, 31) }, _ct);
+        await _service.CreateAsync(_userId, Request("A") with { Latitude = 26.5 }, _ct);
+        await _service.CreateAsync(_userId, Request("A") with { TimeUnknown = true }, _ct);
+
+        Assert.Equal(4, await _db.BirthProfiles.CountAsync(_ct));
+    }
+
+    [Fact]
+    public async Task UpdateToAnotherProfilesBirth_IsRejected_ButSavingItselfIsFine()
+    {
+        var a = await AddAsync("A");
+        var b = await AddAsync("B");
+
+        await _service.UpdateAsync(_userId, a.Id, Request("A") with { Label = "Self" }, _ct);
+        var ex = await Assert.ThrowsAsync<ConflictException>(() => _service.UpdateAsync(_userId, b.Id, Request("A"), _ct));
+        Assert.Equal("birth_profile.duplicate", ex.Code);
+    }
+
+    [Fact]
     public async Task OtherUsersProfile_IsNotFound()
     {
         var other = new User { PhoneNumber = "+919812345678", FirebaseUid = "uid-2" };

@@ -25,8 +25,10 @@ import {
   useBirthProfiles,
   useSaveBirthProfile,
 } from '@/features/birth-profiles/api';
+import { findSameBirth } from '@/features/birth-profiles/sameBirth';
 import { GENDERS } from '@/features/me/api';
 import { PlaceField } from '@/features/places/PlaceField';
+import { ApiError } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { spacing } from '@/theme';
 
@@ -44,21 +46,36 @@ export default function KundliFormScreen() {
   const timeUnknown = useWatch({ control, name: 'timeUnknown' });
   const atLimit = (profiles.data?.length ?? 0) >= MAX_BIRTH_PROFILES;
 
+  const openKundli = (id: string) => router.push({ pathname: '/kundli/[id]', params: { id } });
+
   const submit = handleSubmit(async (values) => {
     const details = toBirthDetails(values);
     try {
-      if (values.save && !atLimit) {
+      // One saved Kundli per person: if these details are already saved (in any language), open it.
+      const existing = findSameBirth(profiles.data ?? [], details);
+      if (existing) {
+        showToast(t('kundli.alreadySaved', { name: existing.name }));
+        openKundli(existing.id);
+      } else if (values.save && !atLimit) {
         const saved = await saveProfile.mutateAsync({
           ...details,
           label: t('kundli.savedLabel'),
           isPrimary: (profiles.data?.length ?? 0) === 0,
         });
-        router.push({ pathname: '/kundli/[id]', params: { id: saved.id } });
+        openKundli(saved.id);
       } else {
         await preview.mutateAsync(details);
-        router.push({ pathname: '/kundli/[id]', params: { id: KUNDLI_PREVIEW_ID } });
+        openKundli(KUNDLI_PREVIEW_ID);
       }
     } catch (error) {
+      // Saved meanwhile (e.g. on another phone): our list was stale, so reload it and open that one.
+      if (error instanceof ApiError && error.code === 'birth_profile.duplicate') {
+        const existing = findSameBirth((await profiles.refetch()).data ?? [], details);
+        if (existing) {
+          openKundli(existing.id);
+          return;
+        }
+      }
       showToast(errorMessage(error, t), 'error');
     }
   });

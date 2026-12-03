@@ -118,7 +118,8 @@
     "emptyHint": "Add birth details for yourself and your family.",
     "deleteTitle": "Delete birth profile?",
     "deleteMessage": "“{{name}}” will be removed. This cannot be undone.",
-    "limitReached": "You can save up to {{max}} birth profiles."
+    "limitReached": "You can save up to {{max}} birth profiles.",
+    "duplicate": "These birth details are already saved."
   },
   "address": {
     "name": "Full name",
@@ -555,7 +556,8 @@
     "saveLimit": "Save (limit of {{max}} reached)",
     "savedTitle": "Saved Kundlis",
     "savedEmpty": "Kundlis you save appear here.",
-    "savedLabel": "Kundli"
+    "savedLabel": "Kundli",
+    "alreadySaved": "{{name}} is already saved. Opening the saved Kundli."
   },
   "matching": {
     "title": "Kundli Matching",

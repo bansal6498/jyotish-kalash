@@ -11,6 +11,7 @@ import {
   type DashaPeriod,
 } from '@/features/astrology/types';
 import type { BirthProfile } from '@/features/birth-profiles/api';
+import { findSameBirth } from '@/features/birth-profiles/sameBirth';
 import { addDays, todayIst } from '@/lib/dates';
 
 describe('chart helpers', () => {
@@ -124,6 +125,29 @@ const profile = (id: string, gender: BirthProfile['gender']): BirthProfile => ({
   longitude: 77.2,
   timeZoneId: 'Asia/Kolkata',
   isPrimary: gender === 'male',
+});
+
+describe('saved Kundli lookup', () => {
+  const saved = [profile('Akarsh Sharma', 'male')];
+  const same = {
+    name: '  akarsh   SHARMA ',
+    birthDate: '1990-01-01',
+    birthTime: '10:00',
+    timeUnknown: false,
+    latitude: 28.6004,
+    longitude: 77.2,
+  };
+
+  it('finds the same person whatever the case, spacing, label or seconds', () => {
+    expect(findSameBirth(saved, same)?.id).toBe('Akarsh Sharma');
+  });
+
+  it('treats a different time, date or place as another person', () => {
+    expect(findSameBirth(saved, { ...same, birthTime: '10:01' })).toBeUndefined();
+    expect(findSameBirth(saved, { ...same, birthDate: '1990-01-02' })).toBeUndefined();
+    expect(findSameBirth(saved, { ...same, latitude: 28.7 })).toBeUndefined();
+    expect(findSameBirth(saved, { ...same, timeUnknown: true, birthTime: null })).toBeUndefined();
+  });
 });
 
 describe('matching form', () => {
