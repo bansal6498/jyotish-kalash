@@ -17,9 +17,11 @@ export default function MatchHistoryScreen() {
   return (
     <Screen
       scroll={false}
+      edges={['top']}
       header={
         <Header
           title={t('matching.title')}
+          back={false}
           right={<AddButton label={t('matching.newMatch')} onPress={add} />}
         />
       }

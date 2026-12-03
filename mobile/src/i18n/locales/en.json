@@ -30,7 +30,8 @@
     "addresses": "Addresses",
     "addAddress": "Add address",
     "editAddress": "Edit address",
-    "help": "Help"
+    "help": "Help",
+    "matching": "Kundli Matching"
   },
   "language": {
     "title": "Choose your language",
@@ -205,7 +206,7 @@
     "shopTileBody": "Gemstones, Rudraksha, yantras",
     "poojaTile": "Pooja",
     "poojaTileBody": "Book a pooja for your family",
-    "matchingTitle": "Kundli matching",
+    "matchingTitle": "Kundli Matching",
     "matchingBody": "Ashtakoota Guna Milan out of 36 points."
   },
   "placeholder": {
@@ -510,9 +511,7 @@
   "kundli": {
     "title": "Kundli",
     "calculating": "Preparing the Kundli…",
-    "noProfiles": "No birth details yet",
-    "noProfilesHint": "Add birth details to see a Kundli.",
-    "addProfile": "Add birth details",
+    "noProfiles": "No saved Kundlis yet",
     "lagna": "Lagna",
     "moonSign": "Moon sign",
     "nakshatra": "Nakshatra",
@@ -550,10 +549,16 @@
     "providerScore": "Kuja dosha score: {{score}}",
     "timeUnknown": "Birth time unknown: lagna, houses and dasha dates are approximate.",
     "stale": "Birth details changed but the calculation service is busy; showing the previous Kundli.",
-    "matchingCta": "Kundli matching"
+    "show": "Show Kundli",
+    "openSaved": "Open Saved Kundli",
+    "save": "Save these details",
+    "saveLimit": "Save (limit of {{max}} reached)",
+    "savedTitle": "Saved Kundlis",
+    "savedEmpty": "Kundlis you save appear here.",
+    "savedLabel": "Kundli"
   },
   "matching": {
-    "title": "Kundli matching",
+    "title": "Kundli Matching",
     "newMatch": "New match",
     "history": "Past matches",
     "empty": "No matches yet",

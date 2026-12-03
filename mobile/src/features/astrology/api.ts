@@ -6,6 +6,8 @@ import {
   matchListItemSchema,
   matchReportSchema,
   panchangResponseSchema,
+  type BirthDetailsRequest,
+  type KundliResponse,
   type MatchParty,
   type MatchReport,
 } from '@/features/astrology/types';
@@ -13,6 +15,8 @@ import { apiRequest } from '@/lib/api';
 
 export const astrologyKeys = {
   kundli: (profileId: string) => ['kundli', profileId] as const,
+  /** The last unsaved Kundli (memory only, never persisted). */
+  kundliPreview: ['kundli-preview'] as const,
   matches: ['matching'] as const,
   match: (id: string) => ['matching', id] as const,
   panchang: (date: string, lat: number, long: number, tz: string) =>
@@ -32,6 +36,29 @@ export function useKundli(profileId: string | undefined) {
     // A chart only changes when the birth details change (the profile screens invalidate it).
     staleTime: 24 * HOUR_MS,
     meta: { persist: true },
+  });
+}
+
+/** Route id of the unsaved Kundli screen (/kundli/preview). */
+export const KUNDLI_PREVIEW_ID = 'preview';
+
+/** Kundli for someone not saved; the result is kept in memory for the view screen. */
+export function useKundliPreview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (details: BirthDetailsRequest) =>
+      apiRequest('/kundli/preview', kundliResponseSchema, { method: 'POST', body: details }),
+    onSuccess: (kundli) => queryClient.setQueryData(astrologyKeys.kundliPreview, kundli),
+  });
+}
+
+/** The unsaved Kundli shown after "Show Kundli" with Save unticked. */
+export function useLastKundliPreview() {
+  return useQuery({
+    queryKey: astrologyKeys.kundliPreview,
+    queryFn: (): KundliResponse | null => null, // only ever filled by useKundliPreview
+    enabled: false,
+    staleTime: Infinity,
   });
 }
 

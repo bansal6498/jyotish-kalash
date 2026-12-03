@@ -170,7 +170,7 @@ export default function HomeScreen() {
         icon="heart-outline"
         title={t('home.matchingTitle')}
         body={t('home.matchingBody')}
-        onPress={() => router.push('/matching')}
+        onPress={() => router.navigate('/matching')}
       />
 
       <View style={styles.tiles}>

@@ -1,127 +1,187 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { AppText } from '@/components/AppText';
+import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
+import { CheckboxRow } from '@/components/CheckboxRow';
+import { ChipGroup } from '@/components/ChipGroup';
+import { DateField, TimeField } from '@/components/DateTimeFields';
+import { FormFooter } from '@/components/FormFooter';
+import { useFieldError } from '@/components/formErrors';
 import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
-import { SegmentedTabs } from '@/components/SegmentedTabs';
-import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
-import { useKundli } from '@/features/astrology/api';
+import { TextField } from '@/components/TextField';
+import { showToast } from '@/components/Toast';
+import { KUNDLI_PREVIEW_ID, useKundliPreview } from '@/features/astrology/api';
 import {
-  ChartsSection,
-  DashaSection,
-  KundliOverview,
-  ManglikSection,
-  PlanetsSection,
-} from '@/features/astrology/KundliSections';
-import { useBirthProfiles } from '@/features/birth-profiles/api';
+  emptyKundliForm,
+  kundliFormSchema,
+  toBirthDetails,
+  type KundliFormValues,
+} from '@/features/astrology/kundliFormSchema';
+import {
+  MAX_BIRTH_PROFILES,
+  useBirthProfiles,
+  useSaveBirthProfile,
+} from '@/features/birth-profiles/api';
+import { GENDERS } from '@/features/me/api';
+import { PlaceField } from '@/features/places/PlaceField';
 import { errorMessage } from '@/lib/errors';
+import { spacing } from '@/theme';
 
-type Section = 'charts' | 'planets' | 'dasha' | 'manglik';
-
-export default function KundliScreen() {
+/** Kundli tab: enter birth details (optionally saving them) or open a saved Kundli. */
+export default function KundliFormScreen() {
   const { t } = useTranslation();
+  const fieldError = useFieldError();
   const profiles = useBirthProfiles();
-  const [section, setSection] = useState<Section>('charts');
+  const saveProfile = useSaveBirthProfile(undefined);
+  const preview = useKundliPreview();
+  const { control, handleSubmit, setValue, formState } = useForm<KundliFormValues>({
+    resolver: zodResolver(kundliFormSchema),
+    defaultValues: emptyKundliForm,
+  });
+  const timeUnknown = useWatch({ control, name: 'timeUnknown' });
+  const atLimit = (profiles.data?.length ?? 0) >= MAX_BIRTH_PROFILES;
 
-  const list = profiles.data ?? [];
-  // The user's own Kundli: the primary birth profile.
-  const profileId = (list.find((p) => p.isPrimary) ?? list[0])?.id;
-  const kundli = useKundli(profileId);
-
-  const header = (
-    <Header
-      title={t('kundli.title')}
-      back={false}
-      right={
-        <Button
-          title={t('kundli.matchingCta')}
-          variant="ghost"
-          fullWidth={false}
-          onPress={() => router.push('/matching')}
-        />
+  const submit = handleSubmit(async (values) => {
+    const details = toBirthDetails(values);
+    try {
+      if (values.save && !atLimit) {
+        const saved = await saveProfile.mutateAsync({
+          ...details,
+          label: t('kundli.savedLabel'),
+          isPrimary: (profiles.data?.length ?? 0) === 0,
+        });
+        router.push({ pathname: '/kundli/[id]', params: { id: saved.id } });
+      } else {
+        await preview.mutateAsync(details);
+        router.push({ pathname: '/kundli/[id]', params: { id: KUNDLI_PREVIEW_ID } });
       }
-    />
-  );
+    } catch (error) {
+      showToast(errorMessage(error, t), 'error');
+    }
+  });
 
-  if (profiles.data === undefined) {
-    return (
-      <Screen edges={['top']} header={header} scroll={false}>
-        {profiles.isError ? (
-          <ErrorState
-            message={errorMessage(profiles.error, t)}
-            onRetry={() => void profiles.refetch()}
-          />
-        ) : (
-          <LoadingState />
-        )}
-      </Screen>
-    );
-  }
-
-  if (list.length === 0) {
-    return (
-      <Screen edges={['top']} header={header} scroll={false}>
-        <EmptyState
-          icon="planet-outline"
-          title={t('kundli.noProfiles')}
-          body={t('kundli.noProfilesHint')}
-          actionLabel={t('kundli.addProfile')}
-          onAction={() => router.push('/birth-profiles/new')}
-        />
-      </Screen>
-    );
-  }
-
-  const data = kundli.data;
   return (
     <Screen
       edges={['top']}
-      header={header}
-      refreshing={kundli.isRefetching}
-      onRefresh={() => void kundli.refetch()}
+      header={<Header title={t('kundli.title')} back={false} />}
+      footer={
+        <FormFooter
+          submitLabel={t('kundli.show')}
+          onSubmit={() => void submit()}
+          submitting={formState.isSubmitting}
+        />
+      }
     >
-      {data === undefined ? (
-        kundli.isError ? (
-          <ErrorState
-            message={errorMessage(kundli.error, t)}
-            onRetry={() => void kundli.refetch()}
-          />
-        ) : (
-          <LoadingState label={t('kundli.calculating')} />
-        )
-      ) : (
-        <>
-          {data.isStale && (
-            <Card tone="muted">
-              <AppText variant="caption">{t('kundli.stale')}</AppText>
-            </Card>
+      <View style={styles.nameGroup}>
+        <Controller
+          control={control}
+          name="name"
+          render={({ field, fieldState }) => (
+            <TextField
+              label={t('matching.name')}
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              autoCapitalize="words"
+              maxLength={100}
+              error={fieldError(fieldState.error)}
+            />
           )}
-          {data.chart.timeUnknown && (
-            <Card tone="muted">
-              <AppText variant="caption">{t('kundli.timeUnknown')}</AppText>
-            </Card>
-          )}
-          <KundliOverview chart={data.chart} />
-          <SegmentedTabs
-            accessibilityLabel={t('kundli.title')}
-            options={[
-              { value: 'charts', label: t('kundli.tabCharts') },
-              { value: 'planets', label: t('kundli.tabPlanets') },
-              { value: 'dasha', label: t('kundli.tabDasha') },
-              { value: 'manglik', label: t('kundli.tabManglik') },
-            ]}
-            value={section}
-            onChange={setSection}
+        />
+        <View style={styles.savedLink}>
+          <Button
+            title={t('kundli.openSaved')}
+            variant="ghost"
+            fullWidth={false}
+            onPress={() => router.push('/kundli/saved')}
           />
-          {section === 'charts' && <ChartsSection chart={data.chart} />}
-          {section === 'planets' && <PlanetsSection chart={data.chart} />}
-          {section === 'dasha' && <DashaSection chart={data.chart} />}
-          {section === 'manglik' && <ManglikSection chart={data.chart} />}
-        </>
-      )}
+        </View>
+      </View>
+
+      <Controller
+        control={control}
+        name="gender"
+        render={({ field }) => (
+          <ChipGroup
+            label={t('birthProfile.gender')}
+            options={GENDERS.map((g) => ({ value: g, label: t(`profile.genders.${g}`) }))}
+            value={field.value}
+            onChange={field.onChange}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="birthDate"
+        render={({ field, fieldState }) => (
+          <DateField
+            label={t('matching.date')}
+            value={field.value}
+            onChange={field.onChange}
+            maximumDate={new Date()}
+            error={fieldError(fieldState.error)}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="birthTime"
+        render={({ field, fieldState }) => (
+          <TimeField
+            label={t('matching.time')}
+            value={timeUnknown ? null : field.value}
+            onChange={field.onChange}
+            disabled={timeUnknown}
+            error={fieldError(fieldState.error)}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="timeUnknown"
+        render={({ field }) => (
+          <CheckboxRow
+            label={t('matching.timeUnknown')}
+            value={field.value}
+            onChange={(value) => {
+              field.onChange(value);
+              if (value) setValue('birthTime', null, { shouldValidate: true });
+            }}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="place"
+        render={({ field, fieldState }) => (
+          <PlaceField
+            label={t('matching.place')}
+            value={field.value}
+            onChange={field.onChange}
+            error={fieldError(fieldState.error)}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="save"
+        render={({ field }) => (
+          <CheckboxRow
+            label={atLimit ? t('kundli.saveLimit', { max: MAX_BIRTH_PROFILES }) : t('kundli.save')}
+            value={field.value && !atLimit}
+            onChange={field.onChange}
+            disabled={atLimit}
+          />
+        )}
+      />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  nameGroup: { gap: 0 },
+  savedLink: { alignItems: 'flex-end', marginTop: -spacing.xs },
+});
