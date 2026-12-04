@@ -143,6 +143,8 @@ Claude updates this file at the end of every sub-phase.
 - Logo emblem (transparent, gold): `mobile/assets/brand/logo-emblem-gold.png`.
 - Second pass (owner's designs): hero is now greeting + name, big date with the lunar date and a Moon drawn from the tithi (`features/home/moonPhase.ts`, tested), nakshatra/yoga chips with an Ekadashi/Purnima/Amavasya vrat chip, a sunrise→sunset line with Rahu Kaal placed in the day, the Choghadiya-now card, and "change city" / "full Panchang". Kundli world is two cards (Kundli, Kundli matching). New Vastu section: daily room tip with a compass pointing to that room's direction, room chips, and a Vastu consultation row (to /consult). Left out of the designs for now: notification bell, the Vastu expert's rating and "send floor plan", "All tips".
 
+- 2026-12-05: hero made shorter — the sunrise → Rahu Kaal → sunset line is removed (those times stay on the Panchang screen), smaller date and tighter spacing.
+
 ## Choghadiya (2026-12-04)
 
 - `GET /panchang` now returns `nextSunrise` and `choghadiya`: the 16 muhurtas (8 day, 8 night) from sunrise to the next sunrise, each `{ name, start, end, isNight }`. Calculated by `PanchangMath.Choghadiya` from sunrise, sunset and next sunrise (day opens with the weekday lord and steps forward; night opens five lords on and steps back two). VedAstro gets one more call per Panchang: `SunriseTime` at noon the next day; its apparent-sunrise shift reuses today's.

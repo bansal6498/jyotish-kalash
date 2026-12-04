@@ -226,7 +226,6 @@
       "purnima": "पूर्णिमा व्रत",
       "amavasya": "अमावस्या"
     },
-    "dayTimeline": "सूर्योदय {{sunrise}}, राहु काल {{rahu}}, सूर्यास्त {{sunset}}",
     "changeCity": "{{place}} · शहर बदलें",
     "fullPanchang": "पूरा पंचांग",
     "kundliCreate": "जन्म कुंडली बनाएँ",

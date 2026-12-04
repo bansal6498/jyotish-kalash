@@ -24,7 +24,6 @@ import { errorMessage } from '@/lib/errors';
 import { useNow } from '@/lib/useNow';
 import { colors } from '@/theme';
 
-const RAHU = '#E88C78';
 const RAHU_TEXT = '#F2B6A8';
 const MOON_LIT = '#F3E6C8';
 
@@ -181,7 +180,7 @@ function DateBlock({ panchang, now }: { panchang: Panchang | undefined; now: Dat
   const weekday = t(`astro.weekday.${WEEKDAYS[now.getDay()] ?? 'sunday'}`);
   return (
     <View style={styles.dateRow}>
-      <SerifText size={64} color="gold" style={styles.dayNumber}>
+      <SerifText size={52} color="gold" style={styles.dayNumber}>
         {String(now.getDate()).padStart(2, '0')}
       </SerifText>
       <View style={styles.flex}>
@@ -243,69 +242,6 @@ function Chips({ panchang }: { panchang: Panchang }) {
   );
 }
 
-/** Sunrise → sunset line with Rahu Kaal marked where it falls in the day. */
-function DayTimeline({ panchang }: { panchang: Panchang }) {
-  const { t } = useTranslation();
-  const rise = Date.parse(panchang.sunrise);
-  const span = Date.parse(panchang.sunset) - rise;
-  const at = (iso: string) => Math.min(Math.max((Date.parse(iso) - rise) / span, 0), 1);
-  const rahuStart = at(panchang.rahuKaal.start);
-  const rahuWidth = Math.max(at(panchang.rahuKaal.end) - rahuStart, 0.02);
-  const rahu = t('panchang.range', {
-    from: wallTime(panchang.rahuKaal.start),
-    to: wallTime(panchang.rahuKaal.end),
-  });
-  return (
-    <View
-      style={styles.timeline}
-      accessible
-      accessibilityLabel={t('home.dayTimeline', {
-        sunrise: wallTime(panchang.sunrise),
-        rahu,
-        sunset: wallTime(panchang.sunset),
-      })}
-    >
-      <View style={styles.track}>
-        <View style={styles.line} />
-        <View
-          style={[
-            styles.rahuBar,
-            { left: `${(rahuStart * 100).toFixed(1)}%`, width: `${(rahuWidth * 100).toFixed(1)}%` },
-          ]}
-        />
-        <View style={styles.sunrise} />
-        <View style={styles.sunset} />
-      </View>
-      <View style={styles.timeRow}>
-        <View>
-          <AppText variant="caption" color="lavender" style={styles.timeLabel}>
-            {t('panchang.sunrise')}
-          </AppText>
-          <AppText weight="bold" color="ivory" style={styles.timeValue}>
-            {wallTime(panchang.sunrise)}
-          </AppText>
-        </View>
-        <View style={styles.center}>
-          <AppText variant="caption" color="lavender" style={styles.timeLabel}>
-            {t('panchang.rahuKaal')}
-          </AppText>
-          <AppText weight="bold" style={[styles.timeValue, { color: RAHU_TEXT }]}>
-            {rahu}
-          </AppText>
-        </View>
-        <View style={styles.end}>
-          <AppText variant="caption" color="lavender" style={styles.timeLabel}>
-            {t('panchang.sunset')}
-          </AppText>
-          <AppText weight="bold" color="ivory" style={styles.timeValue}>
-            {wallTime(panchang.sunset)}
-          </AppText>
-        </View>
-      </View>
-    </View>
-  );
-}
-
 /** Navy top of Home: greeting, today's date with tithi and Moon, Panchang highlights. */
 export function TodayHero({ topInset }: { topInset: number }) {
   const { t } = useTranslation();
@@ -337,7 +273,6 @@ export function TodayHero({ topInset }: { topInset: number }) {
       ) : p ? (
         <>
           <Chips panchang={p} />
-          <DayTimeline panchang={p} />
           {choghadiya && <ChoghadiyaCard now={choghadiya.current} next={choghadiya.next} />}
         </>
       ) : query.isError ? (
@@ -383,13 +318,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.night,
     borderBottomLeftRadius: 40,
     borderBottomRightRadius: 40,
-    paddingBottom: 22,
+    paddingBottom: 16,
     overflow: 'hidden',
   },
   backdrop: { position: 'absolute', top: 0, right: 0 },
   flex: { flex: 1, minWidth: 0 },
   header: {
-    paddingTop: 12,
+    paddingTop: 8,
     paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
@@ -408,15 +343,15 @@ const styles = StyleSheet.create({
   },
   initial: { lineHeight: 26 },
   dateRow: {
-    marginTop: 22,
+    marginTop: 12,
     marginHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 16,
   },
-  dayNumber: { lineHeight: 70, includeFontPadding: false },
+  dayNumber: { lineHeight: 58, includeFontPadding: false },
   monthLine: { fontSize: 15 },
-  chips: { marginTop: 16, marginHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chips: { marginTop: 10, marginHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     paddingVertical: 4,
     paddingHorizontal: 12,
@@ -425,50 +360,6 @@ const styles = StyleSheet.create({
   },
   chipVrat: { backgroundColor: 'rgba(214,174,104,0.2)' },
   vratText: { color: '#F3DDB0' },
-  timeline: {
-    marginTop: 18,
-    marginHorizontal: 20,
-    paddingTop: 14,
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderRadius: 22,
-    backgroundColor: 'rgba(248,246,240,0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(248,246,240,0.12)',
-  },
-  track: { height: 28 },
-  line: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 13,
-    height: 2,
-    backgroundColor: 'rgba(248,246,240,0.2)',
-  },
-  rahuBar: { position: 'absolute', top: 9, height: 10, borderRadius: 5, backgroundColor: RAHU },
-  sunrise: {
-    position: 'absolute',
-    left: 0,
-    top: 7,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: colors.gold,
-  },
-  sunset: {
-    position: 'absolute',
-    right: 0,
-    top: 7,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: 2,
-    borderColor: colors.gold,
-    backgroundColor: colors.night,
-  },
-  timeRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  center: { alignItems: 'center' },
-  end: { alignItems: 'flex-end' },
   timeLabel: { fontSize: 12 },
   timeValue: { fontSize: 14 },
   choghadiya: {
@@ -494,7 +385,7 @@ const styles = StyleSheet.create({
   message: { marginTop: 16, marginHorizontal: 20 },
   loading: { marginVertical: 24 },
   footer: {
-    marginTop: 14,
+    marginTop: 10,
     marginHorizontal: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',

@@ -226,7 +226,6 @@
       "purnima": "Purnima vrat",
       "amavasya": "Amavasya"
     },
-    "dayTimeline": "Sunrise {{sunrise}}, Rahu Kaal {{rahu}}, sunset {{sunset}}",
     "changeCity": "{{place}} · Change city",
     "fullPanchang": "Full Panchang",
     "kundliCreate": "Make your birth chart",
