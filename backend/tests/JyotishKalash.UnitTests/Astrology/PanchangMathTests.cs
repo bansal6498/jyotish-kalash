@@ -63,6 +63,45 @@ public sealed class PanchangMathTests
         Assert.Equal(new TimeWindow(T(11, 36), T(12, 24)), PanchangMath.Abhijit(T(6, 0), T(18, 0), DayOfWeek.Thursday));
     }
 
+    [Fact]
+    public void Choghadiya_for_wednesday_in_order()
+    {
+        // Baran 2026-12-02: sunrise 06:53, sunset 17:34, next sunrise 06:54. Day 10 h 41 min (80.125 min each); night 13 h 20 min (100).
+        var c = PanchangMath.Choghadiya(T(6, 53), T(17, 34), T(6, 54).AddDays(1), DayOfWeek.Wednesday);
+
+        Assert.Equal(
+            [
+                Choghadiya.Labh, Choghadiya.Amrit, Choghadiya.Kaal, Choghadiya.Shubh, Choghadiya.Rog, Choghadiya.Udveg, Choghadiya.Char, Choghadiya.Labh,
+                Choghadiya.Udveg, Choghadiya.Shubh, Choghadiya.Amrit, Choghadiya.Char, Choghadiya.Rog, Choghadiya.Kaal, Choghadiya.Labh, Choghadiya.Udveg,
+            ],
+            c.Select(x => x.Name));
+        Assert.Equal(new ChoghadiyaPeriod(Choghadiya.Amrit, T(8, 13), T(9, 33), false), c[1]);
+        Assert.Equal(new ChoghadiyaPeriod(Choghadiya.Udveg, T(17, 34), T(19, 14), true), c[8]);
+        Assert.Equal(T(6, 54).AddDays(1), c[15].End);
+        // Contiguous: each starts where the previous ended.
+        Assert.All(c.Zip(c.Skip(1)), pair => Assert.Equal(pair.First.End, pair.Second.Start));
+    }
+
+    [Theory]
+    [InlineData(DayOfWeek.Sunday, Choghadiya.Udveg, Choghadiya.Shubh)]
+    [InlineData(DayOfWeek.Monday, Choghadiya.Amrit, Choghadiya.Char)]
+    [InlineData(DayOfWeek.Tuesday, Choghadiya.Rog, Choghadiya.Kaal)]
+    [InlineData(DayOfWeek.Wednesday, Choghadiya.Labh, Choghadiya.Udveg)]
+    [InlineData(DayOfWeek.Thursday, Choghadiya.Shubh, Choghadiya.Amrit)]
+    [InlineData(DayOfWeek.Friday, Choghadiya.Char, Choghadiya.Rog)]
+    [InlineData(DayOfWeek.Saturday, Choghadiya.Kaal, Choghadiya.Labh)]
+    public void Choghadiya_opens_day_and_night_by_weekday(DayOfWeek day, Choghadiya dayFirst, Choghadiya nightFirst)
+    {
+        var c = PanchangMath.Choghadiya(T(6, 0), T(18, 0), T(6, 0).AddDays(1), day);
+
+        Assert.Equal(dayFirst, c[0].Name);
+        Assert.Equal(dayFirst, c[7].Name); // the day closes with the one it opened with
+        Assert.Equal(nightFirst, c[8].Name);
+        Assert.Equal(nightFirst, c[15].Name);
+        Assert.All(c.Take(8), x => Assert.False(x.IsNight));
+        Assert.All(c.Skip(8), x => Assert.True(x.IsNight));
+    }
+
     [Theory]
     [InlineData(32.1, 59.96, LunarMonth.Jyeshtha, true)]   // 2026-05-17 → 06-15: no sankranti (drik: Adhika Jyeshtha)
     [InlineData(59.96, 88.5, LunarMonth.Jyeshtha, false)]  // 2026-06-15 → 07-14: Nija Jyeshtha

@@ -71,7 +71,9 @@ public sealed class FakeAstrologyProvider : IAstrologyProvider
             new TithiInfo(24, Paksha.Krishna, day.AddHours(18)), Paksha.Krishna,
             new PanchangNakshatra(Nakshatra.PurvaPhalguni, 4, day.AddHours(8).AddMinutes(58)),
             Yoga.Vishkambha, Karana.Taitila, LunarMonth.Kartika, false,
-            W(12, 10, 13, 27), W(8, 18, 9, 35), W(10, 52, 12, 10), W(11, 49, 12, 30));
+            W(12, 10, 13, 27), W(8, 18, 9, 35), W(10, 52, 12, 10), W(11, 49, 12, 30),
+            day.AddDays(1).AddHours(7).AddMinutes(2),
+            PanchangMath.Choghadiya(day.AddHours(7).AddMinutes(1), day.AddHours(17).AddMinutes(19), day.AddDays(1).AddHours(7).AddMinutes(2), localDate.DayOfWeek));
         return Task.FromResult(new ProviderResult<PanchangResult>(result, "{}", Settings));
     }
 

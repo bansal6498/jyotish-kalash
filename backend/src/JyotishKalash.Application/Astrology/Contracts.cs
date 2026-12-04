@@ -209,6 +209,13 @@ public sealed record DoshaCancellation(Koota Dosha, DoshaCancellationRule Rule);
 /// <summary>A time window.</summary>
 public sealed record TimeWindow(DateTimeOffset Start, DateTimeOffset End);
 
+/// <summary>One of the 16 Choghadiya muhurtas of a Vedic day (8 from sunrise to sunset, 8 from sunset to next sunrise).</summary>
+/// <param name="Name">Choghadiya.</param>
+/// <param name="Start">Start, to the minute.</param>
+/// <param name="End">End, to the minute (the next one's start).</param>
+/// <param name="IsNight">Between sunset and the next sunrise.</param>
+public sealed record ChoghadiyaPeriod(Choghadiya Name, DateTimeOffset Start, DateTimeOffset End, bool IsNight);
+
 /// <summary>Tithi at sunrise.</summary>
 /// <param name="Number">1–30 (1–15 Shukla, 16–30 Krishna; 15 Purnima, 30 Amavasya).</param>
 /// <param name="Paksha">Paksha.</param>
@@ -237,6 +244,8 @@ public sealed record PanchangNakshatra(Nakshatra Nakshatra, int Pada, DateTimeOf
 /// <param name="Yamaganda">Yamaganda.</param>
 /// <param name="Gulika">Gulika Kaal.</param>
 /// <param name="Abhijit">Abhijit muhurta (8th of 15 day muhurtas); none on Wednesdays.</param>
+/// <param name="NextSunrise">Visible sunrise of the next date (end of this Vedic day), to the minute.</param>
+/// <param name="Choghadiya">The 16 Choghadiya muhurtas from sunrise to the next sunrise, in order.</param>
 public sealed record PanchangResult(
     DateOnly Date,
     double Latitude,
@@ -255,4 +264,6 @@ public sealed record PanchangResult(
     TimeWindow RahuKaal,
     TimeWindow Yamaganda,
     TimeWindow Gulika,
-    TimeWindow? Abhijit);
+    TimeWindow? Abhijit,
+    DateTimeOffset NextSunrise,
+    IReadOnlyList<ChoghadiyaPeriod> Choghadiya);

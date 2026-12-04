@@ -262,6 +262,36 @@ public sealed class AstrologyTests(ApiFactory factory)
         Assert.Equal(1, factory.Astrology.Calls["25.32,82.97,Asia/Kolkata"]);
         Assert.Equal(first!.Panchang.Sunrise, second!.Panchang.Sunrise);
         Assert.Equal(24, second.Panchang.Tithi.Number);
+        Assert.Equal(16, second.Panchang.Choghadiya.Count);
+    }
+
+    [Fact]
+    public async Task Panchang_cached_without_choghadiya_is_recalculated()
+    {
+        var date = new DateOnly(2026, 12, 9);
+        var place = new PlaceInput(22.5726, 88.3639, "Asia/Kolkata");
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var ok = await new FakeAstrologyProvider().GetPanchangAsync(date, place, _ct);
+            // A row stored before Choghadiya existed: the JSON has no "choghadiya" or "nextSunrise".
+            var old = System.Text.Json.Nodes.JsonNode.Parse(AstroJson.Serialize(ok.Result))!.AsObject();
+            old.Remove("choghadiya");
+            old.Remove("nextSunrise");
+            db.PanchangCache.Add(new PanchangCache
+            {
+                DateLocal = date, PlaceKey = place.Key, Provider = "Fake", SettingsJson = AstroJson.Serialize(ok.Settings),
+                ResultJson = old.ToJsonString(), RawJson = "{}",
+            });
+            await db.SaveChangesAsync(_ct);
+        }
+
+        var (client, _) = await SignedInAsync();
+        using var _c = client;
+        var response = await client.GetFromJsonAsync<PanchangResponse>("/api/v1/panchang?date=2026-12-09&lat=22.5726&long=88.3639", TestClient.Json, _ct);
+
+        Assert.Equal(16, response!.Panchang.Choghadiya.Count);
+        Assert.Equal(1, factory.Astrology.Calls[place.Key]);
     }
 
     [Fact]

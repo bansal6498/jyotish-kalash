@@ -107,11 +107,16 @@ public sealed class VedAstroProvider(VedAstroClient client, IOptions<AstrologyOp
         var noon = LocalTime(zone, localDate, new TimeOnly(12, 0));
         var sunriseTask = Call("SunriseTime", new { Time = At(noon) }, cancellationToken);
         var sunsetTask = Call("SunsetTime", new { Time = At(noon) }, cancellationToken);
-        await WhenAll([sunriseTask, sunsetTask]);
+        // The Vedic day (and the night Choghadiyas) runs to the next sunrise.
+        var nextSunriseTask = Call("SunriseTime", new { Time = At(LocalTime(zone, localDate.AddDays(1), new TimeOnly(12, 0))) }, cancellationToken);
+        await WhenAll([sunriseTask, sunsetTask, nextSunriseTask]);
 
         // VedAstro gives the Sun's centre on the horizon; Panchangs use the visible upper limb (~4–5 minutes apart).
+        var geometricSunrise = Map(() => VedAstroMapper.ParseTimeOf(sunriseTask.Result));
         var (sunrise, sunset) = Map(() => PanchangMath.ApparentSunTimes(
-            VedAstroMapper.ParseTimeOf(sunriseTask.Result), VedAstroMapper.ParseTimeOf(sunsetTask.Result), place.Latitude));
+            geometricSunrise, VedAstroMapper.ParseTimeOf(sunsetTask.Result), place.Latitude));
+        // A day later the shift changes by seconds at most, so reuse today's.
+        var nextSunrise = Map(() => VedAstroMapper.ParseTimeOf(nextSunriseTask.Result) - (geometricSunrise - sunrise));
 
         // Look 2 minutes after sunrise so the Vedic day has surely begun.
         var at = sunrise.AddMinutes(2);
@@ -144,7 +149,7 @@ public sealed class VedAstroProvider(VedAstroClient client, IOptions<AstrologyOp
         {
             var nakshatraEnd = VedAstroMapper.ParseTransits(transitTask.Result).Select(x => (DateTimeOffset?)x.Time).FirstOrDefault(x => x > at);
             return VedAstroMapper.MapPanchang(
-                localDate, place, sunrise, sunset, tableTask.Result, nakshatraEnd, tithiEndTask.Result,
+                localDate, place, sunrise, sunset, nextSunrise, tableTask.Result, nakshatraEnd, tithiEndTask.Result,
                 PanchangMath.AmantaMonth(openingTask.Result.SunLongitude, closingTask.Result.SunLongitude));
         });
 
@@ -152,6 +157,7 @@ public sealed class VedAstroProvider(VedAstroClient client, IOptions<AstrologyOp
         {
             ["SunriseTime"] = sunriseTask.Result,
             ["SunsetTime"] = sunsetTask.Result,
+            ["NextSunriseTime"] = nextSunriseTask.Result,
             ["PanchangaTable"] = tableTask.Result,
             ["GetConstellationTransitStartTime"] = transitTask.Result,
             ["LunarDayProbes"] = probes,

@@ -20,7 +20,7 @@ Apps never call VedAstro: everything goes through `IAstrologyProvider` → `VedA
 |---|---|---|
 | Kundli | `AllPlanetData` ×9, `AllHouseData` (House1), `DasaForLife` (`VimshottariJanma`, depth 3, `Options.YearConvention`), `KujaDosaScore` — in parallel | `Charts` row per birth profile, keyed by SHA-256 of birth input + provider + settings |
 | Matching | `MatchReport` (stored raw only), `AllPlanetData` Moon + Mars per person | `MatchReports` row per request (last 50 per user) |
-| Panchang | `SunriseTime`, `SunsetTime` (noon), `PanchangaTable` (visible sunrise + 2 min), `GetConstellationTransitStartTime` (Moon), `LunarDay` probes for the tithi end (~28 calls, k-ary search to the minute), `AllPlanetData` Sun + Moon for the two new moons (~8 calls, Newton steps). Rahu Kaal, Yamaganda, Gulika and Abhijit are computed by us (`PanchangMath`) | `PanchangCache` row per IST date + place rounded to 0.01° + zone |
+| Panchang | `SunriseTime`, `SunsetTime` (noon), `SunriseTime` (next day's noon, for the end of the Vedic day), `PanchangaTable` (visible sunrise + 2 min), `GetConstellationTransitStartTime` (Moon), `LunarDay` probes for the tithi end (~28 calls, k-ary search to the minute), `AllPlanetData` Sun + Moon for the two new moons (~8 calls, Newton steps). Rahu Kaal, Yamaganda, Gulika, Abhijit and the 16 Choghadiya (sunrise → next sunrise) are computed by us (`PanchangMath`) | `PanchangCache` row per IST date + place rounded to 0.01° + zone |
 
 When VedAstro fails, the last stored result is served (`isStale: true` on Kundli); with nothing stored the API returns
 503 `astrology.unavailable`.

@@ -139,6 +139,7 @@ public sealed class VedAstroMapperTests
             place,
             new DateTimeOffset(2026, 12, 2, 7, 1, 0, ist),
             new DateTimeOffset(2026, 12, 2, 17, 19, 0, ist),
+            new DateTimeOffset(2026, 12, 3, 7, 2, 0, ist),
             Fixtures.Payload("PanchangaTable", "PanchangaTable"),
             transits[0].Time,
             tithiEnd,
@@ -163,6 +164,12 @@ public sealed class VedAstroMapperTests
 
         // No Abhijit on Wednesdays.
         Assert.Null(p.Abhijit);
+
+        // Choghadiya runs sunrise → next sunrise; Wednesday opens with Labh.
+        Assert.Equal(new DateTimeOffset(2026, 12, 3, 7, 2, 0, ist), p.NextSunrise);
+        Assert.Equal(16, p.Choghadiya.Count);
+        Assert.Equal(new ChoghadiyaPeriod(Choghadiya.Labh, p.Sunrise, new DateTimeOffset(2026, 12, 2, 8, 18, 0, ist), false), p.Choghadiya[0]);
+        Assert.Equal(p.NextSunrise, p.Choghadiya[15].End);
     }
 
     [Fact]

@@ -187,3 +187,32 @@ public enum MatchVerdict
     /// <summary>33 to 36.</summary>
     Excellent,
 }
+
+/// <summary>
+/// Choghadiya muhurtas, in day order (each follows the planetary weekday sequence Sun, Venus, Mercury, Moon, Saturn, Jupiter,
+/// Mars). Amrit, Shubh and Labh are auspicious; Char is neutral (good for travel); Udveg, Kaal and Rog are inauspicious.
+/// </summary>
+public enum Choghadiya
+{
+    /// <summary>Sun. Inauspicious.</summary>
+    Udveg,
+
+    /// <summary>Venus. Neutral.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1720", Justification = "Choghadiya name; serialized as \"char\" in the API.")]
+    Char,
+
+    /// <summary>Mercury. Auspicious.</summary>
+    Labh,
+
+    /// <summary>Moon. Auspicious.</summary>
+    Amrit,
+
+    /// <summary>Saturn. Inauspicious.</summary>
+    Kaal,
+
+    /// <summary>Jupiter. Auspicious.</summary>
+    Shubh,
+
+    /// <summary>Mars. Inauspicious.</summary>
+    Rog,
+}

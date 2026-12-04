@@ -53,7 +53,9 @@ internal static class AstrologyExamples
             new TithiInfo(24, Paksha.Krishna, day.AddHours(18).AddMinutes(40)), Paksha.Krishna,
             new PanchangNakshatra(Nakshatra.UttaraPhalguni, 1, day.AddDays(1).AddHours(9).AddMinutes(25)),
             Yoga.Vishkambha, Karana.Taitila, LunarMonth.Kartika, false,
-            W(11.9, 13.2), W(8.05, 9.35), W(10.6, 11.9), W(11.55, 12.25));
+            W(11.9, 13.2), W(8.05, 9.35), W(10.6, 11.9), W(11.55, 12.25),
+            day.AddDays(1).AddHours(6).AddMinutes(46),
+            PanchangMath.Choghadiya(day.AddHours(6).AddMinutes(45), day.AddHours(17).AddMinutes(8), day.AddDays(1).AddHours(6).AddMinutes(46), DayOfWeek.Wednesday));
     }
 
     private static readonly Dictionary<Type, Func<object>> Examples = new()
