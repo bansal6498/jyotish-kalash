@@ -12,7 +12,7 @@ import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
 import { MATCH_PREVIEW_ID, useLastMatchPreview, useMatch } from '@/features/astrology/api';
 import { kootaValueLabel } from '@/features/astrology/labels';
-import { MatchBirthDetails } from '@/features/astrology/MatchBirthDetails';
+import { MatchBirthDetails } from '@/features/astrology/BirthDetailsTable';
 import { ScoreRing } from '@/features/astrology/ScoreRing';
 import type { MatchReport } from '@/features/astrology/types';
 import { useConfirmDeleteMatch } from '@/features/astrology/useConfirmDeleteMatch';

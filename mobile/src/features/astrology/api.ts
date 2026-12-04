@@ -7,6 +7,7 @@ import {
   matchReportSchema,
   panchangResponseSchema,
   type BirthDetailsRequest,
+  type BirthInput,
   type KundliResponse,
   type MatchRequest,
   type MatchReport,
@@ -45,6 +46,9 @@ export function useKundli(profileId: string | undefined) {
 /** Route id of the unsaved Kundli screen (/kundli/preview). */
 export const KUNDLI_PREVIEW_ID = 'preview';
 
+/** An unsaved Kundli with the birth details it was calculated from (the API doesn't echo them). */
+export type KundliPreview = KundliResponse & { birth: BirthInput };
+
 /** Kundli for someone not saved; the result is kept in memory for the view screen. */
 export function useKundliPreview() {
   const queryClient = useQueryClient();
@@ -55,7 +59,11 @@ export function useKundliPreview() {
         body: details,
         auth: 'optional', // open to guests
       }),
-    onSuccess: (kundli) => queryClient.setQueryData(astrologyKeys.kundliPreview, kundli),
+    onSuccess: (kundli, details) =>
+      queryClient.setQueryData<KundliPreview>(astrologyKeys.kundliPreview, {
+        ...kundli,
+        birth: { ...details, birthTime: details.timeUnknown ? null : details.birthTime },
+      }),
   });
 }
 
@@ -63,7 +71,7 @@ export function useKundliPreview() {
 export function useLastKundliPreview() {
   return useQuery({
     queryKey: astrologyKeys.kundliPreview,
-    queryFn: (): KundliResponse | null => null, // only ever filled by useKundliPreview
+    queryFn: (): KundliPreview | null => null, // only ever filled by useKundliPreview
     enabled: false,
     staleTime: Infinity,
   });

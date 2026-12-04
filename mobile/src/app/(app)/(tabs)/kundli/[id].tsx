@@ -7,6 +7,7 @@ import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
 import { KUNDLI_PREVIEW_ID, useKundli, useLastKundliPreview } from '@/features/astrology/api';
 import { KUNDLI_SECTIONS, KundliView, type KundliSection } from '@/features/astrology/KundliView';
+import { useBirthProfiles } from '@/features/birth-profiles/api';
 import { useConfirmDeleteBirthProfile } from '@/features/birth-profiles/useConfirmDeleteBirthProfile';
 import { errorMessage } from '@/lib/errors';
 import { colors } from '@/theme';
@@ -26,6 +27,11 @@ export default function KundliScreen() {
 function SavedKundli({ id, initialSection }: { id: string; initialSection?: KundliSection }) {
   const { t } = useTranslation();
   const kundli = useKundli(id);
+  const profile = useBirthProfiles().data?.find((p) => p.id === id);
+  const birth = profile && {
+    ...profile,
+    birthTime: profile.timeUnknown ? null : profile.birthTime,
+  };
   const remove = useConfirmDeleteBirthProfile();
   const name = kundli.data?.name ?? t('kundli.title');
   const header = (
@@ -70,7 +76,7 @@ function SavedKundli({ id, initialSection }: { id: string; initialSection?: Kund
       refreshing={kundli.isRefetching}
       onRefresh={() => void kundli.refetch()}
     >
-      <KundliView kundli={kundli.data} initialSection={initialSection} />
+      <KundliView kundli={kundli.data} birth={birth} initialSection={initialSection} />
     </Screen>
   );
 }
@@ -87,7 +93,7 @@ function PreviewKundli() {
   }
   return (
     <Screen header={<Header title={preview.name} />}>
-      <KundliView kundli={preview} />
+      <KundliView kundli={preview} birth={preview.birth} />
     </Screen>
   );
 }

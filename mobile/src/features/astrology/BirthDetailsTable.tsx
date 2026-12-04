@@ -5,12 +5,14 @@ import type { BirthInput, MatchResult } from '@/features/astrology/types';
 import { formatDisplayDate, formatDisplayTime } from '@/lib/dates';
 import { colors, radius, spacing } from '@/theme';
 
-type MatchPerson = MatchResult['boy'];
+/** The calculated facts shown under the entered details (from a match person or a Kundli chart). */
+type BirthAstro = Pick<MatchResult['boy'], 'moonSign' | 'nakshatra' | 'pada' | 'manglik'>;
 
-interface MatchBirthDetailsProps {
-  boy: BirthInput;
-  girl: BirthInput;
-  result: MatchResult;
+interface BirthColumn {
+  /** Column heading (Boy / Girl); a single column without one shows no heading row. */
+  heading?: string;
+  input: BirthInput;
+  astro: BirthAstro;
 }
 
 function coordinates(latitude: number, longitude: number): string {
@@ -19,12 +21,12 @@ function coordinates(latitude: number, longitude: number): string {
   return `${lat}, ${lon}`;
 }
 
-/** Birth details of both people side by side: one row per detail, a column each for boy and girl. */
-export function MatchBirthDetails({ boy, girl, result }: MatchBirthDetailsProps) {
+/** Birth details table: one row per detail, one column per person. */
+export function BirthDetailsTable({ columns }: { columns: readonly BirthColumn[] }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
 
-  const rows: { label: string; value: (input: BirthInput, person: MatchPerson) => string }[] = [
+  const rows: { label: string; value: (input: BirthInput, astro: BirthAstro) => string }[] = [
     { label: t('matching.name'), value: (b) => b.name },
     { label: t('matching.date'), value: (b) => formatDisplayDate(b.birthDate, language) },
     {
@@ -36,42 +38,68 @@ export function MatchBirthDetails({ boy, girl, result }: MatchBirthDetailsProps)
     { label: t('profile.gender'), value: (b) => t(`profile.genders.${b.gender}`) },
     { label: t('matching.coordinates'), value: (b) => coordinates(b.latitude, b.longitude) },
     { label: t('matching.timeZone'), value: (b) => b.timeZoneId },
-    { label: t('kundli.moonSign'), value: (_, p) => t(`astro.sign.${p.moonSign}`) },
+    { label: t('kundli.moonSign'), value: (_, a) => t(`astro.sign.${a.moonSign}`) },
     {
       label: t('kundli.nakshatra'),
-      value: (_, p) =>
+      value: (_, a) =>
         t('kundli.padaValue', {
-          nakshatra: t(`astro.nakshatra.${p.nakshatra}`),
-          pada: p.pada,
+          nakshatra: t(`astro.nakshatra.${a.nakshatra}`),
+          pada: a.pada,
         }),
     },
     {
       label: t('kundli.manglik'),
-      value: (_, p) => (p.manglik.isManglik ? t('kundli.manglikYes') : t('kundli.manglikNo')),
+      value: (_, a) => (a.manglik.isManglik ? t('kundli.manglikYes') : t('kundli.manglikNo')),
     },
   ];
+  const showHeadings = columns.some((c) => c.heading);
 
   return (
     <View style={styles.table}>
-      <View style={[styles.row, styles.headRow]}>
-        <View style={styles.labelCell} />
-        <AppText weight="bold" style={styles.valueCell}>
-          {t('matching.boy')}
-        </AppText>
-        <AppText weight="bold" style={styles.valueCell}>
-          {t('matching.girl')}
-        </AppText>
-      </View>
+      {showHeadings && (
+        <View style={[styles.row, styles.headRow]}>
+          <View style={styles.labelCell} />
+          {columns.map((c, i) => (
+            <AppText key={i} weight="bold" style={styles.valueCell}>
+              {c.heading}
+            </AppText>
+          ))}
+        </View>
+      )}
       {rows.map((row, i) => (
         <View key={row.label} style={[styles.row, i % 2 === 0 && styles.striped]} accessible>
           <AppText weight="bold" style={styles.labelCell}>
             {row.label}
           </AppText>
-          <AppText style={styles.valueCell}>{row.value(boy, result.boy)}</AppText>
-          <AppText style={styles.valueCell}>{row.value(girl, result.girl)}</AppText>
+          {columns.map((c, j) => (
+            <AppText key={j} style={styles.valueCell}>
+              {row.value(c.input, c.astro)}
+            </AppText>
+          ))}
         </View>
       ))}
     </View>
+  );
+}
+
+/** Birth details of both people in a match side by side. */
+export function MatchBirthDetails({
+  boy,
+  girl,
+  result,
+}: {
+  boy: BirthInput;
+  girl: BirthInput;
+  result: MatchResult;
+}) {
+  const { t } = useTranslation();
+  return (
+    <BirthDetailsTable
+      columns={[
+        { heading: t('matching.boy'), input: boy, astro: result.boy },
+        { heading: t('matching.girl'), input: girl, astro: result.girl },
+      ]}
+    />
   );
 }
 
