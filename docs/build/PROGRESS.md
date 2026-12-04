@@ -19,6 +19,7 @@ Claude updates this file at the end of every sub-phase.
 
 ## Open questions / blockers
 
+- **iOS readiness (2026-12-04, `feature/ios-support`):** the app config now supports iOS (bundle ID `com.jyotishkalash.app`, iPhone only, dynamic frameworks for React Native Firebase, iOS font names, `npm run ios`, EAS profile `development-simulator`). Runs on the iOS simulator (iPhone 18 Pro, iOS 27.2, Xcode 27.2) with `GoogleService-Info.plist` in `mobile/`: language → phone screens and guest Home checked in en + hi (Noto fonts render). **iOS phone OTP not tried yet** (use a Firebase test number). Still to do: EAS file variable `GOOGLE_SERVICE_INFO_PLIST` for cloud iOS builds; for phone auth on real iPhones, upload an APNs key to Firebase (otherwise it falls back to reCAPTCHA); Apple Developer account for devices/TestFlight; in-app account deletion is required by App Store review.
 - **1.12 – Staging deploys are manual:** run `infra/scripts/deploy-staging.sh api` / `admin` / `migrate` (signed in with `az login`). GitHub Actions deploy on merge to `develop` is still to do (rest of 1.12).
 - **1.12 – Free trial:** the subscription is an Azure free account (US$200 credit, 30 days, from 2026-12-03). Upgrade to Pay-As-You-Go before it ends or staging stops.
 
@@ -132,3 +133,17 @@ Claude updates this file at the end of every sub-phase.
 - No profile setup step: after OTP the user goes straight into the app. Name and birth details are optional (Edit profile / Kundli save). `profileComplete` is still returned by the API but no longer gates the app.
 - Guest mode: "Skip for now" on the phone screen. Guests get Kundli (not saved), Kundli matching (not saved), Panchang, horoscope and place search; Profile shows a Log in button. The choice is kept on the device (`preferences.guest`). API: `POST /kundli/preview`, `POST /matching/preview` (new, never stored), `GET /panchang` and `GET /places/search` are anonymous; the astrology rate limit is per IP for guests.
 - Birth profiles no longer ask for a relationship label (Self, Spouse, …). `label` is optional in the API (stored empty) and not shown in the app.
+
+## Home screen redesign (2026-12-04)
+
+- Home follows the owner's "Home Screen Redesign Concepts" mock: navy hero with the gold logo emblem, greeting and today's Panchang (tithi, month/paksha/nakshatra, live sun path, Rahu Kaal, Abhijit); daily horoscope with a 12-sign picker (defaults to the Moon sign); "Kundli world" (primary profile's Lagna/Moon sign, current dasha, Manglik, matching); consultation card; spiritual discovery tiles and the weekday graha's beej mantra. Sections live in `mobile/src/features/home/`.
+- No made-up data: the mock's astrologer list, horoscope percentage meters, festival name, bell and mantra audio are left out until the API provides them. Pooja, remedies and mantra tiles show "Coming soon".
+- New night palette tokens in `theme/colors.ts` (`night`, `gold`, `ivory`, …) and a display serif, Tiro Devanagari Hindi (`serifFamily`), embedded via the expo-font plugin — needs a new native build. Tab bar is now navy with gold active state.
+- Kundli screen takes `?section=planets|dasha|manglik` so Home tiles open that tab.
+- Logo emblem (transparent, gold): `mobile/assets/brand/logo-emblem-gold.png`.
+
+## Choghadiya (2026-12-04)
+
+- `GET /panchang` now returns `nextSunrise` and `choghadiya`: the 16 muhurtas (8 day, 8 night) from sunrise to the next sunrise, each `{ name, start, end, isNight }`. Calculated by `PanchangMath.Choghadiya` from sunrise, sunset and next sunrise (day opens with the weekday lord and steps forward; night opens five lords on and steps back two). VedAstro gets one more call per Panchang: `SunriseTime` at noon the next day; its apparent-sunrise shift reuses today's.
+- Panchang rows cached before this have no Choghadiya and are recalculated on the next request (still served as the fallback if VedAstro is down).
+- Home hero card: a "Choghadiya now" tile under Rahu Kaal / Abhijit shows the running one (name, auspicious/neutral/inauspicious, time range) and the next. It updates every minute; before sunrise it reads yesterday's night Choghadiya. The app hides the tile if an older API sends no Choghadiya.

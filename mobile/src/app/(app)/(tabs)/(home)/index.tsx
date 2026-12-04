@@ -1,21 +1,23 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import type { ComponentProps } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
-import { Screen } from '@/components/Screen';
-import { useDailyHoroscopes, usePanchang } from '@/features/astrology/api';
-import { tithiKey } from '@/features/astrology/labels';
-import { wallTime } from '@/features/astrology/types';
-import { useMoonSign } from '@/features/astrology/useMoonSign';
-import { useEffectivePanchangPlace } from '@/features/astrology/usePanchangPlace';
+import { OfflineBanner } from '@/components/OfflineBanner';
+import { useQueryClient } from '@tanstack/react-query';
+import { ConsultSection } from '@/features/home/ConsultSection';
+import { DiscoverSection } from '@/features/home/DiscoverSection';
+import { HoroscopeSection } from '@/features/home/HoroscopeSection';
+import { KundliWorldSection } from '@/features/home/KundliWorldSection';
+import { NightSky } from '@/features/home/NightSky';
+import { PanchangHeroCard } from '@/features/home/PanchangHeroCard';
+import { SerifText } from '@/features/home/ui';
 import { useMe } from '@/features/me/api';
-import { toIsoDate, todayIst } from '@/lib/dates';
-import { errorMessage } from '@/lib/errors';
-import { colors, spacing } from '@/theme';
+import { formatLongDate } from '@/lib/dates';
+import { colors, serifFamily } from '@/theme';
 
 function greetingKey(hour: number) {
   if (hour < 12) return 'home.greetingMorning' as const;
@@ -23,184 +25,126 @@ function greetingKey(hour: number) {
   return 'home.greetingEvening' as const;
 }
 
-function FeatureCard({
-  icon,
-  title,
-  body,
-  onPress,
-}: {
-  icon: ComponentProps<typeof Ionicons>['name'];
-  title: string;
-  body: string;
-  onPress: () => void;
-}) {
-  return (
-    <Card onPress={onPress} accessibilityLabel={title}>
-      <View style={styles.cardTitle}>
-        <Ionicons name={icon} size={22} color={colors.primary} />
-        <AppText variant="heading" style={styles.flex}>
-          {title}
-        </AppText>
-        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
-      </View>
-      <AppText color="textMuted">{body}</AppText>
-    </Card>
-  );
-}
-
-/** Today's Panchang for the chosen city (or the primary birth place). */
-function PanchangCard() {
-  const { t } = useTranslation();
-  const { place } = useEffectivePanchangPlace();
-  const query = usePanchang(toIsoDate(new Date()), place);
-  const p = query.data;
-  const title = t('home.panchangTitle');
-  return (
-    <Card onPress={() => router.push('/panchang')} accessibilityLabel={title}>
-      <View style={styles.cardTitle}>
-        <Ionicons name="sunny-outline" size={22} color={colors.primary} />
-        <AppText variant="heading" style={styles.flex}>
-          {title}
-        </AppText>
-        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
-      </View>
-      {place === null ? (
-        <AppText color="textMuted">{t('panchang.homeSetPlace')}</AppText>
-      ) : p ? (
-        <>
-          <AppText weight="medium">
-            {t('panchang.homeSummary', {
-              tithi: `${t(`astro.tithi.${tithiKey(p.tithi.number)}`)}, ${t(`astro.paksha.${p.paksha}`)}`,
-              nakshatra: t(`astro.nakshatra.${p.nakshatra.nakshatra}`),
-            })}
-          </AppText>
-          <AppText variant="caption" color="textMuted">
-            {`${t('panchang.sunrise')} ${wallTime(p.sunrise)} · ${t('panchang.sunset')} ${wallTime(p.sunset)}`}
-          </AppText>
-          <AppText variant="caption" color="textMuted">
-            {t('panchang.homeRahu', {
-              range: t('panchang.range', {
-                from: wallTime(p.rahuKaal.start),
-                to: wallTime(p.rahuKaal.end),
-              }),
-            })}
-          </AppText>
-        </>
-      ) : query.isError ? (
-        <AppText color="textMuted">{errorMessage(query.error, t)}</AppText>
-      ) : (
-        <ActivityIndicator color={colors.primary} />
-      )}
-    </Card>
-  );
-}
-
-/** Today's horoscope for the user's Moon sign. */
-function HoroscopeCard() {
+function Greeting() {
   const { t, i18n } = useTranslation();
-  const moonSign = useMoonSign();
-  const query = useDailyHoroscopes(todayIst());
-  const entry = moonSign ? query.data?.find((h) => h.sign === moonSign) : undefined;
-  const text = entry?.available ? (i18n.language === 'hi' ? entry.textHi : entry.textEn) : null;
-  const title = moonSign ? t('horoscope.homeTitle') : t('home.horoscopeTitle');
+  const me = useMe();
+  const firstName = me.data?.name?.split(' ')[0];
+  const now = new Date();
   return (
-    <Card
-      onPress={() =>
-        router.push(
-          moonSign ? { pathname: '/horoscope', params: { sign: moonSign } } : '/horoscope',
-        )
-      }
-      accessibilityLabel={title}
-    >
-      <View style={styles.cardTitle}>
-        <Ionicons name="star-outline" size={22} color={colors.primary} />
-        <AppText variant="heading" style={styles.flex}>
-          {title}
+    <View style={styles.header}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('home.openProfile')}
+        onPress={() => router.navigate('/profile')}
+        style={({ pressed }) => [styles.avatarRing, pressed && styles.pressed]}
+      >
+        <View style={styles.avatar}>
+          {firstName ? (
+            <AppText style={styles.initial}>{firstName.charAt(0).toUpperCase()}</AppText>
+          ) : (
+            <Ionicons name="person-outline" size={20} color={colors.gold} />
+          )}
+        </View>
+      </Pressable>
+      <View style={styles.flex}>
+        <AppText variant="caption" color="lavenderMuted">
+          {formatLongDate(now, i18n.language)}
         </AppText>
-        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+        <SerifText size={24} color="ivory" numberOfLines={1} accessibilityRole="header">
+          {firstName
+            ? t(greetingKey(now.getHours()), { name: firstName })
+            : t('home.greetingNoName')}
+        </SerifText>
       </View>
-      {moonSign === undefined ? (
-        <AppText color="textMuted">{t('horoscope.homeNoSign')}</AppText>
-      ) : text ? (
-        <AppText numberOfLines={4}>{text}</AppText>
-      ) : query.data !== undefined ? (
-        <AppText color="textMuted">
-          {t('horoscope.notPublished', { sign: t(`astro.sign.${moonSign}`) })}
-        </AppText>
-      ) : (
-        <ActivityIndicator color={colors.primary} />
-      )}
-    </Card>
+    </View>
   );
 }
 
 export default function HomeScreen() {
-  const { t } = useTranslation();
-  const me = useMe();
-  const firstName = me.data?.name?.split(' ')[0];
+  const insets = useSafeAreaInsets();
+  const queryClient = useQueryClient();
+  const [refreshing, setRefreshing] = useState(false);
+
+  // The hero is navy, so light status-bar icons here and dark ones everywhere else.
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle('light');
+      return () => setStatusBarStyle('dark');
+    }, []),
+  );
+
+  const refresh = async () => {
+    setRefreshing(true);
+    try {
+      await queryClient.refetchQueries({ type: 'active' });
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   return (
-    <Screen edges={['top']} refreshing={me.isRefetching} onRefresh={() => void me.refetch()}>
-      <AppText variant="title">
-        {firstName
-          ? t(greetingKey(new Date().getHours()), { name: firstName })
-          : t('home.greetingNoName')}
-      </AppText>
-
-      <PanchangCard />
-      <HoroscopeCard />
-
-      <Card tone="primary">
-        <AppText variant="heading" color="secondary">
-          {t('home.consultTitle')}
-        </AppText>
-        <AppText>{t('home.consultBody')}</AppText>
-        <Button title={t('home.consultCta')} onPress={() => router.navigate('/consult')} />
-      </Card>
-
-      <FeatureCard
-        icon="planet-outline"
-        title={t('home.kundliTitle')}
-        body={t('home.kundliBody')}
-        onPress={() => router.navigate('/kundli')}
-      />
-      <FeatureCard
-        icon="heart-outline"
-        title={t('home.matchingTitle')}
-        body={t('home.matchingBody')}
-        onPress={() => router.navigate('/matching')}
-      />
-
-      <View style={styles.tiles}>
-        <Card
-          style={styles.tile}
-          onPress={() => router.navigate('/shop')}
-          accessibilityLabel={t('home.shopTile')}
-        >
-          <Ionicons name="diamond-outline" size={28} color={colors.primary} />
-          <AppText variant="heading">{t('home.shopTile')}</AppText>
-          <AppText variant="caption" color="textMuted">
-            {t('home.shopTileBody')}
-          </AppText>
-        </Card>
-        <Card style={styles.tile} accessibilityLabel={t('home.poojaTile')}>
-          <Ionicons name="flame-outline" size={28} color={colors.primary} />
-          <AppText variant="heading">{t('home.poojaTile')}</AppText>
-          <AppText variant="caption" color="textMuted">
-            {t('home.poojaTileBody')}
-          </AppText>
-          <AppText variant="caption" color="secondary">
-            {t('common.comingSoon')}
-          </AppText>
-        </Card>
-      </View>
-    </Screen>
+    <View style={styles.screen}>
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => void refresh()}
+            colors={[colors.goldDeep]}
+            progressViewOffset={insets.top}
+          />
+        }
+      >
+        <View style={[styles.hero, { paddingTop: insets.top }]}>
+          <NightSky />
+          <OfflineBanner />
+          <Greeting />
+          <PanchangHeroCard />
+        </View>
+        <HoroscopeSection />
+        <KundliWorldSection />
+        <ConsultSection />
+        <DiscoverSection />
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  cardTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  tiles: { flexDirection: 'row', gap: spacing.md },
-  tile: { flex: 1 },
+  screen: { flex: 1, backgroundColor: colors.ivory },
+  flex: { flex: 1, minWidth: 0 },
+  content: { paddingBottom: 32 },
+  hero: {
+    backgroundColor: colors.night,
+    borderBottomLeftRadius: 36,
+    borderBottomRightRadius: 36,
+    paddingBottom: 24,
+    overflow: 'hidden',
+  },
+  header: {
+    paddingTop: 14,
+    paddingHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  avatarRing: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    padding: 2,
+    backgroundColor: colors.gold,
+    borderWidth: 1,
+    borderColor: colors.violet,
+  },
+  avatar: {
+    flex: 1,
+    borderRadius: 22,
+    backgroundColor: colors.nightRaised,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  initial: { fontFamily: serifFamily, fontSize: 19, lineHeight: 26, color: colors.gold },
+  pressed: { opacity: 0.8 },
 });

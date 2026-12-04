@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/components/useLanguage';
 import { colors, fontFamily } from '@/theme';
@@ -32,11 +32,11 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
+        tabBarActiveTintColor: colors.gold,
+        tabBarInactiveTintColor: colors.lavenderMuted,
         tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
+          backgroundColor: colors.nightBar,
+          borderTopColor: 'rgba(214,174,104,0.22)',
           // Room for a two-line label (default is 49 + inset).
           height: TAB_BAR_HEIGHT + insets.bottom,
         },
@@ -49,12 +49,12 @@ export default function TabsLayout() {
           options={{
             title: t(tab.title),
             // Six tabs: let a long label ("Kundli Matching") wrap to two lines instead of cutting it.
-            tabBarLabel: ({ color }) => (
+            tabBarLabel: ({ color, focused }) => (
               <Text
                 numberOfLines={2}
                 style={{
                   color,
-                  fontFamily: fontFamily(language, 'medium'),
+                  fontFamily: fontFamily(language, focused ? 'bold' : 'medium'),
                   fontSize: 11,
                   lineHeight: language === 'hi' ? 16 : 13, // Devanagari needs taller lines
                   textAlign: 'center',
@@ -66,12 +66,14 @@ export default function TabsLayout() {
                 }
               </Text>
             ),
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons
-                name={tab.icon}
-                size={size}
-                color={typeof color === 'string' ? color : colors.textMuted}
-              />
+            tabBarIcon: ({ color, focused }) => (
+              <View style={[styles.iconPill, focused && styles.iconPillActive]}>
+                <Ionicons
+                  name={tab.icon}
+                  size={20}
+                  color={typeof color === 'string' ? color : colors.lavenderMuted}
+                />
+              </View>
             ),
           }}
         />
@@ -79,3 +81,14 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  iconPill: {
+    width: 44,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconPillActive: { backgroundColor: 'rgba(214,174,104,0.16)' },
+});

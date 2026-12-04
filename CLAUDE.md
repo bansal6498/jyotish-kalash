@@ -135,6 +135,7 @@ Before adding any package, check the latest stable version and its compatibility
 | Consultation format | Slot booking, fixed price, audio/video on Google Meet |
 | Payments | Razorpay |
 | Login | Phone OTP (Firebase phone auth) |
+| Platforms | Android first; iOS kept buildable from 2026-12-04 so an App Store release later needs little rework |
 | Languages | Hindi + English |
 | Admin users | Astrologer + owner |
 | Play Store | Organization account under the company |

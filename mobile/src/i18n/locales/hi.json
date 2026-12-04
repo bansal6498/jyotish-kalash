@@ -4,6 +4,7 @@
     "continue": "आगे बढ़ें",
     "save": "सहेजें",
     "cancel": "रद्द करें",
+    "done": "हो गया",
     "delete": "हटाएँ",
     "edit": "बदलें",
     "add": "जोड़ें",
@@ -198,7 +199,46 @@
     "poojaTile": "पूजा",
     "poojaTileBody": "अपने परिवार के लिए पूजा बुक करें",
     "matchingTitle": "कुंडली मिलान",
-    "matchingBody": "36 गुणों वाला अष्टकूट गुण मिलान।"
+    "matchingBody": "36 गुणों वाला अष्टकूट गुण मिलान।",
+    "openProfile": "प्रोफ़ाइल खोलें",
+    "panchangPlace": "पंचांग का स्थान: {{place}}",
+    "panchangSubline": "{{month}}, {{paksha}} · नक्षत्र {{nakshatra}}",
+    "viewFullPanchang": "पूरा पंचांग देखें",
+    "sunPosition": "आज सूर्य की स्थिति",
+    "readFullHoroscope": "पूरा राशिफल पढ़ें",
+    "moonSignBadge": "आपकी राशि",
+    "kundliWorld": "कुंडली संसार",
+    "kundliSigns": "लग्न: {{lagna}} · चंद्र राशि: {{moon}}",
+    "planetsTitle": "ग्रह स्थिति",
+    "planetsBody": "9 ग्रहों की स्थिति",
+    "dashaTitle": "विंशोत्तरी दशा",
+    "dashaNow": "अभी: {{chain}}",
+    "dashaBody": "आपकी ग्रह दशाएँ",
+    "manglikTitle": "मांगलिक विश्लेषण",
+    "manglikBody": "दोष व उपाय",
+    "manglikYes": "मांगलिक दोष है",
+    "manglikNo": "मांगलिक दोष नहीं",
+    "matchingShort": "36 गुण अष्टकूट",
+    "consultEyebrow": "व्यक्तिगत परामर्श",
+    "consultAudio": "ऑडियो",
+    "consultVideo": "वीडियो",
+    "consultMeet": "Google Meet पर",
+    "discoverTitle": "आध्यात्मिक खोज",
+    "gems": "रत्न",
+    "rudraksha": "रुद्राक्ष",
+    "yantra": "यंत्र",
+    "remedies": "उपाय",
+    "mantraTile": "मंत्र",
+    "dayMantra": "{{day}} का मंत्र",
+    "mantra": {
+      "sunday": "ॐ घृणि सूर्याय नमः",
+      "monday": "ॐ सों सोमाय नमः",
+      "tuesday": "ॐ अं अंगारकाय नमः",
+      "wednesday": "ॐ बुं बुधाय नमः",
+      "thursday": "ॐ बृं बृहस्पतये नमः",
+      "friday": "ॐ शुं शुक्राय नमः",
+      "saturday": "ॐ शं शनैश्चराय नमः"
+    }
   },
   "placeholder": {
     "consultTitle": "परामर्श",
@@ -497,6 +537,20 @@
       "adi": "आदि",
       "madhya": "मध्य",
       "antya": "अन्त्य"
+    },
+    "signShort": {
+      "aries": "मे",
+      "taurus": "वृष",
+      "gemini": "मि",
+      "cancer": "कर्क",
+      "leo": "सिं",
+      "virgo": "कन्या",
+      "libra": "तु",
+      "scorpio": "वृश्चि",
+      "sagittarius": "ध",
+      "capricorn": "म",
+      "aquarius": "कुं",
+      "pisces": "मी"
     }
   },
   "kundli": {
@@ -650,7 +704,24 @@
     "timesNote": "समय {{place}} के स्थानीय समय में है।",
     "homeSummary": "{{tithi}} · {{nakshatra}}",
     "homeRahu": "राहु काल {{range}}",
-    "homeSetPlace": "आज का पंचांग देखने के लिए अपना शहर चुनें।"
+    "homeSetPlace": "आज का पंचांग देखने के लिए अपना शहर चुनें।",
+    "choghadiyaNow": "अभी का चौघड़िया",
+    "choghadiyaNowA11y": "अभी का चौघड़िया: {{name}}, {{quality}}, {{time}} तक",
+    "choghadiyaNext": "अगला: {{name}}, {{time}} से",
+    "choghadiyaQuality": {
+      "good": "उत्तम",
+      "neutral": "सामान्य",
+      "bad": "अशुभ"
+    },
+    "choghadiyaName": {
+      "udveg": "उद्वेग",
+      "char": "चर",
+      "labh": "लाभ",
+      "amrit": "अमृत",
+      "kaal": "काल",
+      "shubh": "शुभ",
+      "rog": "रोग"
+    }
   },
   "horoscope": {
     "title": "दैनिक राशिफल",

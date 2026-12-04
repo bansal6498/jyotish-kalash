@@ -12,12 +12,19 @@ import {
 } from '@/features/astrology/KundliSections';
 import type { KundliResponse } from '@/features/astrology/types';
 
-type Section = 'charts' | 'planets' | 'dasha' | 'manglik';
+export const KUNDLI_SECTIONS = ['charts', 'planets', 'dasha', 'manglik'] as const;
+export type KundliSection = (typeof KUNDLI_SECTIONS)[number];
 
 /** A calculated Kundli: notes, overview, then Charts / Planets / Dasha / Manglik. */
-export function KundliView({ kundli }: { kundli: KundliResponse }) {
+export function KundliView({
+  kundli,
+  initialSection = 'charts',
+}: {
+  kundli: KundliResponse;
+  initialSection?: KundliSection;
+}) {
   const { t } = useTranslation();
-  const [section, setSection] = useState<Section>('charts');
+  const [section, setSection] = useState<KundliSection>(initialSection);
   const { chart } = kundli;
   return (
     <>

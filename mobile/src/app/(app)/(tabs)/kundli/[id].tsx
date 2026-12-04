@@ -6,18 +6,24 @@ import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
 import { KUNDLI_PREVIEW_ID, useKundli, useLastKundliPreview } from '@/features/astrology/api';
-import { KundliView } from '@/features/astrology/KundliView';
+import { KUNDLI_SECTIONS, KundliView, type KundliSection } from '@/features/astrology/KundliView';
 import { useConfirmDeleteBirthProfile } from '@/features/birth-profiles/useConfirmDeleteBirthProfile';
 import { errorMessage } from '@/lib/errors';
 import { colors } from '@/theme';
 
 /** A saved birth profile's Kundli, or the last unsaved one (id = KUNDLI_PREVIEW_ID). */
 export default function KundliScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return id === KUNDLI_PREVIEW_ID ? <PreviewKundli /> : <SavedKundli id={id} />;
+  const { id, section } = useLocalSearchParams<{ id: string; section?: string }>();
+  // Home links straight to a section (Planets, Dasha, Manglik).
+  const initialSection = KUNDLI_SECTIONS.find((s) => s === section);
+  return id === KUNDLI_PREVIEW_ID ? (
+    <PreviewKundli />
+  ) : (
+    <SavedKundli id={id} initialSection={initialSection} />
+  );
 }
 
-function SavedKundli({ id }: { id: string }) {
+function SavedKundli({ id, initialSection }: { id: string; initialSection?: KundliSection }) {
   const { t } = useTranslation();
   const kundli = useKundli(id);
   const remove = useConfirmDeleteBirthProfile();
@@ -64,7 +70,7 @@ function SavedKundli({ id }: { id: string }) {
       refreshing={kundli.isRefetching}
       onRefresh={() => void kundli.refetch()}
     >
-      <KundliView kundli={kundli.data} />
+      <KundliView kundli={kundli.data} initialSection={initialSection} />
     </Screen>
   );
 }

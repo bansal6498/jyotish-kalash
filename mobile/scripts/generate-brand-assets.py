@@ -2,8 +2,8 @@
 
 Usage (from mobile/):  python3 scripts/generate-brand-assets.py [preview.png]
 Needs Pillow and numpy. Colours must match src/theme/colors.ts and app.config.ts.
-Writes: icon, adaptive icon (foreground/background/monochrome), splash-icon, favicon,
-logo.png (emblem + wordmark) and logo-mark.png (emblem only).
+Writes: splash-icon, logo.png (emblem + wordmark) and logo-mark.png (emblem only).
+Launcher icons (icon, adaptive icon, favicon) now come from generate-launcher-icons.py.
 """
 from PIL import Image, ImageDraw
 import numpy as np, sys, os
@@ -87,15 +87,11 @@ mark_light.resize((600, 600), Image.LANCZOS).save(f'{OUT}/logo-mark.png', optimi
 place(mark_light, 1024, 1024).save(f'{OUT}/splash-icon.png', optimize=True)
 
 mark_brand = emblem_square(on_brand)
-# Launcher icon (full bleed, also used by Play Store listing): saffron with cream/gold emblem.
-icon = radial_bg(1024); icon.alpha_composite(place(mark_brand, 1024, 980)); icon.convert('RGB').save(f'{OUT}/icon.png', optimize=True)
+# Old saffron launcher icon, kept only for the preview sheet.
+icon = radial_bg(1024); icon.alpha_composite(place(mark_brand, 1024, 980))  # preview only
 # Adaptive icon: launchers show the middle 72/108 (~683px) through a mask. The emblem is drawn at
 # 740px: the outer ring keeps a small margin inside that circle; the star tip may touch it.
 ADAPTIVE = 740
-place(mark_brand, 1024, ADAPTIVE).save(f'{OUT}/android-icon-foreground.png', optimize=True)
-radial_bg(1024).convert('RGB').save(f'{OUT}/android-icon-background.png', optimize=True)
-place(emblem_square(mono), 1024, ADAPTIVE).save(f'{OUT}/android-icon-monochrome.png', optimize=True)
-icon.convert('RGB').resize((48, 48), Image.LANCZOS).save(f'{OUT}/favicon.png', optimize=True)
 
 # Optional preview sheet: launcher (circle mask), splash on cream, in-app logo.
 prev = Image.new('RGBA', (1500, 560), CREAM + (255,))

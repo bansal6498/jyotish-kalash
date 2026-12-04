@@ -45,5 +45,6 @@ yarn-error.*
 .env.*
 !.env.example
 
-# Firebase Android config (download from the Firebase console; never commit)
+# Firebase config files (download from the Firebase console; never commit)
 google-services.json
+GoogleService-Info.plist

@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useDateTimePicker } from '@/components/DateTimePickerSheet';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { Header } from '@/components/Header';
@@ -19,6 +19,7 @@ import { colors, spacing, touchTarget } from '@/theme';
 
 export default function PanchangScreen() {
   const { t, i18n } = useTranslation();
+  const picker = useDateTimePicker();
   const [date, setDate] = useState(() => toIsoDate(new Date()));
   const { place, setPlace } = useEffectivePanchangPlace();
   const [editingPlace, setEditingPlace] = useState(false);
@@ -61,12 +62,12 @@ export default function PanchangScreen() {
           accessibilityHint={t('panchang.pickDate')}
           style={styles.dateButton}
           onPress={() =>
-            DateTimePickerAndroid.open({
+            picker.open({
               mode: 'date',
               value: fromIsoDate(date),
               minimumDate: new Date(1900, 0, 1),
               maximumDate: new Date(2100, 11, 31),
-              onValueChange: (_event, picked) => setDate(toIsoDate(picked)),
+              onPick: (picked) => setDate(toIsoDate(picked)),
             })
           }
         >
@@ -93,6 +94,7 @@ export default function PanchangScreen() {
         ) : (
           <PanchangDetails panchang={query.data} placeName={place.placeName} />
         ))}
+      {picker.sheet}
     </Screen>
   );
 }

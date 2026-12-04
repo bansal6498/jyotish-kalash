@@ -8,12 +8,15 @@ import {
   toParty,
 } from '@/features/astrology/matchingSchema';
 import {
+  choghadiyaQuality,
   currentChain,
+  currentChoghadiya,
   formatDegrees,
   housesFrom,
   panchangResponseSchema,
   wallDate,
   wallTime,
+  type ChoghadiyaPeriod,
   type DashaPeriod,
 } from '@/features/astrology/types';
 import type { BirthProfile } from '@/features/birth-profiles/api';
@@ -115,6 +118,60 @@ describe('API shapes', () => {
       settings: {},
     });
     expect(parsed.panchang.abhijit).toBeNull();
+    // Cached by an older API: no Choghadiya, so the home card hides it.
+    expect(parsed.panchang.choghadiya).toEqual([]);
+  });
+});
+
+describe('Choghadiya', () => {
+  const period = (
+    name: ChoghadiyaPeriod['name'],
+    start: string,
+    end: string,
+    isNight = false,
+  ): ChoghadiyaPeriod => ({
+    name,
+    start: `${start}+05:30`,
+    end: `${end}+05:30`,
+    isNight,
+  });
+  const at = (iso: string) => Date.parse(`${iso}+05:30`);
+  const wednesday = [
+    period('labh', '2026-12-02T06:53:00', '2026-12-02T08:13:00'),
+    period('amrit', '2026-12-02T08:13:00', '2026-12-02T09:33:00'),
+    period('udveg', '2026-12-02T17:34:00', '2026-12-02T19:14:00', true),
+  ];
+  const tuesdayNight = [period('kaal', '2026-12-02T05:13:00', '2026-12-02T06:53:00', true)];
+
+  it('finds the running one and the next', () => {
+    const found = currentChoghadiya(wednesday, at('2026-12-02T08:30:00'));
+    expect(found?.current.name).toBe('amrit');
+    expect(found?.next?.name).toBe('udveg');
+  });
+
+  it('switches at the boundary minute', () => {
+    expect(currentChoghadiya(wednesday, at('2026-12-02T08:13:00'))?.current.name).toBe('amrit');
+  });
+
+  it("uses yesterday's night before sunrise", () => {
+    const found = currentChoghadiya(wednesday, at('2026-12-02T06:00:00'), tuesdayNight);
+    expect(found?.current.name).toBe('kaal');
+    expect(found?.next?.name).toBe('labh');
+    expect(currentChoghadiya(wednesday, at('2026-12-02T06:00:00'))).toBeNull();
+  });
+
+  it('classifies each as auspicious, neutral or inauspicious', () => {
+    expect(['amrit', 'shubh', 'labh'].map((n) => choghadiyaQuality(n as 'amrit'))).toEqual([
+      'good',
+      'good',
+      'good',
+    ]);
+    expect(choghadiyaQuality('char')).toBe('neutral');
+    expect(['udveg', 'kaal', 'rog'].map((n) => choghadiyaQuality(n as 'rog'))).toEqual([
+      'bad',
+      'bad',
+      'bad',
+    ]);
   });
 });
 

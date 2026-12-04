@@ -26,27 +26,49 @@ if (!apiUrl && appEnv !== 'development') {
   throw new Error(`API_URL is required when APP_ENV is "${appEnv}"`);
 }
 
-// google-services.json (Firebase Android config) is never committed. Locally it sits at
-// mobile/google-services.json (git-ignored); on EAS Build, GOOGLE_SERVICES_JSON is a "file"
-// environment variable whose value is the path on the build runner.
+// Firebase config files are never committed. Locally they sit in mobile/ (git-ignored):
+// google-services.json (Android) and GoogleService-Info.plist (iOS). On EAS Build,
+// GOOGLE_SERVICES_JSON and GOOGLE_SERVICE_INFO_PLIST are "file" environment variables whose
+// value is the path on the build runner.
 // EAS CLI also evaluates this file on the developer's machine before uploading, where that path
 // doesn't exist yet; trust the variable there and check the file only on the build runner.
-const googleServicesFile = process.env.GOOGLE_SERVICES_JSON || './google-services.json';
-const firebaseConfigured =
-  existsSync(googleServicesFile) ||
-  (Boolean(process.env.GOOGLE_SERVICES_JSON) && process.env.EAS_BUILD !== 'true');
-if (!firebaseConfigured && appEnv !== 'development') {
-  throw new Error(`google-services.json not found at "${googleServicesFile}"`);
+function firebaseFile(envVar: string, localPath: string) {
+  const path = process.env[envVar] || localPath;
+  const configured =
+    existsSync(path) || (Boolean(process.env[envVar]) && process.env.EAS_BUILD !== 'true');
+  return { path, configured };
+}
+
+const androidFirebase = firebaseFile('GOOGLE_SERVICES_JSON', './google-services.json');
+const iosFirebase = firebaseFile('GOOGLE_SERVICE_INFO_PLIST', './GoogleService-Info.plist');
+
+// A release build must have Firebase (phone login) on the platform being built. EAS tells us the
+// platform; elsewhere (e.g. `expo config`) we can't know it, so either file is enough.
+const buildPlatform = process.env.EAS_BUILD_PLATFORM;
+if (appEnv !== 'development') {
+  if (buildPlatform === 'android' && !androidFirebase.configured) {
+    throw new Error(`google-services.json not found at "${androidFirebase.path}"`);
+  }
+  if (buildPlatform === 'ios' && !iosFirebase.configured) {
+    throw new Error(`GoogleService-Info.plist not found at "${iosFirebase.path}"`);
+  }
+  if (!buildPlatform && !androidFirebase.configured && !iosFirebase.configured) {
+    throw new Error('No Firebase config found (google-services.json / GoogleService-Info.plist)');
+  }
 }
 
 // Brand colours used before JS loads (splash, adaptive icon). Keep in sync with src/theme/colors.ts.
-// Icon and splash images come from the primary logo: scripts/generate-brand-assets.py.
-const BRAND_SAFFRON = '#A64B0A';
+// Launcher icons: scripts/generate-launcher-icons.py (gold emblem on night blue).
+// Splash and in-app logos: scripts/generate-brand-assets.py.
+const BRAND_NIGHT = '#10152B';
 const BRAND_CREAM = '#FFF8EF';
 
 // EAS project (expo.dev/accounts/bansalpb/projects/jyotish-kalash). Not a secret.
 const EAS_OWNER = 'bansalpb';
 const EAS_PROJECT_ID = '2229ec0f-509e-4c30-8384-2b576226a7dd';
+
+// iOS app ID. Same as the Android package so both stores list the same app identity.
+const IOS_BUNDLE_ID = 'com.jyotishkalash.app';
 
 // Kotlin 2.2-compatible Firebase Android BoM (Expo SDK 58). Remove the pin with Kotlin >= 2.4.
 const FIREBASE_ANDROID_BOM = '34.19.0';
@@ -63,16 +85,26 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
+  ios: {
+    bundleIdentifier: IOS_BUNDLE_ID,
+    // Phone-first layout; iPad runs it in iPhone compatibility mode.
+    supportsTablet: false,
+    infoPlist: {
+      // Only standard HTTPS/TLS is used, so no export-compliance documents are needed.
+      ITSAppUsesNonExemptEncryption: false,
+    },
+    ...(iosFirebase.configured ? { googleServicesFile: iosFirebase.path } : {}),
+  },
   android: {
     package: 'com.jyotishkalash.app',
     adaptiveIcon: {
-      backgroundColor: BRAND_SAFFRON,
+      backgroundColor: BRAND_NIGHT,
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
-    ...(firebaseConfigured ? { googleServicesFile } : {}),
+    ...(androidFirebase.configured ? { googleServicesFile: androidFirebase.path } : {}),
   },
   web: {
     favicon: './assets/favicon.png',
@@ -97,19 +129,27 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           font('noto-sans-devanagari', '400Regular/NotoSansDevanagari_400Regular.ttf'),
           font('noto-sans-devanagari', '500Medium/NotoSansDevanagari_500Medium.ttf'),
           font('noto-sans-devanagari', '700Bold/NotoSansDevanagari_700Bold.ttf'),
+          // Display serif for headings (Latin + Devanagari in one file).
+          font('tiro-devanagari-hindi', '400Regular/TiroDevanagariHindi_400Regular.ttf'),
         ],
       },
     ],
-    // Native Firebase needs google-services.json at prebuild time. Without it (fresh clone, Expo Go)
+    // React Native Firebase 27 ships the Firebase Apple SDK through Swift Package Manager, which
+    // needs dynamic frameworks on iOS (https://rnfirebase.io/, Expo section).
+    ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
+    // Native Firebase needs its config file at prebuild time. Without it (fresh clone, Expo Go)
     // the app still builds and phone login shows a "not available in this build" message.
-    ...(firebaseConfigured
+    // Each platform gets Firebase only when its own file is present; see the plugin.
+    ...(androidFirebase.configured
       ? [
           // Must come before the RNFB plugins; see plugins/withFirebaseBom.js.
           ['./plugins/withFirebaseBom.js', { bom: FIREBASE_ANDROID_BOM }] as [string, unknown],
-          '@react-native-firebase/app',
-          '@react-native-firebase/auth',
         ]
       : []),
+    [
+      './plugins/withFirebasePlatforms.js',
+      { android: androidFirebase.configured, ios: iosFirebase.configured },
+    ],
   ],
   experiments: {
     typedRoutes: true,
@@ -117,7 +157,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   extra: {
     apiUrl,
     appEnv,
-    firebaseConfigured,
+    // Per platform: src/lib/env.ts picks the one the app runs on.
+    firebaseConfigured: { android: androidFirebase.configured, ios: iosFirebase.configured },
     eas: { projectId: EAS_PROJECT_ID },
   },
 });

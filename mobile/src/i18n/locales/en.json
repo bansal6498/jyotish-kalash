@@ -4,6 +4,7 @@
     "continue": "Continue",
     "save": "Save",
     "cancel": "Cancel",
+    "done": "Done",
     "delete": "Delete",
     "edit": "Edit",
     "add": "Add",
@@ -198,7 +199,46 @@
     "poojaTile": "Pooja",
     "poojaTileBody": "Book a pooja for your family",
     "matchingTitle": "Kundli Matching",
-    "matchingBody": "Ashtakoota Guna Milan out of 36 points."
+    "matchingBody": "Ashtakoota Guna Milan out of 36 points.",
+    "openProfile": "Open profile",
+    "panchangPlace": "Panchang place: {{place}}",
+    "panchangSubline": "{{month}}, {{paksha}} · Nakshatra {{nakshatra}}",
+    "viewFullPanchang": "View full Panchang",
+    "sunPosition": "Sun's path today",
+    "readFullHoroscope": "Read full horoscope",
+    "moonSignBadge": "Your sign",
+    "kundliWorld": "Kundli world",
+    "kundliSigns": "Lagna: {{lagna}} · Moon sign: {{moon}}",
+    "planetsTitle": "Planet positions",
+    "planetsBody": "Where the 9 planets are",
+    "dashaTitle": "Vimshottari Dasha",
+    "dashaNow": "Now: {{chain}}",
+    "dashaBody": "Your planetary periods",
+    "manglikTitle": "Manglik analysis",
+    "manglikBody": "Dosha and remedies",
+    "manglikYes": "Manglik dosha present",
+    "manglikNo": "No Manglik dosha",
+    "matchingShort": "36-guna Ashtakoota",
+    "consultEyebrow": "Personal consultation",
+    "consultAudio": "Audio",
+    "consultVideo": "Video",
+    "consultMeet": "On Google Meet",
+    "discoverTitle": "Spiritual discovery",
+    "gems": "Gemstones",
+    "rudraksha": "Rudraksha",
+    "yantra": "Yantra",
+    "remedies": "Remedies",
+    "mantraTile": "Mantra",
+    "dayMantra": "{{day}}'s mantra",
+    "mantra": {
+      "sunday": "ॐ घृणि सूर्याय नमः",
+      "monday": "ॐ सों सोमाय नमः",
+      "tuesday": "ॐ अं अंगारकाय नमः",
+      "wednesday": "ॐ बुं बुधाय नमः",
+      "thursday": "ॐ बृं बृहस्पतये नमः",
+      "friday": "ॐ शुं शुक्राय नमः",
+      "saturday": "ॐ शं शनैश्चराय नमः"
+    }
   },
   "placeholder": {
     "consultTitle": "Consultations",
@@ -497,6 +537,20 @@
       "adi": "Adi",
       "madhya": "Madhya",
       "antya": "Antya"
+    },
+    "signShort": {
+      "aries": "Ar",
+      "taurus": "Ta",
+      "gemini": "Ge",
+      "cancer": "Cn",
+      "leo": "Le",
+      "virgo": "Vi",
+      "libra": "Li",
+      "scorpio": "Sc",
+      "sagittarius": "Sg",
+      "capricorn": "Cp",
+      "aquarius": "Aq",
+      "pisces": "Pi"
     }
   },
   "kundli": {
@@ -650,7 +704,24 @@
     "timesNote": "Times are local to {{place}}.",
     "homeSummary": "{{tithi}} · {{nakshatra}}",
     "homeRahu": "Rahu Kaal {{range}}",
-    "homeSetPlace": "Choose your city to see today’s Panchang."
+    "homeSetPlace": "Choose your city to see today’s Panchang.",
+    "choghadiyaNow": "Choghadiya now",
+    "choghadiyaNowA11y": "Choghadiya now: {{name}}, {{quality}}, till {{time}}",
+    "choghadiyaNext": "Next: {{name}} at {{time}}",
+    "choghadiyaQuality": {
+      "good": "Auspicious",
+      "neutral": "Neutral",
+      "bad": "Inauspicious"
+    },
+    "choghadiyaName": {
+      "udveg": "Udveg",
+      "char": "Char",
+      "labh": "Labh",
+      "amrit": "Amrit",
+      "kaal": "Kaal",
+      "shubh": "Shubh",
+      "rog": "Rog"
+    }
   },
   "horoscope": {
     "title": "Daily horoscope",
