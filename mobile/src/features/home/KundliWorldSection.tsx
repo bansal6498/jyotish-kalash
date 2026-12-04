@@ -128,7 +128,7 @@ function FeatureCard({
   );
 }
 
-/** Kundli (opens the primary profile's chart, or the birth-details form) and Kundli matching. */
+/** Kundli (opens the birth-details form, which links to saved Kundlis) and Kundli matching. */
 export function KundliWorldSection() {
   const { t } = useTranslation();
   const profiles = useBirthProfiles();
@@ -159,11 +159,7 @@ export function KundliWorldSection() {
           cta={t('home.kundliView')}
           ctaColor={colors.gold}
           ctaBg="rgba(214,174,104,0.14)"
-          onPress={() =>
-            primary
-              ? router.navigate({ pathname: '/kundli/[id]', params: { id: primary.id } })
-              : router.navigate('/kundli')
-          }
+          onPress={() => router.navigate('/kundli')}
         />
         <FeatureCard
           gradient={['#3A2B5E', colors.nightBar]}
