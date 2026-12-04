@@ -1,5 +1,8 @@
+import { router, type Href } from 'expo-router';
 import { useId, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
+  Pressable,
   StyleSheet,
   Text,
   View,
@@ -8,6 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { AppText } from '@/components/AppText';
 import { colors, maxFontSizeMultiplier, serifFamily, type ColorName } from '@/theme';
 
 // Building blocks shared by the Home sections (night-sky look from the brand logo).
@@ -35,11 +39,49 @@ export function SerifText({ size, color = 'ink', style, ...rest }: SerifTextProp
 /** Section heading on the ivory part of Home. */
 export function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <SerifText size={21} accessibilityRole="header">
+    <SerifText size={20} accessibilityRole="header">
       {children}
     </SerifText>
   );
 }
+
+/** Section heading with an optional "See all →" style link on the right. */
+export function SectionHeader({
+  title,
+  link,
+  linkLabel,
+}: {
+  title: string;
+  link?: Href;
+  linkLabel?: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={headerStyles.row}>
+      <View style={headerStyles.flex}>
+        <SectionTitle>{title}</SectionTitle>
+      </View>
+      {link !== undefined && (
+        <Pressable
+          accessibilityRole="link"
+          hitSlop={10}
+          onPress={() => router.navigate(link)}
+          style={({ pressed }) => pressed && headerStyles.pressed}
+        >
+          <AppText variant="caption" weight="bold" color="goldDeep">
+            {`${linkLabel ?? t('home.seeAll')} →`}
+          </AppText>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+const headerStyles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  flex: { flex: 1, minWidth: 0 },
+  pressed: { opacity: 0.6 },
+});
 
 interface GradientProps {
   colors: readonly string[];

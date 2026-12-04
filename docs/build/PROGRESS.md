@@ -145,6 +145,8 @@ Claude updates this file at the end of every sub-phase.
 
 - 2026-12-05: hero made shorter — the sunrise → Rahu Kaal → sunset line is removed (those times stay on the Panchang screen), smaller date and tighter spacing.
 
+- 2026-12-05: Home re-ordered around what the app sells, and made about half as long. Under the hero: "Book a consultation" (astrologer and Vastu expert cards side by side, both to /consult), "Shop & services" (3×2 tiles: gemstones, Rudraksha, yantra, puja items to /shop; pooja booking and remedies tagged "Soon"), then the free tools that bring people back: a row of Kundli / Matching / Horoscope / Panchang, a compact horoscope (smaller sign chips, 3-line preview), and one "Today's guidance" card with the Vastu tip and the day's mantra. Removed: the tall Kundli world cards, the big Vastu section (room chips, expert row) and the separate consult and discovery sections.
+
 ## Choghadiya (2026-12-04)
 
 - `GET /panchang` now returns `nextSunrise` and `choghadiya`: the 16 muhurtas (8 day, 8 night) from sunrise to the next sunrise, each `{ name, start, end, isNight }`. Calculated by `PanchangMath.Choghadiya` from sunrise, sunset and next sunrise (day opens with the weekday lord and steps forward; night opens five lords on and steps back two). VedAstro gets one more call per Panchang: `SunriseTime` at noon the next day; its apparent-sunrise shift reuses today's.

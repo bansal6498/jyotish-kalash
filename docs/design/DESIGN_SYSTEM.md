@@ -15,6 +15,13 @@ Night sky and gold, taken from the logo. Dark navy surfaces with gold accents fo
 "hero" and feature content; warm ivory page background for lists and reading content.
 Calm, premium, devotional — no bright saffron/red blocks, no flat grey Material look.
 
+## Priorities
+
+The app earns from consultations (astrologer, Vastu), the shop (gemstones, Rudraksha, yantras,
+puja items) and pooja/remedies. Screens put those first and keep them one tap away; free
+content (horoscope, Kundli, Panchang, tips) is compact and sits below, to bring people back.
+Keep Home short: about two screens on a 6" phone.
+
 ## Colour
 
 | Token | Hex | Use |

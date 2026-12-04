@@ -6,7 +6,7 @@ import { AppText } from '@/components/AppText';
 import { useDailyHoroscopes } from '@/features/astrology/api';
 import { ZODIAC_SIGNS, type ZodiacSign } from '@/features/astrology/types';
 import { useMoonSign } from '@/features/astrology/useMoonSign';
-import { SectionTitle, SerifText } from '@/features/home/ui';
+import { SectionHeader, SerifText } from '@/features/home/ui';
 import { ZodiacGlyph } from '@/features/home/ZodiacGlyph';
 import { todayIst } from '@/lib/dates';
 import { colors } from '@/theme';
@@ -33,7 +33,11 @@ function SignChip({
       style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
     >
       <View style={[styles.circle, selected ? styles.circleOn : styles.circleOff]}>
-        <ZodiacGlyph sign={sign} color={selected ? colors.gold : colors.nightRaised} />
+        <ZodiacGlyph
+          sign={sign}
+          size={22}
+          color={selected ? colors.gold : colors.nightRaised}
+        />
         {mine && <View style={styles.mineDot} />}
       </View>
       <AppText
@@ -62,7 +66,11 @@ export function HoroscopeSection() {
   return (
     <View style={styles.section}>
       <View style={styles.pad}>
-        <SectionTitle>{t('home.horoscopeTitle')}</SectionTitle>
+        <SectionHeader
+          title={t('home.horoscopeTitle')}
+          link={sign ? { pathname: '/horoscope', params: { sign } } : '/horoscope'}
+          linkLabel={t('home.readMore')}
+        />
       </View>
       <ScrollView
         horizontal
@@ -81,14 +89,18 @@ export function HoroscopeSection() {
         ))}
       </ScrollView>
 
-      <View style={styles.card}>
-        <SerifText size={40} color="gold" style={styles.quote} accessible={false}>
-          “
-        </SerifText>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint={t('home.readMore')}
+        onPress={() =>
+          router.push(sign ? { pathname: '/horoscope', params: { sign } } : '/horoscope')
+        }
+        style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+      >
         {sign === undefined ? (
           <AppText color="inkMuted">{t('horoscope.homeNoSign')}</AppText>
         ) : text ? (
-          <SerifText size={17} numberOfLines={6} style={styles.text}>
+          <SerifText size={15.5} numberOfLines={3} style={styles.text}>
             {text}
           </SerifText>
         ) : query.data !== undefined || query.isError ? (
@@ -98,46 +110,34 @@ export function HoroscopeSection() {
         ) : (
           <ActivityIndicator color={colors.goldDeep} />
         )}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() =>
-            router.push(sign ? { pathname: '/horoscope', params: { sign } } : '/horoscope')
-          }
-          style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
-        >
-          <AppText variant="label" weight="bold" color="goldDeep">
-            {t('home.readFullHoroscope')}
-          </AppText>
-        </Pressable>
-      </View>
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { marginTop: 24 },
+  section: { marginTop: 22 },
   pad: { paddingHorizontal: 20 },
-  chips: { gap: 10, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 8 },
-  chip: { width: 62, alignItems: 'center', gap: 5 },
+  chips: { gap: 8, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 6 },
+  chip: { width: 54, alignItems: 'center', gap: 4 },
   circle: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
   },
   circleOn: {
     backgroundColor: colors.night,
     borderWidth: 2,
     borderColor: colors.gold,
-    boxShadow: '0 6px 16px rgba(16,21,43,0.25), 0 0 0 4px rgba(214,174,104,0.16)',
+    boxShadow: '0 4px 12px rgba(16,21,43,0.22), 0 0 0 3px rgba(214,174,104,0.16)',
   },
   circleOff: { backgroundColor: colors.surface, borderWidth: 1, borderColor: '#E2DCCD' },
   mineDot: {
     position: 'absolute',
-    top: 1,
-    right: 3,
+    top: 0,
+    right: 1,
     width: 10,
     height: 10,
     borderRadius: 5,
@@ -145,27 +145,17 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: colors.ivory,
   },
-  chipLabel: { fontSize: 12 },
+  chipLabel: { fontSize: 11 },
   card: {
-    marginTop: 14,
+    marginTop: 8,
     marginHorizontal: 20,
-    borderRadius: 24,
-    padding: 18,
-    gap: 4,
+    borderRadius: 20,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairline,
-    boxShadow: '0 10px 30px rgba(16,21,43,0.07)',
   },
-  quote: { height: 22, lineHeight: 52 },
-  text: { lineHeight: 27 },
-  cta: {
-    marginTop: 12,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: colors.goldWash,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  text: { lineHeight: 23 },
   pressed: { opacity: 0.75 },
 });

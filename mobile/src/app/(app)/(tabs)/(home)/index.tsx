@@ -4,12 +4,12 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ConsultSection } from '@/features/home/ConsultSection';
-import { DiscoverSection } from '@/features/home/DiscoverSection';
+import { BookingSection } from '@/features/home/BookingSection';
+import { DailySection } from '@/features/home/DailySection';
 import { HoroscopeSection } from '@/features/home/HoroscopeSection';
-import { KundliWorldSection } from '@/features/home/KundliWorldSection';
+import { ShopSection } from '@/features/home/ShopSection';
 import { TodayHero } from '@/features/home/TodayHero';
-import { VastuSection } from '@/features/home/VastuSection';
+import { ToolsSection } from '@/features/home/ToolsSection';
 import { colors } from '@/theme';
 
 export default function HomeScreen() {
@@ -49,11 +49,12 @@ export default function HomeScreen() {
         }
       >
         <TodayHero topInset={insets.top} />
+        {/* What the app sells first (consultations, shop), then free tools that bring people back. */}
+        <BookingSection />
+        <ShopSection />
+        <ToolsSection />
         <HoroscopeSection />
-        <KundliWorldSection />
-        <VastuSection />
-        <ConsultSection />
-        <DiscoverSection />
+        <DailySection />
       </ScrollView>
     </View>
   );
@@ -62,5 +63,5 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ivory },
   flex: { flex: 1 },
-  content: { paddingBottom: 32 },
+  content: { paddingBottom: 24 },
 });
