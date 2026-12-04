@@ -7,7 +7,6 @@ import { BirthDetailsTable } from '@/features/astrology/BirthDetailsTable';
 import {
   ChartsSection,
   DashaSection,
-  KundliOverview,
   ManglikSection,
   PlanetsSection,
 } from '@/features/astrology/KundliSections';
@@ -16,7 +15,7 @@ import type { BirthInput, KundliResponse } from '@/features/astrology/types';
 export const KUNDLI_SECTIONS = ['charts', 'planets', 'dasha', 'manglik', 'birth'] as const;
 export type KundliSection = (typeof KUNDLI_SECTIONS)[number];
 
-/** A calculated Kundli: notes, overview, then Charts / Planets / Dasha / Manglik / Birth details. */
+/** A calculated Kundli (key facts are in the screen header): notes, then Charts / Planets / Dasha / Manglik / Birth details. */
 export function KundliView({
   kundli,
   birth,
@@ -43,7 +42,6 @@ export function KundliView({
           <AppText variant="caption">{t('kundli.timeUnknown')}</AppText>
         </Card>
       )}
-      <KundliOverview chart={chart} />
       <SegmentedTabs
         accessibilityLabel={t('kundli.title')}
         options={[

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Header } from '@/components/Header';
+import { NavyHeader } from '@/components/NavyHeader';
 import { IconButton } from '@/components/IconButton';
 import { ListItem } from '@/components/ListItem';
 import { ResourceList } from '@/components/ResourceList';
@@ -17,7 +17,11 @@ export default function SavedKundlisScreen() {
   const query = useBirthProfiles();
   const remove = useConfirmDeleteBirthProfile();
   return (
-    <Screen scroll={false} header={<Header title={t('kundli.savedTitle')} />}>
+    <Screen
+      scroll={false}
+      edges={[]}
+      header={<NavyHeader title={t('kundli.savedTitle')} subtitle={t('kundli.savedSubtitle')} />}
+    >
       <ResourceList
         query={query}
         empty={

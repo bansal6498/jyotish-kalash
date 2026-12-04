@@ -2,15 +2,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
-import { Button } from '@/components/Button';
 import { CheckboxRow } from '@/components/CheckboxRow';
 import { ChipGroup } from '@/components/ChipGroup';
 import { DateField, TimeField } from '@/components/DateTimeFields';
 import { FormFooter } from '@/components/FormFooter';
 import { useFieldError } from '@/components/formErrors';
-import { Header } from '@/components/Header';
+import { NavyHeader } from '@/components/NavyHeader';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { showToast } from '@/components/Toast';
@@ -32,7 +31,8 @@ import { PlaceField } from '@/features/places/PlaceField';
 import { ApiError } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { useSignedIn } from '@/stores/session';
-import { spacing } from '@/theme';
+import { Ionicons } from '@expo/vector-icons';
+import { colors } from '@/theme';
 
 /** Kundli tab: enter birth details (optionally saving them) or open a saved Kundli. Guests can't save. */
 export default function KundliFormScreen() {
@@ -84,8 +84,29 @@ export default function KundliFormScreen() {
 
   return (
     <Screen
-      edges={['top']}
-      header={<Header title={t('kundli.title')} back={false} />}
+      edges={[]}
+      header={
+        <NavyHeader
+          title={t('kundli.title')}
+          subtitle={t('kundli.subtitle')}
+          back={false}
+          right={
+            signedIn ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.push('/kundli/saved')}
+                hitSlop={6}
+                style={({ pressed }) => [styles.savedPill, pressed && styles.pressed]}
+              >
+                <Ionicons name="albums-outline" size={15} color={colors.gold} />
+                <AppText variant="caption" weight="bold" color="gold">
+                  {t('kundli.savedShort')}
+                </AppText>
+              </Pressable>
+            ) : undefined
+          }
+        />
+      }
       footer={
         <FormFooter
           submitLabel={t('kundli.show')}
@@ -94,7 +115,7 @@ export default function KundliFormScreen() {
         />
       }
     >
-      <View style={styles.nameGroup}>
+      <View style={styles.card}>
         <Controller
           control={control}
           name="name"
@@ -110,107 +131,115 @@ export default function KundliFormScreen() {
             />
           )}
         />
-        {signedIn && (
-          <View style={styles.savedLink}>
-            <Button
-              title={t('kundli.openSaved')}
-              variant="ghost"
-              fullWidth={false}
-              onPress={() => router.push('/kundli/saved')}
-            />
-          </View>
-        )}
-      </View>
-
-      <Controller
-        control={control}
-        name="gender"
-        render={({ field }) => (
-          <ChipGroup
-            label={t('birthProfile.gender')}
-            options={GENDERS.map((g) => ({ value: g, label: t(`profile.genders.${g}`) }))}
-            value={field.value}
-            onChange={field.onChange}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="birthDate"
-        render={({ field, fieldState }) => (
-          <DateField
-            label={t('matching.date')}
-            value={field.value}
-            onChange={field.onChange}
-            maximumDate={new Date()}
-            error={fieldError(fieldState.error)}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="birthTime"
-        render={({ field, fieldState }) => (
-          <TimeField
-            label={t('matching.time')}
-            value={timeUnknown ? null : field.value}
-            onChange={field.onChange}
-            disabled={timeUnknown}
-            error={fieldError(fieldState.error)}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="timeUnknown"
-        render={({ field }) => (
-          <CheckboxRow
-            label={t('matching.timeUnknown')}
-            value={field.value}
-            onChange={(value) => {
-              field.onChange(value);
-              if (value) setValue('birthTime', null, { shouldValidate: true });
-            }}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="place"
-        render={({ field, fieldState }) => (
-          <PlaceField
-            label={t('matching.place')}
-            value={field.value}
-            onChange={field.onChange}
-            error={fieldError(fieldState.error)}
-          />
-        )}
-      />
-      {signedIn ? (
         <Controller
           control={control}
-          name="save"
+          name="gender"
           render={({ field }) => (
-            <CheckboxRow
-              label={
-                atLimit ? t('kundli.saveLimit', { max: MAX_BIRTH_PROFILES }) : t('kundli.save')
-              }
-              value={field.value && !atLimit}
+            <ChipGroup
+              label={t('birthProfile.gender')}
+              options={GENDERS.map((g) => ({ value: g, label: t(`profile.genders.${g}`) }))}
+              value={field.value}
               onChange={field.onChange}
-              disabled={atLimit}
             />
           )}
         />
-      ) : (
-        <AppText variant="caption" color="textMuted">
-          {t('guest.kundliNotSaved')}
-        </AppText>
-      )}
+        <Controller
+          control={control}
+          name="birthDate"
+          render={({ field, fieldState }) => (
+            <DateField
+              label={t('matching.date')}
+              value={field.value}
+              onChange={field.onChange}
+              maximumDate={new Date()}
+              error={fieldError(fieldState.error)}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="birthTime"
+          render={({ field, fieldState }) => (
+            <TimeField
+              label={t('matching.time')}
+              value={timeUnknown ? null : field.value}
+              onChange={field.onChange}
+              disabled={timeUnknown}
+              error={fieldError(fieldState.error)}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="timeUnknown"
+          render={({ field }) => (
+            <CheckboxRow
+              label={t('matching.timeUnknown')}
+              value={field.value}
+              onChange={(value) => {
+                field.onChange(value);
+                if (value) setValue('birthTime', null, { shouldValidate: true });
+              }}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="place"
+          render={({ field, fieldState }) => (
+            <PlaceField
+              label={t('matching.place')}
+              value={field.value}
+              onChange={field.onChange}
+              error={fieldError(fieldState.error)}
+            />
+          )}
+        />
+        {signedIn ? (
+          <Controller
+            control={control}
+            name="save"
+            render={({ field }) => (
+              <CheckboxRow
+                label={
+                  atLimit ? t('kundli.saveLimit', { max: MAX_BIRTH_PROFILES }) : t('kundli.save')
+                }
+                value={field.value && !atLimit}
+                onChange={field.onChange}
+                disabled={atLimit}
+              />
+            )}
+          />
+        ) : (
+          <AppText variant="caption" color="textMuted">
+            {t('guest.kundliNotSaved')}
+          </AppText>
+        )}
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  nameGroup: { gap: 0 },
-  savedLink: { alignItems: 'flex-end', marginTop: -spacing.xs },
+  card: {
+    gap: 16,
+    padding: 16,
+    borderRadius: 22,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    boxShadow: '0 10px 30px rgba(16,21,43,0.06)',
+  },
+  savedPill: {
+    height: 34,
+    paddingHorizontal: 12,
+    borderRadius: 17,
+    borderWidth: 1,
+    borderColor: 'rgba(214,174,104,0.55)',
+    backgroundColor: 'rgba(214,174,104,0.1)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  pressed: { opacity: 0.75 },
 });

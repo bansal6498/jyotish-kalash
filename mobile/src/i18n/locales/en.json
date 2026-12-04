@@ -606,14 +606,16 @@
     "timeUnknown": "Birth time unknown: lagna, houses and dasha dates are approximate.",
     "stale": "Birth details changed but the calculation service is busy; showing the previous Kundli.",
     "show": "Show Kundli",
-    "openSaved": "Open Saved Kundli",
     "save": "Save these details",
     "saveLimit": "Save (limit of {{max}} reached)",
     "savedTitle": "Saved Kundlis",
     "savedEmpty": "Kundlis you save appear here.",
     "alreadySaved": "{{name}} is already saved. Opening the saved Kundli.",
     "editNamed": "Edit {{name}}",
-    "deleteNamed": "Delete {{name}}"
+    "deleteNamed": "Delete {{name}}",
+    "subtitle": "Birth chart, planets, dasha and Manglik",
+    "savedShort": "Saved",
+    "savedSubtitle": "Kundlis you have saved"
   },
   "matching": {
     "title": "Kundli Matching",

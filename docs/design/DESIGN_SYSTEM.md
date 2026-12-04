@@ -74,6 +74,13 @@ backgrounds, `0.28–0.3` for card borders on navy, `0.08` for halos.
 
 ## Component patterns
 
+- **Inner screens**: `NavyHeader` (`mobile/src/components/NavyHeader.tsx`) on an ivory page:
+  serif title, one-line subtitle, gold-ringed round buttons (`NavyIconButton`), optional
+  fact tiles under the title. Content below in white cards (radius 20–22, hairline border).
+- General tokens: `primary` = navy (filled buttons, selected chips/tabs, links on ivory),
+  `primarySoft` = pale gold, `background` = ivory, `text` = ink — so shared form controls
+  already match.
+
 - **Navy hero** with faint gold concentric rings and small stars in the background,
   greeting + name, avatar button top-right (gold ring).
 - **Info chips** on navy: translucent fill, thin border, label muted + value bold.

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radius, spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 interface CardProps {
   children: ReactNode;
@@ -12,7 +12,7 @@ interface CardProps {
 
 const tones = {
   surface: { backgroundColor: colors.surface, borderColor: colors.border },
-  primary: { backgroundColor: colors.primarySoft, borderColor: colors.primarySoft },
+  primary: { backgroundColor: colors.primarySoft, borderColor: 'rgba(214,174,104,0.35)' },
   muted: { backgroundColor: colors.surfaceMuted, borderColor: colors.surfaceMuted },
 };
 
@@ -37,6 +37,6 @@ export function Card({
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm },
+  card: { borderWidth: 1, borderRadius: 20, padding: spacing.lg, gap: spacing.sm },
   pressed: { opacity: 0.85 },
 });

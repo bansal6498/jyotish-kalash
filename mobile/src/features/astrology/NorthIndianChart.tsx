@@ -62,11 +62,17 @@ export function NorthIndianChart({
   const bold = fontFamily(language, 'bold');
 
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={label}>
+    // Clipped to the rounded frame so the diagonals stop at its corners.
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={label}
+      style={{ borderRadius: (18 * size) / 400, overflow: 'hidden' }}
+    >
       <Svg width={size} height={size} viewBox="0 0 400 400">
-        <Rect x={0} y={0} width={400} height={400} fill={colors.surface} />
-        <G stroke={colors.borderStrong} strokeWidth={1.5} fill="none">
-          <Rect x={1} y={1} width={398} height={398} />
+        <Rect x={0} y={0} width={400} height={400} rx={18} fill={colors.night} />
+        <G stroke={colors.gold} strokeOpacity={0.55} strokeWidth={1.5} fill="none">
+          <Rect x={1} y={1} width={398} height={398} rx={18} />
           <Line x1={1} y1={1} x2={399} y2={399} />
           <Line x1={399} y1={1} x2={1} y2={399} />
           <Polygon points="200,1 399,200 200,399 1,200" />
@@ -103,7 +109,7 @@ export function NorthIndianChart({
                 textAnchor="middle"
                 fontSize={12}
                 fontFamily={regular}
-                fill={colors.textMuted}
+                fill={colors.lavenderMuted}
               >
                 {house.signNumber}
               </SvgText>
@@ -119,7 +125,7 @@ export function NorthIndianChart({
                     textAnchor="middle"
                     fontSize={fontSize}
                     fontFamily={line.strong ? bold : regular}
-                    fill={line.strong ? colors.primary : colors.text}
+                    fill={line.strong ? colors.gold : colors.ivory}
                   >
                     {line.text}
                   </SvgText>

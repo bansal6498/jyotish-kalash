@@ -1,27 +1,27 @@
-// Placeholder brand palette (owner to supply final brand colours). app.config.ts repeats
-// saffron and cream for the splash screen and adaptive icon, and
-// scripts/generate-brand-assets.py uses saffron, maroon, gold and cream to colour the logo.
+// Brand palette: night-sky navy and gold from the logo, on warm ivory (see docs/design/DESIGN_SYSTEM.md).
+// The general tokens (primary, background, text, …) map onto it so every shared component follows
+// the Home design. app.config.ts repeats the navy for the splash screen and adaptive icon.
 export const colors = {
-  primary: '#A64B0A', // deep saffron; white text on it passes WCAG AA
-  primaryPressed: '#843B07',
-  primarySoft: '#FBE7D3',
-  secondary: '#7A1F2B', // maroon
-  accent: '#E8B030', // gold
-  background: '#FFF8EF', // cream
+  primary: '#10152B', // navy: filled buttons, selected chips/tabs, links and icons on ivory
+  primaryPressed: '#25265E',
+  primarySoft: '#F3EDE0', // pale gold panel (highlighted rows, info cards)
+  secondary: '#7A5A22', // deep gold text on ivory (AA)
+  accent: '#D6AE68', // gold
+  background: '#F8F6F0', // ivory
   surface: '#FFFFFF',
-  surfaceMuted: '#F6EDE2',
-  text: '#2B1B17',
-  textMuted: '#6B5B55',
-  textOnPrimary: '#FFFFFF',
-  border: '#E6D6C3',
-  borderStrong: '#C9B29A',
+  surfaceMuted: '#F3EFE6',
+  text: '#10152B',
+  textMuted: '#5E5B78',
+  textOnPrimary: '#F8F6F0',
+  border: '#E6E0D2',
+  borderStrong: '#CFC6B2',
   error: '#B3261E',
   errorSoft: '#FCE8E6',
   success: '#2E7D32',
   successSoft: '#E6F4EA',
   warning: '#8A5A00',
   warningSoft: '#FFF4D6',
-  overlay: 'rgba(43, 27, 23, 0.45)',
+  overlay: 'rgba(16, 21, 43, 0.5)',
 
   // Night-sky palette from the logo (navy + gold), used by the Home screen and the tab bar.
   night: '#10152B', // deepest navy, hero and dark cards
