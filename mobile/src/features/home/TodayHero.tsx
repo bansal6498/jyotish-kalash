@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
@@ -22,21 +21,12 @@ import { SerifText } from '@/features/home/ui';
 import { useMe } from '@/features/me/api';
 import { toIsoDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
+import { useNow } from '@/lib/useNow';
 import { colors } from '@/theme';
 
 const RAHU = '#E88C78';
 const RAHU_TEXT = '#F2B6A8';
 const MOON_LIT = '#F3E6C8';
-
-/** Current time, updated every minute (Choghadiya changes during the day). */
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(id);
-  }, []);
-  return now;
-}
 
 const QUALITY_TONE = {
   good: { card: 'toneGood', text: 'goodText' },
@@ -52,14 +42,16 @@ function ChoghadiyaCard({ now, next }: { now: ChoghadiyaPeriod; next: Choghadiya
   const name = t(`panchang.choghadiyaName.${now.name}`);
   const qualityLabel = t(`panchang.choghadiyaQuality.${quality}`);
   return (
-    <View
-      accessible
+    <Pressable
+      accessibilityRole="button"
       accessibilityLabel={t('panchang.choghadiyaNowA11y', {
         name,
         quality: qualityLabel,
         time: wallTime(now.end),
       })}
-      style={[styles.choghadiya, styles[tone.card]]}
+      accessibilityHint={t('panchang.choghadiyaOpen')}
+      onPress={() => router.push('/choghadiya')}
+      style={({ pressed }) => [styles.choghadiya, styles[tone.card], pressed && styles.pressed]}
     >
       <View style={styles.flex}>
         <AppText variant="caption" style={[styles.timeLabel, styles[tone.text]]}>
@@ -85,7 +77,8 @@ function ChoghadiyaCard({ now, next }: { now: ChoghadiyaPeriod; next: Choghadiya
           {qualityLabel}
         </AppText>
       </View>
-    </View>
+      <Ionicons name="chevron-forward" size={16} color={colors.lavenderMuted} />
+    </Pressable>
   );
 }
 

@@ -740,7 +740,19 @@
       "kaal": "Kaal",
       "shubh": "Shubh",
       "rog": "Rog"
-    }
+    },
+    "choghadiyaOpen": "Open the Choghadiya table"
+  },
+  "choghadiya": {
+    "title": "Choghadiya",
+    "subtitle": "Auspicious and inauspicious periods of day and night",
+    "day": "Day",
+    "night": "Night",
+    "now": "Now",
+    "today": "Today",
+    "setPlace": "Choose your city to see the Choghadiya.",
+    "noData": "Choghadiya is not available for this date. Please try again later.",
+    "cellA11y": "{{name}}, {{quality}}, {{from}} to {{to}}"
   },
   "horoscope": {
     "title": "Daily horoscope",
