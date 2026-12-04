@@ -59,7 +59,7 @@ function Compass({ direction }: { direction: Direction }) {
         />
         <Path d="M46 10v6M46 76v6M10 46h6M76 46h6" stroke={colors.gold} strokeOpacity={0.6} />
         {/* Needle drawn pointing north-east, turned to the tip's direction. */}
-        <G rotation={angle - 45} origin="46, 46">
+        <G transform={`rotate(${angle - 45} 46 46)`}>
           <Path d="M46 46 66 26 50 42z" fill={colors.gold} />
           <Path d="M46 46 26 66 42 50z" fill={colors.ivory} fillOpacity={0.35} />
         </G>

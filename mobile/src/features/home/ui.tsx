@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import {
   StyleSheet,
   Text,
@@ -48,24 +48,38 @@ interface GradientProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Linear gradient filling its parent (give the parent overflow: 'hidden' and a radius). */
+/**
+ * Linear gradient filling its parent (give the parent overflow: 'hidden' and a radius).
+ * Sized from layout, so it follows the parent when content (e.g. wrapping chips) grows it;
+ * the last stop is the solid fallback until the first layout.
+ */
 export function Gradient({ colors: stops, angle = 135, style }: GradientProps) {
   const id = useId().replace(/:/g, '');
+  const [size, setSize] = useState<{ width: number; height: number }>();
   const rad = ((angle - 90) * Math.PI) / 180;
   const dx = Math.cos(rad) / 2;
   const dy = Math.sin(rad) / 2;
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, style]}>
-      <Svg width="100%" height="100%">
-        <Defs>
-          <LinearGradient id={id} x1={0.5 - dx} y1={0.5 - dy} x2={0.5 + dx} y2={0.5 + dy}>
-            {stops.map((c, i) => (
-              <Stop key={c + i} offset={i / Math.max(stops.length - 1, 1)} stopColor={c} />
-            ))}
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${id})`} />
-      </Svg>
+    <View
+      pointerEvents="none"
+      style={[StyleSheet.absoluteFill, { backgroundColor: stops[stops.length - 1] }, style]}
+      onLayout={(e) => {
+        const { width, height } = e.nativeEvent.layout;
+        setSize((s) => (s?.width === width && s.height === height ? s : { width, height }));
+      }}
+    >
+      {size && (
+        <Svg width={size.width} height={size.height}>
+          <Defs>
+            <LinearGradient id={id} x1={0.5 - dx} y1={0.5 - dy} x2={0.5 + dx} y2={0.5 + dy}>
+              {stops.map((c, i) => (
+                <Stop key={c + i} offset={i / Math.max(stops.length - 1, 1)} stopColor={c} />
+              ))}
+            </LinearGradient>
+          </Defs>
+          <Rect width={size.width} height={size.height} fill={`url(#${id})`} />
+        </Svg>
+      )}
     </View>
   );
 }
