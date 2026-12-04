@@ -3,13 +3,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
-import { useLanguage } from '@/components/useLanguage';
 import { useDailyHoroscopes } from '@/features/astrology/api';
 import { ZODIAC_SIGNS, type ZodiacSign } from '@/features/astrology/types';
 import { useMoonSign } from '@/features/astrology/useMoonSign';
 import { SectionTitle, SerifText } from '@/features/home/ui';
+import { ZodiacGlyph } from '@/features/home/ZodiacGlyph';
 import { todayIst } from '@/lib/dates';
-import { colors, serifFamily } from '@/theme';
+import { colors } from '@/theme';
 
 function SignChip({
   sign,
@@ -23,7 +23,6 @@ function SignChip({
   onPress: () => void;
 }) {
   const { t } = useTranslation();
-  const language = useLanguage();
   const name = t(`astro.sign.${sign}`);
   return (
     <Pressable
@@ -34,17 +33,7 @@ function SignChip({
       style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
     >
       <View style={[styles.circle, selected ? styles.circleOn : styles.circleOff]}>
-        <AppText
-          style={[
-            styles.short,
-            { fontFamily: serifFamily, fontSize: language === 'hi' ? 17 : 18 },
-            { color: selected ? colors.gold : colors.nightRaised },
-          ]}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-        >
-          {t(`astro.signShort.${sign}`)}
-        </AppText>
+        <ZodiacGlyph sign={sign} color={selected ? colors.gold : colors.nightRaised} />
         {mine && <View style={styles.mineDot} />}
       </View>
       <AppText
@@ -128,7 +117,7 @@ export function HoroscopeSection() {
 const styles = StyleSheet.create({
   section: { marginTop: 24 },
   pad: { paddingHorizontal: 20 },
-  chips: { gap: 10, paddingHorizontal: 20, paddingTop: 12 },
+  chips: { gap: 10, paddingHorizontal: 20, paddingTop: 14, paddingBottom: 8 },
   chip: { width: 62, alignItems: 'center', gap: 5 },
   circle: {
     width: 54,
@@ -138,9 +127,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 4,
   },
-  circleOn: { backgroundColor: colors.night, borderWidth: 2, borderColor: colors.gold },
+  circleOn: {
+    backgroundColor: colors.night,
+    borderWidth: 2,
+    borderColor: colors.gold,
+    boxShadow: '0 6px 16px rgba(16,21,43,0.25), 0 0 0 4px rgba(214,174,104,0.16)',
+  },
   circleOff: { backgroundColor: colors.surface, borderWidth: 1, borderColor: '#E2DCCD' },
-  short: { textAlign: 'center', lineHeight: 26 },
   mineDot: {
     position: 'absolute',
     top: 1,
