@@ -33,16 +33,6 @@ export function formatDisplayDate(value: string, language: string): string {
   });
 }
 
-/** "Friday, 4 December 2026" for a device-local date. */
-export function formatLongDate(date: Date, language: string): string {
-  return date.toLocaleDateString(locale(language), {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-}
-
 export function formatDisplayTime(value: string, language: string): string {
   return fromIsoTime(value).toLocaleTimeString(locale(language), {
     hour: 'numeric',

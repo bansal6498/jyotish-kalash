@@ -183,42 +183,18 @@
     "sameProfile": "Choose two different people."
   },
   "home": {
-    "greetingMorning": "Good morning, {{name}}",
-    "greetingAfternoon": "Good afternoon, {{name}}",
-    "greetingEvening": "Good evening, {{name}}",
     "greetingNoName": "Namaste",
-    "panchangTitle": "Today's Panchang",
     "horoscopeTitle": "Your daily horoscope",
     "consultTitle": "Talk to the astrologer",
     "consultBody": "Book an audio or video consultation at a time that suits you.",
     "consultCta": "Book consultation",
-    "kundliTitle": "My Kundli",
-    "kundliBody": "Birth chart, planets, dashas and Manglik.",
-    "shopTile": "Shop",
-    "shopTileBody": "Gemstones, Rudraksha, yantras",
     "poojaTile": "Pooja",
-    "poojaTileBody": "Book a pooja for your family",
     "matchingTitle": "Kundli Matching",
-    "matchingBody": "Ashtakoota Guna Milan out of 36 points.",
     "openProfile": "Open profile",
-    "panchangPlace": "Panchang place: {{place}}",
-    "panchangSubline": "{{month}}, {{paksha}} · Nakshatra {{nakshatra}}",
-    "viewFullPanchang": "View full Panchang",
-    "sunPosition": "Sun's path today",
     "readFullHoroscope": "Read full horoscope",
     "moonSignBadge": "Your sign",
     "kundliWorld": "Kundli world",
     "kundliSigns": "Lagna: {{lagna}} · Moon sign: {{moon}}",
-    "planetsTitle": "Planet positions",
-    "planetsBody": "Where the 9 planets are",
-    "dashaTitle": "Vimshottari Dasha",
-    "dashaNow": "Now: {{chain}}",
-    "dashaBody": "Your planetary periods",
-    "manglikTitle": "Manglik analysis",
-    "manglikBody": "Dosha and remedies",
-    "manglikYes": "Manglik dosha present",
-    "manglikNo": "No Manglik dosha",
-    "matchingShort": "36-guna Ashtakoota",
     "consultEyebrow": "Personal consultation",
     "consultAudio": "Audio",
     "consultVideo": "Video",
@@ -238,6 +214,63 @@
       "thursday": "ॐ बृं बृहस्पतये नमः",
       "friday": "ॐ शुं शुक्राय नमः",
       "saturday": "ॐ शं शनैश्चराय नमः"
+    },
+    "lunarDate": "{{month}} {{paksha}} {{tithi}}",
+    "pakshaShort": {
+      "shukla": "Shukla",
+      "krishna": "Krishna"
+    },
+    "moonLabel": "Moon: {{tithi}}, {{paksha}}",
+    "vrat": {
+      "ekadashi": "Ekadashi vrat",
+      "purnima": "Purnima vrat",
+      "amavasya": "Amavasya"
+    },
+    "dayTimeline": "Sunrise {{sunrise}}, Rahu Kaal {{rahu}}, sunset {{sunset}}",
+    "changeCity": "{{place}} · Change city",
+    "fullPanchang": "Full Panchang",
+    "kundliCreate": "Make your birth chart",
+    "kundliView": "View",
+    "matchingCardBody": "36-guna Ashtakoota matching",
+    "matchingCta": "Match",
+    "vastu": {
+      "title": "Vastu advice",
+      "subtitle": "Vastu remedies and expert advice for home and workplace",
+      "tipToday": "TODAY'S VASTU TIP",
+      "tipFor": "VASTU TIP · {{topic}}",
+      "topic": {
+        "home": "Home",
+        "office": "Office",
+        "kitchen": "Kitchen",
+        "bedroom": "Bedroom",
+        "entrance": "Main door",
+        "pooja": "Pooja room"
+      },
+      "tip": {
+        "home": "Keep the north-east (Ishaan) corner clean and open. Avoid heavy things there; it brings positive energy into the home.",
+        "office": "Sit facing north or east while you work, with a solid wall behind you for support.",
+        "kitchen": "The south-east (Agneya) corner suits the kitchen. Face east while cooking.",
+        "bedroom": "The south-west (Nairitya) suits the main bedroom. Sleep with your head towards the south or east.",
+        "entrance": "Keep the main door clean, well lit and free of clutter. A north or east entrance is considered auspicious.",
+        "pooja": "Set up the pooja room in the north-east, and face east or north while praying."
+      },
+      "cardinal": {
+        "n": "N",
+        "s": "S",
+        "w": "W",
+        "e": "E"
+      },
+      "dir": {
+        "n": "North",
+        "ne": "NE",
+        "e": "East",
+        "se": "SE",
+        "sw": "SW"
+      },
+      "compassA11y": "Vastu compass pointing {{direction}}",
+      "expertTitle": "Consult a Vastu expert",
+      "expertBody": "Audio or video call on Google Meet",
+      "book": "Book"
     }
   },
   "placeholder": {

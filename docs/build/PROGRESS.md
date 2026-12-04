@@ -141,6 +141,7 @@ Claude updates this file at the end of every sub-phase.
 - New night palette tokens in `theme/colors.ts` (`night`, `gold`, `ivory`, …) and a display serif, Tiro Devanagari Hindi (`serifFamily`), embedded via the expo-font plugin — needs a new native build. Tab bar is now navy with gold active state.
 - Kundli screen takes `?section=planets|dasha|manglik` so Home tiles open that tab.
 - Logo emblem (transparent, gold): `mobile/assets/brand/logo-emblem-gold.png`.
+- Second pass (owner's designs): hero is now greeting + name, big date with the lunar date and a Moon drawn from the tithi (`features/home/moonPhase.ts`, tested), nakshatra/yoga chips with an Ekadashi/Purnima/Amavasya vrat chip, a sunrise→sunset line with Rahu Kaal placed in the day, the Choghadiya-now card, and "change city" / "full Panchang". Kundli world is two cards (Kundli, Kundli matching). New Vastu section: daily room tip with a compass pointing to that room's direction, room chips, and a Vastu consultation row (to /consult). Left out of the designs for now: notification bell, the Vastu expert's rating and "send floor plan", "All tips".
 
 ## Choghadiya (2026-12-04)
 

@@ -183,42 +183,18 @@
     "sameProfile": "दो अलग व्यक्ति चुनें।"
   },
   "home": {
-    "greetingMorning": "सुप्रभात, {{name}}",
-    "greetingAfternoon": "नमस्कार, {{name}}",
-    "greetingEvening": "शुभ संध्या, {{name}}",
     "greetingNoName": "नमस्ते",
-    "panchangTitle": "आज का पंचांग",
     "horoscopeTitle": "आपका दैनिक राशिफल",
     "consultTitle": "ज्योतिषी से बात करें",
     "consultBody": "अपनी सुविधा के समय पर ऑडियो या वीडियो परामर्श बुक करें।",
     "consultCta": "परामर्श बुक करें",
-    "kundliTitle": "मेरी कुंडली",
-    "kundliBody": "जन्म कुंडली, ग्रह, दशाएँ और मांगलिक।",
-    "shopTile": "दुकान",
-    "shopTileBody": "रत्न, रुद्राक्ष, यंत्र",
     "poojaTile": "पूजा",
-    "poojaTileBody": "अपने परिवार के लिए पूजा बुक करें",
     "matchingTitle": "कुंडली मिलान",
-    "matchingBody": "36 गुणों वाला अष्टकूट गुण मिलान।",
     "openProfile": "प्रोफ़ाइल खोलें",
-    "panchangPlace": "पंचांग का स्थान: {{place}}",
-    "panchangSubline": "{{month}}, {{paksha}} · नक्षत्र {{nakshatra}}",
-    "viewFullPanchang": "पूरा पंचांग देखें",
-    "sunPosition": "आज सूर्य की स्थिति",
     "readFullHoroscope": "पूरा राशिफल पढ़ें",
     "moonSignBadge": "आपकी राशि",
     "kundliWorld": "कुंडली संसार",
     "kundliSigns": "लग्न: {{lagna}} · चंद्र राशि: {{moon}}",
-    "planetsTitle": "ग्रह स्थिति",
-    "planetsBody": "9 ग्रहों की स्थिति",
-    "dashaTitle": "विंशोत्तरी दशा",
-    "dashaNow": "अभी: {{chain}}",
-    "dashaBody": "आपकी ग्रह दशाएँ",
-    "manglikTitle": "मांगलिक विश्लेषण",
-    "manglikBody": "दोष व उपाय",
-    "manglikYes": "मांगलिक दोष है",
-    "manglikNo": "मांगलिक दोष नहीं",
-    "matchingShort": "36 गुण अष्टकूट",
     "consultEyebrow": "व्यक्तिगत परामर्श",
     "consultAudio": "ऑडियो",
     "consultVideo": "वीडियो",
@@ -238,6 +214,63 @@
       "thursday": "ॐ बृं बृहस्पतये नमः",
       "friday": "ॐ शुं शुक्राय नमः",
       "saturday": "ॐ शं शनैश्चराय नमः"
+    },
+    "lunarDate": "{{month}} {{paksha}} {{tithi}}",
+    "pakshaShort": {
+      "shukla": "शुक्ल",
+      "krishna": "कृष्ण"
+    },
+    "moonLabel": "चंद्रमा: {{tithi}}, {{paksha}}",
+    "vrat": {
+      "ekadashi": "एकादशी व्रत",
+      "purnima": "पूर्णिमा व्रत",
+      "amavasya": "अमावस्या"
+    },
+    "dayTimeline": "सूर्योदय {{sunrise}}, राहु काल {{rahu}}, सूर्यास्त {{sunset}}",
+    "changeCity": "{{place}} · शहर बदलें",
+    "fullPanchang": "पूरा पंचांग",
+    "kundliCreate": "जन्म कुंडली बनाएँ",
+    "kundliView": "देखें",
+    "matchingCardBody": "36 गुण अष्टकूट मिलान",
+    "matchingCta": "मिलान करें",
+    "vastu": {
+      "title": "वास्तु सलाह",
+      "subtitle": "घर और कार्यस्थल के लिए वास्तु उपाय व विशेषज्ञ परामर्श",
+      "tipToday": "आज का वास्तु टिप",
+      "tipFor": "वास्तु टिप · {{topic}}",
+      "topic": {
+        "home": "घर",
+        "office": "कार्यालय",
+        "kitchen": "रसोई",
+        "bedroom": "शयनकक्ष",
+        "entrance": "मुख्य द्वार",
+        "pooja": "पूजा घर"
+      },
+      "tip": {
+        "home": "ईशान कोण (उत्तर-पूर्व) को साफ़ और खुला रखें। यहाँ भारी सामान न रखें, इससे घर में सकारात्मक ऊर्जा बढ़ती है।",
+        "office": "काम करते समय उत्तर या पूर्व की ओर मुख करके बैठें, और पीठ के पीछे ठोस दीवार रखें।",
+        "kitchen": "रसोई के लिए आग्नेय कोण (दक्षिण-पूर्व) उत्तम है। खाना बनाते समय पूर्व की ओर मुख रखें।",
+        "bedroom": "मुख्य शयनकक्ष के लिए नैऋत्य कोण (दक्षिण-पश्चिम) उत्तम है। सोते समय सिर दक्षिण या पूर्व की ओर रखें।",
+        "entrance": "मुख्य द्वार साफ़, रोशन और अव्यवस्था से मुक्त रखें। उत्तर या पूर्व का द्वार शुभ माना जाता है।",
+        "pooja": "पूजा घर ईशान कोण में बनाएँ और पूजा करते समय पूर्व या उत्तर की ओर मुख रखें।"
+      },
+      "cardinal": {
+        "n": "उ",
+        "s": "द",
+        "w": "प",
+        "e": "पू"
+      },
+      "dir": {
+        "n": "उत्तर",
+        "ne": "ईशान",
+        "e": "पूर्व",
+        "se": "आग्नेय",
+        "sw": "नैऋत्य"
+      },
+      "compassA11y": "वास्तु दिशा कम्पास, {{direction}} की ओर",
+      "expertTitle": "वास्तु विशेषज्ञ से परामर्श",
+      "expertBody": "Google Meet पर ऑडियो या वीडियो कॉल",
+      "book": "बुक करें"
     }
   },
   "placeholder": {
