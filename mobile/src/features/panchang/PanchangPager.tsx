@@ -593,6 +593,8 @@ export function PanchangPager({ initial }: { initial: PanchangTab }) {
   const [page, setPage] = useState(initialIndex);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const list = useRef<FlatList<PanchangTab>>(null);
+  // While a tab press scrolls the pager, the in-between offsets must not move the tab highlight back.
+  const target = useRef<number | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -606,6 +608,8 @@ export function PanchangPager({ initial }: { initial: PanchangTab }) {
     if (!size || size.width !== width || size.height !== height) setSize({ width, height });
   };
   const goTo = (i: number) => {
+    if (i === page) return;
+    target.current = i;
     setPage(i);
     list.current?.scrollToIndex({ index: i, animated: true });
   };
@@ -776,8 +780,16 @@ export function PanchangPager({ initial }: { initial: PanchangTab }) {
               offset: size.width * index,
               index,
             })}
+            onScrollBeginDrag={() => {
+              target.current = null;
+            }}
             onScroll={(e) => {
-              const i = Math.round(e.nativeEvent.contentOffset.x / size.width);
+              const x = e.nativeEvent.contentOffset.x;
+              if (target.current !== null) {
+                if (Math.abs(x - target.current * size.width) < 1) target.current = null;
+                return;
+              }
+              const i = Math.round(x / size.width);
               if (i !== page && i >= 0 && i < TABS.length) setPage(i);
             }}
             scrollEventThrottle={32}
