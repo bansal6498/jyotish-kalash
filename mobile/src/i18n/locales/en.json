@@ -520,11 +520,11 @@
       "shudra": "Shudra"
     },
     "vashyaValue": {
-      "chatushpada": "Chatushpada (quadruped)",
-      "manava": "Manava (human)",
-      "jalachara": "Jalachara (water)",
-      "vanachara": "Vanachara (wild)",
-      "keeta": "Keeta (insect)"
+      "chatushpada": "Chatushpada",
+      "manava": "Manava",
+      "jalachara": "Jalachara",
+      "vanachara": "Vanachara",
+      "keeta": "Keeta"
     },
     "taraValue": {
       "janma": "Janma",
@@ -576,6 +576,7 @@
     "tabPlanets": "Planets",
     "tabDasha": "Dasha",
     "tabManglik": "Manglik",
+    "tabNumerology": "Numerology",
     "chartLabel": "{{varga}} chart, North Indian style",
     "retrograde": "Retrograde",
     "combust": "Combust",
@@ -664,6 +665,87 @@
     "atSunriseValue": "{{value}} (at sunrise)",
     "panchangFailed": "Could not load the Panchang."
   },
+  "kundliPdf": {
+    "reportTitle": "Janam Kundli",
+    "preparedOn": "Prepared on {{date}}",
+    "avakahada": "Avakahada Chakra",
+    "charts": "Lagna and Navamsa charts",
+    "houses": "Houses (Bhava)",
+    "antarTable": "Antardashas",
+    "footer": "Lahiri ayanamsa · Vimshottari dasha · North Indian charts",
+    "col": {
+      "planet": "Planet",
+      "sign": "Sign",
+      "degree": "Degree",
+      "nakshatra": "Nakshatra",
+      "nakshatraLord": "Nakshatra lord",
+      "house": "House",
+      "dignity": "Dignity",
+      "status": "Status",
+      "bhava": "Bhava",
+      "meaning": "Signifies",
+      "lord": "Lord",
+      "lordIn": "Lord in",
+      "planets": "Planets",
+      "mahadasha": "Mahadasha",
+      "start": "Start",
+      "end": "End",
+      "years": "Years"
+    },
+    "field": {
+      "lagna": "Lagna (ascendant)",
+      "lagnaLord": "Lagna lord",
+      "rashi": "Rashi (Moon sign)",
+      "rashiLord": "Rashi lord",
+      "nakshatra": "Nakshatra – pada",
+      "nakshatraLord": "Nakshatra lord",
+      "varna": "Varna",
+      "vashya": "Vashya",
+      "yoni": "Yoni",
+      "gana": "Gana",
+      "nadi": "Nadi",
+      "tatva": "Tatva",
+      "yunja": "Yunja",
+      "paya": "Paya",
+      "syllable": "Name letter"
+    },
+    "tatva": {
+      "fire": "Agni (fire)",
+      "earth": "Prithvi (earth)",
+      "air": "Vayu (air)",
+      "water": "Jal (water)"
+    },
+    "yunja": {
+      "adya": "Adya",
+      "madhya": "Madhya",
+      "antya": "Antya"
+    },
+    "paya": {
+      "swarna": "Swarna (gold)",
+      "rajat": "Rajat (silver)",
+      "tamra": "Tamra (copper)",
+      "loha": "Loha (iron)"
+    },
+    "bhava": {
+      "1": "Tanu – self, body",
+      "2": "Dhana – wealth, family",
+      "3": "Sahaja – siblings, courage",
+      "4": "Sukha – home, mother",
+      "5": "Putra – children, intellect",
+      "6": "Ripu – health, enemies",
+      "7": "Kalatra – marriage, partners",
+      "8": "Ayu – longevity, change",
+      "9": "Dharma – fortune, father",
+      "10": "Karma – career, status",
+      "11": "Labha – gains, friends",
+      "12": "Vyaya – losses, liberation"
+    },
+    "preparing": "Preparing the PDF…",
+    "failed": "Could not create the PDF. Please try again.",
+    "notReady": "The Kundli is still loading.",
+    "shareTitle": "Share Kundli PDF",
+    "noBirth": "Birth details are still loading."
+  },
   "matching": {
     "title": "Kundli Matching",
     "newMatch": "New match",
@@ -729,7 +811,23 @@
       "average": "Average",
       "good": "Good",
       "excellent": "Excellent"
-    }
+    },
+    "subtitle": "Ashtakoota Guna Milan · 36 points",
+    "savedTitle": "Saved matches",
+    "favourite": "Favourite",
+    "favouriteNamed": "Add {{names}} to favourites",
+    "unfavouriteNamed": "Remove {{names}} from favourites",
+    "matchedOn": "Matched on {{date}}",
+    "breakdown": "Guna Milan breakdown",
+    "breakdownSub": "{{count}} kootas, {{max}} points in all",
+    "nadiLabel": "Nadi dosha",
+    "bhakootLabel": "Bhakoot dosha",
+    "doshaAbsent": "None",
+    "doshaPresent": "Present",
+    "doshaCancelled": "Cancelled",
+    "emptyPoint1": "36-point Ashtakoota score",
+    "emptyPoint2": "Nadi and Bhakoot dosha check",
+    "emptyPoint3": "Manglik status of both"
   },
   "panchang": {
     "title": "Panchang",
@@ -802,5 +900,135 @@
     "notPublished": "Today’s horoscope for {{sign}} will be published soon.",
     "homeNoSign": "Add your birth details to see your sign’s horoscope.",
     "homeTitle": "Your day today"
+  },
+  "kundliForm": {
+    "subtitle": "Enter birth details to see your Kundli",
+    "savedCount": "Saved · {{count}}",
+    "quickPick": "Quick pick",
+    "new": "New",
+    "progress": "{{filled}} of {{total}} filled",
+    "fullName": "Full name",
+    "namePlaceholder": "Enter full name",
+    "place": "Place of birth",
+    "placeEmpty": "Search city, town or village",
+    "date": "Date of birth",
+    "time": "Time of birth",
+    "timeTip": "Tip: check the birth certificate or hospital record for the exact time.",
+    "timeUnknown": "I don’t know my exact birth time",
+    "save": "Save to my profiles",
+    "privacy": "Your details stay private and are used only to make your Kundli.",
+    "typeInstead": "Type instead",
+    "useWheel": "Use wheel",
+    "selected": "Selected:",
+    "placeSearch": {
+      "placeholder": "Type the place name",
+      "hint": "Type a city, town or village. Add “, state” to narrow it down.",
+      "clear": "Clear search",
+      "results": "Results",
+      "notFound": "Can’t find your village? Pick the nearest town or district, your Kundli stays accurate.",
+      "popular": "Popular cities"
+    },
+    "cities": {
+      "Delhi": "Delhi",
+      "Mumbai": "Mumbai",
+      "Kolkata": "Kolkata",
+      "Chennai": "Chennai",
+      "Varanasi": "Varanasi",
+      "Jaipur": "Jaipur",
+      "Patna": "Patna",
+      "Bhopal": "Bhopal"
+    },
+    "dateSheet": {
+      "title": "Date of birth",
+      "subtitle": "Scroll up or down to choose",
+      "typeSubtitle": "Type the day, month and year",
+      "day": "Day",
+      "month": "Month",
+      "year": "Year",
+      "save": "Save date",
+      "invalid": "Enter a valid date."
+    },
+    "timeSheet": {
+      "title": "Time of birth",
+      "subtitle": "Choose hour, minute and AM/PM",
+      "hour": "Hour",
+      "minute": "Min",
+      "period": "AM / PM",
+      "am": "AM",
+      "pm": "PM",
+      "save": "Save time",
+      "invalid": "Enter a valid time.",
+      "notSure": "Not sure of the exact time?",
+      "notSureBody": "Pick an approximate time. The ascendant will be approximate; the rest of the Kundli stays accurate.",
+      "presets": {
+        "earlyMorning": "Early morning",
+        "earlyMorningRange": "4 – 8 AM",
+        "daytime": "Daytime",
+        "daytimeRange": "8 AM – 4 PM",
+        "evening": "Evening",
+        "eveningRange": "4 – 8 PM",
+        "night": "Night",
+        "nightRange": "8 PM – 4 AM"
+      }
+    }
+  },
+  "numerology": {
+    "title": "Numerology",
+    "sub": "Your root and destiny numbers from your date of birth",
+    "mulank": {
+      "hindi": "मूलांक",
+      "english": "Mulank · Root number",
+      "basis": "From the day of birth",
+      "description": "Shows your basic nature and how you approach everyday life."
+    },
+    "bhagyank": {
+      "hindi": "भाग्यांक",
+      "english": "Bhagyank · Destiny number",
+      "basis": "From the full date of birth",
+      "description": "Shows the direction of your life, your fortune and what you are here to achieve."
+    },
+    "ruledBy": "Ruled by {{planet}}",
+    "working": "How it is calculated",
+    "rule": "Digits are added until a single number from 1 to 9 is left.",
+    "noDate": "Numerology needs a valid date of birth. Add or correct the birth date to see your numbers.",
+    "a11y": "{{name}}: {{value}}, ruled by {{planet}}",
+    "numbers": {
+      "1": {
+        "planet": "Sun",
+        "traits": "Leadership, confidence and independence"
+      },
+      "2": {
+        "planet": "Moon",
+        "traits": "Sensitivity, imagination and care for others"
+      },
+      "3": {
+        "planet": "Jupiter",
+        "traits": "Wisdom, learning and guidance"
+      },
+      "4": {
+        "planet": "Rahu",
+        "traits": "Original thinking, hard work and sudden change"
+      },
+      "5": {
+        "planet": "Mercury",
+        "traits": "Quick wit, communication and business sense"
+      },
+      "6": {
+        "planet": "Venus",
+        "traits": "Love, beauty, art and comfort"
+      },
+      "7": {
+        "planet": "Ketu",
+        "traits": "Spiritual depth, research and intuition"
+      },
+      "8": {
+        "planet": "Saturn",
+        "traits": "Discipline, patience and steady effort"
+      },
+      "9": {
+        "planet": "Mars",
+        "traits": "Courage, energy and drive"
+      }
+    }
   }
 }

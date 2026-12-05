@@ -10,6 +10,9 @@ import { AppText } from '@/components/AppText';
 import { SerifText } from '@/features/home/ui';
 import { colors } from '@/theme';
 
+/** Radius of the header's rounded bottom; pass it as Screen `headerOverlap` for a seamless scroll. */
+export const NAVY_HEADER_RADIUS = 28;
+
 /** 40 dp round gold-ringed icon button for navy headers. */
 export function NavyIconButton({
   icon,
@@ -49,13 +52,18 @@ export function NavyIconButton({
  * the status bar (give the Screen `edges={[]}`) and switches the status bar to light icons.
  */
 export function NavyHeader({
+  eyebrow,
   title,
+  titleSize = 24,
   subtitle,
   back,
   right,
   children,
 }: {
+  /** Small gold line above the title (e.g. a greeting). */
+  eyebrow?: string | undefined;
   title: string;
+  titleSize?: number;
   subtitle?: string | undefined;
   /** Show a back button (default: when there is somewhere to go back to). */
   back?: boolean;
@@ -95,8 +103,13 @@ export function NavyHeader({
           />
         )}
         <View style={styles.flex}>
+          {eyebrow !== undefined && (
+            <AppText variant="caption" color="gold" numberOfLines={1} style={styles.eyebrow}>
+              {eyebrow}
+            </AppText>
+          )}
           <SerifText
-            size={24}
+            size={titleSize}
             color="ivory"
             numberOfLines={1}
             adjustsFontSizeToFit
@@ -122,14 +135,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.night,
     paddingHorizontal: 20,
     paddingBottom: 18,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
+    borderBottomLeftRadius: NAVY_HEADER_RADIUS,
+    borderBottomRightRadius: NAVY_HEADER_RADIUS,
     overflow: 'hidden',
     gap: 14,
   },
   rings: { position: 'absolute', top: 0, right: 0 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1, minWidth: 0 },
+  eyebrow: { letterSpacing: 0.4 },
   round: {
     width: 40,
     height: 40,

@@ -18,7 +18,6 @@ import {
 import { useEffectivePanchangPlace } from '@/features/astrology/usePanchangPlace';
 import { moonLitPath } from '@/features/home/moonPhase';
 import { SerifText } from '@/features/home/ui';
-import { useMe } from '@/features/me/api';
 import { toIsoDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { useNow } from '@/lib/useNow';
@@ -81,65 +80,29 @@ function ChoghadiyaCard({ now, next }: { now: ChoghadiyaPeriod; next: Choghadiya
   );
 }
 
-/** Gold orbit rings and a few stars behind the hero. */
+/**
+ * Gold orbit rings and a few stars behind the hero. The rings sit exactly where NavyHeader draws
+ * its own, so at rest the two line up into one set across the header's edge.
+ */
 function Backdrop() {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Svg width={390} height={360} viewBox="0 0 390 360" style={styles.backdrop}>
-        <G fill="none" stroke={colors.gold} strokeOpacity={0.16}>
-          <Circle cx={320} cy={150} r={70} />
-          <Circle cx={320} cy={150} r={100} />
-          <Circle cx={320} cy={150} r={130} strokeDasharray="2 6" />
-        </G>
-        <G fill={colors.ivory} fillOpacity={0.7}>
-          <Circle cx={30} cy={60} r={1} />
-          <Circle cx={150} cy={40} r={1.2} />
-          <Circle cx={200} cy={120} r={0.9} />
-          <Circle cx={60} cy={200} r={1} />
-          <Circle cx={250} cy={70} r={1} />
+      <Svg width={300} height={220} viewBox="0 0 300 220" style={styles.backdrop}>
+        <G fill="none" stroke={colors.gold} strokeOpacity={0.13}>
+          <Circle cx={260} cy={50} r={60} />
+          <Circle cx={260} cy={50} r={90} />
+          <Circle cx={260} cy={50} r={120} strokeDasharray="2 6" />
         </G>
       </Svg>
-    </View>
-  );
-}
-
-function Header() {
-  const { t } = useTranslation();
-  const me = useMe();
-  const name = me.data?.name?.trim();
-  return (
-    <View style={styles.header}>
-      <View style={styles.flex}>
-        {name ? (
-          <>
-            <AppText variant="caption" color="gold" style={styles.hello}>
-              {t('home.greetingNoName')}
-            </AppText>
-            <SerifText size={26} color="ivory" numberOfLines={1} accessibilityRole="header">
-              {name}
-            </SerifText>
-          </>
-        ) : (
-          <SerifText size={26} color="ivory" accessibilityRole="header">
-            {t('home.greetingNoName')}
-          </SerifText>
-        )}
-      </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('home.openProfile')}
-        onPress={() => router.navigate('/profile')}
-        hitSlop={4}
-        style={({ pressed }) => [styles.avatar, pressed && styles.pressed]}
-      >
-        {name ? (
-          <SerifText size={19} color="gold" style={styles.initial}>
-            {name.charAt(0).toUpperCase()}
-          </SerifText>
-        ) : (
-          <Ionicons name="person-outline" size={20} color={colors.gold} />
-        )}
-      </Pressable>
+      <Svg width={390} height={360} viewBox="0 0 390 360" style={styles.stars}>
+        <G fill={colors.ivory} fillOpacity={0.7}>
+          <Circle cx={30} cy={160} r={1} />
+          <Circle cx={150} cy={140} r={1.2} />
+          <Circle cx={200} cy={220} r={0.9} />
+          <Circle cx={60} cy={300} r={1} />
+          <Circle cx={250} cy={170} r={1} />
+        </G>
+      </Svg>
     </View>
   );
 }
@@ -242,7 +205,7 @@ function Chips({ panchang }: { panchang: Panchang }) {
   );
 }
 
-/** Navy top of Home: greeting, today's date with tithi and Moon, Panchang highlights. */
+/** Navy top of Home, starting under the fixed header: today's date with tithi and Moon, Panchang highlights. */
 export function TodayHero({ topInset }: { topInset: number }) {
   const { t } = useTranslation();
   const { place } = useEffectivePanchangPlace();
@@ -263,7 +226,6 @@ export function TodayHero({ topInset }: { topInset: number }) {
     <View style={[styles.hero, { paddingTop: topInset }]}>
       <Backdrop />
       <OfflineBanner />
-      <Header />
       <DateBlock panchang={p} now={today} />
 
       {place === null ? (
@@ -316,34 +278,16 @@ export function TodayHero({ topInset }: { topInset: number }) {
 const styles = StyleSheet.create({
   hero: {
     backgroundColor: colors.night,
-    borderBottomLeftRadius: 40,
-    borderBottomRightRadius: 40,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
     paddingBottom: 16,
     overflow: 'hidden',
   },
   backdrop: { position: 'absolute', top: 0, right: 0 },
+  stars: { position: 'absolute', top: 0, left: 0 },
   flex: { flex: 1, minWidth: 0 },
-  header: {
-    paddingTop: 8,
-    paddingHorizontal: 20,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  hello: { letterSpacing: 0.4 },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: colors.gold,
-    backgroundColor: colors.nightRaised,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  initial: { lineHeight: 26 },
   dateRow: {
-    marginTop: 12,
+    marginTop: 6,
     marginHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
