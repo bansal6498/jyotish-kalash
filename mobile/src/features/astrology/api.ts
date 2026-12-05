@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import {
   dailyHoroscopeSchema,
@@ -188,11 +188,10 @@ export interface PanchangPlace {
   timeZoneId: string;
 }
 
-export function usePanchang(date: string, place: PanchangPlace | null) {
-  const lat = place?.latitude ?? 0;
-  const long = place?.longitude ?? 0;
-  const tz = place?.timeZoneId ?? '';
-  return useQuery({
+/** Query of one day's Panchang at a place; also fetched directly for the Kundli PDF. */
+export function panchangQuery(date: string, place: PanchangPlace) {
+  const { latitude: lat, longitude: long, timeZoneId: tz } = place;
+  return queryOptions({
     queryKey: astrologyKeys.panchang(date, lat, long, tz),
     queryFn: async ({ signal }) => {
       const params = new URLSearchParams({
@@ -208,10 +207,15 @@ export function usePanchang(date: string, place: PanchangPlace | null) {
         })
       ).panchang;
     },
-    enabled: place !== null,
     staleTime: 12 * HOUR_MS, // a day's Panchang does not change
     meta: { persist: true },
   });
+}
+
+const NO_PLACE: PanchangPlace = { placeName: '', latitude: 0, longitude: 0, timeZoneId: '' };
+
+export function usePanchang(date: string, place: PanchangPlace | null) {
+  return useQuery({ ...panchangQuery(date, place ?? NO_PLACE), enabled: place !== null });
 }
 
 /** All 12 signs for a date (IST). Public endpoint. */

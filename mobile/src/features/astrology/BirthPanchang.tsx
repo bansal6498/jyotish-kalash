@@ -2,11 +2,10 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { usePanchang } from '@/features/astrology/api';
-import { DetailTable, type DetailRow } from '@/features/astrology/BirthDetailsTable';
-import { tithiKey } from '@/features/astrology/labels';
-import { panchangDate, tithiAtBirth } from '@/features/astrology/panchangAtBirth';
-import { wallTime, type BirthInput, type ChartResult } from '@/features/astrology/types';
-import { formatDisplayTime } from '@/lib/dates';
+import { DetailTable } from '@/features/astrology/BirthDetailsTable';
+import { birthPanchangRows } from '@/features/astrology/birthRows';
+import { panchangDate } from '@/features/astrology/panchangAtBirth';
+import type { BirthInput, ChartResult } from '@/features/astrology/types';
 import { colors } from '@/theme';
 
 /** Panchang of the birth day at the birth place, as a table under the birth details. */
@@ -59,40 +58,7 @@ export function BirthPanchangTable({ birth, chart }: { birth: BirthInput; chart:
     );
   }
 
-  const language = i18n.language;
-  const tithi = tithiAtBirth(birth, p);
-  const tithiName = t(`astro.tithi.${tithiKey(tithi)}`);
-  const atSunrise = (value: string) => t('kundli.atSunriseValue', { value });
-  const month = t(`astro.month.${p.lunarMonth}`);
-  const time = (iso: string) => formatDisplayTime(wallTime(iso), language);
-  const rows: DetailRow[] = [
-    { label: t('panchang.vara'), values: [t(`astro.weekday.${p.vara}`)] },
-    {
-      label: t('panchang.tithi'),
-      values: [
-        // Purnima and Amavasya already name their paksha.
-        tithi === 15 || tithi === 30
-          ? tithiName
-          : `${t(`astro.paksha.${tithi <= 15 ? 'shukla' : 'krishna'}`)} ${tithiName}`,
-      ],
-    },
-    {
-      label: t('panchang.nakshatra'),
-      values: [
-        t('kundli.padaValue', {
-          nakshatra: t(`astro.nakshatra.${chart.moonNakshatra}`),
-          pada: chart.moonPada,
-        }),
-      ],
-    },
-    { label: t('panchang.yoga'), values: [atSunrise(t(`astro.yoga.${p.yoga}`))] },
-    { label: t('panchang.karana'), values: [atSunrise(t(`astro.karana.${p.karana}`))] },
-    {
-      label: t('panchang.month'),
-      values: [p.isAdhikaMonth ? t('panchang.adhika', { month }) : month],
-    },
-    { label: t('kundli.sunriseSunset'), values: [`${time(p.sunrise)} · ${time(p.sunset)}`] },
-  ];
+  const rows = birthPanchangRows({ birth, chart, panchang: p, t, language: i18n.language });
   return <DetailTable title={title} dot={dot} rows={rows} />;
 }
 

@@ -654,6 +654,7 @@ export function PanchangPager({ initial }: { initial: PanchangTab }) {
       onRefresh={() => void query.refetch()}
       tintColor={colors.goldDeep}
       colors={[colors.night]}
+      progressViewOffset={HERO_RADIUS}
     />
   );
 
@@ -841,6 +842,8 @@ export function PanchangPager({ initial }: { initial: PanchangTab }) {
   );
 }
 
+/** The pages scroll up under the hero's rounded bottom by this much. */
+const HERO_RADIUS = 28;
 const ON_NAVY_BG = 'rgba(248,246,240,0.07)';
 const ON_NAVY_BORDER = 'rgba(248,246,240,0.14)';
 const CARD_SHADOW = '0 8px 22px rgba(16,21,43,0.08)';
@@ -854,10 +857,11 @@ const styles = StyleSheet.create({
   hero: {
     paddingHorizontal: 20,
     paddingBottom: 16,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
+    borderBottomLeftRadius: HERO_RADIUS,
+    borderBottomRightRadius: HERO_RADIUS,
     overflow: 'hidden',
     gap: 14,
+    zIndex: 1,
   },
   rings: { position: 'absolute', top: 0, right: 0 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -952,8 +956,14 @@ const styles = StyleSheet.create({
   nowUntil: { fontSize: 12.5, marginLeft: 'auto' },
 
   // Pages
-  pager: { flex: 1 },
-  pageContent: { padding: 20, paddingBottom: 28, gap: 14, flexGrow: 1 },
+  pager: { flex: 1, marginTop: -HERO_RADIUS },
+  pageContent: {
+    padding: 20,
+    paddingTop: 20 + HERO_RADIUS,
+    paddingBottom: 28,
+    gap: 14,
+    flexGrow: 1,
+  },
   message: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
   retry: { minHeight: 44, paddingHorizontal: 16, justifyContent: 'center' },
 

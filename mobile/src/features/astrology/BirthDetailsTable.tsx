@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import type { BirthInput, MatchResult } from '@/features/astrology/types';
-import { formatDisplayDate, formatDisplayTime } from '@/lib/dates';
+import { basicBirthRows } from '@/features/astrology/birthRows';
 import { colors } from '@/theme';
 
 /** The calculated facts shown under the entered details (from a match person or a Kundli chart). */
@@ -16,12 +16,6 @@ interface BirthColumn {
   astro: BirthAstro;
 }
 
-function coordinates(latitude: number, longitude: number): string {
-  const lat = `${Math.abs(latitude).toFixed(2)}°${latitude >= 0 ? 'N' : 'S'}`;
-  const lon = `${Math.abs(longitude).toFixed(2)}°${longitude >= 0 ? 'E' : 'W'}`;
-  return `${lat}, ${lon}`;
-}
-
 type Row = { label: string; value: (input: BirthInput, astro: BirthAstro) => string };
 
 /** Birth details in two titled tables (entered details, then the chart's facts); one column per person. */
@@ -29,19 +23,7 @@ export function BirthDetailsTable({ columns }: { columns: readonly BirthColumn[]
   const { t, i18n } = useTranslation();
   const language = i18n.language;
 
-  const basic: Row[] = [
-    { label: t('matching.name'), value: (b) => b.name },
-    { label: t('profile.gender'), value: (b) => t(`profile.genders.${b.gender}`) },
-    { label: t('matching.date'), value: (b) => formatDisplayDate(b.birthDate, language) },
-    {
-      label: t('matching.time'),
-      value: (b) =>
-        b.birthTime ? formatDisplayTime(b.birthTime, language) : t('matching.timeNotKnown'),
-    },
-    { label: t('matching.place'), value: (b) => b.placeName },
-    { label: t('matching.coordinates'), value: (b) => coordinates(b.latitude, b.longitude) },
-    { label: t('matching.timeZone'), value: (b) => b.timeZoneId },
-  ];
+  const basic: Row[] = basicBirthRows(t, language);
   const astro: Row[] = [
     { label: t('kundli.moonSign'), value: (_, a) => t(`astro.sign.${a.moonSign}`) },
     {

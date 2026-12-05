@@ -6,19 +6,27 @@ import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
 import { BirthDetailsTable } from '@/features/astrology/BirthDetailsTable';
 import { BirthPanchangTable } from '@/features/astrology/BirthPanchang';
-import { KundliHeader, PdfButton } from '@/features/astrology/KundliHeader';
-import { showToast } from '@/components/Toast';
+import { KUNDLI_HEADER_RADIUS, KundliHeader, PdfButton } from '@/features/astrology/KundliHeader';
 import {
   ChartsSection,
   DashaSection,
   ManglikSection,
   PlanetsSection,
 } from '@/features/astrology/KundliSections';
+import { NumerologySection } from '@/features/astrology/NumerologySection';
 import type { BirthInput, KundliResponse } from '@/features/astrology/types';
+import { useKundliPdf } from '@/features/astrology/useKundliPdf';
 import { SerifText } from '@/features/home/ui';
 import { formatDisplayTime, formatShortDate } from '@/lib/dates';
 
-export const KUNDLI_SECTIONS = ['charts', 'planets', 'dasha', 'manglik', 'birth'] as const;
+export const KUNDLI_SECTIONS = [
+  'charts',
+  'planets',
+  'dasha',
+  'manglik',
+  'numerology',
+  'birth',
+] as const;
 export type KundliSection = (typeof KUNDLI_SECTIONS)[number];
 
 /** "14 Aug 1996 · 5:20 am · Lucknow" under the name. */
@@ -67,19 +75,20 @@ export function KundliPage({
   };
   const section = picked === 'birth' && !birth ? 'charts' : picked;
   const birthLine = useBirthLine(birth);
+  const pdf = useKundliPdf(kundli, birth);
 
   const header = (
     <KundliHeader
       title={t('kundli.title')}
       name={kundli?.name ?? name}
       birthLine={birthLine}
-      // PDF export comes later; until then the button says so.
-      right={<PdfButton onPress={() => showToast(t('common.comingSoon'))} />}
+      right={<PdfButton onPress={() => void pdf.download()} busy={pdf.busy} />}
       tabs={[
         { value: 'charts', label: t('kundli.tabChart') },
         { value: 'planets', label: t('kundli.tabPlanets') },
         { value: 'dasha', label: t('kundli.tabDasha') },
         { value: 'manglik', label: t('kundli.tabManglik') },
+        { value: 'numerology', label: t('kundli.tabNumerology') },
         ...(birth ? [{ value: 'birth' as const, label: t('kundli.tabBirth') }] : []),
       ]}
       value={section}
@@ -101,6 +110,7 @@ export function KundliPage({
       key={i18n.language}
       header={header}
       edges={[]}
+      headerOverlap={KUNDLI_HEADER_RADIUS}
       scrollRef={scroller}
       {...(onRefresh ? { onRefresh, refreshing: refreshing ?? false } : {})}
     >
@@ -119,6 +129,7 @@ export function KundliPage({
         {section === 'planets' && <PlanetsSection chart={chart} />}
         {section === 'dasha' && <DashaSection chart={chart} />}
         {section === 'manglik' && <ManglikSection chart={chart} />}
+        {section === 'numerology' && <NumerologySection birthDate={birth?.birthDate} />}
         {section === 'birth' && birth && (
           <View style={styles.birth}>
             <SerifText size={22} accessibilityRole="header">

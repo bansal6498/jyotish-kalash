@@ -3,7 +3,7 @@ import { router, useCanGoBack, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
@@ -15,18 +15,24 @@ export interface HeaderTab<T extends string> {
   label: string;
 }
 
-/** Gold "PDF" pill for the header's action slot. */
-export function PdfButton({ onPress }: { onPress: () => void }) {
+/** Gold "PDF" pill for the header's action slot; shows a spinner while the PDF is made. */
+export function PdfButton({ onPress, busy = false }: { onPress: () => void; busy?: boolean }) {
   const { t } = useTranslation();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t('kundli.downloadPdf')}
+      accessibilityLabel={busy ? t('kundliPdf.preparing') : t('kundli.downloadPdf')}
+      accessibilityState={{ busy, disabled: busy }}
+      disabled={busy}
       onPress={onPress}
       hitSlop={4}
       style={({ pressed }) => [styles.pdf, pressed && styles.pressed]}
     >
-      <Ionicons name="download-outline" size={18} color={colors.gold} />
+      {busy ? (
+        <ActivityIndicator size="small" color={colors.gold} style={styles.spinner} />
+      ) : (
+        <Ionicons name="download-outline" size={18} color={colors.gold} />
+      )}
       <AppText size={13} weight="bold" color="gold">
         PDF
       </AppText>
@@ -158,12 +164,15 @@ export function KundliHeader<T extends string>({
   );
 }
 
+/** Radius of the header's rounded bottom; pass it as Screen `headerOverlap`. */
+export const KUNDLI_HEADER_RADIUS = 34;
+
 const styles = StyleSheet.create({
   header: {
     backgroundColor: colors.navy,
     paddingBottom: 20,
-    borderBottomLeftRadius: 34,
-    borderBottomRightRadius: 34,
+    borderBottomLeftRadius: KUNDLI_HEADER_RADIUS,
+    borderBottomRightRadius: KUNDLI_HEADER_RADIUS,
     overflow: 'hidden',
   },
   rings: { position: 'absolute', top: 0, right: 0 },
@@ -184,6 +193,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: { opacity: 0.7 },
+  spinner: { width: 18, height: 18 },
   pdf: {
     height: 40,
     paddingLeft: 10,

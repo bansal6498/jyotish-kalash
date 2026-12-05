@@ -1,15 +1,17 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useFocusEffect } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { NavyHeader } from '@/components/NavyHeader';
+import { ProfileAvatar } from '@/features/home/ProfileAvatar';
 import { BookingSection } from '@/features/home/BookingSection';
 import { DailySection } from '@/features/home/DailySection';
 import { HoroscopeSection } from '@/features/home/HoroscopeSection';
 import { ShopSection } from '@/features/home/ShopSection';
 import { TodayHero } from '@/features/home/TodayHero';
 import { ToolsSection } from '@/features/home/ToolsSection';
+import { useMe } from '@/features/me/api';
 import { colors } from '@/theme';
 
 export default function HomeScreen() {
@@ -17,13 +19,10 @@ export default function HomeScreen() {
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
 
-  // The hero is navy, so light status-bar icons here and dark ones everywhere else.
-  useFocusEffect(
-    useCallback(() => {
-      setStatusBarStyle('light');
-      return () => setStatusBarStyle('dark');
-    }, []),
-  );
+  const { t } = useTranslation();
+  const name = useMe().data?.name?.trim();
+  // Height of the fixed header; the content starts under it and scrolls beneath its rounded edge.
+  const [headerHeight, setHeaderHeight] = useState(insets.top + 72);
 
   const refresh = async () => {
     setRefreshing(true);
@@ -44,11 +43,11 @@ export default function HomeScreen() {
             refreshing={refreshing}
             onRefresh={() => void refresh()}
             colors={[colors.goldDeep]}
-            progressViewOffset={insets.top}
+            progressViewOffset={headerHeight}
           />
         }
       >
-        <TodayHero topInset={insets.top} />
+        <TodayHero topInset={headerHeight} />
         {/* What the app sells first (consultations, shop), then free tools that bring people back. */}
         <BookingSection />
         <ShopSection />
@@ -56,6 +55,16 @@ export default function HomeScreen() {
         <HoroscopeSection />
         <DailySection />
       </ScrollView>
+      {/* Fixed, same navy header as the other tabs: only the content below it scrolls. */}
+      <View style={styles.header} onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>
+        <NavyHeader
+          eyebrow={name ? t('home.greetingNoName') : undefined}
+          title={name || t('home.greetingNoName')}
+          titleSize={28}
+          back={false}
+          right={<ProfileAvatar name={name} />}
+        />
+      </View>
     </View>
   );
 }
@@ -64,4 +73,5 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ivory },
   flex: { flex: 1 },
   content: { paddingBottom: 24 },
+  header: { position: 'absolute', top: 0, left: 0, right: 0 },
 });
