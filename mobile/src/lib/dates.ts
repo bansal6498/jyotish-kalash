@@ -54,6 +54,14 @@ export function formatShortDate(value: string, language: string): string {
   });
 }
 
+/** "YYYY-MM-DD" → "Mar 2016" */
+export function formatMonthYear(value: string, language: string): string {
+  return fromIsoDate(value).toLocaleDateString(locale(language), {
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 /** "YYYY-MM-DD" plus `days` (calendar arithmetic, no time zones). */
 export function addDays(value: string, days: number): string {
   const date = fromIsoDate(value);

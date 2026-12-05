@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { panchangDate, tithiAtBirth } from '@/features/astrology/panchangAtBirth';
 import { kootaValueLabel, tithiKey } from '@/features/astrology/labels';
 import {
   defaultMatchForm,
@@ -317,5 +318,59 @@ describe('dates', () => {
   it('adds calendar days across month ends', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+});
+
+describe('Panchang at birth', () => {
+  const window = { start: '2026-12-02T12:13:00+05:30', end: '2026-12-02T13:33:00+05:30' };
+  const day = panchangResponseSchema.parse({
+    panchang: {
+      date: '2026-12-02',
+      latitude: 25.1,
+      longitude: 76.5,
+      timeZoneId: 'Asia/Kolkata',
+      sunrise: '2026-12-02T06:53:00+05:30',
+      sunset: '2026-12-02T17:34:00+05:30',
+      vara: 'wednesday',
+      tithi: { number: 24, paksha: 'krishna', endsAt: '2026-12-02T22:51:00+05:30' },
+      paksha: 'krishna',
+      nakshatra: { nakshatra: 'purvaPhalguni', pada: 4, endsAt: null },
+      yoga: 'vishkambha',
+      karana: 'taitila',
+      lunarMonth: 'kartika',
+      isAdhikaMonth: false,
+      rahuKaal: window,
+      yamaganda: window,
+      gulika: window,
+      abhijit: null,
+    },
+    provider: 'VedAstro',
+    settings: {},
+  }).panchang;
+  const birth = (birthTime: string | null) => ({
+    name: 'A',
+    gender: 'male' as const,
+    birthDate: '2026-12-02',
+    birthTime,
+    placeName: 'Baran',
+    latitude: 25.1,
+    longitude: 76.5,
+    timeZoneId: 'Asia/Kolkata',
+  });
+
+  it('uses the day before for a birth before sunrise', () => {
+    expect(panchangDate(birth('05:10:00'), day)).toBe('2026-12-01');
+    expect(panchangDate(birth('06:53:00'), day)).toBe('2026-12-02');
+    expect(panchangDate(birth(null), day)).toBe('2026-12-02');
+    expect(panchangDate(birth('05:10:00'), undefined)).toBe('2026-12-02');
+  });
+
+  it('moves to the next tithi once the sunrise tithi ends', () => {
+    expect(tithiAtBirth(birth('20:00:00'), day)).toBe(24);
+    expect(tithiAtBirth(birth('22:51:00'), day)).toBe(25);
+    expect(tithiAtBirth(birth(null), day)).toBe(24);
+    expect(tithiAtBirth(birth('23:00:00'), { ...day, tithi: { ...day.tithi, number: 30 } })).toBe(
+      1,
+    );
   });
 });

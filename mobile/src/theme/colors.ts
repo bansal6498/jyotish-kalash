@@ -37,6 +37,31 @@ export const colors = {
   ink: '#10152B', // primary text on ivory
   inkMuted: '#5E5B78', // secondary text on ivory
   hairline: '#ECE6D8', // card borders on ivory
+
+  // Inner pages (Kundli section)
+  navy: '#181B3C', // curved inner-page header, dark cards
+  indigo: '#2B2A6B', // hero card gradient start (to navy)
+  goldText: '#8A6A2F', // sign numbers, small gold text on light cards
+  antiqueGold: '#B08A4A', // chart lines
+  saffron: '#C4661F', // ascendant marker on light backgrounds
+  saffronBright: '#F2A649', // flame accent on navy
+  goldSoftText: '#E3C690', // soft gold text on navy
+  cardBorder: '#ECE5D6',
+  rowDivider: '#F0EADF',
+  rowStripe: '#FBF9F4',
+  slate: '#4F4C6A', // shadow planets, muted icons
+  textPast: '#6B6880', // elapsed periods
 } as const;
+
+/** Background / text pairs for status tags. */
+export const statusTones = {
+  exalted: { bg: '#E3F3EC', fg: '#1F6B4F' },
+  own: { bg: '#F3EAD6', fg: '#7A5A22' },
+  friendly: { bg: '#EEEAF8', fg: '#5B47A0' },
+  enemy: { bg: '#FBE8E3', fg: '#A2432F' },
+  shadow: { bg: '#ECEBF2', fg: '#4F4C6A' },
+} as const;
+
+export type StatusTone = keyof typeof statusTones;
 
 export type ColorName = keyof typeof colors;

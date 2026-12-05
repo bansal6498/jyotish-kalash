@@ -46,6 +46,8 @@ interface NorthIndianChartProps {
   /** Spoken by screen readers (the chart itself is a picture). */
   label: string;
   size: number;
+  /** Mark house 1 as the ascendant (off for charts read from the Moon or Sun). */
+  markAscendant?: boolean;
 }
 
 export function NorthIndianChart({
@@ -54,28 +56,26 @@ export function NorthIndianChart({
   retrograde,
   label,
   size,
+  markAscendant = true,
 }: NorthIndianChartProps) {
   const { t } = useTranslation();
   const language = useLanguage();
   const houses = housesFrom(lagna, placements);
-  const regular = fontFamily(language, 'regular');
   const bold = fontFamily(language, 'bold');
 
   return (
-    // Clipped to the rounded frame so the diagonals stop at its corners.
-    <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={label}
-      style={{ borderRadius: (18 * size) / 400, overflow: 'hidden' }}
-    >
+    <View accessible accessibilityRole="image" accessibilityLabel={label}>
       <Svg width={size} height={size} viewBox="0 0 400 400">
-        <Rect x={0} y={0} width={400} height={400} rx={18} fill={colors.night} />
-        <G stroke={colors.gold} strokeOpacity={0.55} strokeWidth={1.5} fill="none">
-          <Rect x={1} y={1} width={398} height={398} rx={18} />
-          <Line x1={1} y1={1} x2={399} y2={399} />
-          <Line x1={399} y1={1} x2={1} y2={399} />
-          <Polygon points="200,1 399,200 200,399 1,200" />
+        <Polygon points="200,2 398,200 200,398 2,200" fill={colors.gold} fillOpacity={0.06} />
+        {/* The lagna (1st) house is tinted. */}
+        <Polygon points="200,2 299,101 200,200 101,101" fill={colors.gold} fillOpacity={0.22} />
+        <G stroke={colors.antiqueGold} fill="none">
+          <Rect x={2} y={2} width={396} height={396} rx={8} strokeWidth={2} />
+          <G strokeWidth={1.7}>
+            <Line x1={2} y1={2} x2={398} y2={398} />
+            <Line x1={398} y1={2} x2={2} y2={398} />
+            <Polygon points="200,2 398,200 200,398 2,200" />
+          </G>
         </G>
         {houses.map((house, index) => {
           const [cx, cy] = HOUSE_CENTRES[index] ?? [0, 0];
@@ -92,11 +92,11 @@ export function NorthIndianChart({
               strong: false,
             }),
           );
-          if (house.house === 1)
+          if (house.house === 1 && markAscendant)
             lines.unshift({ key: 'asc', text: t('astro.ascendantShort'), strong: true });
           const small = SMALL_HOUSES.has(house.house);
-          const lineHeight = small ? 17 : 20;
-          const fontSize = small ? 14 : 16;
+          const lineHeight = small ? 18 : 23;
+          const fontSize = small ? 15 : 18;
           // Two columns when a corner house gets crowded.
           const columns = small && lines.length > 3 ? 2 : 1;
           const rows = Math.ceil(lines.length / columns);
@@ -107,9 +107,9 @@ export function NorthIndianChart({
                 x={sx}
                 y={sy + 4}
                 textAnchor="middle"
-                fontSize={12}
-                fontFamily={regular}
-                fill={colors.lavenderMuted}
+                fontSize={14}
+                fontFamily={bold}
+                fill={colors.goldText}
               >
                 {house.signNumber}
               </SvgText>
@@ -124,8 +124,8 @@ export function NorthIndianChart({
                     y={top + row * lineHeight + fontSize / 3}
                     textAnchor="middle"
                     fontSize={fontSize}
-                    fontFamily={line.strong ? bold : regular}
-                    fill={line.strong ? colors.gold : colors.ivory}
+                    fontFamily={bold}
+                    fill={line.strong ? colors.saffron : colors.navy}
                   >
                     {line.text}
                   </SvgText>

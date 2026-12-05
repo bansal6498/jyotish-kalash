@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -6,6 +6,7 @@ import {
   ScrollView,
   StyleSheet,
   View,
+  type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { OfflineBanner } from '@/components/OfflineBanner';
@@ -22,6 +23,8 @@ interface ScreenProps {
   refreshing?: boolean;
   onRefresh?: () => void;
   edges?: Edge[];
+  /** The content ScrollView (when `scroll`), e.g. to scroll back to the top. */
+  scrollRef?: Ref<ScrollViewInstance>;
 }
 
 export function Screen({
@@ -32,6 +35,7 @@ export function Screen({
   refreshing,
   onRefresh,
   edges: edgesProp,
+  scrollRef,
 }: ScreenProps) {
   // Under the tab bar the bottom inset is already taken care of.
   const inTabs = useInTabs();
@@ -46,6 +50,7 @@ export function Screen({
       >
         {scroll ? (
           <ScrollView
+            ref={scrollRef}
             style={styles.flex}
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
