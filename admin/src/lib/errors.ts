@@ -16,6 +16,10 @@ const KNOWN_CODES = {
   'horoscope.incomplete': 'errors.horoscopeIncomplete',
   'horoscope.nothing_to_copy': 'errors.nothingToCopy',
   'horoscope.published_text_required': 'errors.publishedTextRequired',
+  'consultation.closed': 'errors.bookingClosed',
+  'consultation.not_cancellable': 'errors.bookingNotCancellable',
+  'consultation.not_confirmed': 'errors.bookingNotConfirmed',
+  'consultation.not_started': 'errors.bookingNotStarted',
   validation_failed: 'errors.validation',
 } as const;
 
