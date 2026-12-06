@@ -4,24 +4,24 @@ import { router } from 'expo-router';
 import { useState, type ComponentProps } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { useFieldError } from '@/components/formErrors';
 import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { Screen } from '@/components/Screen';
 import { showToast } from '@/components/Toast';
 import { useIsOnline } from '@/components/useIsOnline';
-import { useLanguage } from '@/components/useLanguage';
 import { KUNDLI_PREVIEW_ID, useKundliPreview } from '@/features/astrology/api';
 import { DateSheet } from '@/features/astrology/kundli-form/DateSheet';
-import { FieldError, FieldLabel, PickerBox, Toggle } from '@/features/astrology/kundli-form/parts';
+import {
+  FieldError,
+  FieldLabel,
+  NameInput,
+  PickerBox,
+  PlaceBox,
+  Toggle,
+  ToggleRow,
+} from '@/features/astrology/kundli-form/parts';
 import { PlaceSearchModal } from '@/features/astrology/kundli-form/PlaceSearchModal';
 import { TimeSheet } from '@/features/astrology/kundli-form/TimeSheet';
 import {
@@ -43,7 +43,7 @@ import { ApiError } from '@/lib/api';
 import { formatDisplayTime, formatShortDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { useSignedIn } from '@/stores/session';
-import { colors, fontFamily, maxFontSizeMultiplier } from '@/theme';
+import { colors } from '@/theme';
 
 const GENDER_ICONS: Record<Gender, ComponentProps<typeof Ionicons>['name']> = {
   male: 'male-outline',
@@ -69,7 +69,6 @@ const fromProfile = (p: BirthProfile, save: boolean): KundliFormValues => ({
 /** Kundli tab: enter birth details (optionally saving them) or open a saved Kundli. Guests can't save. */
 export default function KundliFormScreen() {
   const { t, i18n } = useTranslation();
-  const language = useLanguage();
   const signedIn = useSignedIn();
   const online = useIsOnline();
   const fieldError = useFieldError();
@@ -145,7 +144,6 @@ export default function KundliFormScreen() {
   };
 
   const place = values.place ?? null;
-  const [placeTitle, ...placeRest] = (place?.placeName ?? '').split(',').map((s) => s.trim());
   const errors = formState.errors;
   const submitting = formState.isSubmitting;
 
@@ -250,24 +248,14 @@ export default function KundliFormScreen() {
           render={({ field, fieldState }) => (
             <View style={styles.field}>
               <FieldLabel>{t('kundliForm.fullName')}</FieldLabel>
-              <View style={[styles.inputBox, fieldState.error && styles.inputError]}>
-                <TextInput
-                  accessibilityLabel={t('kundliForm.fullName')}
-                  value={field.value}
-                  onChangeText={field.onChange}
-                  onBlur={field.onBlur}
-                  placeholder={t('kundliForm.namePlaceholder')}
-                  placeholderTextColor={colors.textMuted}
-                  autoCapitalize="words"
-                  autoComplete="name"
-                  maxLength={100}
-                  maxFontSizeMultiplier={maxFontSizeMultiplier}
-                  style={[styles.input, { fontFamily: fontFamily(language, 'bold') }]}
-                />
-                {field.value.trim().length > 0 && (
-                  <Ionicons name="checkmark" size={20} color="#2E8B6A" />
-                )}
-              </View>
+              <NameInput
+                label={t('kundliForm.fullName')}
+                value={field.value}
+                onChangeText={field.onChange}
+                onBlur={field.onBlur}
+                placeholder={t('kundliForm.namePlaceholder')}
+                error={fieldState.error !== undefined}
+              />
               <FieldError message={fieldError(fieldState.error)} />
             </View>
           )}
@@ -314,46 +302,12 @@ export default function KundliFormScreen() {
         {/* Place of birth */}
         <View style={styles.field}>
           <FieldLabel>{t('kundliForm.place')}</FieldLabel>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('kundliForm.place')}
-            accessibilityValue={{ text: place?.placeName ?? t('kundliForm.placeEmpty') }}
+          <PlaceBox
+            label={t('kundliForm.place')}
+            place={place}
             onPress={() => setSheet('place')}
-            style={({ pressed }) => [
-              styles.placeBox,
-              errors.place && styles.inputError,
-              pressed && styles.pressed,
-            ]}
-          >
-            <View style={styles.placeIcon}>
-              <Ionicons
-                name={place ? 'location-outline' : 'search'}
-                size={18}
-                color={colors.goldDeep}
-              />
-            </View>
-            {place ? (
-              <>
-                <View style={styles.flex}>
-                  <AppText weight="bold" color="ink" numberOfLines={1}>
-                    {placeTitle}
-                  </AppText>
-                  {placeRest.length > 0 && (
-                    <AppText variant="caption" color="inkMuted" numberOfLines={1}>
-                      {placeRest.join(', ')}
-                    </AppText>
-                  )}
-                </View>
-                <AppText variant="caption" weight="bold" color="goldDeep">
-                  {t('common.change')}
-                </AppText>
-              </>
-            ) : (
-              <AppText weight="bold" color="goldDeep" style={styles.flex} numberOfLines={1}>
-                {t('kundliForm.placeEmpty')}
-              </AppText>
-            )}
-          </Pressable>
+            error={errors.place !== undefined}
+          />
           <FieldError message={fieldError(errors.place)} />
         </View>
 
@@ -405,19 +359,14 @@ export default function KundliFormScreen() {
           control={control}
           name="timeUnknown"
           render={({ field }) => (
-            <View style={styles.unknownRow}>
-              <AppText weight="bold" color="ink" style={styles.flex}>
-                {t('kundliForm.timeUnknown')}
-              </AppText>
-              <Toggle
-                label={t('kundliForm.timeUnknown')}
-                value={field.value}
-                onChange={(value) => {
-                  field.onChange(value);
-                  if (value) setValue('birthTime', null, { shouldValidate: true });
-                }}
-              />
-            </View>
+            <ToggleRow
+              label={t('kundliForm.timeUnknown')}
+              value={field.value}
+              onChange={(value) => {
+                field.onChange(value);
+                if (value) setValue('birthTime', null, { shouldValidate: true });
+              }}
+            />
           )}
         />
 
@@ -591,19 +540,6 @@ const styles = StyleSheet.create({
     boxShadow: '0 10px 30px rgba(16,21,43,0.06)',
   },
   field: { gap: 8 },
-  inputBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    height: 54,
-    paddingHorizontal: 16,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.surface,
-  },
-  inputError: { borderColor: colors.error },
-  input: { flex: 1, fontSize: 16, color: colors.ink, paddingVertical: 0 },
   segment: { flexDirection: 'row', gap: 8 },
   genderPill: {
     flex: 1,
@@ -619,37 +555,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   genderSelected: { backgroundColor: colors.night, borderColor: colors.night },
-  placeBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 60,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.surface,
-  },
-  placeIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 10,
-    backgroundColor: colors.goldWash,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   twoCol: { flexDirection: 'row', gap: 10 },
   col: { flex: 1, gap: 8, minWidth: 0 },
-  unknownRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 56,
-    paddingHorizontal: 14,
-    borderRadius: 14,
-    backgroundColor: '#F6F2E9',
-  },
   saveRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 2 },
   privacy: { flexDirection: 'row', gap: 8, paddingHorizontal: 6 },
   footer: { gap: 8 },

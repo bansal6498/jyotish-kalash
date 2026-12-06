@@ -1,37 +1,77 @@
+import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { ReactNode } from 'react';
-import { Controller, useForm, useWatch, type Control } from 'react-hook-form';
+import { useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  Controller,
+  useForm,
+  useWatch,
+  type Control,
+  type DeepPartial,
+  type FieldErrors,
+  type UseFormSetValue,
+} from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
-import { CheckboxRow } from '@/components/CheckboxRow';
-import { ChipGroup } from '@/components/ChipGroup';
-import { DateField, TimeField } from '@/components/DateTimeFields';
-import { FormFooter } from '@/components/FormFooter';
 import { useFieldError } from '@/components/formErrors';
+import { NAVY_HEADER_RADIUS } from '@/components/NavyHeader';
 import { Screen } from '@/components/Screen';
-import { SelectField } from '@/components/SelectField';
-import { TextField } from '@/components/TextField';
 import { showToast } from '@/components/Toast';
+import { useIsOnline } from '@/components/useIsOnline';
+import { DateSheet } from '@/features/astrology/kundli-form/DateSheet';
+import {
+  FieldError,
+  FieldLabel,
+  NameInput,
+  PickerBox,
+  PlaceBox,
+  ToggleRow,
+} from '@/features/astrology/kundli-form/parts';
+import { PlaceSearchModal } from '@/features/astrology/kundli-form/PlaceSearchModal';
+import { TimeSheet } from '@/features/astrology/kundli-form/TimeSheet';
+import { Initial } from '@/features/astrology/matching/parts';
 import {
   matchFormSchema,
   profilesFor,
   toParty,
   type MatchFormValues,
+  type PartyValues,
 } from '@/features/astrology/matchingSchema';
 import type { MatchRequest } from '@/features/astrology/types';
 import type { BirthProfile } from '@/features/birth-profiles/api';
-import { PlaceField } from '@/features/places/PlaceField';
+import { SerifText } from '@/features/home/ui';
+import { formatDisplayTime, formatShortDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
-import { colors, radius, spacing } from '@/theme';
+import { colors } from '@/theme';
+
+type Who = 'boy' | 'girl';
+type Sheet = { who: Who; kind: 'place' | 'date' | 'time' } | null;
+
+const WHO_ICON: Record<Who, ComponentProps<typeof Ionicons>['name']> = {
+  boy: 'male-outline',
+  girl: 'female-outline',
+};
 
 interface MatchFormProps {
+  /** A NavyHeader; the form draws under it like the Kundli form. */
   header: ReactNode;
   profiles: BirthProfile[];
   defaultValues: MatchFormValues;
   submitLabel: string;
   /** Sends the request; on success the caller navigates away. */
   onSubmit: (request: MatchRequest) => Promise<unknown>;
+}
+
+/** How many of a side's four details (name, place, date, time) are in; a picked profile has all. */
+function partyFilled(v: DeepPartial<PartyValues> | undefined): number {
+  if (v === undefined) return 0;
+  if (v.mode === 'saved') return v.profileId ? 4 : 0;
+  return [
+    (v.name ?? '').trim().length > 0,
+    v.place != null,
+    v.birthDate != null,
+    v.timeUnknown === true || v.birthTime != null,
+  ].filter(Boolean).length;
 }
 
 /** Boy and girl birth details (a saved profile or typed in), for a new match or an edit. */
@@ -43,89 +83,280 @@ export function MatchForm({
   onSubmit,
 }: MatchFormProps) {
   const { t } = useTranslation();
-  const { control, handleSubmit, formState } = useForm<MatchFormValues>({
+  const online = useIsOnline();
+  const { control, handleSubmit, setValue, formState } = useForm<MatchFormValues>({
     resolver: zodResolver(matchFormSchema),
     defaultValues,
   });
+  const values = useWatch({ control });
+  const [sheet, setSheet] = useState<Sheet>(null);
 
-  const submit = handleSubmit(async (values) => {
+  const total = 8;
+  const filled = partyFilled(values.boy) + partyFilled(values.girl);
+  const submitting = formState.isSubmitting;
+
+  const submit = handleSubmit(async (form) => {
     try {
-      await onSubmit({ boy: toParty(values.boy, 'male'), girl: toParty(values.girl, 'female') });
+      await onSubmit({ boy: toParty(form.boy, 'male'), girl: toParty(form.girl, 'female') });
     } catch (error) {
       showToast(errorMessage(error, t), 'error');
     }
   });
 
+  const current = sheet ? values[sheet.who] : undefined;
+
   return (
     <Screen
+      headerOverlap={NAVY_HEADER_RADIUS}
+      edges={[]}
       header={header}
       footer={
-        <FormFooter
-          submitLabel={formState.isSubmitting ? t('matching.matching') : submitLabel}
-          onSubmit={() => void submit()}
-          submitting={formState.isSubmitting}
-        />
+        <View style={styles.footer}>
+          {!online && (
+            <AppText variant="caption" color="warning" align="center">
+              {t('offline.saveDisabled')}
+            </AppText>
+          )}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !online || submitting, busy: submitting }}
+            disabled={!online || submitting}
+            onPress={() => void submit()}
+            style={({ pressed }) => [styles.cta, (pressed || !online) && styles.pressed]}
+          >
+            {submitting && <ActivityIndicator color={colors.night} />}
+            <AppText weight="bold" color="night" size={17} numberOfLines={1}>
+              {submitting ? t('matching.matching') : submitLabel}
+            </AppText>
+            {!submitting && <Ionicons name="heart-outline" size={19} color={colors.night} />}
+          </Pressable>
+        </View>
       }
     >
-      <PartyFields who="boy" control={control} profiles={profiles} />
-      <PartyFields who="girl" control={control} profiles={profiles} />
+      <View style={styles.progressRow}>
+        <View
+          style={styles.track}
+          accessibilityRole="progressbar"
+          accessibilityValue={{ min: 0, max: total, now: filled }}
+        >
+          <View style={[styles.fill, { width: `${(filled / total) * 100}%` }]} />
+        </View>
+        <AppText variant="caption" weight="bold" color="inkMuted">
+          {t('kundliForm.progress', { filled, total })}
+        </AppText>
+      </View>
+
+      <PartyCard
+        who="boy"
+        control={control}
+        setValue={setValue}
+        errors={formState.errors}
+        profiles={profiles}
+        onOpen={(kind) => setSheet({ who: 'boy', kind })}
+      />
+
+      <View style={styles.joiner} accessible={false}>
+        <View style={styles.joinerLine} />
+        <View style={styles.joinerBadge}>
+          <Ionicons name="heart" size={16} color={colors.gold} />
+        </View>
+        <View style={styles.joinerLine} />
+      </View>
+
+      <PartyCard
+        who="girl"
+        control={control}
+        setValue={setValue}
+        errors={formState.errors}
+        profiles={profiles}
+        onOpen={(kind) => setSheet({ who: 'girl', kind })}
+      />
+
+      <View style={styles.privacy}>
+        <Ionicons name="lock-closed-outline" size={15} color={colors.inkMuted} />
+        <AppText variant="caption" color="inkMuted" style={styles.flex}>
+          {t('matching.privacy')}
+        </AppText>
+      </View>
+
+      {/* Sheets mount only while open, so each starts from the current value. */}
+      {sheet?.kind === 'place' && (
+        <PlaceSearchModal
+          visible
+          onClose={() => setSheet(null)}
+          onSelect={(p) => {
+            setValue(`${sheet.who}.place`, p, { shouldValidate: true });
+            setSheet(null);
+          }}
+        />
+      )}
+      {sheet?.kind === 'date' && (
+        <DateSheet
+          visible
+          value={current?.birthDate ?? null}
+          onClose={() => setSheet(null)}
+          onSave={(date) => {
+            setValue(`${sheet.who}.birthDate`, date, { shouldValidate: true });
+            setSheet(null);
+          }}
+        />
+      )}
+      {sheet?.kind === 'time' && (
+        <TimeSheet
+          visible
+          value={current?.birthTime ?? null}
+          onClose={() => setSheet(null)}
+          onSave={(time) => {
+            setValue(`${sheet.who}.birthTime`, time, { shouldValidate: true });
+            setSheet(null);
+          }}
+        />
+      )}
     </Screen>
   );
 }
 
-function PartyFields({
+/** One side of the match in a white card: saved-profile picker or the Kundli-style fields. */
+function PartyCard({
   who,
   control,
+  setValue,
+  errors,
   profiles,
+  onOpen,
 }: {
-  who: 'boy' | 'girl';
+  who: Who;
   control: Control<MatchFormValues>;
+  setValue: UseFormSetValue<MatchFormValues>;
+  errors: FieldErrors<MatchFormValues>;
   profiles: BirthProfile[];
+  onOpen: (kind: 'place' | 'date' | 'time') => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const fieldError = useFieldError();
   const saved = profilesFor(who, profiles);
-  const mode = useWatch({ control, name: `${who}.mode` });
-  const timeUnknown = useWatch({ control, name: `${who}.timeUnknown` });
+  const party = useWatch({ control, name: who });
+  const partyErrors = errors[who];
   const whoLabel = t(`matching.${who}`);
+  const done = partyFilled(party) === 4;
+  const timeUnknown = party.timeUnknown;
+  const picked = party.mode === 'saved' ? saved.find((p) => p.id === party.profileId) : undefined;
 
   return (
-    <View style={styles.party}>
-      <AppText variant="heading" accessibilityRole="header">
-        {whoLabel}
-      </AppText>
+    <View style={styles.card}>
+      <View style={styles.cardHead}>
+        <View style={styles.whoIcon}>
+          <Ionicons name={WHO_ICON[who]} size={18} color={colors.goldDeep} />
+        </View>
+        <View style={styles.flex}>
+          <SerifText size={20} accessibilityRole="header">
+            {whoLabel}
+          </SerifText>
+          <AppText variant="caption" color="inkMuted" numberOfLines={1}>
+            {t('matching.source', { who: whoLabel })}
+          </AppText>
+        </View>
+        {done && (
+          <View style={styles.doneBadge}>
+            <Ionicons name="checkmark" size={16} color="#2E8B6A" />
+          </View>
+        )}
+      </View>
 
       {saved.length > 0 && (
         <Controller
           control={control}
           name={`${who}.mode`}
           render={({ field }) => (
-            <ChipGroup
-              label={t('matching.source', { who: whoLabel })}
-              options={[
-                { value: 'saved', label: t('matching.useSaved') },
-                { value: 'new', label: t('matching.enterNew') },
-              ]}
-              value={field.value}
-              onChange={field.onChange}
-            />
+            <View style={styles.segment} accessibilityRole="radiogroup">
+              {(
+                [
+                  ['saved', 'people-outline', t('matching.useSaved')],
+                  ['new', 'create-outline', t('matching.enterNew')],
+                ] as const
+              ).map(([mode, icon, label]) => {
+                const selected = field.value === mode;
+                return (
+                  <Pressable
+                    key={mode}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected }}
+                    onPress={() => field.onChange(mode)}
+                    style={({ pressed }) => [
+                      styles.segmentPill,
+                      selected && styles.segmentSelected,
+                      pressed && !selected && styles.pressed,
+                    ]}
+                  >
+                    <Ionicons name={icon} size={16} color={selected ? colors.gold : colors.ink} />
+                    <AppText weight="bold" color={selected ? 'gold' : 'ink'} numberOfLines={1}>
+                      {label}
+                    </AppText>
+                  </Pressable>
+                );
+              })}
+            </View>
           )}
         />
       )}
 
-      {mode === 'saved' ? (
+      {party.mode === 'saved' ? (
         <Controller
           control={control}
           name={`${who}.profileId`}
           render={({ field, fieldState }) => (
-            <SelectField
-              label={t('matching.profile')}
-              placeholder={t('matching.chooseProfile')}
-              options={saved.map((p) => ({ value: p.id, label: p.name }))}
-              value={field.value ?? undefined}
-              onChange={field.onChange}
-              error={fieldError(fieldState.error)}
-            />
+            <View style={styles.field}>
+              <FieldLabel>{t('matching.chooseProfile')}</FieldLabel>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.profileRow}
+                accessibilityRole="radiogroup"
+              >
+                {saved.map((p) => {
+                  const selected = field.value === p.id;
+                  return (
+                    <Pressable
+                      key={p.id}
+                      accessibilityRole="radio"
+                      accessibilityLabel={p.name}
+                      accessibilityState={{ selected }}
+                      onPress={() => field.onChange(p.id)}
+                      style={({ pressed }) => [
+                        styles.profileChip,
+                        selected && styles.profileSelected,
+                        pressed && !selected && styles.pressed,
+                      ]}
+                    >
+                      <Initial name={p.name} size={30} dark={selected} />
+                      <AppText
+                        weight="bold"
+                        color={selected ? 'gold' : 'ink'}
+                        numberOfLines={1}
+                        style={styles.profileName}
+                      >
+                        {p.name}
+                      </AppText>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+              <FieldError message={fieldError(fieldState.error)} />
+              {picked && (
+                <View style={styles.summary}>
+                  <SummaryLine
+                    icon="calendar-outline"
+                    text={[
+                      formatShortDate(picked.birthDate, i18n.language),
+                      picked.timeUnknown
+                        ? t('matching.timeNotKnown')
+                        : formatDisplayTime(picked.birthTime ?? '', i18n.language),
+                    ].join(' · ')}
+                  />
+                  <SummaryLine icon="location-outline" text={picked.placeName} />
+                </View>
+              )}
+            </View>
           )}
         />
       ) : (
@@ -134,63 +365,82 @@ function PartyFields({
             control={control}
             name={`${who}.name`}
             render={({ field, fieldState }) => (
-              <TextField
-                label={t('matching.name')}
-                value={field.value}
-                onChangeText={field.onChange}
-                onBlur={field.onBlur}
-                autoCapitalize="words"
-                maxLength={100}
-                error={fieldError(fieldState.error)}
-              />
+              <View style={styles.field}>
+                <FieldLabel>{t('kundliForm.fullName')}</FieldLabel>
+                <NameInput
+                  label={`${whoLabel}: ${t('kundliForm.fullName')}`}
+                  value={field.value}
+                  onChangeText={field.onChange}
+                  onBlur={field.onBlur}
+                  placeholder={t('kundliForm.namePlaceholder')}
+                  error={fieldState.error !== undefined}
+                />
+                <FieldError message={fieldError(fieldState.error)} />
+              </View>
             )}
           />
-          <Controller
-            control={control}
-            name={`${who}.birthDate`}
-            render={({ field, fieldState }) => (
-              <DateField
-                label={t('matching.date')}
-                value={field.value}
-                onChange={field.onChange}
-                maximumDate={new Date()}
-                error={fieldError(fieldState.error)}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name={`${who}.birthTime`}
-            render={({ field, fieldState }) => (
-              <TimeField
-                label={t('matching.time')}
-                value={timeUnknown ? null : field.value}
-                onChange={field.onChange}
-                disabled={timeUnknown}
-                error={fieldError(fieldState.error)}
-              />
-            )}
-          />
+
+          <View style={styles.field}>
+            <FieldLabel>{t('kundliForm.place')}</FieldLabel>
+            <PlaceBox
+              label={`${whoLabel}: ${t('kundliForm.place')}`}
+              place={party.place}
+              onPress={() => onOpen('place')}
+              error={partyErrors?.place !== undefined}
+            />
+            <FieldError message={fieldError(partyErrors?.place)} />
+          </View>
+
+          <View style={styles.field}>
+            <View style={styles.twoCol}>
+              <View style={styles.col}>
+                <FieldLabel>{t('kundliForm.date')}</FieldLabel>
+                <PickerBox
+                  icon="calendar-outline"
+                  accessibilityLabel={`${whoLabel}: ${t('kundliForm.date')}`}
+                  value={
+                    party.birthDate ? formatShortDate(party.birthDate, i18n.language) : undefined
+                  }
+                  placeholder={t('birthProfile.selectDate')}
+                  error={partyErrors?.birthDate !== undefined}
+                  onPress={() => onOpen('date')}
+                />
+              </View>
+              <View style={styles.col}>
+                <FieldLabel>{t('kundliForm.time')}</FieldLabel>
+                <PickerBox
+                  icon="time-outline"
+                  accessibilityLabel={`${whoLabel}: ${t('kundliForm.time')}`}
+                  value={
+                    timeUnknown
+                      ? t('matching.timeNotKnown')
+                      : party.birthTime
+                        ? formatDisplayTime(party.birthTime, i18n.language)
+                        : undefined
+                  }
+                  placeholder={t('birthProfile.selectTime')}
+                  disabled={timeUnknown}
+                  error={partyErrors?.birthTime !== undefined}
+                  onPress={() => onOpen('time')}
+                />
+              </View>
+            </View>
+            <FieldError
+              message={fieldError(partyErrors?.birthDate) ?? fieldError(partyErrors?.birthTime)}
+            />
+          </View>
+
           <Controller
             control={control}
             name={`${who}.timeUnknown`}
             render={({ field }) => (
-              <CheckboxRow
+              <ToggleRow
                 label={t('matching.timeUnknown')}
                 value={field.value}
-                onChange={field.onChange}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name={`${who}.place`}
-            render={({ field, fieldState }) => (
-              <PlaceField
-                label={t('matching.place')}
-                value={field.value}
-                onChange={field.onChange}
-                error={fieldError(fieldState.error)}
+                onChange={(value) => {
+                  field.onChange(value);
+                  if (value) setValue(`${who}.birthTime`, null, { shouldValidate: true });
+                }}
               />
             )}
           />
@@ -200,13 +450,118 @@ function PartyFields({
   );
 }
 
+function SummaryLine({
+  icon,
+  text,
+}: {
+  icon: ComponentProps<typeof Ionicons>['name'];
+  text: string;
+}) {
+  return (
+    <View style={styles.summaryLine}>
+      <Ionicons name={icon} size={15} color={colors.goldDeep} />
+      <AppText variant="caption" color="inkMuted" numberOfLines={1} style={styles.flex}>
+        {text}
+      </AppText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  party: {
-    gap: spacing.md,
-    padding: spacing.lg,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+  flex: { flex: 1, minWidth: 0 },
+  pressed: { opacity: 0.75 },
+  progressRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
+  track: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '#ECE5D6', overflow: 'hidden' },
+  fill: { height: 6, borderRadius: 3, backgroundColor: '#E8A852' },
+  card: {
+    gap: 18,
+    padding: 16,
+    borderRadius: 22,
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    boxShadow: '0 10px 30px rgba(16,21,43,0.06)',
+  },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  whoIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.goldWash,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  doneBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#E3F2EA',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  field: { gap: 8 },
+  segment: { flexDirection: 'row', gap: 8 },
+  segmentPill: {
+    flex: 1,
+    height: 48,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingHorizontal: 6,
+  },
+  segmentSelected: { backgroundColor: colors.night, borderColor: colors.night },
+  profileRow: { gap: 8, paddingRight: 4 },
+  profileChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    height: 48,
+    paddingLeft: 8,
+    paddingRight: 14,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
+  },
+  profileSelected: { backgroundColor: colors.night, borderColor: colors.gold },
+  profileName: { maxWidth: 140 },
+  summary: {
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 14,
+    backgroundColor: '#F6F2E9',
+  },
+  summaryLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  twoCol: { flexDirection: 'row', gap: 10 },
+  col: { flex: 1, gap: 8, minWidth: 0 },
+  joiner: { flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: -6 },
+  joinerLine: { flex: 1, height: 1, backgroundColor: colors.hairline },
+  joinerBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.night,
+    borderWidth: 1.5,
+    borderColor: colors.gold,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  privacy: { flexDirection: 'row', gap: 8, paddingHorizontal: 6 },
+  footer: { gap: 8 },
+  cta: {
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: colors.gold,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    boxShadow: '0 10px 22px rgba(214,174,104,0.35)',
   },
 });

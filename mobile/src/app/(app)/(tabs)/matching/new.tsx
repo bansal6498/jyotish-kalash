@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Header } from '@/components/Header';
+import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { Screen } from '@/components/Screen';
 import { LoadingState } from '@/components/StateViews';
 import { MATCH_PREVIEW_ID, useCreateMatch, useMatchPreview } from '@/features/astrology/api';
@@ -15,10 +15,12 @@ export default function NewMatchScreen() {
   const profiles = useBirthProfiles();
   const create = useCreateMatch();
   const preview = useMatchPreview();
-  const header = <Header title={t('matching.newMatch')} />;
+  const header = (
+    <NavyHeader title={t('matching.newMatch')} subtitle={t('matching.formSubtitle')} />
+  );
   if (signedIn && profiles.data === undefined && !profiles.isError) {
     return (
-      <Screen header={header} scroll={false}>
+      <Screen header={header} headerOverlap={NAVY_HEADER_RADIUS} edges={[]} scroll={false}>
         <LoadingState />
       </Screen>
     );
