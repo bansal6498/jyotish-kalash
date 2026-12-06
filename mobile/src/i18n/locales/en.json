@@ -1029,6 +1029,22 @@
         "planet": "Mars",
         "traits": "Courage, energy and drive"
       }
+    },
+    "relations": {
+      "friendly": {
+        "hindi": "मित्र अंक",
+        "english": "Friendly numbers"
+      },
+      "enemy": {
+        "hindi": "शत्रु अंक",
+        "english": "Enemy numbers"
+      },
+      "neutral": {
+        "hindi": "सम अंक",
+        "english": "Neutral numbers"
+      },
+      "none": "None",
+      "a11y": "{{name}}: {{numbers}}"
     }
   }
 }
