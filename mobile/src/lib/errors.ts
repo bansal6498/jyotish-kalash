@@ -1,6 +1,18 @@
 import type { TFunction } from 'i18next';
 import { ApiError, NetworkError, SessionExpiredError } from '@/lib/api';
 
+/** Consultation rule errors with their own message (code after "consultation."). */
+const CONSULTATION_ERRORS = [
+  'slot_unavailable',
+  'closed',
+  'not_cancellable',
+  'cancel_window_closed',
+  'not_reschedulable',
+  'reschedule_limit',
+  'reschedule_window_closed',
+  'same_slot',
+] as const;
+
 /** A user-facing, translated message for any error thrown by the API client. */
 export function errorMessage(error: unknown, t: TFunction): string {
   if (error instanceof NetworkError) return t('errors.network');
@@ -10,6 +22,8 @@ export function errorMessage(error: unknown, t: TFunction): string {
     if (error.status === 404) return t('errors.notFound');
     if (error.code === 'user.blocked') return t('auth.errors.blocked');
     if (error.code === 'birth_profile.duplicate') return t('birthProfile.duplicate');
+    const consultation = CONSULTATION_ERRORS.find((c) => error.code === `consultation.${c}`);
+    if (consultation) return t(`consult.errors.${consultation}`);
   }
   return t('errors.generic');
 }
