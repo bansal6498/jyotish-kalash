@@ -33,11 +33,7 @@ function SignChip({
       style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
     >
       <View style={[styles.circle, selected ? styles.circleOn : styles.circleOff]}>
-        <ZodiacGlyph
-          sign={sign}
-          size={22}
-          color={selected ? colors.gold : colors.nightRaised}
-        />
+        <ZodiacGlyph sign={sign} size={22} color={selected ? colors.gold : colors.nightRaised} />
         {mine && <View style={styles.mineDot} />}
       </View>
       <AppText

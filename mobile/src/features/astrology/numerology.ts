@@ -74,3 +74,30 @@ export function formatSteps(r: Reduction): string {
     })
     .join(' → ');
 }
+
+export interface NumberRelations {
+  /** मित्र अंक */
+  friendly: readonly NumerologyNumber[];
+  /** शत्रु अंक */
+  enemy: readonly NumerologyNumber[];
+  /** सम अंक */
+  neutral: readonly NumerologyNumber[];
+}
+
+/** The friendly, enemy and neutral numbers for each Mulank, as the astrologer's table gives them. */
+export const MULANK_RELATIONS: Readonly<Record<NumerologyNumber, NumberRelations>> = {
+  1: { friendly: [2, 3, 9], enemy: [8], neutral: [4, 5, 6, 7] },
+  2: { friendly: [1, 3, 5], enemy: [], neutral: [4, 6, 7, 8, 9] },
+  3: { friendly: [1, 2, 9], enemy: [6], neutral: [4, 5, 7, 8] },
+  4: { friendly: [1, 5, 6, 7, 8], enemy: [2, 9], neutral: [3, 4] },
+  5: { friendly: [1, 4, 6], enemy: [2], neutral: [3, 7, 8, 9] },
+  6: { friendly: [4, 5, 7, 8], enemy: [1, 3], neutral: [2, 9] },
+  7: { friendly: [1, 3, 4, 6], enemy: [2, 8, 9], neutral: [5] },
+  8: { friendly: [3, 4, 5, 6, 7], enemy: [1, 2, 9], neutral: [] },
+  9: { friendly: [1, 2, 3], enemy: [5], neutral: [4, 6, 7, 8] },
+};
+
+/** The relations row for a Mulank; undefined when there is no Mulank. */
+export function relationsFor(mulank: NumerologyNumber | undefined): NumberRelations | undefined {
+  return mulank === undefined ? undefined : MULANK_RELATIONS[mulank];
+}

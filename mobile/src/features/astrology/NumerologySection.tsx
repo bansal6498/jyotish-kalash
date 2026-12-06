@@ -3,9 +3,16 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
-import { formatSteps, numerologyFor, type Reduction } from '@/features/astrology/numerology';
+import {
+  formatSteps,
+  numerologyFor,
+  relationsFor,
+  type NumberRelations,
+  type NumerologyNumber,
+  type Reduction,
+} from '@/features/astrology/numerology';
 import { Gradient, SerifText } from '@/features/home/ui';
-import { colors } from '@/theme';
+import { colors, statusTones, type StatusTone } from '@/theme';
 
 type Kind = 'mulank' | 'bhagyank';
 
@@ -69,6 +76,74 @@ function NumberCard({ kind, reduction }: { kind: Kind; reduction: Reduction }) {
   );
 }
 
+type Relation = keyof NumberRelations;
+
+const RELATION_TONE: Record<Relation, StatusTone> = {
+  friendly: 'exalted',
+  enemy: 'enemy',
+  neutral: 'shadow',
+};
+
+/** A small secondary card: Hindi name, English label and the numbers as chips. */
+function RelationCard({
+  relation,
+  numbers,
+}: {
+  relation: Relation;
+  numbers: readonly NumerologyNumber[];
+}) {
+  const { t } = useTranslation();
+  const tone = statusTones[RELATION_TONE[relation]];
+  const label = t(`numerology.relations.${relation}.english`);
+  return (
+    <View
+      style={[styles.relation, { borderLeftColor: tone.fg }]}
+      accessible
+      accessibilityLabel={t('numerology.relations.a11y', {
+        name: label,
+        numbers: numbers.length ? numbers.join(', ') : t('numerology.relations.none'),
+      })}
+    >
+      <View style={styles.relationHead}>
+        <AppText size={14} weight="bold" style={{ color: tone.fg }}>
+          {t(`numerology.relations.${relation}.hindi`)}
+        </AppText>
+        <AppText size={11.5} color="inkMuted">
+          {label}
+        </AppText>
+      </View>
+      {numbers.length ? (
+        <View style={styles.chips}>
+          {numbers.map((n) => (
+            <View key={n} style={[styles.chip, { backgroundColor: tone.bg }]}>
+              <AppText size={13.5} weight="bold" style={{ color: tone.fg }}>
+                {String(n)}
+              </AppText>
+            </View>
+          ))}
+        </View>
+      ) : (
+        <AppText size={12.5} color="textPast">
+          {t('numerology.relations.none')}
+        </AppText>
+      )}
+    </View>
+  );
+}
+
+/** Friendly, enemy and neutral numbers for the Mulank, below the two main cards. */
+function MulankRelations({ mulank }: { mulank: NumerologyNumber }) {
+  const relations = relationsFor(mulank);
+  if (!relations) return null;
+  return (
+    <View style={styles.relations}>
+      <RelationCard relation="friendly" numbers={relations.friendly} />
+      <RelationCard relation="enemy" numbers={relations.enemy} />
+      <RelationCard relation="neutral" numbers={relations.neutral} />
+    </View>
+  );
+}
+
 /**
  * Mulank and Bhagyank, worked out on the device from the birth date. They follow `birthDate`,
  * so new birth details give new numbers; a missing or invalid date shows a note instead.
@@ -90,6 +165,7 @@ export function NumerologySection({ birthDate }: { birthDate: string | null | un
         <>
           <NumberCard kind="mulank" reduction={numbers.mulank} />
           <NumberCard kind="bhagyank" reduction={numbers.bhagyank} />
+          <MulankRelations mulank={numbers.mulank.value} />
           <AppText size={12} color="textPast">
             {t('numerology.rule')}
           </AppText>
@@ -145,6 +221,29 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: colors.rowDivider,
+  },
+  relations: { gap: 8 },
+  relation: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderRadius: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
+    borderLeftWidth: 3,
+  },
+  relationHead: { width: 108, gap: 1 },
+  chips: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: {
+    minWidth: 30,
+    height: 30,
+    borderRadius: 15,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   missing: { alignItems: 'center', paddingVertical: 24 },
 });

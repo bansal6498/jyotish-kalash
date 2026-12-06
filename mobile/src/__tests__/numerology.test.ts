@@ -1,4 +1,9 @@
-import { formatSteps, numerologyFor, parseBirthDate } from '@/features/astrology/numerology';
+import {
+  formatSteps,
+  numerologyFor,
+  parseBirthDate,
+  relationsFor,
+} from '@/features/astrology/numerology';
 
 describe('numerology', () => {
   it('works the examples: 28/11/1998 → Mulank 1, Bhagyank 3', () => {
@@ -51,5 +56,18 @@ describe('numerology', () => {
 
   it('accepts 29 Feb in a leap year', () => {
     expect(parseBirthDate('2000-02-29')).toEqual({ day: 29, month: 2, year: 2000 });
+  });
+});
+
+describe('Mulank relations', () => {
+  it('picks the row for the Mulank', () => {
+    expect(relationsFor(1)).toEqual({ friendly: [2, 3, 9], enemy: [8], neutral: [4, 5, 6, 7] });
+    expect(relationsFor(2)?.enemy).toEqual([]);
+    expect(relationsFor(8)?.neutral).toEqual([]);
+    expect(relationsFor(numerologyFor('1990-01-22')?.mulank.value)?.enemy).toEqual([2, 9]);
+  });
+
+  it('is undefined without a Mulank', () => {
+    expect(relationsFor(undefined)).toBeUndefined();
   });
 });

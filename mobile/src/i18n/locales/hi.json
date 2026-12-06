@@ -1029,6 +1029,22 @@
         "planet": "मंगल",
         "traits": "साहस, ऊर्जा और जोश"
       }
+    },
+    "relations": {
+      "friendly": {
+        "hindi": "मित्र अंक",
+        "english": "Friendly numbers"
+      },
+      "enemy": {
+        "hindi": "शत्रु अंक",
+        "english": "Enemy numbers"
+      },
+      "neutral": {
+        "hindi": "सम अंक",
+        "english": "Neutral numbers"
+      },
+      "none": "कोई नहीं",
+      "a11y": "{{name}}: {{numbers}}"
     }
   }
 }

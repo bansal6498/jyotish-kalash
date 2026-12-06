@@ -8,7 +8,12 @@ import { AppText } from '@/components/AppText';
 import { SectionHeader } from '@/features/home/ui';
 import { colors } from '@/theme';
 
-const ICON = { stroke: colors.gold, strokeWidth: 1.6, fill: 'none', strokeLinejoin: 'round' } as const;
+const ICON = {
+  stroke: colors.gold,
+  strokeWidth: 1.6,
+  fill: 'none',
+  strokeLinejoin: 'round',
+} as const;
 
 function KundliIcon() {
   return (
