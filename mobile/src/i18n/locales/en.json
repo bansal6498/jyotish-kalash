@@ -986,6 +986,49 @@
       }
     }
   },
+  "kaalSarp": {
+    "title": "Kaal Sarp Dosh",
+    "typeLabel": "{{type}} Kaal Sarp Dosh",
+    "status": {
+      "full": "Kaal Sarp Dosh",
+      "partial": "Anshik Kaal Sarp Dosh",
+      "none": "No Kaal Sarp Dosh"
+    },
+    "type": {
+      "anant": "Anant",
+      "kulik": "Kulik",
+      "vasuki": "Vasuki",
+      "shankhpal": "Shankhpal",
+      "padma": "Padma",
+      "mahapadma": "Mahapadma",
+      "takshak": "Takshak",
+      "karkotak": "Karkotak",
+      "shankhachood": "Shankhachood",
+      "ghatak": "Ghatak",
+      "vishdhar": "Vishdhar",
+      "sheshnag": "Sheshnag"
+    },
+    "direction": {
+      "udit": "Udit (Savya)",
+      "anudit": "Anudit (Apasavya)"
+    },
+    "arc": {
+      "rahuToKetu": "Rahu to Ketu",
+      "ketuToRahu": "Ketu to Rahu"
+    },
+    "reason": {
+      "allInRahuToKetu": "All seven planets, Sun to Saturn, are between Rahu and Ketu, counting forward from Rahu.",
+      "allInKetuToRahu": "All seven planets, Sun to Saturn, are between Ketu and Rahu, counting forward from Ketu.",
+      "oneOutside": "One planet is outside the Rahu–Ketu arc.",
+      "outsideInNodeSign": "A planet is in the same sign as Rahu or Ketu, but its degree puts it outside the arc.",
+      "spread": "Planets are on both sides of the Rahu–Ketu axis.",
+      "partialNotCounted": "Only an Anshik (partial) Kaal Sarp is formed, and partial Kaal Sarp is not counted.",
+      "lagnaInside": "The lagna is also inside the same arc.",
+      "lagnaOutside": "The lagna is outside the arc, so the dosh is not counted.",
+      "onAxis": "A planet is at the same degree as Rahu or Ketu.",
+      "timeUnknown": "Birth time unknown: the lagna and houses, and so the Kaal Sarp type, are approximate."
+    }
+  },
   "numerology": {
     "title": "Numerology",
     "sub": "Your root and destiny numbers from your date of birth",
