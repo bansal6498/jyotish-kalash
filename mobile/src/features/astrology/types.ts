@@ -191,7 +191,10 @@ export interface DashaPeriod {
 }
 
 export const manglikSchema = z.object({
+  /** Mars in house 1, 2, 4, 7, 8 or 12 from the lagna. */
   isManglik: z.boolean(),
+  /** Same houses from the Moon only: partial (Anshik) Mangal. Older API builds don't send it. */
+  isAnshikMangal: z.boolean().default(false),
   fromLagna: z.boolean(),
   fromMoon: z.boolean(),
   marsHouseFromLagna: z.number(),
@@ -199,6 +202,20 @@ export const manglikSchema = z.object({
   providerScore: z.number().nullable(),
 });
 export type ManglikInfo = z.infer<typeof manglikSchema>;
+
+export type ManglikStatus = 'manglik' | 'anshik' | 'none';
+
+export function manglikStatus(m: Pick<ManglikInfo, 'isManglik' | 'isAnshikMangal'>): ManglikStatus {
+  if (m.isManglik) return 'manglik';
+  return m.isAnshikMangal ? 'anshik' : 'none';
+}
+
+/** i18n key for a Manglik status label. */
+export const manglikStatusKey = {
+  manglik: 'kundli.manglikYes',
+  anshik: 'kundli.manglikAnshik',
+  none: 'kundli.manglikNo',
+} as const satisfies Record<ManglikStatus, string>;
 
 export const chartSchema = z.object({
   lagna: z.object({

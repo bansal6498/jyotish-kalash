@@ -74,6 +74,7 @@ function chartWith(
     ],
     manglik: {
       isManglik: false,
+      isAnshikMangal: false,
       fromLagna: false,
       fromMoon: false,
       marsHouseFromLagna: 9,

@@ -106,24 +106,32 @@ public sealed record VargaChart(Varga Varga, ZodiacSign Lagna, IReadOnlyList<Var
 public sealed record DashaPeriod(Planet Lord, int Level, DateTimeOffset Start, DateTimeOffset End, IReadOnlyList<DashaPeriod> SubPeriods);
 
 /// <summary>Manglik (Kuja) dosha.</summary>
-/// <param name="IsManglik">Mars in house 1, 2, 4, 7, 8 or 12 from the lagna or from the Moon.</param>
-/// <param name="FromLagna">Rule met counting from the lagna.</param>
-/// <param name="FromMoon">Rule met counting from the Moon.</param>
+/// <remarks>
+/// Rule (astrologer, 2026-12-07): Mars in house 1, 2, 4, 7, 8 or 12 from the lagna is Manglik.
+/// Mars in those houses only from the Moon is Anshik (partial) Mangal.
+/// <see cref="IsManglik"/> and <see cref="IsAnshikMangal"/> are derived, so charts stored under the old rule read correctly.
+/// </remarks>
+/// <param name="FromLagna">Mars in a Manglik house counting from the lagna.</param>
+/// <param name="FromMoon">Mars in a Manglik house counting from the Moon.</param>
 /// <param name="MarsHouseFromLagna">Mars's house from the lagna.</param>
 /// <param name="MarsHouseFromMoon">Mars's house from the Moon.</param>
 /// <param name="ProviderScore">Provider's Kuja dosha score (VedAstro: weighted Mars/Saturn/Rahu/Ketu/Sun score with cancellations); higher is stronger.</param>
-public sealed record ManglikInfo(bool IsManglik, bool FromLagna, bool FromMoon, int MarsHouseFromLagna, int MarsHouseFromMoon, double? ProviderScore)
+public sealed record ManglikInfo(bool FromLagna, bool FromMoon, int MarsHouseFromLagna, int MarsHouseFromMoon, double? ProviderScore)
 {
-    /// <summary>Houses (from lagna or Moon) that make a chart Manglik.</summary>
+    /// <summary>Houses (from lagna or Moon) that count for Mangal dosha.</summary>
     public static readonly IReadOnlySet<int> ManglikHouses = new HashSet<int> { 1, 2, 4, 7, 8, 12 };
+
+    /// <summary>Manglik: Mars in house 1, 2, 4, 7, 8 or 12 from the lagna.</summary>
+    public bool IsManglik => FromLagna;
+
+    /// <summary>Anshik (partial) Mangal: the rule is met from the Moon but not from the lagna.</summary>
+    public bool IsAnshikMangal => !FromLagna && FromMoon;
 
     public static ManglikInfo From(ZodiacSign lagna, ZodiacSign moon, ZodiacSign mars, double? providerScore)
     {
         var fromLagna = Zodiac.HouseFrom(lagna, mars);
         var fromMoon = Zodiac.HouseFrom(moon, mars);
-        var byLagna = ManglikHouses.Contains(fromLagna);
-        var byMoon = ManglikHouses.Contains(fromMoon);
-        return new ManglikInfo(byLagna || byMoon, byLagna, byMoon, fromLagna, fromMoon, providerScore);
+        return new ManglikInfo(ManglikHouses.Contains(fromLagna), ManglikHouses.Contains(fromMoon), fromLagna, fromMoon, providerScore);
     }
 }
 
@@ -177,7 +185,6 @@ public sealed record KootaScore(Koota Koota, double Obtained, int Max, string Bo
 /// <param name="Max">Always 36.</param>
 /// <param name="NadiDosha">Same nadi (0 of 8).</param>
 /// <param name="BhakootDosha">Bhakoot 0 of 7 (2/12, 5/9 or 6/8 moon signs).</param>
-/// <param name="ManglikMismatch">Exactly one of the two is Manglik.</param>
 /// <param name="Verdict">Verdict from the raw total (cancellations do not change it).</param>
 /// <param name="Cancellations">Approved exceptions that cancel a present Nadi or Bhakoot dosha. The raw score is kept.</param>
 public sealed record MatchResult(
@@ -188,7 +195,6 @@ public sealed record MatchResult(
     int Max,
     bool NadiDosha,
     bool BhakootDosha,
-    bool ManglikMismatch,
     MatchVerdict Verdict,
     IReadOnlyList<DoshaCancellation> Cancellations)
 {
@@ -197,6 +203,9 @@ public sealed record MatchResult(
 
     /// <summary>Bhakoot dosha present and not cancelled.</summary>
     public bool BhakootDoshaActive => BhakootDosha && !(Cancellations ?? []).Any(c => c.Dosha == Koota.Bhakoot);
+
+    /// <summary>Exactly one of the two is Manglik (from the lagna). Anshik Mangal does not count. Derived, so stored matches follow the current rule.</summary>
+    public bool ManglikMismatch => Boy.Manglik.IsManglik != Girl.Manglik.IsManglik;
 }
 
 /// <summary>A dosha cancelled by an approved exception. Apps explain <paramref name="Rule"/> in their own language.</summary>

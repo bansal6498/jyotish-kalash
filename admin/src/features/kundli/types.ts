@@ -89,7 +89,10 @@ export interface DashaPeriod {
 }
 
 export interface ManglikInfo {
+  /** Mars in house 1, 2, 4, 7, 8 or 12 from the lagna. */
   isManglik: boolean;
+  /** Same houses from the Moon only (partial Mangal). */
+  isAnshikMangal?: boolean;
   fromLagna: boolean;
   fromMoon: boolean;
   marsHouseFromLagna: number;

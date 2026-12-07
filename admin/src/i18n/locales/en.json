@@ -411,6 +411,7 @@
     "manglik": "Manglik",
     "yes": "Yes",
     "no": "No",
+    "anshikMangal": "Anshik Mangal",
     "manglikDetail": "Mars in house {{lagna}} from lagna, {{moon}} from Moon",
     "providerScore": "VedAstro Kuja score: {{score}}",
     "timeUnknown": "Birth time unknown: lagna, houses and dasha dates are approximate.",
