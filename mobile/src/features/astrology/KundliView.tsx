@@ -10,7 +10,7 @@ import { KUNDLI_HEADER_RADIUS, KundliHeader, PdfButton } from '@/features/astrol
 import {
   ChartsSection,
   DashaSection,
-  ManglikSection,
+  DoshaSection,
   PlanetsSection,
 } from '@/features/astrology/KundliSections';
 import { NumerologySection } from '@/features/astrology/NumerologySection';
@@ -23,7 +23,7 @@ export const KUNDLI_SECTIONS = [
   'charts',
   'planets',
   'dasha',
-  'manglik',
+  'dosha',
   'numerology',
   'birth',
 ] as const;
@@ -87,7 +87,7 @@ export function KundliPage({
         { value: 'charts', label: t('kundli.tabChart') },
         { value: 'planets', label: t('kundli.tabPlanets') },
         { value: 'dasha', label: t('kundli.tabDasha') },
-        { value: 'manglik', label: t('kundli.tabManglik') },
+        { value: 'dosha', label: t('kundli.tabDosha') },
         { value: 'numerology', label: t('kundli.tabNumerology') },
         ...(birth ? [{ value: 'birth' as const, label: t('kundli.tabBirth') }] : []),
       ]}
@@ -128,7 +128,7 @@ export function KundliPage({
         {section === 'charts' && <ChartsSection chart={chart} />}
         {section === 'planets' && <PlanetsSection chart={chart} />}
         {section === 'dasha' && <DashaSection chart={chart} />}
-        {section === 'manglik' && <ManglikSection chart={chart} />}
+        {section === 'dosha' && <DoshaSection chart={chart} />}
         {section === 'numerology' && <NumerologySection birthDate={birth?.birthDate} />}
         {section === 'birth' && birth && (
           <View style={styles.birth}>

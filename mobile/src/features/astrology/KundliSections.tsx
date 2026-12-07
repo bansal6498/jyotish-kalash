@@ -5,6 +5,13 @@ import { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { AppText } from '@/components/AppText';
+import {
+  checkKaalSarp,
+  kaalSarpStatusKey,
+  kaalSarpTone,
+  type KaalSarpResult,
+  type KaalSarpStatus,
+} from '@/features/astrology/kaalSarp';
 import { NorthIndianChart } from '@/features/astrology/NorthIndianChart';
 import {
   currentChain,
@@ -16,6 +23,8 @@ import {
   type PlanetPosition,
   type Varga,
   type ZodiacSign,
+  manglikStatus,
+  manglikStatusKey,
 } from '@/features/astrology/types';
 import { Gradient, SerifText } from '@/features/home/ui';
 import { formatMonthYear, formatShortDate } from '@/lib/dates';
@@ -690,14 +699,23 @@ function SubPeriodRow({
   );
 }
 
-// ---------- Manglik ----------
+// ---------- Dosha (Manglik, Kaal Sarp) ----------
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-function FactorRow({ label, value, dosha }: { label: string; value: string; dosha: boolean }) {
+type Factor = 'dosha' | 'anshik' | 'none';
+
+const factorTone: Record<Factor, StatusTone> = { dosha: 'enemy', anshik: 'own', none: 'exalted' };
+const factorTag = {
+  dosha: 'kundli.dosha',
+  anshik: 'kundli.anshikDosha',
+  none: 'kundli.noDosha',
+} as const;
+
+function FactorRow({ label, value, factor }: { label: string; value: string; factor: Factor }) {
   const { t } = useTranslation();
-  const tone: StatusTone = dosha ? 'enemy' : 'exalted';
-  const icon: IconName = dosha ? 'alert' : 'checkmark';
+  const tone = factorTone[factor];
+  const icon: IconName = factor === 'none' ? 'checkmark' : 'alert';
   return (
     <View style={styles.factorCard} accessible>
       <View style={[styles.factorIcon, { backgroundColor: statusTones[tone].bg }]}>
@@ -711,38 +729,77 @@ function FactorRow({ label, value, dosha }: { label: string; value: string; dosh
           {value}
         </AppText>
       </View>
-      <Tag tone={tone} text={dosha ? t('kundli.dosha') : t('kundli.noDosha')} />
+      <Tag tone={tone} text={t(factorTag[factor])} />
     </View>
   );
 }
 
-export function ManglikSection({ chart }: { chart: ChartResult }) {
+/** Dosha tab: Manglik, then Kaal Sarp, then one consult button. */
+export function DoshaSection({ chart }: { chart: ChartResult }) {
+  const { t } = useTranslation();
+  const kaalSarp = useMemo(() => {
+    try {
+      return checkKaalSarp(chart);
+    } catch {
+      // A chart without Rahu or one of the seven planets; leave the card out.
+      return null;
+    }
+  }, [chart]);
+  const anyDosha =
+    manglikStatus(chart.manglik) !== 'none' || (kaalSarp?.status ?? 'none') !== 'none';
+  return (
+    <View style={styles.section}>
+      <ManglikAnalysis chart={chart} />
+      {kaalSarp && <KaalSarpAnalysis chart={chart} result={kaalSarp} />}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.navigate('/consult')}
+        style={({ pressed }) => [styles.goldButton, styles.doshaButton, pressed && styles.pressed]}
+      >
+        <AppText size={14} weight="bold" color="ink" align="center" style={styles.stretch}>
+          {t('kundli.talk')}
+        </AppText>
+      </Pressable>
+      {anyDosha && (
+        <AppText size={12} color="textPast" align="center">
+          {t('kundli.manglikAsk')}
+        </AppText>
+      )}
+    </View>
+  );
+}
+
+/** Navy result card shared by the Manglik and Kaal Sarp analyses. */
+function ResultHero({ title, children }: { title: string; children?: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <View style={[styles.hero, styles.heroCentered]}>
+      <Gradient colors={[colors.indigo, colors.navy]} angle={160} />
+      <AppText size={12} weight="bold" color="gold" style={styles.overline}>
+        {t('kundli.result')}
+      </AppText>
+      <SerifText size={26} color="ivory" style={styles.centered}>
+        {title}
+      </SerifText>
+      {children}
+    </View>
+  );
+}
+
+function ManglikAnalysis({ chart }: { chart: ChartResult }) {
   const { t } = useTranslation();
   const m = chart.manglik;
+  const status = manglikStatus(m);
   return (
     <View style={styles.section}>
       <SectionHead title={t('kundli.manglikTitle')} sub={t('kundli.manglikSub')} />
-      <View style={[styles.hero, styles.heroCentered]}>
-        <Gradient colors={[colors.indigo, colors.navy]} angle={160} />
-        <View style={[styles.resultIcon, m.isManglik && styles.resultIconOn]}>
-          <Ionicons
-            name={m.isManglik ? 'alert-circle-outline' : 'checkmark-circle-outline'}
-            size={30}
-            color={m.isManglik ? '#F2B6A8' : '#8FD3B6'}
-          />
-        </View>
-        <AppText size={12} weight="bold" color="gold" style={styles.overline}>
-          {t('kundli.result')}
-        </AppText>
-        <SerifText size={26} color="ivory" style={styles.centered}>
-          {m.isManglik ? t('kundli.manglikYes') : t('kundli.manglikNo')}
-        </SerifText>
+      <ResultHero title={t(manglikStatusKey[status])}>
         {m.providerScore !== null && (
           <AppText size={13.5} color="lavender" align="center">
             {t('kundli.providerScore', { score: Math.round(m.providerScore) })}
           </AppText>
         )}
-      </View>
+      </ResultHero>
 
       <View style={styles.block}>
         <SectionHead title={t('kundli.whyHead')} />
@@ -750,33 +807,88 @@ export function ManglikSection({ chart }: { chart: ChartResult }) {
           <FactorRow
             label={t('kundli.fromLagna')}
             value={t('kundli.marsFromLagna', { house: m.marsHouseFromLagna })}
-            dosha={m.fromLagna}
+            factor={m.fromLagna ? 'dosha' : 'none'}
           />
           <FactorRow
             label={t('kundli.fromMoon')}
             value={t('kundli.marsFromMoon', { house: m.marsHouseFromMoon })}
-            dosha={m.fromMoon}
+            factor={!m.fromMoon ? 'none' : m.fromLagna ? 'dosha' : 'anshik'}
           />
         </View>
         <AppText size={12.5} color="inkMuted">
           {t('kundli.manglikRule')}
         </AppText>
       </View>
+    </View>
+  );
+}
 
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.navigate('/consult')}
-        style={({ pressed }) => [styles.goldButton, pressed && styles.pressed]}
-      >
-        <AppText size={14} weight="bold" color="ink" align="center" style={styles.stretch}>
-          {t('kundli.talk')}
+const kaalSarpFactor: Record<KaalSarpStatus, Factor> = {
+  full: 'dosha',
+  partial: 'anshik',
+  none: 'none',
+};
+
+function KaalSarpAnalysis({ chart, result }: { chart: ChartResult; result: KaalSarpResult }) {
+  const { t } = useTranslation();
+  const present = result.status !== 'none';
+  const find = (planet: Planet) => chart.planets.find((p) => p.planet === planet);
+  const rahu = find('rahu');
+  const ketu = find('ketu');
+  const placement = (p: PlanetPosition | undefined) =>
+    p ? `${t(`astro.sign.${p.sign}`)} ${formatDegrees(p.degreeInSign)}` : '';
+
+  return (
+    <View style={[styles.section, styles.doshaGap]}>
+      <SectionHead title={t('kaalSarp.analysisTitle')} sub={t('kaalSarp.analysisSub')} />
+      <ResultHero title={t(kaalSarpStatusKey[result.status])}>
+        {present && result.type && (
+          <View style={styles.heroTags}>
+            <Tag tone={kaalSarpTone[result.status]} text={t(result.type)} />
+            {result.direction && (
+              <Tag tone="own" text={t(`kaalSarp.direction.${result.direction}`)} />
+            )}
+          </View>
+        )}
+        <AppText size={13.5} color="lavender" align="center">
+          {t('kaalSarp.nodeHouses', { rahu: result.rahuHouse, ketu: result.ketuHouse })}
         </AppText>
-      </Pressable>
-      {m.isManglik && (
-        <AppText size={12} color="textPast" align="center">
-          {t('kundli.manglikAsk')}
+      </ResultHero>
+
+      <View style={styles.block}>
+        <SectionHead title={t('kundli.whyHead')} />
+        <View style={styles.stack}>
+          <FactorRow
+            label={t('astro.planet.rahu')}
+            value={t('kaalSarp.nodeAt', {
+              place: placement(rahu),
+              house: result.rahuHouse,
+            })}
+            factor={kaalSarpFactor[result.status]}
+          />
+          <FactorRow
+            label={t('astro.planet.ketu')}
+            value={t('kaalSarp.nodeAt', {
+              place: placement(ketu),
+              house: result.ketuHouse,
+            })}
+            factor={kaalSarpFactor[result.status]}
+          />
+        </View>
+        <View style={styles.reasonCard}>
+          {result.reasons.map((key) => (
+            <View key={key} style={styles.reasonRow}>
+              <View style={styles.reasonDot} />
+              <AppText size={13.5} style={styles.flex}>
+                {t(key)}
+              </AppText>
+            </View>
+          ))}
+        </View>
+        <AppText size={12.5} color="inkMuted">
+          {t('kaalSarp.rule')}
         </AppText>
-      )}
+      </View>
     </View>
   );
 }
@@ -991,16 +1103,6 @@ const styles = StyleSheet.create({
   },
   subRowNow: { backgroundColor: colors.goldWash },
 
-  resultIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    marginBottom: 8,
-    backgroundColor: 'rgba(143,211,182,0.14)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  resultIconOn: { backgroundColor: 'rgba(242,182,168,0.14)' },
   factorCard: {
     borderRadius: 18,
     paddingVertical: 12,
@@ -1019,6 +1121,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  doshaButton: { marginTop: 10 },
+  doshaGap: { marginTop: 18 },
+  heroTags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 6,
+    marginBottom: 4,
+  },
+  reasonCard: {
+    borderRadius: 18,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    gap: 8,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
+  },
+  reasonRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  reasonDot: { width: 6, height: 6, borderRadius: 3, marginTop: 8, backgroundColor: colors.gold },
   goldButton: {
     minHeight: 48,
     paddingHorizontal: 8,

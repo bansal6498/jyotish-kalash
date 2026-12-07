@@ -567,6 +567,7 @@
     }
   },
   "kundli": {
+    "tabDosha": "Dosha",
     "title": "Kundli",
     "calculating": "Preparing the Kundli…",
     "noProfiles": "No saved Kundlis yet",
@@ -577,7 +578,6 @@
     "manglik": "Manglik",
     "tabPlanets": "Planets",
     "tabDasha": "Dasha",
-    "tabManglik": "Manglik",
     "tabNumerology": "Numerology",
     "chartLabel": "{{varga}} chart, North Indian style",
     "retrograde": "Retrograde",
@@ -987,6 +987,11 @@
     }
   },
   "kaalSarp": {
+    "rule": "Kaal Sarp forms when all seven planets, Sun to Saturn, lie on one side of the Rahu–Ketu axis. With one planet on the other side it is Anshik (partial). The type comes from Rahu’s house.",
+    "nodeAt": "{{place}} · house {{house}}",
+    "nodeHouses": "Rahu in house {{rahu}} · Ketu in house {{ketu}}",
+    "analysisSub": "Based on where the seven planets sit around the Rahu–Ketu axis",
+    "analysisTitle": "Kaal Sarp Dosha analysis",
     "title": "Kaal Sarp Dosh",
     "typeLabel": "{{type}} Kaal Sarp Dosh",
     "status": {

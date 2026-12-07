@@ -11,8 +11,9 @@ import { errorMessage } from '@/lib/errors';
 /** A saved birth profile's Kundli, or the last unsaved one (id = KUNDLI_PREVIEW_ID). */
 export default function KundliScreen() {
   const { id, section } = useLocalSearchParams<{ id: string; section?: string }>();
-  // Home links straight to a section (Planets, Dasha, Manglik).
-  const initialSection = KUNDLI_SECTIONS.find((s) => s === section);
+  // Home links straight to a section (Planets, Dasha, Dosha). Old links say "manglik".
+  const wanted = section === 'manglik' ? 'dosha' : section;
+  const initialSection = KUNDLI_SECTIONS.find((s) => s === wanted);
   return id === KUNDLI_PREVIEW_ID ? (
     <PreviewKundli />
   ) : (
