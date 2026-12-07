@@ -2,8 +2,8 @@
 
 Usage (from mobile/):  python3 scripts/generate-brand-assets.py [preview.png]
 Needs Pillow and numpy. Colours must match src/theme/colors.ts and app.config.ts.
-Writes: splash-icon, logo.png (emblem + wordmark) and logo-mark.png (emblem only).
-Launcher icons (icon, adaptive icon, favicon) now come from generate-launcher-icons.py.
+Writes: logo.png (emblem + wordmark) and logo-mark.png (emblem only).
+Launcher icons and the native splash now come from generate-launcher-icons.py.
 """
 from PIL import Image, ImageDraw
 import numpy as np, sys, os
@@ -83,8 +83,6 @@ logo.thumbnail((900, 900), Image.LANCZOS); logo.save(f'{OUT}/logo.png', optimize
 mark_light = emblem_square(on_light)
 mark_light.resize((600, 600), Image.LANCZOS).save(f'{OUT}/logo-mark.png', optimize=True)
 
-# Native splash (Android 12+ masks to a circle: emblem stays inside the inscribed circle).
-place(mark_light, 1024, 1024).save(f'{OUT}/splash-icon.png', optimize=True)
 
 mark_brand = emblem_square(on_brand)
 # Old saffron launcher icon, kept only for the preview sheet.

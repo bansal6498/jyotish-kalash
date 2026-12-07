@@ -39,7 +39,9 @@
     "subtitle": "You can change this later in Settings.",
     "label": "Language",
     "en": "English",
-    "hi": "हिन्दी"
+    "hi": "हिन्दी",
+    "enHint": "Use the app in English",
+    "hiHint": "ऐप हिन्दी में इस्तेमाल करें"
   },
   "auth": {
     "phoneTitle": "Log in with your mobile number",
