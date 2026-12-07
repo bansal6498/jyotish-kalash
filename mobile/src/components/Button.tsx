@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps } f
 import { AppText } from '@/components/AppText';
 import { colors, radius, spacing, touchTarget, type ColorName } from '@/theme';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'gold' | 'secondary' | 'ghost' | 'danger';
 
 interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   title: string;
@@ -16,6 +16,8 @@ const variantStyles: Record<
   { bg: string; pressed: string; text: ColorName; border?: string }
 > = {
   primary: { bg: colors.primary, pressed: colors.primaryPressed, text: 'textOnPrimary' },
+  // Solid gold call to action from the Home design (e.g. "Book consultation").
+  gold: { bg: colors.gold, pressed: colors.goldPressed, text: 'night' },
   secondary: {
     bg: colors.surface,
     pressed: colors.surfaceMuted,

@@ -1,17 +1,18 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { Header } from '@/components/Header';
-import { Screen } from '@/components/Screen';
+import { NavyIconButton } from '@/components/NavyHeader';
 import { TextField } from '@/components/TextField';
 import { showToast } from '@/components/Toast';
+import { AuthScreen } from '@/features/auth/AuthScreen';
 import { authErrorMessage, logAuthError } from '@/features/auth/authErrors';
 import { useOtpFlow } from '@/features/auth/otpFlow';
 import { formatIndianMobile } from '@/features/auth/phoneNumber';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, touchTarget } from '@/theme';
 
 const CODE_LENGTH = 6;
 
@@ -62,32 +63,32 @@ export default function OtpScreen() {
     router.back();
   };
 
+  const canResend = secondsLeft === 0 && !signingIn && status !== 'sending';
+
   return (
-    <Screen
-      header={<Header title={t('auth.otpTitle')} />}
+    <AuthScreen
+      emblemSize={76}
+      showName={false}
+      left={<NavyIconButton icon="arrow-back" label={t('common.back')} onPress={changeNumber} />}
+      title={t('auth.otpTitle')}
+      subtitle={
+        <AppText color="inkMuted">
+          {t('auth.otpSubtitle', { phone: phone ? formatIndianMobile(phone) : '' })}
+        </AppText>
+      }
       footer={
-        <>
-          <Button
-            title={t('auth.verify')}
-            onPress={() => verify(code)}
-            loading={signingIn}
-            disabled={code.length !== CODE_LENGTH}
-          />
-          <Button
-            title={
-              secondsLeft > 0 ? t('auth.resendIn', { seconds: secondsLeft }) : t('auth.resend')
-            }
-            variant="ghost"
-            disabled={secondsLeft > 0 || signingIn || status === 'sending'}
-            onPress={() => void resend()}
-          />
-          <Button title={t('auth.changeNumber')} variant="ghost" onPress={changeNumber} />
-        </>
+        <Pressable
+          accessibilityRole="button"
+          onPress={changeNumber}
+          hitSlop={6}
+          style={({ pressed }) => [styles.link, pressed && styles.dim]}
+        >
+          <AppText variant="label" weight="bold" color="goldDeep">
+            {t('auth.changeNumber')}
+          </AppText>
+        </Pressable>
       }
     >
-      <AppText color="textMuted">
-        {t('auth.otpSubtitle', { phone: phone ? formatIndianMobile(phone) : '' })}
-      </AppText>
       <TextField
         label={t('auth.otpLabel')}
         value={code}
@@ -96,6 +97,7 @@ export default function OtpScreen() {
           setCode(digits);
           if (digits.length === CODE_LENGTH) verify(digits);
         }}
+        placeholder={'•'.repeat(CODE_LENGTH)}
         keyboardType="number-pad"
         autoComplete="sms-otp"
         textContentType="oneTimeCode"
@@ -107,18 +109,56 @@ export default function OtpScreen() {
       />
       {(status === 'waitingForAutoRetrieval' || signingIn) && (
         <View style={styles.status} accessibilityLiveRegion="polite">
-          <ActivityIndicator color={colors.primary} />
-          <AppText variant="caption" color="textMuted" style={styles.statusText}>
+          <ActivityIndicator color={colors.goldDeep} />
+          <AppText variant="caption" color="inkMuted" style={styles.flex}>
             {signingIn ? t('auth.signingIn') : t('auth.autoVerifying')}
           </AppText>
         </View>
       )}
-    </Screen>
+      <Button
+        title={t('auth.verify')}
+        variant="gold"
+        onPress={() => verify(code)}
+        loading={signingIn}
+        disabled={code.length !== CODE_LENGTH}
+      />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled: !canResend }}
+        disabled={!canResend}
+        onPress={() => void resend()}
+        hitSlop={6}
+        style={({ pressed }) => [styles.resend, pressed && styles.dim]}
+      >
+        <Ionicons
+          name="refresh"
+          size={15}
+          color={canResend ? colors.goldDeep : colors.inkMuted}
+        />
+        <AppText
+          variant="caption"
+          weight={canResend ? 'bold' : 'regular'}
+          color={canResend ? 'goldDeep' : 'inkMuted'}
+        >
+          {secondsLeft > 0 ? t('auth.resendIn', { seconds: secondsLeft }) : t('auth.resend')}
+        </AppText>
+      </Pressable>
+    </AuthScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  code: { fontSize: 24, letterSpacing: 8 },
+  flex: { flex: 1 },
+  dim: { opacity: 0.6 },
+  code: { fontSize: 24, letterSpacing: 10, textAlign: 'center' },
   status: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  statusText: { flex: 1 },
+  resend: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    minHeight: 40,
+    marginTop: -spacing.sm,
+  },
+  link: { minHeight: touchTarget, justifyContent: 'center', paddingHorizontal: spacing.lg },
 });
