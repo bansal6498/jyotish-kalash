@@ -29,6 +29,7 @@ export const colors = {
   nightBar: '#181C3A', // tab bar
   violet: '#6854A5',
   gold: '#D6AE68',
+  goldPressed: '#C49A52', // gold button while pressed
   goldDeep: '#7A5A22', // gold text on light backgrounds (AA on ivory)
   goldWash: '#F3EDE0', // pale gold panel
   ivory: '#F8F6F0', // page background under the hero; text on navy

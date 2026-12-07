@@ -1,19 +1,19 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
-import { BrandLogo } from '@/components/BrandLogo';
 import { Button } from '@/components/Button';
-import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { useIsOnline } from '@/components/useIsOnline';
 import { useLanguage } from '@/components/useLanguage';
+import { AuthScreen } from '@/features/auth/AuthScreen';
 import { authErrorMessage, logAuthError } from '@/features/auth/authErrors';
 import { useOtpFlow } from '@/features/auth/otpFlow';
 import { normaliseIndianMobile } from '@/features/auth/phoneNumber';
 import { usePreferences } from '@/stores/preferences';
-import { colors, radius, spacing, touchTarget } from '@/theme';
+import { colors, spacing, touchTarget } from '@/theme';
 
 export default function PhoneScreen() {
   const { t } = useTranslation();
@@ -45,39 +45,37 @@ export default function PhoneScreen() {
   const otherLanguage = language === 'en' ? 'hi' : 'en';
 
   return (
-    <Screen
-      footer={
-        <>
-          <Button
-            title={t('auth.sendCode')}
-            onPress={() => void submit()}
-            loading={sending}
-            disabled={!online}
-          />
-          <Button
-            title={t('auth.skip')}
-            variant="ghost"
-            disabled={sending}
-            onPress={() => setGuest(true)}
-          />
-        </>
-      }
-    >
-      <View style={styles.topRow}>
+    <AuthScreen
+      title={t('auth.phoneTitle')}
+      subtitle={t('auth.phoneSubtitle')}
+      right={
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('language.label')}
           onPress={() => setLanguage(otherLanguage)}
-          style={styles.languageChip}
+          hitSlop={4}
+          style={({ pressed }) => [styles.languageChip, pressed && styles.dim]}
         >
-          <AppText variant="label" color="primary">
+          <Ionicons name="language-outline" size={16} color={colors.gold} />
+          <AppText variant="caption" weight="bold" color="ivory">
             {t(`language.${otherLanguage}`)}
           </AppText>
         </Pressable>
-      </View>
-      <BrandLogo height={112} style={styles.logo} />
-      <AppText variant="title">{t('auth.phoneTitle')}</AppText>
-      <AppText color="textMuted">{t('auth.phoneSubtitle')}</AppText>
+      }
+      footer={
+        <Pressable
+          accessibilityRole="button"
+          disabled={sending}
+          onPress={() => setGuest(true)}
+          hitSlop={6}
+          style={({ pressed }) => [styles.link, (pressed || sending) && styles.dim]}
+        >
+          <AppText variant="label" weight="bold" color="goldDeep">
+            {`${t('auth.skip')} →`}
+          </AppText>
+        </Pressable>
+      }
+    >
       <TextField
         label={t('auth.phoneLabel')}
         prefix={t('auth.countryCode')}
@@ -88,24 +86,41 @@ export default function PhoneScreen() {
         autoComplete="tel-national"
         textContentType="telephoneNumber"
         maxLength={10}
-        autoFocus
         returnKeyType="done"
         onSubmitEditing={() => void submit()}
         error={error ?? (online ? undefined : t('auth.errors.network'))}
       />
-    </Screen>
+      <Button
+        title={t('auth.sendCode')}
+        variant="gold"
+        onPress={() => void submit()}
+        loading={sending}
+        disabled={!online}
+      />
+      <View style={styles.privacy}>
+        <Ionicons name="shield-checkmark-outline" size={15} color={colors.goldDeep} />
+        <AppText variant="caption" color="inkMuted" style={styles.flex}>
+          {t('auth.privacyNote')}
+        </AppText>
+      </View>
+    </AuthScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  topRow: { flexDirection: 'row', justifyContent: 'flex-end' },
-  logo: { alignSelf: 'center' },
+  flex: { flex: 1 },
+  dim: { opacity: 0.6 },
   languageChip: {
-    minHeight: touchTarget - 8,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: colors.primary,
+    borderColor: 'rgba(214,174,104,0.45)',
+    backgroundColor: 'rgba(214,174,104,0.14)',
   },
+  privacy: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  link: { minHeight: touchTarget, justifyContent: 'center', paddingHorizontal: spacing.lg },
 });
