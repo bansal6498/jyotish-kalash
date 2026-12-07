@@ -178,16 +178,17 @@ function Chips({ panchang }: { panchang: Panchang }) {
   const vrat = vratKey(panchang.tithi.number);
   return (
     <View style={styles.chips}>
-      <View style={styles.chip}>
-        <AppText variant="caption" color="ivory">
+      <View>
+        <AppText variant="caption" color="lavender">
           {`${t('panchang.nakshatra')} `}
           <AppText variant="caption" weight="bold" color="ivory">
             {t(`astro.nakshatra.${panchang.nakshatra.nakshatra}`)}
           </AppText>
         </AppText>
       </View>
-      <View style={styles.chip}>
-        <AppText variant="caption" color="ivory">
+      <View style={styles.chipDot} />
+      <View>
+        <AppText variant="caption" color="lavender">
           {`${t('panchang.yoga')} `}
           <AppText variant="caption" weight="bold" color="ivory">
             {t(`astro.yoga.${panchang.yoga}`)}
@@ -295,7 +296,15 @@ const styles = StyleSheet.create({
   },
   dayNumber: { lineHeight: 58, includeFontPadding: false },
   monthLine: { fontSize: 15 },
-  chips: { marginTop: 10, marginHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chips: {
+    marginTop: 10,
+    marginHorizontal: 20,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 10,
+  },
+  chipDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: 'rgba(214,174,104,0.7)' },
   chip: {
     paddingVertical: 4,
     paddingHorizontal: 12,
