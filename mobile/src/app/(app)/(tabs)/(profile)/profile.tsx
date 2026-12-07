@@ -2,16 +2,22 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { Button } from '@/components/Button';
 import { Header } from '@/components/Header';
 import { ListItem } from '@/components/ListItem';
 import { Screen } from '@/components/Screen';
 import { formatIndianMobile } from '@/features/auth/phoneNumber';
 import { useMe } from '@/features/me/api';
+import { usePreferences } from '@/stores/preferences';
+import { useSignedIn } from '@/stores/session';
 import { colors, radius, spacing } from '@/theme';
 
 export default function ProfileTab() {
   const { t } = useTranslation();
   const me = useMe();
+  const signedIn = useSignedIn();
+  // Leaving guest mode shows the phone number screen.
+  const logIn = usePreferences((s) => s.setGuest);
 
   return (
     <Screen
@@ -20,30 +26,44 @@ export default function ProfileTab() {
       refreshing={me.isRefetching}
       onRefresh={() => void me.refetch()}
     >
-      <View style={styles.userCard}>
-        <AppText variant="title">{me.data?.name ?? t('profile.noName')}</AppText>
-        {me.data && <AppText color="textMuted">{formatIndianMobile(me.data.phoneNumber)}</AppText>}
-      </View>
+      {signedIn ? (
+        <View style={styles.userCard}>
+          <AppText variant="title">{me.data?.name ?? t('profile.noName')}</AppText>
+          {me.data && (
+            <AppText color="textMuted">{formatIndianMobile(me.data.phoneNumber)}</AppText>
+          )}
+        </View>
+      ) : (
+        <View style={styles.userCard}>
+          <AppText variant="title">{t('guest.title')}</AppText>
+          <AppText color="textMuted">{t('guest.body')}</AppText>
+          <Button title={t('guest.logIn')} onPress={() => logIn(false)} />
+        </View>
+      )}
 
       <AppText variant="label" color="textMuted">
         {t('profileTab.manage')}
       </AppText>
       <View style={styles.list}>
-        <ListItem
-          icon="create-outline"
-          title={t('nav.editProfile')}
-          onPress={() => router.push('/edit-profile')}
-        />
-        <ListItem
-          icon="people-outline"
-          title={t('nav.birthProfiles')}
-          onPress={() => router.push('/birth-profiles')}
-        />
-        <ListItem
-          icon="location-outline"
-          title={t('nav.addresses')}
-          onPress={() => router.push('/addresses')}
-        />
+        {signedIn && (
+          <>
+            <ListItem
+              icon="create-outline"
+              title={t('nav.editProfile')}
+              onPress={() => router.push('/edit-profile')}
+            />
+            <ListItem
+              icon="people-outline"
+              title={t('nav.birthProfiles')}
+              onPress={() => router.push('/birth-profiles')}
+            />
+            <ListItem
+              icon="location-outline"
+              title={t('nav.addresses')}
+              onPress={() => router.push('/addresses')}
+            />
+          </>
+        )}
         <ListItem
           icon="settings-outline"
           title={t('nav.settings')}

@@ -1,11 +1,12 @@
-import type { TextStyle } from 'react-native';
+import { Platform, type TextStyle } from 'react-native';
 import type { Language } from '@/i18n';
 
 export type FontWeight = 'regular' | 'medium' | 'bold';
 
 // Fonts are embedded by the expo-font config plugin (app.config.ts). On Android the
-// font family name is the file name, so each weight is its own family.
-const families: Record<Language, Record<FontWeight, string>> = {
+// font family name is the file name, so each weight is its own family. On iOS the name comes
+// from inside the font file; we use each file's PostScript name, which is unique per weight.
+const androidFamilies: Record<Language, Record<FontWeight, string>> = {
   en: {
     regular: 'NotoSans_400Regular',
     medium: 'NotoSans_500Medium',
@@ -18,9 +19,28 @@ const families: Record<Language, Record<FontWeight, string>> = {
   },
 };
 
+const iosFamilies: Record<Language, Record<FontWeight, string>> = {
+  en: {
+    regular: 'NotoSans-Regular',
+    medium: 'NotoSans-Medium',
+    bold: 'NotoSans-Bold',
+  },
+  hi: {
+    regular: 'NotoSansDevanagari-Regular',
+    medium: 'NotoSansDevanagari-Medium',
+    bold: 'NotoSansDevanagari-Bold',
+  },
+};
+
+const families = Platform.OS === 'ios' ? iosFamilies : androidFamilies;
+
 export function fontFamily(language: Language, weight: FontWeight): string {
   return families[language][weight];
 }
+
+/** Display serif (Tiro Devanagari Hindi) for headings; it covers both Latin and Devanagari. */
+export const serifFamily =
+  Platform.OS === 'ios' ? 'TiroDevaHindi-Regular' : 'TiroDevanagariHindi_400Regular';
 
 export type TextVariant = 'display' | 'title' | 'heading' | 'body' | 'label' | 'caption';
 

@@ -43,7 +43,7 @@ export default function BirthProfilesScreen() {
           <ListItem
             icon="person-outline"
             title={p.name}
-            subtitle={`${p.label} · ${formatDisplayDate(p.birthDate, i18n.language)} · ${p.placeName}`}
+            subtitle={`${formatDisplayDate(p.birthDate, i18n.language)} · ${p.placeName}`}
             badge={p.isPrimary ? t('birthProfile.primaryBadge') : undefined}
             onPress={() => router.push({ pathname: '/birth-profiles/[id]', params: { id: p.id } })}
           />

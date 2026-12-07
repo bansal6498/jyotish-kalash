@@ -4,6 +4,7 @@ using JyotishKalash.Domain.Astrologers;
 using JyotishKalash.Domain.Astrology;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Auth;
+using JyotishKalash.Domain.Consultations;
 using JyotishKalash.Domain.Places;
 using JyotishKalash.Domain.Settings;
 using JyotishKalash.Domain.Users;
@@ -38,6 +39,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<PanchangCache> PanchangCache => Set<PanchangCache>();
 
     public DbSet<Horoscope> Horoscopes => Set<Horoscope>();
+
+    public DbSet<ConsultationType> ConsultationTypes => Set<ConsultationType>();
+
+    public DbSet<AvailabilityRule> AvailabilityRules => Set<AvailabilityRule>();
+
+    public DbSet<BlockedPeriod> BlockedPeriods => Set<BlockedPeriod>();
+
+    public DbSet<BookingSettings> BookingSettings => Set<BookingSettings>();
+
+    public DbSet<ConsultationBooking> ConsultationBookings => Set<ConsultationBooking>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

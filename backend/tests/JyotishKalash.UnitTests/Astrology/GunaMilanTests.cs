@@ -5,7 +5,7 @@ namespace JyotishKalash.UnitTests.Astrology;
 
 public sealed class GunaMilanTests
 {
-    private static readonly ManglikInfo NotManglik = new(false, false, false, 3, 3, null);
+    private static readonly ManglikInfo NotManglik = new(false, false, 3, 3, null);
 
     private static MatchPerson Person(ZodiacSign sign, Nakshatra nakshatra, double degree = 10, ManglikInfo? manglik = null) =>
         new("p", sign, degree, nakshatra, 1, manglik ?? NotManglik);
@@ -124,6 +124,43 @@ public sealed class GunaMilanTests
         var result = GunaMilan.Calculate(Person(ZodiacSign.Aries, Nakshatra.Ashwini, manglik: manglik), Person(ZodiacSign.Leo, Nakshatra.Magha));
         Assert.True(manglik.IsManglik);
         Assert.True(result.ManglikMismatch);
+    }
+
+    [Fact]
+    public void Mars_from_lagna_only_is_manglik()
+    {
+        // Lagna Aries, Moon Cancer, Mars Libra: 7th from lagna, 4th from Moon.
+        var m = ManglikInfo.From(ZodiacSign.Aries, ZodiacSign.Cancer, ZodiacSign.Libra, null);
+        Assert.True(m.IsManglik);
+        Assert.False(m.IsAnshikMangal);
+    }
+
+    [Fact]
+    public void Mars_from_moon_only_is_anshik_mangal()
+    {
+        // Lagna Aries, Moon Leo, Mars Leo: 5th from lagna, 1st from Moon.
+        var m = ManglikInfo.From(ZodiacSign.Aries, ZodiacSign.Leo, ZodiacSign.Leo, null);
+        Assert.False(m.IsManglik);
+        Assert.True(m.IsAnshikMangal);
+    }
+
+    [Fact]
+    public void Anshik_mangal_does_not_count_as_mismatch()
+    {
+        var anshik = ManglikInfo.From(ZodiacSign.Aries, ZodiacSign.Leo, ZodiacSign.Leo, null);
+        var result = GunaMilan.Calculate(Person(ZodiacSign.Leo, Nakshatra.Magha, manglik: anshik), Person(ZodiacSign.Aries, Nakshatra.Ashwini));
+        Assert.False(result.ManglikMismatch);
+    }
+
+    [Fact]
+    public void Stored_chart_under_old_rule_reads_with_new_rule()
+    {
+        // Saved before 2026-12-07, when Moon-only counted as Manglik.
+        const string json = """{"isManglik":true,"fromLagna":false,"fromMoon":true,"marsHouseFromLagna":5,"marsHouseFromMoon":1,"providerScore":null}""";
+        var m = AstroJson.Deserialize<ManglikInfo>(json);
+        Assert.False(m.IsManglik);
+        Assert.True(m.IsAnshikMangal);
+        Assert.Contains("\"isAnshikMangal\":true", AstroJson.Serialize(m));
     }
 
     private static MatchPerson At(ZodiacSign sign, Nakshatra nakshatra, int pada = 1) => new("p", sign, 10, nakshatra, pada, NotManglik);

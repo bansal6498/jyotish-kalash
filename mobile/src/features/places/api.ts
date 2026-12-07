@@ -29,6 +29,7 @@ export function usePlaceSearch(query: string) {
     queryFn: ({ signal }) =>
       apiRequest(`/places/search?q=${encodeURIComponent(q)}&limit=15`, z.array(placeSchema), {
         signal,
+        auth: 'optional', // guests pick birth places too
       }),
     enabled: isSearchable(q),
     staleTime: 60 * 60 * 1000,

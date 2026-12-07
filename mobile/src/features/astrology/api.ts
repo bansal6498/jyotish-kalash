@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import {
   dailyHoroscopeSchema,
@@ -7,16 +7,20 @@ import {
   matchReportSchema,
   panchangResponseSchema,
   type BirthDetailsRequest,
+  type BirthInput,
   type KundliResponse,
   type MatchRequest,
   type MatchReport,
 } from '@/features/astrology/types';
 import { apiRequest } from '@/lib/api';
+import { useSignedIn } from '@/stores/session';
 
 export const astrologyKeys = {
   kundli: (profileId: string) => ['kundli', profileId] as const,
   /** The last unsaved Kundli (memory only, never persisted). */
   kundliPreview: ['kundli-preview'] as const,
+  /** The last unsaved match (guests; memory only, never persisted). */
+  matchPreview: ['match-preview'] as const,
   matches: ['matching'] as const,
   match: (id: string) => ['matching', id] as const,
   panchang: (date: string, lat: number, long: number, tz: string) =>
@@ -42,13 +46,24 @@ export function useKundli(profileId: string | undefined) {
 /** Route id of the unsaved Kundli screen (/kundli/preview). */
 export const KUNDLI_PREVIEW_ID = 'preview';
 
+/** An unsaved Kundli with the birth details it was calculated from (the API doesn't echo them). */
+export type KundliPreview = KundliResponse & { birth: BirthInput };
+
 /** Kundli for someone not saved; the result is kept in memory for the view screen. */
 export function useKundliPreview() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (details: BirthDetailsRequest) =>
-      apiRequest('/kundli/preview', kundliResponseSchema, { method: 'POST', body: details }),
-    onSuccess: (kundli) => queryClient.setQueryData(astrologyKeys.kundliPreview, kundli),
+      apiRequest('/kundli/preview', kundliResponseSchema, {
+        method: 'POST',
+        body: details,
+        auth: 'optional', // open to guests
+      }),
+    onSuccess: (kundli, details) =>
+      queryClient.setQueryData<KundliPreview>(astrologyKeys.kundliPreview, {
+        ...kundli,
+        birth: { ...details, birthTime: details.timeUnknown ? null : details.birthTime },
+      }),
   });
 }
 
@@ -56,7 +71,7 @@ export function useKundliPreview() {
 export function useLastKundliPreview() {
   return useQuery({
     queryKey: astrologyKeys.kundliPreview,
-    queryFn: (): KundliResponse | null => null, // only ever filled by useKundliPreview
+    queryFn: (): KundliPreview | null => null, // only ever filled by useKundliPreview
     enabled: false,
     staleTime: Infinity,
   });
@@ -65,7 +80,9 @@ export function useLastKundliPreview() {
 const MATCH_HISTORY_SIZE = 50; // the API keeps the last 50
 
 export function useMatchHistory() {
+  const signedIn = useSignedIn();
   return useQuery({
+    enabled: signedIn,
     queryKey: astrologyKeys.matches,
     queryFn: async ({ signal }) =>
       (
@@ -76,6 +93,33 @@ export function useMatchHistory() {
         )
       ).items,
     meta: { persist: true },
+  });
+}
+
+/** Route id of the unsaved match screen (/matching/preview), used by guests. */
+export const MATCH_PREVIEW_ID = 'preview';
+
+/** A match calculated without saving it (guests have no history). Kept in memory for the result screen. */
+export function useMatchPreview() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (request: MatchRequest) =>
+      apiRequest('/matching/preview', matchReportSchema, {
+        method: 'POST',
+        body: request,
+        auth: 'optional',
+      }),
+    onSuccess: (report) => queryClient.setQueryData(astrologyKeys.matchPreview, report),
+  });
+}
+
+/** The unsaved match shown after a guest's "Match". */
+export function useLastMatchPreview() {
+  return useQuery({
+    queryKey: astrologyKeys.matchPreview,
+    queryFn: (): MatchReport | null => null, // only ever filled by useMatchPreview
+    enabled: false,
+    staleTime: Infinity,
   });
 }
 
@@ -144,11 +188,10 @@ export interface PanchangPlace {
   timeZoneId: string;
 }
 
-export function usePanchang(date: string, place: PanchangPlace | null) {
-  const lat = place?.latitude ?? 0;
-  const long = place?.longitude ?? 0;
-  const tz = place?.timeZoneId ?? '';
-  return useQuery({
+/** Query of one day's Panchang at a place; also fetched directly for the Kundli PDF. */
+export function panchangQuery(date: string, place: PanchangPlace) {
+  const { latitude: lat, longitude: long, timeZoneId: tz } = place;
+  return queryOptions({
     queryKey: astrologyKeys.panchang(date, lat, long, tz),
     queryFn: async ({ signal }) => {
       const params = new URLSearchParams({
@@ -158,13 +201,21 @@ export function usePanchang(date: string, place: PanchangPlace | null) {
         tz,
       });
       return (
-        await apiRequest(`/panchang?${params.toString()}`, panchangResponseSchema, { signal })
+        await apiRequest(`/panchang?${params.toString()}`, panchangResponseSchema, {
+          signal,
+          auth: 'optional', // open to guests
+        })
       ).panchang;
     },
-    enabled: place !== null,
     staleTime: 12 * HOUR_MS, // a day's Panchang does not change
     meta: { persist: true },
   });
+}
+
+const NO_PLACE: PanchangPlace = { placeName: '', latitude: 0, longitude: 0, timeZoneId: '' };
+
+export function usePanchang(date: string, place: PanchangPlace | null) {
+  return useQuery({ ...panchangQuery(date, place ?? NO_PLACE), enabled: place !== null });
 }
 
 /** All 12 signs for a date (IST). Public endpoint. */

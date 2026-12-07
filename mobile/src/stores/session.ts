@@ -4,6 +4,7 @@ import { clearQueryCache } from '@/lib/queryClient';
 import { tokenStore, type AuthTokens } from '@/lib/tokenStore';
 import { firebaseSignOut } from '@/features/auth/phoneAuth';
 import { usePanchangPlace } from '@/stores/panchangPlace';
+import { usePreferences } from '@/stores/preferences';
 
 type SessionStatus = 'loading' | 'signedOut' | 'signedIn';
 
@@ -40,6 +41,7 @@ export const useSession = create<SessionState>()((set) => ({
   signIn: async (tokens, profileComplete) => {
     await clearQueryCache(); // never show a previous user's cached data
     await tokenStore.save({ tokens, profileComplete });
+    usePreferences.getState().setGuest(false);
     set({ status: 'signedIn', profileComplete });
   },
 
@@ -69,3 +71,8 @@ onSessionEnded(() => {
   void clearLocalSession();
   useSession.setState({ status: 'signedOut', profileComplete: false });
 });
+
+/** Logged in with an account. False for guests, who can only use what needs no account. */
+export function useSignedIn(): boolean {
+  return useSession((s) => s.status === 'signedIn');
+}

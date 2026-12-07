@@ -2,21 +2,28 @@ import '@/i18n';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useCallback, useEffect, useState } from 'react';
+import { AppSplash } from '@/components/AppSplash';
 import { ToastHost } from '@/components/Toast';
 import { persistOptions, queryClient } from '@/lib/queryClient';
 import { usePreferences } from '@/stores/preferences';
 import { useSession } from '@/stores/session';
 import { colors } from '@/theme';
 
-// Keep the native splash until the stored session and language are loaded. The navigator still
-// mounts underneath (Expo Router needs it); guard changes during loading happen behind the splash.
+// The native splash stays until AppSplash has drawn the same emblem, then AppSplash plays its intro
+// and stays until the stored session and language are loaded. The navigator mounts underneath the
+// whole time (Expo Router needs it); guard changes during loading happen behind the splash.
 void SplashScreen.preventAutoHideAsync();
+
+// Default: dark icons for the ivory pages. Navy screens switch to light while focused. Set once here,
+// not with a <StatusBar> element, which re-applies its style on every re-render of this layout and
+// would override the style a focused screen has set.
+setStatusBarStyle('dark');
 
 export default function RootLayout() {
   const status = useSession((s) => s.status);
-  const profileComplete = useSession((s) => s.profileComplete);
+  const guest = usePreferences((s) => s.guest);
   const preferencesLoaded = usePreferences((s) => s.hydrated);
   const ready = status !== 'loading' && preferencesLoaded;
 
@@ -24,19 +31,18 @@ export default function RootLayout() {
     void useSession.getState().bootstrap();
   }, []);
 
-  useEffect(() => {
-    if (ready) SplashScreen.hide();
-  }, [ready]);
+  const [splashVisible, setSplashVisible] = useState(true);
+  const hideSplash = useCallback(() => setSplashVisible(false), []);
 
-  const inApp = status === 'signedIn' && profileComplete;
+  // Logged in, or skipped login (guest). Name and birth details are optional, so there is no setup step.
+  const inApp = status === 'signedIn' || (status === 'signedOut' && guest);
 
   return (
     <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
-      <StatusBar style="dark" />
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
       >
-        {/* Language → phone → OTP → profile setup. */}
+        {/* Language → phone → OTP (or skip). */}
         <Stack.Protected guard={!inApp}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
@@ -46,6 +52,7 @@ export default function RootLayout() {
         </Stack.Protected>
       </Stack>
       <ToastHost />
+      {splashVisible && <AppSplash ready={ready} onFinish={hideSplash} />}
     </PersistQueryClientProvider>
   );
 }

@@ -42,11 +42,19 @@ export const queryPersister = createAsyncStoragePersister({
   throttleTime: 1000,
 });
 
+/**
+ * Restored data skips the API response schemas, so data saved in an older shape can crash a screen.
+ * Bump this whenever a persisted response gains or changes a field: an OTA update keeps the app
+ * version, so the version alone does not drop the old cache.
+ * 2: Panchang gained `choghadiya`.
+ */
+export const CACHE_SCHEMA_VERSION = 2;
+
 export const persistOptions = {
   persister: queryPersister,
   maxAge: CACHE_MAX_AGE_MS,
-  // A new app version drops the old cache, in case DTO shapes changed.
-  buster: appVersion,
+  // A new app version or cache schema version drops the old cache.
+  buster: `${appVersion}-${CACHE_SCHEMA_VERSION}`,
   dehydrateOptions: {
     // Only successful queries that opt in (meta.persist) are written to disk.
     shouldDehydrateQuery: (query: { state: { status: string }; meta?: Record<string, unknown> }) =>

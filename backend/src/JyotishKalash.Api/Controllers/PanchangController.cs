@@ -1,11 +1,14 @@
 using JyotishKalash.Api.Http;
 using JyotishKalash.Application.Astrology;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace JyotishKalash.Api.Controllers;
 
-/// <summary>Daily Panchang for a place. Cached per place (≈1 km) and local date.</summary>
+/// <summary>Daily Panchang for a place. Cached per place (≈1 km) and local date. Open to guests (no login).</summary>
 [ApiController]
+[AllowAnonymous]
 [Route($"{ApiRoutes.V1}/panchang")]
 [Produces("application/json")]
 public sealed class PanchangController(PanchangService panchang) : ControllerBase
@@ -14,6 +17,7 @@ public sealed class PanchangController(PanchangService panchang) : ControllerBas
     /// <response code="400">Validation failed.</response>
     /// <response code="503">Provider down and this place/date is not cached.</response>
     [HttpGet]
+    [EnableRateLimiting(RateLimitPolicies.Astrology)]
     [ProducesResponseType<PanchangResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, "application/problem+json")]

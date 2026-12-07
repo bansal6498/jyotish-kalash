@@ -191,7 +191,10 @@ export interface DashaPeriod {
 }
 
 export const manglikSchema = z.object({
+  /** Mars in house 1, 2, 4, 7, 8 or 12 from the lagna. */
   isManglik: z.boolean(),
+  /** Same houses from the Moon only: partial (Anshik) Mangal. Older API builds don't send it. */
+  isAnshikMangal: z.boolean().default(false),
   fromLagna: z.boolean(),
   fromMoon: z.boolean(),
   marsHouseFromLagna: z.number(),
@@ -199,6 +202,20 @@ export const manglikSchema = z.object({
   providerScore: z.number().nullable(),
 });
 export type ManglikInfo = z.infer<typeof manglikSchema>;
+
+export type ManglikStatus = 'manglik' | 'anshik' | 'none';
+
+export function manglikStatus(m: Pick<ManglikInfo, 'isManglik' | 'isAnshikMangal'>): ManglikStatus {
+  if (m.isManglik) return 'manglik';
+  return m.isAnshikMangal ? 'anshik' : 'none';
+}
+
+/** i18n key for a Manglik status label. */
+export const manglikStatusKey = {
+  manglik: 'kundli.manglikYes',
+  anshik: 'kundli.manglikAnshik',
+  none: 'kundli.manglikNo',
+} as const satisfies Record<ManglikStatus, string>;
 
 export const chartSchema = z.object({
   lagna: z.object({
@@ -340,6 +357,18 @@ export interface MatchRequest {
 const timeWindowSchema = z.object({ start: z.string(), end: z.string() });
 export type TimeWindow = z.infer<typeof timeWindowSchema>;
 
+export const CHOGHADIYAS = ['udveg', 'char', 'labh', 'amrit', 'kaal', 'shubh', 'rog'] as const;
+export type ChoghadiyaName = (typeof CHOGHADIYAS)[number];
+export type ChoghadiyaQuality = 'good' | 'neutral' | 'bad';
+
+const choghadiyaSchema = z.object({
+  name: z.enum(CHOGHADIYAS),
+  start: z.string(),
+  end: z.string(),
+  isNight: z.boolean(),
+});
+export type ChoghadiyaPeriod = z.infer<typeof choghadiyaSchema>;
+
 export const panchangSchema = z.object({
   date: z.string(),
   timeZoneId: z.string(),
@@ -361,8 +390,32 @@ export const panchangSchema = z.object({
   yamaganda: timeWindowSchema,
   gulika: timeWindowSchema,
   abhijit: timeWindowSchema.nullable(),
+  // Absent from Panchangs cached by an older API; the app then hides the Choghadiya.
+  nextSunrise: z.string().optional(),
+  choghadiya: z.array(choghadiyaSchema).default([]),
 });
 export type Panchang = z.infer<typeof panchangSchema>;
+
+/** Amrit, Shubh and Labh are auspicious; Char is neutral; Udveg, Kaal and Rog are inauspicious. */
+export function choghadiyaQuality(name: ChoghadiyaName): ChoghadiyaQuality {
+  if (name === 'amrit' || name === 'shubh' || name === 'labh') return 'good';
+  return name === 'char' ? 'neutral' : 'bad';
+}
+
+/**
+ * The Choghadiya running at `at` and the one after it. A Vedic day runs sunrise to sunrise, so before
+ * today's sunrise the running one is in yesterday's night: pass yesterday's list as `previous`.
+ */
+export function currentChoghadiya(
+  periods: ChoghadiyaPeriod[],
+  at: number,
+  previous: ChoghadiyaPeriod[] = [],
+): { current: ChoghadiyaPeriod; next: ChoghadiyaPeriod | null } | null {
+  const all = [...previous, ...periods];
+  const i = all.findIndex((p) => Date.parse(p.start) <= at && at < Date.parse(p.end));
+  const current = all[i];
+  return current ? { current, next: all[i + 1] ?? null } : null;
+}
 
 export const panchangResponseSchema = z.object({ panchang: panchangSchema });
 

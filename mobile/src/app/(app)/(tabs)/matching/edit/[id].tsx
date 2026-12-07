@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Header } from '@/components/Header';
+import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { Screen } from '@/components/Screen';
 import { ErrorState, LoadingState } from '@/components/StateViews';
 import { showToast } from '@/components/Toast';
@@ -17,12 +17,12 @@ export default function EditMatchScreen() {
   const match = useMatchForEdit(id);
   const profiles = useBirthProfiles();
   const update = useUpdateMatch(id);
-  const header = <Header title={t('matching.edit')} />;
+  const header = <NavyHeader title={t('matching.edit')} subtitle={t('matching.formSubtitle')} />;
 
   const profilesReady = profiles.data !== undefined || profiles.isError;
   if (match.data === undefined || !profilesReady) {
     return (
-      <Screen header={header} scroll={false}>
+      <Screen header={header} headerOverlap={NAVY_HEADER_RADIUS} edges={[]} scroll={false}>
         {match.isError ? (
           <ErrorState message={errorMessage(match.error, t)} onRetry={() => void match.refetch()} />
         ) : (

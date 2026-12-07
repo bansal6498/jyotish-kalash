@@ -189,7 +189,7 @@ public static partial class VedAstroMapper
 
     /// <summary>
     /// Panchang in our shape. <paramref name="sunrise"/>/<paramref name="sunset"/> are the visible times (see
-    /// <see cref="PanchangMath.ApparentSunTimes"/>); Rahu Kaal, Yamaganda, Gulika and Abhijit follow from them. The month comes
+    /// <see cref="PanchangMath.ApparentSunTimes"/>); Rahu Kaal, Yamaganda, Gulika, Abhijit and Choghadiya follow from them. The month comes
     /// from our own new-moon/sankranti rule because VedAstro's LunarMonth labels the wrong month of an Adhika pair.
     /// </summary>
     public static PanchangResult MapPanchang(
@@ -197,6 +197,7 @@ public static partial class VedAstroMapper
         PlaceInput place,
         DateTimeOffset sunrise,
         DateTimeOffset sunset,
+        DateTimeOffset nextSunrise,
         JsonElement table,
         DateTimeOffset? nakshatraEnd,
         DateTimeOffset? tithiEnd,
@@ -229,7 +230,9 @@ public static partial class VedAstroMapper
             PanchangMath.RahuKaal(sunrise, sunset, vara),
             PanchangMath.Yamaganda(sunrise, sunset, vara),
             PanchangMath.Gulika(sunrise, sunset, vara),
-            PanchangMath.Abhijit(sunrise, sunset, vara));
+            PanchangMath.Abhijit(sunrise, sunset, vara),
+            PanchangMath.TrimToMinute(nextSunrise),
+            PanchangMath.Choghadiya(sunrise, sunset, nextSunrise, vara));
     }
 
     /// <summary>Sidereal longitude and daily speed (degrees/day) from an AllPlanetData payload.</summary>

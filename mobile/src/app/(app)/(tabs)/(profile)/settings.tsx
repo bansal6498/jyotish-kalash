@@ -9,7 +9,7 @@ import { showToast } from '@/components/Toast';
 import { useLanguage } from '@/components/useLanguage';
 import { LANGUAGES, type Language } from '@/i18n';
 import { usePreferences } from '@/stores/preferences';
-import { useSession } from '@/stores/session';
+import { useSession, useSignedIn } from '@/stores/session';
 import { colors, radius, spacing } from '@/theme';
 
 export default function SettingsScreen() {
@@ -17,6 +17,7 @@ export default function SettingsScreen() {
   const language = useLanguage();
   const setLanguage = usePreferences((s) => s.setLanguage);
   const signOut = useSession((s) => s.signOut);
+  const signedIn = useSignedIn();
 
   const changeLanguage = (next: Language) => {
     if (next === language) return;
@@ -41,23 +42,28 @@ export default function SettingsScreen() {
             key={l}
             language={l}
             label={t(`language.${l}`)}
+            hint={t(`language.${l}Hint`)}
             selected={l === language}
             onPress={() => changeLanguage(l)}
           />
         ))}
       </View>
 
-      <AppText variant="label" color="textMuted">
-        {t('settings.account')}
-      </AppText>
-      <View style={styles.list}>
-        <ListItem
-          icon="log-out-outline"
-          title={t('settings.logout')}
-          destructive
-          onPress={confirmLogout}
-        />
-      </View>
+      {signedIn && (
+        <>
+          <AppText variant="label" color="textMuted">
+            {t('settings.account')}
+          </AppText>
+          <View style={styles.list}>
+            <ListItem
+              icon="log-out-outline"
+              title={t('settings.logout')}
+              destructive
+              onPress={confirmLogout}
+            />
+          </View>
+        </>
+      )}
     </Screen>
   );
 }

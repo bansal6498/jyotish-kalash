@@ -22,7 +22,9 @@ public sealed class AdminTests(ApiFactory factory)
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         var astrologer = await db.Astrologers.SingleAsync(_ct);
-        var admins = await db.AdminUsers.OrderBy(a => a.Email).ToListAsync(_ct);
+        // Only the two seeded accounts: other tests in this collection add admins, and test order varies.
+        string[] seeded = [ApiFactory.AstrologerEmail, ApiFactory.OwnerEmail];
+        var admins = await db.AdminUsers.Where(a => seeded.Contains(a.Email)).OrderBy(a => a.Email).ToListAsync(_ct);
 
         Assert.Equal(2, admins.Count);
         Assert.Equal(AdminRole.Astrologer, admins[0].Role);

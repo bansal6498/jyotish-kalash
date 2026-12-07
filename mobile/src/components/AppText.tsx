@@ -8,6 +8,8 @@ interface AppTextProps extends TextProps {
   color?: ColorName;
   weight?: FontWeight;
   align?: 'left' | 'center' | 'right';
+  /** Font size outside the variant scale; line height follows the language. */
+  size?: number;
 }
 
 /** All visible text goes through this so the font follows the app language (Latin/Devanagari). */
@@ -16,6 +18,7 @@ export function AppText({
   color = 'text',
   weight,
   align,
+  size,
   style,
   ...rest
 }: AppTextProps) {
@@ -28,6 +31,10 @@ export function AppText({
         weight && { fontFamily: fontFamily(language, weight) },
         { color: colors[color] },
         align && { textAlign: align },
+        size !== undefined && {
+          fontSize: size,
+          lineHeight: Math.round(size * (language === 'hi' ? 1.6 : 1.4)),
+        },
         style,
       ]}
       {...rest}

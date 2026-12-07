@@ -4,6 +4,7 @@ using JyotishKalash.Application.Astrologers;
 using JyotishKalash.Application.Astrology;
 using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Consultations;
 using JyotishKalash.Application.Places;
 using JyotishKalash.Application.Settings;
 using JyotishKalash.Application.Uploads;
@@ -27,6 +28,11 @@ public static class DependencyInjection
             .Validate(o => TimeZones.IsIanaId(o.HomeTimeZoneId), "Astrology:HomeTimeZoneId must be an IANA id.")
             .ValidateOnStart();
 
+        services.AddOptions<ConsultationOptions>()
+            .Bind(configuration.GetSection(ConsultationOptions.SectionName))
+            .Validate(o => o.HoldSweepSeconds is >= 5 and <= 600, "Consultations:HoldSweepSeconds must be 5–600.")
+            .ValidateOnStart();
+
         services.AddValidatorsFromAssemblyContaining<RefreshTokenService>(includeInternalTypes: false);
 
         services.AddScoped<IAuditLogger, AuditLogger>();
@@ -47,6 +53,9 @@ public static class DependencyInjection
         services.AddScoped<MatchingService>();
         services.AddScoped<PanchangService>();
         services.AddScoped<HoroscopeService>();
+        services.AddScoped<ConsultationScheduler>();
+        services.AddScoped<ConsultationService>();
+        services.AddScoped<AdminConsultationService>();
         return services;
     }
 }

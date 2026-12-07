@@ -47,7 +47,7 @@ public sealed record BirthProfileDto(
 
 /// <summary>Create or replace a birth profile. Setting <c>isPrimary</c> to true moves the primary flag here;
 /// the primary flag cannot be cleared directly (make another profile primary instead).</summary>
-/// <param name="Label">Relationship label, e.g. Self, Spouse, Son.</param>
+/// <param name="Label">Optional relationship label (no longer asked for in the app).</param>
 /// <param name="Name">Person's name.</param>
 /// <param name="Gender"><c>male</c>, <c>female</c> or <c>other</c>.</param>
 /// <param name="BirthDate">Local birth date (YYYY-MM-DD).</param>
@@ -59,7 +59,7 @@ public sealed record BirthProfileDto(
 /// <param name="TimeZoneId">IANA time zone id.</param>
 /// <param name="IsPrimary">Make this the primary profile.</param>
 public sealed record BirthProfileRequest(
-    string Label,
+    string? Label,
     string Name,
     Gender Gender,
     DateOnly BirthDate,

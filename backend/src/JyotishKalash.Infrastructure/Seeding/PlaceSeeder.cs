@@ -9,7 +9,11 @@ using Microsoft.Extensions.Options;
 
 namespace JyotishKalash.Infrastructure.Seeding;
 
-/// <summary>Bulk-loads the GeoNames India places file into an empty Places table.</summary>
+/// <summary>
+/// Bulk-loads the GeoNames India places file into an empty Places table, all or nothing: an interrupted load
+/// (e.g. a host that kills a slow startup) rolls back, so the next start loads the whole file again instead of
+/// skipping a half-filled table.
+/// </summary>
 public sealed partial class PlaceSeeder(AppDbContext db, IOptions<SeedOptions> options, ILogger<PlaceSeeder> logger)
 {
     private const int BatchSize = 20_000;
@@ -38,7 +42,9 @@ public sealed partial class PlaceSeeder(AppDbContext db, IOptions<SeedOptions> o
 
         try
         {
-            var count = await LoadAsync(path, connection, cancellationToken);
+            await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(cancellationToken);
+            var count = await LoadAsync(path, connection, transaction, cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
             LogSeeded(count);
         }
         finally
@@ -50,10 +56,15 @@ public sealed partial class PlaceSeeder(AppDbContext db, IOptions<SeedOptions> o
         }
     }
 
-    private static async Task<int> LoadAsync(string path, SqlConnection connection, CancellationToken cancellationToken)
+    private static async Task<int> LoadAsync(string path, SqlConnection connection, SqlTransaction transaction, CancellationToken cancellationToken)
     {
         using var table = CreateTable();
-        using var bulk = new SqlBulkCopy(connection) { DestinationTableName = "Places", BatchSize = BatchSize, BulkCopyTimeout = 600 };
+        using var bulk = new SqlBulkCopy(connection, SqlBulkCopyOptions.Default, transaction)
+        {
+            DestinationTableName = "Places",
+            BatchSize = BatchSize,
+            BulkCopyTimeout = 600,
+        };
         foreach (DataColumn column in table.Columns)
         {
             bulk.ColumnMappings.Add(column.ColumnName, column.ColumnName);

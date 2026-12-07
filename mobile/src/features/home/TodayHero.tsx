@@ -1,0 +1,361 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle, G, Path } from 'react-native-svg';
+import { AppText } from '@/components/AppText';
+import { OfflineBanner } from '@/components/OfflineBanner';
+import { usePanchang } from '@/features/astrology/api';
+import { tithiKey } from '@/features/astrology/labels';
+import {
+  WEEKDAYS,
+  choghadiyaQuality,
+  currentChoghadiya,
+  wallTime,
+  type ChoghadiyaPeriod,
+  type Panchang,
+} from '@/features/astrology/types';
+import { useEffectivePanchangPlace } from '@/features/astrology/usePanchangPlace';
+import { moonLitPath } from '@/features/home/moonPhase';
+import { SerifText } from '@/features/home/ui';
+import { toIsoDate } from '@/lib/dates';
+import { errorMessage } from '@/lib/errors';
+import { useNow } from '@/lib/useNow';
+import { colors } from '@/theme';
+
+const RAHU_TEXT = '#F2B6A8';
+const MOON_LIT = '#F3E6C8';
+
+const QUALITY_TONE = {
+  good: { card: 'toneGood', text: 'goodText' },
+  neutral: { card: 'toneNeutral', text: 'neutralText' },
+  bad: { card: 'toneBad', text: 'badText' },
+} as const;
+
+/** The Choghadiya running now: its name, whether it is auspicious, when it ends and what comes next. */
+function ChoghadiyaCard({ now, next }: { now: ChoghadiyaPeriod; next: ChoghadiyaPeriod | null }) {
+  const { t } = useTranslation();
+  const quality = choghadiyaQuality(now.name);
+  const tone = QUALITY_TONE[quality];
+  const name = t(`panchang.choghadiyaName.${now.name}`);
+  const qualityLabel = t(`panchang.choghadiyaQuality.${quality}`);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('panchang.choghadiyaNowA11y', {
+        name,
+        quality: qualityLabel,
+        time: wallTime(now.end),
+      })}
+      accessibilityHint={t('panchang.choghadiyaOpen')}
+      onPress={() => router.push('/choghadiya')}
+      style={({ pressed }) => [styles.choghadiya, styles[tone.card], pressed && styles.pressed]}
+    >
+      <View style={styles.flex}>
+        <AppText variant="caption" style={[styles.timeLabel, styles[tone.text]]}>
+          {t('panchang.choghadiyaNow')}
+        </AppText>
+        <AppText weight="bold" color="ivory" style={styles.choghadiyaName}>
+          {`${name} · `}
+          <AppText weight="bold" color="ivory" style={styles.timeValue}>
+            {t('panchang.range', { from: wallTime(now.start), to: wallTime(now.end) })}
+          </AppText>
+        </AppText>
+        {next && (
+          <AppText variant="caption" color="lavenderMuted" style={styles.timeLabel}>
+            {t('panchang.choghadiyaNext', {
+              name: t(`panchang.choghadiyaName.${next.name}`),
+              time: wallTime(next.start),
+            })}
+          </AppText>
+        )}
+      </View>
+      <View style={[styles.qualityChip, styles[tone.card]]}>
+        <AppText variant="caption" weight="bold" style={[styles.qualityText, styles[tone.text]]}>
+          {qualityLabel}
+        </AppText>
+      </View>
+      <Ionicons name="chevron-forward" size={16} color={colors.lavenderMuted} />
+    </Pressable>
+  );
+}
+
+/**
+ * Gold orbit rings and a few stars behind the hero. The rings sit exactly where NavyHeader draws
+ * its own, so at rest the two line up into one set across the header's edge.
+ */
+function Backdrop() {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg width={300} height={220} viewBox="0 0 300 220" style={styles.backdrop}>
+        <G fill="none" stroke={colors.gold} strokeOpacity={0.13}>
+          <Circle cx={260} cy={50} r={60} />
+          <Circle cx={260} cy={50} r={90} />
+          <Circle cx={260} cy={50} r={120} strokeDasharray="2 6" />
+        </G>
+      </Svg>
+      <Svg width={390} height={360} viewBox="0 0 390 360" style={styles.stars}>
+        <G fill={colors.ivory} fillOpacity={0.7}>
+          <Circle cx={30} cy={160} r={1} />
+          <Circle cx={150} cy={140} r={1.2} />
+          <Circle cx={200} cy={220} r={0.9} />
+          <Circle cx={60} cy={300} r={1} />
+          <Circle cx={250} cy={170} r={1} />
+        </G>
+      </Svg>
+    </View>
+  );
+}
+
+/** Moon disc lit as for today's tithi. */
+function MoonPhase({ panchang }: { panchang: Panchang }) {
+  const { t } = useTranslation();
+  const tithi = t(`astro.tithi.${tithiKey(panchang.tithi.number)}`);
+  return (
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={t('home.moonLabel', {
+        tithi,
+        paksha: t(`astro.paksha.${panchang.tithi.paksha}`),
+      })}
+    >
+      <Svg width={54} height={54} viewBox="0 0 54 54">
+        <Circle
+          cx={27}
+          cy={27}
+          r={22}
+          fill={colors.nightRaised}
+          stroke={colors.gold}
+          strokeOpacity={0.5}
+        />
+        <Path d={moonLitPath(panchang.tithi.number, 27, 27, 22)} fill={MOON_LIT} />
+      </Svg>
+    </View>
+  );
+}
+
+function DateBlock({ panchang, now }: { panchang: Panchang | undefined; now: Date }) {
+  const { t, i18n } = useTranslation();
+  const month = now.toLocaleDateString(i18n.language === 'hi' ? 'hi-IN' : 'en-IN', {
+    month: 'long',
+  });
+  const weekday = t(`astro.weekday.${WEEKDAYS[now.getDay()] ?? 'sunday'}`);
+  return (
+    <View style={styles.dateRow}>
+      <SerifText size={52} color="gold" style={styles.dayNumber}>
+        {String(now.getDate()).padStart(2, '0')}
+      </SerifText>
+      <View style={styles.flex}>
+        <AppText weight="bold" color="ivory" style={styles.monthLine}>
+          {`${month}, ${weekday}`}
+        </AppText>
+        {panchang && (
+          <AppText variant="caption" color="lavender">
+            {t('home.lunarDate', {
+              month: t(`astro.month.${panchang.lunarMonth}`),
+              paksha: t(`home.pakshaShort.${panchang.tithi.paksha}`),
+              tithi: t(`astro.tithi.${tithiKey(panchang.tithi.number)}`),
+            })}
+          </AppText>
+        )}
+      </View>
+      {panchang && <MoonPhase panchang={panchang} />}
+    </View>
+  );
+}
+
+/** Vrat observed on today's tithi, if any. */
+function vratKey(tithi: number) {
+  if (tithi === 11 || tithi === 26) return 'home.vrat.ekadashi' as const;
+  if (tithi === 15) return 'home.vrat.purnima' as const;
+  if (tithi === 30) return 'home.vrat.amavasya' as const;
+  return null;
+}
+
+function Chips({ panchang }: { panchang: Panchang }) {
+  const { t } = useTranslation();
+  const vrat = vratKey(panchang.tithi.number);
+  return (
+    <View style={styles.chips}>
+      <View>
+        <AppText variant="caption" color="lavender">
+          {`${t('panchang.nakshatra')} `}
+          <AppText variant="caption" weight="bold" color="ivory">
+            {t(`astro.nakshatra.${panchang.nakshatra.nakshatra}`)}
+          </AppText>
+        </AppText>
+      </View>
+      <View style={styles.chipDot} />
+      <View>
+        <AppText variant="caption" color="lavender">
+          {`${t('panchang.yoga')} `}
+          <AppText variant="caption" weight="bold" color="ivory">
+            {t(`astro.yoga.${panchang.yoga}`)}
+          </AppText>
+        </AppText>
+      </View>
+      {vrat && (
+        <View style={[styles.chip, styles.chipVrat]}>
+          <AppText variant="caption" style={styles.vratText}>
+            {t(vrat)}
+          </AppText>
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** Navy top of Home, starting under the fixed header: today's date with tithi and Moon, Panchang highlights. */
+export function TodayHero({ topInset }: { topInset: number }) {
+  const { t } = useTranslation();
+  const { place } = useEffectivePanchangPlace();
+  const now = useNow();
+  const today = new Date(now);
+  const query = usePanchang(toIsoDate(today), place);
+  const p = query.data;
+  // Before sunrise the Vedic day (and its night Choghadiya) is still yesterday's.
+  const beforeSunrise = p !== undefined && now < Date.parse(p.sunrise);
+  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+  const previous = usePanchang(toIsoDate(yesterday), beforeSunrise ? place : null).data;
+  const choghadiya = p
+    ? currentChoghadiya(p.choghadiya, now, beforeSunrise ? (previous?.choghadiya ?? []) : [])
+    : null;
+  const openPanchang = () => router.push('/panchang');
+
+  return (
+    <View style={[styles.hero, { paddingTop: topInset }]}>
+      <Backdrop />
+      <OfflineBanner />
+      <DateBlock panchang={p} now={today} />
+
+      {place === null ? (
+        <AppText color="lavender" style={styles.message}>
+          {t('panchang.homeSetPlace')}
+        </AppText>
+      ) : p ? (
+        <>
+          <Chips panchang={p} />
+          {choghadiya && <ChoghadiyaCard now={choghadiya.current} next={choghadiya.next} />}
+        </>
+      ) : query.isError ? (
+        <AppText color="lavender" style={styles.message}>
+          {errorMessage(query.error, t)}
+        </AppText>
+      ) : (
+        <ActivityIndicator color={colors.gold} style={styles.loading} />
+      )}
+
+      <View style={styles.footer}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={openPanchang}
+          style={({ pressed }) => [styles.cityButton, pressed && styles.pressed]}
+        >
+          <Ionicons name="location-outline" size={14} color={colors.gold} />
+          <AppText variant="caption" color="ivory" numberOfLines={1} style={styles.cityText}>
+            {place
+              ? t('home.changeCity', { place: place.placeName.split(',')[0] })
+              : t('panchang.choosePlace')}
+          </AppText>
+        </Pressable>
+        {place !== null && (
+          <Pressable
+            accessibilityRole="link"
+            onPress={openPanchang}
+            hitSlop={8}
+            style={({ pressed }) => pressed && styles.pressed}
+          >
+            <AppText variant="caption" weight="bold" color="gold">
+              {`${t('home.fullPanchang')} →`}
+            </AppText>
+          </Pressable>
+        )}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  hero: {
+    backgroundColor: colors.night,
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+    paddingBottom: 16,
+    overflow: 'hidden',
+  },
+  backdrop: { position: 'absolute', top: 0, right: 0 },
+  stars: { position: 'absolute', top: 0, left: 0 },
+  flex: { flex: 1, minWidth: 0 },
+  dateRow: {
+    marginTop: 6,
+    marginHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+  },
+  dayNumber: { lineHeight: 58, includeFontPadding: false },
+  monthLine: { fontSize: 15 },
+  chips: {
+    marginTop: 10,
+    marginHorizontal: 20,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 10,
+  },
+  chipDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: 'rgba(214,174,104,0.7)' },
+  chip: {
+    paddingVertical: 4,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    backgroundColor: 'rgba(248,246,240,0.1)',
+  },
+  chipVrat: { backgroundColor: 'rgba(214,174,104,0.2)' },
+  vratText: { color: '#F3DDB0' },
+  timeLabel: { fontSize: 12 },
+  timeValue: { fontSize: 14 },
+  choghadiya: {
+    marginTop: 10,
+    marginHorizontal: 20,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  toneGood: { backgroundColor: 'rgba(214,174,104,0.1)', borderColor: 'rgba(214,174,104,0.28)' },
+  toneNeutral: { backgroundColor: 'rgba(248,246,240,0.06)', borderColor: 'rgba(248,246,240,0.12)' },
+  toneBad: { backgroundColor: 'rgba(214,96,80,0.12)', borderColor: 'rgba(232,140,120,0.3)' },
+  goodText: { color: '#E3C690' },
+  neutralText: { color: colors.lavender },
+  badText: { color: RAHU_TEXT },
+  choghadiyaName: { fontSize: 16 },
+  qualityChip: { borderRadius: 10, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 1 },
+  qualityText: { fontSize: 11 },
+  message: { marginTop: 16, marginHorizontal: 20 },
+  loading: { marginVertical: 24 },
+  footer: {
+    marginTop: 10,
+    marginHorizontal: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 12,
+  },
+  cityButton: {
+    minHeight: 40,
+    flexShrink: 1,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(214,174,104,0.5)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  cityText: { flexShrink: 1 },
+  pressed: { opacity: 0.7 },
+});

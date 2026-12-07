@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 
 interface AppExtra {
   apiUrl: string;
@@ -29,11 +30,16 @@ function readExtra(): AppExtra {
   if (typeof appEnv !== 'string') {
     throw new Error('app config extra must contain an appEnv string');
   }
+  // app.config.ts records whether each platform's build was prebuilt with its Firebase file.
+  const firebase =
+    typeof firebaseConfigured === 'object' && firebaseConfigured !== null
+      ? (firebaseConfigured as Record<string, unknown>)[Platform.OS]
+      : undefined;
   const url = typeof apiUrl === 'string' && apiUrl !== '' ? apiUrl : devApiUrl(appEnv);
   return {
     apiUrl: url.replace(/\/$/, ''),
     appEnv,
-    firebaseConfigured: firebaseConfigured === true,
+    firebaseConfigured: firebase === true,
   };
 }
 

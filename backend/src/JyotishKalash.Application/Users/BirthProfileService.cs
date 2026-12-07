@@ -94,6 +94,10 @@ public sealed class BirthProfileService(IAppDbContext db)
         var profiles = await LoadAsync(userId, cancellationToken);
         var profile = profiles.FirstOrDefault(p => p.Id == id) ?? throw new NotFoundException("Birth profile");
 
+        // Consultation bookings keep their history but lose the link to the deleted profile.
+        var bookings = await db.ConsultationBookings.Where(b => b.BirthProfileId == profile.Id).ToListAsync(cancellationToken);
+        bookings.ForEach(b => b.BirthProfileId = null);
+
         db.BirthProfiles.Remove(profile);
         profiles.Remove(profile);
         SingleFlagRule.EnsureOne(profiles, p => p.IsPrimary, (p, v) => p.IsPrimary = v);
@@ -105,7 +109,7 @@ public sealed class BirthProfileService(IAppDbContext db)
 
     private static void Apply(BirthProfile profile, BirthProfileRequest request)
     {
-        profile.Label = request.Label.Trim();
+        profile.Label = request.Label?.Trim() ?? string.Empty;
         profile.Name = request.Name.Trim();
         profile.Gender = request.Gender;
         profile.BirthDateLocal = request.BirthDate;

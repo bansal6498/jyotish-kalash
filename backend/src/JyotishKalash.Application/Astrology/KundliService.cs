@@ -90,10 +90,10 @@ public sealed partial class KundliService(
     public Task<KundliResponse> GetForAdminAsync(Guid userId, Guid birthProfileId, CancellationToken cancellationToken) =>
         GetAsync(userId, birthProfileId, cancellationToken);
 
-    public async Task<KundliResponse> PreviewAsync(Guid userId, BirthDetailsRequest request, CancellationToken cancellationToken)
+    /// <summary>Chart for someone not saved. Open to guests (no account), so it is never stored.</summary>
+    public async Task<KundliResponse> PreviewAsync(BirthDetailsRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        await CurrentUser.GetActiveAsync(db, userId, cancellationToken);
 
         var input = request.ToInput();
         var result = await CalculateAsync(input, cancellationToken) ?? throw new AstrologyUnavailableException();

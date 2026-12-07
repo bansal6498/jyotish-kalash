@@ -65,7 +65,8 @@ public sealed partial class PanchangService(
         var cached = await db.PanchangCache.AsNoTracking()
             .FirstOrDefaultAsync(p => p.DateLocal == date && p.PlaceKey == place.Key && p.Provider == provider.Name, cancellationToken);
         var settingsJson = AstroJson.Serialize(provider.Settings);
-        if (cached is not null && cached.SettingsJson == settingsJson)
+        // Rows cached before Choghadiya was added are recalculated (and kept as a fallback if the provider is down).
+        if (cached is not null && cached.SettingsJson == settingsJson && HasChoghadiya(cached))
         {
             return ToResponse(cached);
         }
@@ -110,6 +111,9 @@ public sealed partial class PanchangService(
 
         return new PanchangResponse(result.Result, provider.Name, result.Settings);
     }
+
+    private static bool HasChoghadiya(PanchangCache row) =>
+        AstroJson.Deserialize<PanchangResult>(row.ResultJson).Choghadiya is { Count: 16 };
 
     private static PanchangResponse ToResponse(PanchangCache row) =>
         new(AstroJson.Deserialize<PanchangResult>(row.ResultJson), row.Provider, AstroJson.Deserialize<AstrologySettings>(row.SettingsJson));

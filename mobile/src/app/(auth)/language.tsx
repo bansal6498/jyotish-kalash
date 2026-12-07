@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, StyleSheet, View } from 'react-native';
-import { AppText } from '@/components/AppText';
+import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { LanguageOption } from '@/components/LanguageOption';
-import { Screen } from '@/components/Screen';
 import { useLanguage } from '@/components/useLanguage';
+import { AuthScreen } from '@/features/auth/AuthScreen';
 import i18n, { LANGUAGES, type Language } from '@/i18n';
 import { usePreferences } from '@/stores/preferences';
 import { spacing } from '@/theme';
@@ -21,36 +20,24 @@ export default function LanguageScreen() {
   };
 
   return (
-    <Screen footer={<Button title={t('common.continue')} onPress={() => setLanguage(selected)} />}>
-      <View style={styles.hero}>
-        <Image
-          source={require('../../../assets/icon.png')}
-          style={styles.logo}
-          accessibilityIgnoresInvertColors
-        />
-        <AppText variant="display" color="primary" align="center">
-          {t('common.appName')}
-        </AppText>
-      </View>
-      <AppText variant="title">{t('language.title')}</AppText>
-      <AppText color="textMuted">{t('language.subtitle')}</AppText>
+    <AuthScreen emblemSize={112} title={t('language.title')} subtitle={t('language.subtitle')}>
       <View style={styles.options} accessibilityRole="radiogroup">
         {LANGUAGES.map((language) => (
           <LanguageOption
             key={language}
             language={language}
             label={t(`language.${language}`)}
+            hint={t(`language.${language}Hint`)}
             selected={selected === language}
             onPress={() => preview(language)}
           />
         ))}
       </View>
-    </Screen>
+      <Button title={t('common.continue')} variant="gold" onPress={() => setLanguage(selected)} />
+    </AuthScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xl },
-  logo: { width: 96, height: 96, borderRadius: 24 },
   options: { gap: spacing.md },
 });

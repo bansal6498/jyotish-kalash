@@ -58,6 +58,41 @@ public static class PanchangMath
     }
 
     /// <summary>
+    /// The 16 Choghadiya: daytime and night each split into 8 equal parts. The day opens with the weekday lord's choghadiya
+    /// and steps forward through <see cref="Domain.Astrology.Choghadiya"/>; the night opens with that of the lord five
+    /// weekdays on (e.g. Sunday night opens with Thursday's Shubh) and steps back two at a time. Matches drikpanchang.
+    /// </summary>
+    public static IReadOnlyList<ChoghadiyaPeriod> Choghadiya(DateTimeOffset sunrise, DateTimeOffset sunset, DateTimeOffset nextSunrise, DayOfWeek day)
+    {
+        var first = ChoghadiyaDayStart[(int)day];
+        var periods = new List<ChoghadiyaPeriod>(16);
+        var dayPart = (sunset - sunrise) / 8;
+        var nightPart = (nextSunrise - sunset) / 8;
+        for (var i = 0; i < 8; i++)
+        {
+            periods.Add(new ChoghadiyaPeriod(
+                (Domain.Astrology.Choghadiya)((first + i) % 7),
+                TrimToMinute(sunrise + (dayPart * i)),
+                TrimToMinute(i == 7 ? sunset : sunrise + (dayPart * (i + 1))),
+                IsNight: false));
+        }
+
+        for (var i = 0; i < 8; i++)
+        {
+            periods.Add(new ChoghadiyaPeriod(
+                (Domain.Astrology.Choghadiya)(((first + 5 - (2 * i)) % 7 + 7) % 7),
+                TrimToMinute(sunset + (nightPart * i)),
+                TrimToMinute(i == 7 ? nextSunrise : sunset + (nightPart * (i + 1))),
+                IsNight: true));
+        }
+
+        return periods;
+    }
+
+    /// <summary>Opening day choghadiya, Sunday first: Udveg, Amrit, Rog, Labh, Shubh, Char, Kaal.</summary>
+    private static readonly int[] ChoghadiyaDayStart = [0, 3, 6, 2, 5, 1, 4];
+
+    /// <summary>
     /// Amanta month from the Sun's sidereal longitude at the new moons that open and close it. The month is named after the
     /// sign the Sun is in when it opens (Sun in Pisces → Chaitra). If the Sun has not changed sign by the closing new moon,
     /// no sankranti fell in the month and it is Adhika, named like the month that follows.

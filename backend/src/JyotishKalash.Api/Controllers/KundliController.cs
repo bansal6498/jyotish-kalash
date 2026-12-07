@@ -26,14 +26,15 @@ public sealed class KundliController(KundliService kundli) : ControllerBase
     public async Task<ActionResult<KundliResponse>> ForProfile(Guid id, CancellationToken cancellationToken) =>
         Ok(await kundli.GetForUserAsync(User.GetSubjectId(), id, cancellationToken));
 
-    /// <summary>Kundli for a person who is not saved. Not stored.</summary>
+    /// <summary>Kundli for a person who is not saved. Not stored. Open to guests (no login).</summary>
     /// <response code="400">Validation failed.</response>
     /// <response code="503">Provider down.</response>
     [HttpPost("kundli/preview")]
+    [AllowAnonymous]
     [EnableRateLimiting(RateLimitPolicies.Astrology)]
     [ProducesResponseType<KundliResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, "application/problem+json")]
     public async Task<ActionResult<KundliResponse>> Preview(BirthDetailsRequest request, CancellationToken cancellationToken) =>
-        Ok(await kundli.PreviewAsync(User.GetSubjectId(), request, cancellationToken));
+        Ok(await kundli.PreviewAsync(request, cancellationToken));
 }

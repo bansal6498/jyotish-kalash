@@ -95,6 +95,30 @@ public sealed partial class MatchingService(IAppDbContext db, IAstrologyProvider
         return ToDto(report);
     }
 
+    /// <summary>
+    /// A match for guests (no account) from typed-in details. Calculated, never stored; the result has an
+    /// empty id. A saved-profile id on either side is not found (there is no user to own it).
+    /// </summary>
+    public async Task<MatchReportDto> PreviewAsync(MatchRequest request, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var report = new MatchReport
+        {
+            UserId = Guid.Empty,
+            BoyName = "",
+            GirlName = "",
+            BoyInputJson = "",
+            GirlInputJson = "",
+            Provider = "",
+            SettingsJson = "",
+            ResultJson = "",
+            RawJson = "",
+        };
+        await CalculateAsync(Guid.Empty, request, report, cancellationToken);
+        return ToDto(report) with { Id = Guid.Empty, CreatedAt = now };
+    }
+
     /// <summary>Recalculates one of my matches with changed birth details; it keeps its id and place in the history.</summary>
     public async Task<MatchReportDto> UpdateAsync(Guid userId, Guid id, MatchRequest request, CancellationToken cancellationToken)
     {

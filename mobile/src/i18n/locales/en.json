@@ -4,6 +4,7 @@
     "continue": "Continue",
     "save": "Save",
     "cancel": "Cancel",
+    "done": "Done",
     "delete": "Delete",
     "edit": "Edit",
     "add": "Add",
@@ -38,7 +39,9 @@
     "subtitle": "You can change this later in Settings.",
     "label": "Language",
     "en": "English",
-    "hi": "हिन्दी"
+    "hi": "हिन्दी",
+    "enHint": "Use the app in English",
+    "hiHint": "ऐप हिन्दी में इस्तेमाल करें"
   },
   "auth": {
     "phoneTitle": "Log in with your mobile number",
@@ -46,7 +49,10 @@
     "phoneLabel": "Mobile number",
     "phonePlaceholder": "10-digit mobile number",
     "countryCode": "+91",
+    "heroTagline": "Vedic astrology, consultations and remedies",
+    "privacyNote": "Your number is used only to log you in. We never share it.",
     "sendCode": "Send code",
+    "skip": "Skip for now",
     "otpTitle": "Enter the code",
     "otpSubtitle": "We sent a 6-digit code to {{phone}}.",
     "otpLabel": "6-digit code",
@@ -69,12 +75,12 @@
       "generic": "Something went wrong while logging in. Please try again."
     }
   },
-  "setup": {
-    "title": "Tell us about yourself",
-    "subtitle": "Your birth details are used to prepare your Kundli and horoscope.",
-    "aboutYou": "About you",
-    "birthDetails": "Your birth details",
-    "finish": "Finish"
+  "guest": {
+    "title": "Using as guest",
+    "body": "Log in with your phone number to save Kundlis, matches and your profile.",
+    "logIn": "Log in",
+    "kundliNotSaved": "As a guest, this Kundli is shown but not saved. Log in to save it.",
+    "matchNotSaved": "As a guest, matches are not saved."
   },
   "profile": {
     "name": "Full name",
@@ -89,17 +95,6 @@
     "noName": "Add your name"
   },
   "birthProfile": {
-    "label": "Relationship",
-    "labels": {
-      "self": "Self",
-      "spouse": "Spouse",
-      "son": "Son",
-      "daughter": "Daughter",
-      "father": "Father",
-      "mother": "Mother",
-      "sibling": "Sibling",
-      "friend": "Friend"
-    },
     "name": "Name",
     "gender": "Gender",
     "date": "Date of birth",
@@ -192,27 +187,89 @@
     "sameProfile": "Choose two different people."
   },
   "home": {
-    "greetingMorning": "Good morning, {{name}}",
-    "greetingAfternoon": "Good afternoon, {{name}}",
-    "greetingEvening": "Good evening, {{name}}",
     "greetingNoName": "Namaste",
-    "panchangTitle": "Today's Panchang",
     "horoscopeTitle": "Your daily horoscope",
-    "consultTitle": "Talk to the astrologer",
-    "consultBody": "Book an audio or video consultation at a time that suits you.",
     "consultCta": "Book consultation",
-    "kundliTitle": "My Kundli",
-    "kundliBody": "Birth chart, planets, dashas and Manglik.",
-    "shopTile": "Shop",
-    "shopTileBody": "Gemstones, Rudraksha, yantras",
-    "poojaTile": "Pooja",
-    "poojaTileBody": "Book a pooja for your family",
-    "matchingTitle": "Kundli Matching",
-    "matchingBody": "Ashtakoota Guna Milan out of 36 points."
+    "openProfile": "Open profile",
+    "moonSignBadge": "Your sign",
+    "gems": "Gemstones",
+    "rudraksha": "Rudraksha",
+    "yantra": "Yantra",
+    "remedies": "Remedies",
+    "dayMantra": "{{day}}'s mantra",
+    "mantra": {
+      "sunday": "ॐ घृणि सूर्याय नमः",
+      "monday": "ॐ सों सोमाय नमः",
+      "tuesday": "ॐ अं अंगारकाय नमः",
+      "wednesday": "ॐ बुं बुधाय नमः",
+      "thursday": "ॐ बृं बृहस्पतये नमः",
+      "friday": "ॐ शुं शुक्राय नमः",
+      "saturday": "ॐ शं शनैश्चराय नमः"
+    },
+    "lunarDate": "{{month}} {{paksha}} {{tithi}}",
+    "pakshaShort": {
+      "shukla": "Shukla",
+      "krishna": "Krishna"
+    },
+    "moonLabel": "Moon: {{tithi}}, {{paksha}}",
+    "vrat": {
+      "ekadashi": "Ekadashi vrat",
+      "purnima": "Purnima vrat",
+      "amavasya": "Amavasya"
+    },
+    "changeCity": "{{place}} · Change city",
+    "fullPanchang": "Full Panchang",
+    "vastu": {
+      "tipFor": "VASTU TIP · {{topic}}",
+      "topic": {
+        "home": "Home",
+        "office": "Office",
+        "kitchen": "Kitchen",
+        "bedroom": "Bedroom",
+        "entrance": "Main door",
+        "pooja": "Pooja room"
+      },
+      "tip": {
+        "home": "Keep the north-east (Ishaan) corner clean and open. Avoid heavy things there; it brings positive energy into the home.",
+        "office": "Sit facing north or east while you work, with a solid wall behind you for support.",
+        "kitchen": "The south-east (Agneya) corner suits the kitchen. Face east while cooking.",
+        "bedroom": "The south-west (Nairitya) suits the main bedroom. Sleep with your head towards the south or east.",
+        "entrance": "Keep the main door clean, well lit and free of clutter. A north or east entrance is considered auspicious.",
+        "pooja": "Set up the pooja room in the north-east, and face east or north while praying."
+      },
+      "cardinal": {
+        "n": "N",
+        "s": "S",
+        "w": "W",
+        "e": "E"
+      },
+      "dir": {
+        "n": "North",
+        "ne": "NE",
+        "e": "East",
+        "se": "SE",
+        "sw": "SW"
+      },
+      "compassA11y": "Vastu compass pointing {{direction}}"
+    },
+    "seeAll": "See all",
+    "readMore": "Read more",
+    "book": "Book",
+    "bookTitle": "Book a consultation",
+    "astrologerTitle": "Astrologer",
+    "astrologerBody": "Audio or video call on Google Meet",
+    "vastuTitle": "Vastu expert",
+    "vastuBody": "For your home, office or shop",
+    "shopTitle": "Shop & services",
+    "pujaItems": "Puja items",
+    "poojaBook": "Book a Pooja",
+    "soon": "Soon",
+    "toolsTitle": "Free astrology",
+    "toolMatching": "Matching",
+    "toolHoroscope": "Horoscope",
+    "dailyTitle": "Today's guidance"
   },
   "placeholder": {
-    "consultTitle": "Consultations",
-    "consultBody": "Booking audio and video consultations will be available soon.",
     "shopTitle": "Shop",
     "shopBody": "Gemstones, Rudraksha, yantras and puja essentials will be available soon."
   },
@@ -465,11 +522,11 @@
       "shudra": "Shudra"
     },
     "vashyaValue": {
-      "chatushpada": "Chatushpada (quadruped)",
-      "manava": "Manava (human)",
-      "jalachara": "Jalachara (water)",
-      "vanachara": "Vanachara (wild)",
-      "keeta": "Keeta (insect)"
+      "chatushpada": "Chatushpada",
+      "manava": "Manava",
+      "jalachara": "Jalachara",
+      "vanachara": "Vanachara",
+      "keeta": "Keeta"
     },
     "taraValue": {
       "janma": "Janma",
@@ -510,6 +567,7 @@
     }
   },
   "kundli": {
+    "tabDosha": "Dosha",
     "title": "Kundli",
     "calculating": "Preparing the Kundli…",
     "noProfiles": "No saved Kundlis yet",
@@ -518,48 +576,186 @@
     "nakshatra": "Nakshatra",
     "padaValue": "{{nakshatra}}, pada {{pada}}",
     "manglik": "Manglik",
-    "yes": "Yes",
-    "no": "No",
-    "tabCharts": "Charts",
     "tabPlanets": "Planets",
     "tabDasha": "Dasha",
-    "tabManglik": "Manglik",
+    "tabNumerology": "Numerology",
     "chartLabel": "{{varga}} chart, North Indian style",
-    "otherCharts": "Other divisional charts",
-    "planet": "Planet",
-    "sign": "Sign",
-    "degree": "Degree",
-    "house": "House",
     "retrograde": "Retrograde",
     "combust": "Combust",
     "houseValue": "House {{house}}",
     "retrogradeNote": "(R) = retrograde. Rahu and Ketu are always retrograde.",
     "lordOf": "Nakshatra lord: {{lord}}",
     "dashaTitle": "Vimshottari dasha",
-    "current": "Running now",
-    "currentChain": "Now: {{chain}}",
     "periodRange": "{{from}} – {{to}}",
     "mahadasha": "{{lord}} mahadasha",
     "showSub": "Show sub-periods of {{lord}}",
     "manglikYes": "Manglik",
     "manglikNo": "Not Manglik",
+    "manglikAnshik": "Anshik Mangal",
     "marsFromLagna": "Mars is in house {{house}} from the lagna.",
     "marsFromMoon": "Mars is in house {{house}} from the Moon.",
-    "manglikRule": "Manglik when Mars is in house 1, 2, 4, 7, 8 or 12 from the lagna or the Moon.",
+    "manglikRule": "Manglik when Mars is in house 1, 2, 4, 7, 8 or 12 from the lagna. If it is in those houses only from the Moon, it is Anshik (partial) Mangal.",
     "manglikAsk": "Ask the astrologer about remedies and cancellations.",
     "providerScore": "Kuja dosha score: {{score}}",
     "timeUnknown": "Birth time unknown: lagna, houses and dasha dates are approximate.",
     "stale": "Birth details changed but the calculation service is busy; showing the previous Kundli.",
     "show": "Show Kundli",
-    "openSaved": "Open Saved Kundli",
     "save": "Save these details",
     "saveLimit": "Save (limit of {{max}} reached)",
     "savedTitle": "Saved Kundlis",
     "savedEmpty": "Kundlis you save appear here.",
-    "savedLabel": "Kundli",
     "alreadySaved": "{{name}} is already saved. Opening the saved Kundli.",
     "editNamed": "Edit {{name}}",
-    "deleteNamed": "Delete {{name}}"
+    "deleteNamed": "Delete {{name}}",
+    "subtitle": "Birth chart, planets, dasha and Manglik",
+    "savedShort": "Saved",
+    "savedSubtitle": "Kundlis you have saved",
+    "tabChart": "Birth chart",
+    "tabBirth": "Birth details",
+    "chartType": "Chart type",
+    "chartTypes": {
+      "d1": "Lagna chart (D1)",
+      "moon": "Chandra chart (Moon)",
+      "sun": "Surya chart (Sun)",
+      "d2": "Hora (D2)",
+      "d3": "Drekkana (D3)",
+      "d7": "Saptamsa (D7)",
+      "d9": "Navamsa (D9)",
+      "d10": "Dashamsa (D10)",
+      "d12": "Dwadashamsa (D12)"
+    },
+    "ascendant": "Ascendant",
+    "signNumber": "sign number",
+    "sunSign": "Sun sign",
+    "askTag": "Expert advice",
+    "book": "Book",
+    "askChart": "Ask an astrologer about your chart in detail",
+    "askPlanets": "Understand your planets with an astrologer",
+    "askDasha": "Get a detailed dasha reading from an astrologer",
+    "planetsTitle": "Planetary positions",
+    "planetsSub": "Sign, house and degree of the nine planets at birth",
+    "shadowPlanet": "Shadow planet",
+    "nakshatraLine": "Nakshatra: {{value}}",
+    "houseDegree": "House {{house}} · {{degree}}",
+    "dashaSub": "The 120-year planetary period cycle, from birth nakshatra {{nakshatra}}",
+    "currentMaha": "Current mahadasha",
+    "mahaSpan": "{{from}} – {{to}} · {{years}} years",
+    "percentDone": "{{percent}}% complete",
+    "leftYears": "{{years}} yrs left",
+    "leftYearsMonths": "{{years}} yrs {{months}} mo left",
+    "leftMonths": "{{months}} mo left",
+    "currentAntar": "Current antardasha",
+    "pairName": "{{maha}} – {{antar}}",
+    "nextAntar": "Next: {{name}}, from {{date}}",
+    "currentPratyantar": "Pratyantar: {{lord}} until {{date}}",
+    "antarHead": "Antardashas in {{lord}}",
+    "timeline": "Mahadasha timeline",
+    "now": "Now",
+    "manglikTitle": "Manglik analysis",
+    "manglikSub": "Based on Mars from the Ascendant and the Moon",
+    "result": "Result",
+    "whyHead": "Why this result",
+    "fromLagna": "From Ascendant",
+    "fromMoon": "From Moon",
+    "dosha": "Dosha",
+    "noDosha": "No dosha",
+    "anshikDosha": "Anshik",
+    "talk": "Talk to an astrologer",
+    "groupBasic": "Basic details",
+    "groupChart": "Kundli details",
+    "downloadPdf": "Download PDF",
+    "groupPanchang": "Panchang at birth",
+    "sunriseSunset": "Sunrise / Sunset",
+    "atSunriseValue": "{{value}} (at sunrise)",
+    "panchangFailed": "Could not load the Panchang."
+  },
+  "kundliPdf": {
+    "reportTitle": "Janam Kundli",
+    "preparedOn": "Prepared on {{date}}",
+    "avakahada": "Avakahada Chakra",
+    "charts": "Lagna and Navamsa charts",
+    "houses": "Houses (Bhava)",
+    "antarTable": "Antardashas",
+    "footer": "Lahiri ayanamsa · Vimshottari dasha · North Indian charts",
+    "col": {
+      "planet": "Planet",
+      "sign": "Sign",
+      "degree": "Degree",
+      "nakshatra": "Nakshatra",
+      "nakshatraLord": "Nakshatra lord",
+      "house": "House",
+      "dignity": "Dignity",
+      "status": "Status",
+      "bhava": "Bhava",
+      "meaning": "Signifies",
+      "lord": "Lord",
+      "lordIn": "Lord in",
+      "planets": "Planets",
+      "mahadasha": "Mahadasha",
+      "start": "Start",
+      "end": "End",
+      "years": "Years"
+    },
+    "field": {
+      "lagna": "Lagna (ascendant)",
+      "lagnaLord": "Lagna lord",
+      "rashi": "Rashi (Moon sign)",
+      "rashiLord": "Rashi lord",
+      "nakshatra": "Nakshatra – pada",
+      "nakshatraLord": "Nakshatra lord",
+      "varna": "Varna",
+      "vashya": "Vashya",
+      "yoni": "Yoni",
+      "gana": "Gana",
+      "nadi": "Nadi",
+      "tatva": "Tatva",
+      "yunja": "Yunja",
+      "paya": "Paya",
+      "syllable": "Name letter"
+    },
+    "tatva": {
+      "fire": "Agni (fire)",
+      "earth": "Prithvi (earth)",
+      "air": "Vayu (air)",
+      "water": "Jal (water)"
+    },
+    "yunja": {
+      "adya": "Adya",
+      "madhya": "Madhya",
+      "antya": "Antya"
+    },
+    "paya": {
+      "swarna": "Swarna (gold)",
+      "rajat": "Rajat (silver)",
+      "tamra": "Tamra (copper)",
+      "loha": "Loha (iron)"
+    },
+    "bhava": {
+      "1": "Tanu – self, body",
+      "2": "Dhana – wealth, family",
+      "3": "Sahaja – siblings, courage",
+      "4": "Sukha – home, mother",
+      "5": "Putra – children, intellect",
+      "6": "Ripu – health, enemies",
+      "7": "Kalatra – marriage, partners",
+      "8": "Ayu – longevity, change",
+      "9": "Dharma – fortune, father",
+      "10": "Karma – career, status",
+      "11": "Labha – gains, friends",
+      "12": "Vyaya – losses, liberation"
+    },
+    "preparing": "Preparing the PDF…",
+    "failed": "Could not create the PDF. Please try again.",
+    "notReady": "The Kundli is still loading.",
+    "shareTitle": "Share Kundli PDF",
+    "noBirth": "Birth details are still loading.",
+    "readyTitle": "Kundli PDF ready",
+    "readyBody": "Save it to your phone or share it.",
+    "savePhone": "Save to phone",
+    "share": "Share",
+    "savedTo": "Saved to {{folder}}",
+    "saveFailed": "Could not save the PDF. Please try again.",
+    "savedToDownloads": "Saved to Downloads as {{name}}"
   },
   "matching": {
     "title": "Kundli Matching",
@@ -585,6 +781,11 @@
     "score": "{{total}} of {{max}}",
     "gunas": "Gunas matched",
     "kootaTable": "Ashtakoota",
+    "detailsTabs": "Match details",
+    "birthDetails": "Birth details",
+    "timeNotKnown": "Not known",
+    "coordinates": "Latitude, longitude",
+    "timeZone": "Time zone",
     "koota": "Koota",
     "points": "Points",
     "pointsValue": "{{obtained}} / {{max}}",
@@ -598,6 +799,7 @@
     "manglikBoth": "Both are Manglik.",
     "manglikNone": "Neither is Manglik.",
     "manglikMismatch": "Only one of the two is Manglik.",
+    "manglikAnshikNote": "Anshik Mangal is a milder dosha and is not counted as Manglik when matching.",
     "personManglik": "{{name}}: {{status}}",
     "consult": "Discuss this match with the astrologer for a complete reading.",
     "edit": "Edit match",
@@ -621,7 +823,25 @@
       "average": "Average",
       "good": "Good",
       "excellent": "Excellent"
-    }
+    },
+    "subtitle": "Ashtakoota Guna Milan · 36 points",
+    "savedTitle": "Saved matches",
+    "favourite": "Favourite",
+    "favouriteNamed": "Add {{names}} to favourites",
+    "unfavouriteNamed": "Remove {{names}} from favourites",
+    "matchedOn": "Matched on {{date}}",
+    "breakdown": "Guna Milan breakdown",
+    "breakdownSub": "{{count}} kootas, {{max}} points in all",
+    "nadiLabel": "Nadi dosha",
+    "bhakootLabel": "Bhakoot dosha",
+    "doshaAbsent": "None",
+    "doshaPresent": "Present",
+    "doshaCancelled": "Cancelled",
+    "emptyPoint1": "36-point Ashtakoota score",
+    "emptyPoint2": "Nadi and Bhakoot dosha check",
+    "emptyPoint3": "Manglik status of both",
+    "formSubtitle": "Enter birth details of both to match",
+    "privacy": "Birth details stay private and are used only to match the Kundlis."
   },
   "panchang": {
     "title": "Panchang",
@@ -656,7 +876,35 @@
     "timesNote": "Times are local to {{place}}.",
     "homeSummary": "{{tithi}} · {{nakshatra}}",
     "homeRahu": "Rahu Kaal {{range}}",
-    "homeSetPlace": "Choose your city to see today’s Panchang."
+    "homeSetPlace": "Choose your city to see today’s Panchang.",
+    "choghadiyaNow": "Chogadia now",
+    "choghadiyaNowA11y": "Chogadia now: {{name}}, {{quality}}, till {{time}}",
+    "choghadiyaNext": "Next: {{name}} at {{time}}",
+    "choghadiyaQuality": {
+      "good": "Auspicious",
+      "neutral": "Neutral",
+      "bad": "Inauspicious"
+    },
+    "choghadiyaName": {
+      "udveg": "Udveg",
+      "char": "Char",
+      "labh": "Labh",
+      "amrit": "Amrit",
+      "kaal": "Kaal",
+      "shubh": "Shubh",
+      "rog": "Rog"
+    },
+    "choghadiyaOpen": "Open the Chogadia table"
+  },
+  "choghadiya": {
+    "title": "Chogadia",
+    "day": "Day",
+    "night": "Night",
+    "now": "Now",
+    "today": "Today",
+    "setPlace": "Choose your city to see the Chogadia.",
+    "noData": "Chogadia is not available for this date. Please try again later.",
+    "cellA11y": "{{name}}, {{quality}}, {{from}} to {{to}}"
   },
   "horoscope": {
     "title": "Daily horoscope",
@@ -666,5 +914,326 @@
     "notPublished": "Today’s horoscope for {{sign}} will be published soon.",
     "homeNoSign": "Add your birth details to see your sign’s horoscope.",
     "homeTitle": "Your day today"
+  },
+  "kundliForm": {
+    "subtitle": "Enter birth details to see your Kundli",
+    "savedCount": "Saved · {{count}}",
+    "quickPick": "Quick pick",
+    "new": "New",
+    "progress": "{{filled}} of {{total}} filled",
+    "fullName": "Full name",
+    "namePlaceholder": "Enter full name",
+    "place": "Place of birth",
+    "placeEmpty": "Search city, town or village",
+    "date": "Date of birth",
+    "time": "Time of birth",
+    "timeTip": "Tip: check the birth certificate or hospital record for the exact time.",
+    "timeUnknown": "I don’t know my exact birth time",
+    "save": "Save to my profiles",
+    "privacy": "Your details stay private and are used only to make your Kundli.",
+    "typeInstead": "Type instead",
+    "useWheel": "Use wheel",
+    "selected": "Selected:",
+    "placeSearch": {
+      "placeholder": "Type the place name",
+      "hint": "Type a city, town or village. Add “, state” to narrow it down.",
+      "clear": "Clear search",
+      "results": "Results",
+      "notFound": "Can’t find your village? Pick the nearest town or district, your Kundli stays accurate.",
+      "popular": "Popular cities"
+    },
+    "cities": {
+      "Delhi": "Delhi",
+      "Mumbai": "Mumbai",
+      "Kolkata": "Kolkata",
+      "Chennai": "Chennai",
+      "Varanasi": "Varanasi",
+      "Jaipur": "Jaipur",
+      "Patna": "Patna",
+      "Bhopal": "Bhopal"
+    },
+    "dateSheet": {
+      "title": "Date of birth",
+      "subtitle": "Scroll up or down to choose",
+      "typeSubtitle": "Type the day, month and year",
+      "day": "Day",
+      "month": "Month",
+      "year": "Year",
+      "save": "Save date",
+      "invalid": "Enter a valid date."
+    },
+    "timeSheet": {
+      "title": "Time of birth",
+      "subtitle": "Choose hour, minute and AM/PM",
+      "hour": "Hour",
+      "minute": "Min",
+      "period": "AM / PM",
+      "am": "AM",
+      "pm": "PM",
+      "save": "Save time",
+      "invalid": "Enter a valid time.",
+      "notSure": "Not sure of the exact time?",
+      "notSureBody": "Pick an approximate time. The ascendant will be approximate; the rest of the Kundli stays accurate.",
+      "presets": {
+        "earlyMorning": "Early morning",
+        "earlyMorningRange": "4 – 8 AM",
+        "daytime": "Daytime",
+        "daytimeRange": "8 AM – 4 PM",
+        "evening": "Evening",
+        "eveningRange": "4 – 8 PM",
+        "night": "Night",
+        "nightRange": "8 PM – 4 AM"
+      }
+    }
+  },
+  "kaalSarp": {
+    "rule": "Kaal Sarp forms when all seven planets, Sun to Saturn, lie on one side of the Rahu–Ketu axis. With one planet on the other side it is Anshik (partial). The type comes from Rahu’s house.",
+    "nodeAt": "{{place}} · house {{house}}",
+    "nodeHouses": "Rahu in house {{rahu}} · Ketu in house {{ketu}}",
+    "analysisSub": "Based on where the seven planets sit around the Rahu–Ketu axis",
+    "analysisTitle": "Kaal Sarp Dosha analysis",
+    "title": "Kaal Sarp Dosh",
+    "typeLabel": "{{type}} Kaal Sarp Dosh",
+    "status": {
+      "full": "Kaal Sarp Dosh",
+      "partial": "Anshik Kaal Sarp Dosh",
+      "none": "No Kaal Sarp Dosh"
+    },
+    "type": {
+      "anant": "Anant",
+      "kulik": "Kulik",
+      "vasuki": "Vasuki",
+      "shankhpal": "Shankhpal",
+      "padma": "Padma",
+      "mahapadma": "Mahapadma",
+      "takshak": "Takshak",
+      "karkotak": "Karkotak",
+      "shankhachood": "Shankhachood",
+      "ghatak": "Ghatak",
+      "vishdhar": "Vishdhar",
+      "sheshnag": "Sheshnag"
+    },
+    "direction": {
+      "udit": "Udit (Savya)",
+      "anudit": "Anudit (Apasavya)"
+    },
+    "arc": {
+      "rahuToKetu": "Rahu to Ketu",
+      "ketuToRahu": "Ketu to Rahu"
+    },
+    "reason": {
+      "allInRahuToKetu": "All seven planets, Sun to Saturn, are between Rahu and Ketu, counting forward from Rahu.",
+      "allInKetuToRahu": "All seven planets, Sun to Saturn, are between Ketu and Rahu, counting forward from Ketu.",
+      "oneOutside": "One planet is outside the Rahu–Ketu arc.",
+      "outsideInNodeSign": "A planet is in the same sign as Rahu or Ketu, but its degree puts it outside the arc.",
+      "spread": "Planets are on both sides of the Rahu–Ketu axis.",
+      "partialNotCounted": "Only an Anshik (partial) Kaal Sarp is formed, and partial Kaal Sarp is not counted.",
+      "lagnaInside": "The lagna is also inside the same arc.",
+      "lagnaOutside": "The lagna is outside the arc, so the dosh is not counted.",
+      "onAxis": "A planet is at the same degree as Rahu or Ketu.",
+      "timeUnknown": "Birth time unknown: the lagna and houses, and so the Kaal Sarp type, are approximate."
+    }
+  },
+  "numerology": {
+    "title": "Numerology",
+    "sub": "Your root and destiny numbers from your date of birth",
+    "mulank": {
+      "hindi": "मूलांक",
+      "english": "Mulank · Root number",
+      "basis": "From the day of birth",
+      "description": "Shows your basic nature and how you approach everyday life."
+    },
+    "bhagyank": {
+      "hindi": "भाग्यांक",
+      "english": "Bhagyank · Destiny number",
+      "basis": "From the full date of birth",
+      "description": "Shows the direction of your life, your fortune and what you are here to achieve."
+    },
+    "ruledBy": "Ruled by {{planet}}",
+    "working": "How it is calculated",
+    "rule": "Digits are added until a single number from 1 to 9 is left.",
+    "noDate": "Numerology needs a valid date of birth. Add or correct the birth date to see your numbers.",
+    "a11y": "{{name}}: {{value}}, ruled by {{planet}}",
+    "numbers": {
+      "1": {
+        "planet": "Sun",
+        "traits": "Leadership, confidence and independence"
+      },
+      "2": {
+        "planet": "Moon",
+        "traits": "Sensitivity, imagination and care for others"
+      },
+      "3": {
+        "planet": "Jupiter",
+        "traits": "Wisdom, learning and guidance"
+      },
+      "4": {
+        "planet": "Rahu",
+        "traits": "Original thinking, hard work and sudden change"
+      },
+      "5": {
+        "planet": "Mercury",
+        "traits": "Quick wit, communication and business sense"
+      },
+      "6": {
+        "planet": "Venus",
+        "traits": "Love, beauty, art and comfort"
+      },
+      "7": {
+        "planet": "Ketu",
+        "traits": "Spiritual depth, research and intuition"
+      },
+      "8": {
+        "planet": "Saturn",
+        "traits": "Discipline, patience and steady effort"
+      },
+      "9": {
+        "planet": "Mars",
+        "traits": "Courage, energy and drive"
+      }
+    },
+    "relations": {
+      "friendly": {
+        "hindi": "मित्र अंक",
+        "english": "Friendly numbers"
+      },
+      "enemy": {
+        "hindi": "शत्रु अंक",
+        "english": "Enemy numbers"
+      },
+      "neutral": {
+        "hindi": "सम अंक",
+        "english": "Neutral numbers"
+      },
+      "none": "None",
+      "a11y": "{{name}}: {{numbers}}"
+    }
+  },
+  "consult": {
+    "title": "Consultation",
+    "subtitle": "Talk to the astrologer on Google Meet",
+    "yourAstrologer": "Your astrologer",
+    "speaks": "Speaks {{languages}}",
+    "chooseType": "Choose a session",
+    "noTypes": "No sessions are open for booking right now.",
+    "minutes": "{{count}} min",
+    "mode": {
+      "audio": "Audio call",
+      "video": "Video call"
+    },
+    "book": "Book",
+    "bookNow": "Book a consultation",
+    "rules": {
+      "title": "How it works",
+      "meet": "The session happens on Google Meet. The link appears here before it starts.",
+      "notice": "Book at least {{count}} h ahead.",
+      "cancel": "Cancel free up to {{count}} h before the start.",
+      "reschedule": "Reschedule {{count}} time(s), up to {{hours}} h before the start.",
+      "noReschedule": "Bookings cannot be rescheduled."
+    },
+    "bookTitle": "Book consultation",
+    "typeGone": "This session is no longer offered.",
+    "step": {
+      "time": "1. Date and time",
+      "profile": "2. Birth details",
+      "question": "3. Your question",
+      "review": "Review"
+    },
+    "pickDate": "Choose a date",
+    "pickTime": "Choose a time",
+    "slotCount": "{{count}} free",
+    "noSlots": "No free times in the next few days. Please check again later.",
+    "istNote": "All times are India time (IST).",
+    "profileHint": "Whose chart should the astrologer see?",
+    "noProfile": "Not now",
+    "questionLabel": "What would you like to ask?",
+    "questionHint": "{{count}} characters left",
+    "review": {
+      "session": "Session",
+      "when": "When",
+      "price": "Price",
+      "number": "Booking no.",
+      "astrologer": "Astrologer",
+      "duration": "Duration",
+      "profile": "Birth details",
+      "question": "Question",
+      "cancelledAt": "Cancelled on",
+      "reason": "Reason"
+    },
+    "paymentNote": "Online payment is coming soon. Your slot is reserved when you confirm.",
+    "confirmBooking": "Confirm booking",
+    "pickTimeFirst": "Choose a time to continue",
+    "logInToBook": "Log in to book",
+    "booked": "Consultation booked",
+    "held": "Slot reserved",
+    "myTitle": "My consultations",
+    "scope": {
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "cancelled": "Cancelled"
+    },
+    "empty": {
+      "upcoming": "No upcoming consultations",
+      "past": "No past consultations yet",
+      "cancelled": "Nothing cancelled"
+    },
+    "status": {
+      "pendingPayment": "Awaiting payment",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "noShow": "Missed",
+      "expired": "Expired"
+    },
+    "inProgress": "In progress now",
+    "startsInDays": "Starts in {{days}} d {{hours}} h",
+    "startsInHours": "Starts in {{hours}} h {{minutes}} min",
+    "startsInMinutes": "Starts in {{minutes}} min",
+    "detailTitle": "Consultation",
+    "ist": "IST",
+    "join": "Join on Google Meet",
+    "joinFailed": "Could not open Google Meet.",
+    "joinOpens": "The join button appears at {{time}}.",
+    "linkPending": "The astrologer will add the Google Meet link before the session.",
+    "holdNote": "Your slot is held until {{time}}. It is released if payment is not completed.",
+    "cancelTitle": "Cancel consultation?",
+    "cancelConfirm": "The slot will be released for others.",
+    "keep": "Keep it",
+    "cancelBooking": "Cancel booking",
+    "cancelled": "Consultation cancelled",
+    "cancelUntil": "You can cancel until {{time}}.",
+    "cancelHold": "You can cancel this reservation at any time.",
+    "reschedule": "Reschedule",
+    "rescheduleUntil": "You can reschedule until {{time}} ({{count}} left).",
+    "rescheduleTitle": "Reschedule",
+    "currentTime": "Current time",
+    "reschedulesLeft": "Reschedules left: {{count}}",
+    "confirmReschedule": "Move to this time",
+    "rescheduled": "Consultation moved",
+    "errors": {
+      "slot_unavailable": "That time was just taken. Please choose another.",
+      "closed": "Bookings are closed right now.",
+      "not_cancellable": "This consultation can no longer be cancelled.",
+      "cancel_window_closed": "It is too late to cancel online. Please contact us.",
+      "not_reschedulable": "This consultation cannot be rescheduled.",
+      "reschedule_limit": "You have used all your reschedules for this booking.",
+      "reschedule_window_closed": "It is too late to reschedule online. Please contact us.",
+      "same_slot": "That is already your booked time."
+    },
+    "lang": {
+      "hi": "Hindi",
+      "en": "English",
+      "bn": "Bengali",
+      "gu": "Gujarati",
+      "kn": "Kannada",
+      "ml": "Malayalam",
+      "mr": "Marathi",
+      "or": "Odia",
+      "pa": "Punjabi",
+      "sa": "Sanskrit",
+      "ta": "Tamil",
+      "te": "Telugu",
+      "ur": "Urdu"
+    }
   }
 }

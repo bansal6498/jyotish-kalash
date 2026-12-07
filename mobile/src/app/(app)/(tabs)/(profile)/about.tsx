@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { BrandLogo } from '@/components/BrandLogo';
 import { Card } from '@/components/Card';
 import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
@@ -29,7 +30,10 @@ export default function AboutScreen() {
   return (
     <Screen header={<Header title={t('nav.about')} />}>
       <Card>
-        <AppText variant="heading">{t('common.appName')}</AppText>
+        <BrandLogo height={96} style={styles.logo} />
+        <AppText variant="heading" align="center">
+          {t('common.appName')}
+        </AppText>
         <Row label={t('about.version')} value={appVersion} />
         <Row label={t('about.environment')} value={env.appEnv} />
         <Row label={t('about.server')} value={server} />
@@ -43,6 +47,7 @@ export default function AboutScreen() {
 }
 
 const styles = StyleSheet.create({
+  logo: { alignSelf: 'center' },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
   value: { flexShrink: 1, textAlign: 'right' },
 });

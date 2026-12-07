@@ -1,5 +1,5 @@
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
+import { useDateTimePicker } from '@/components/DateTimePickerSheet';
 import { PressableField } from '@/components/PressableField';
 import {
   formatDisplayDate,
@@ -21,23 +21,27 @@ interface DateFieldProps {
 
 export function DateField({ label, value, onChange, maximumDate, error }: DateFieldProps) {
   const { t, i18n } = useTranslation();
+  const picker = useDateTimePicker();
   return (
-    <PressableField
-      label={label}
-      value={value ? formatDisplayDate(value, i18n.language) : undefined}
-      placeholder={t('birthProfile.selectDate')}
-      icon="calendar-outline"
-      error={error}
-      onPress={() =>
-        DateTimePickerAndroid.open({
-          mode: 'date',
-          value: value ? fromIsoDate(value) : new Date(1990, 0, 1),
-          minimumDate: new Date(1900, 0, 1),
-          ...(maximumDate ? { maximumDate } : {}),
-          onValueChange: (_event, date) => onChange(toIsoDate(date)),
-        })
-      }
-    />
+    <>
+      <PressableField
+        label={label}
+        value={value ? formatDisplayDate(value, i18n.language) : undefined}
+        placeholder={t('birthProfile.selectDate')}
+        icon="calendar-outline"
+        error={error}
+        onPress={() =>
+          picker.open({
+            mode: 'date',
+            value: value ? fromIsoDate(value) : new Date(1990, 0, 1),
+            minimumDate: new Date(1900, 0, 1),
+            ...(maximumDate ? { maximumDate } : {}),
+            onPick: (date) => onChange(toIsoDate(date)),
+          })
+        }
+      />
+      {picker.sheet}
+    </>
   );
 }
 
@@ -52,22 +56,25 @@ interface TimeFieldProps {
 
 export function TimeField({ label, value, onChange, disabled, error }: TimeFieldProps) {
   const { t, i18n } = useTranslation();
+  const picker = useDateTimePicker();
   return (
-    <PressableField
-      label={label}
-      value={value ? formatDisplayTime(value, i18n.language) : undefined}
-      placeholder={t('birthProfile.selectTime')}
-      icon="time-outline"
-      error={error}
-      disabled={disabled}
-      onPress={() =>
-        DateTimePickerAndroid.open({
-          mode: 'time',
-          value: value ? fromIsoTime(value) : new Date(2000, 0, 1, 12, 0),
-          is24Hour: false,
-          onValueChange: (_event, date) => onChange(toIsoTime(date)),
-        })
-      }
-    />
+    <>
+      <PressableField
+        label={label}
+        value={value ? formatDisplayTime(value, i18n.language) : undefined}
+        placeholder={t('birthProfile.selectTime')}
+        icon="time-outline"
+        error={error}
+        disabled={disabled}
+        onPress={() =>
+          picker.open({
+            mode: 'time',
+            value: value ? fromIsoTime(value) : new Date(2000, 0, 1, 12, 0),
+            onPick: (date) => onChange(toIsoTime(date)),
+          })
+        }
+      />
+      {picker.sheet}
+    </>
   );
 }

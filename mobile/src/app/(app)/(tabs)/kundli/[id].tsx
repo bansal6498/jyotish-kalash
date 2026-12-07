@@ -1,71 +1,54 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
-import { Header } from '@/components/Header';
-import { IconButton } from '@/components/IconButton';
+import { NavyHeader } from '@/components/NavyHeader';
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
 import { KUNDLI_PREVIEW_ID, useKundli, useLastKundliPreview } from '@/features/astrology/api';
-import { KundliView } from '@/features/astrology/KundliView';
-import { useConfirmDeleteBirthProfile } from '@/features/birth-profiles/useConfirmDeleteBirthProfile';
+import { KUNDLI_SECTIONS, KundliPage, type KundliSection } from '@/features/astrology/KundliView';
+import { useBirthProfiles } from '@/features/birth-profiles/api';
 import { errorMessage } from '@/lib/errors';
-import { colors } from '@/theme';
 
 /** A saved birth profile's Kundli, or the last unsaved one (id = KUNDLI_PREVIEW_ID). */
 export default function KundliScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return id === KUNDLI_PREVIEW_ID ? <PreviewKundli /> : <SavedKundli id={id} />;
+  const { id, section } = useLocalSearchParams<{ id: string; section?: string }>();
+  // Home links straight to a section (Planets, Dasha, Dosha). Old links say "manglik".
+  const wanted = section === 'manglik' ? 'dosha' : section;
+  const initialSection = KUNDLI_SECTIONS.find((s) => s === wanted);
+  return id === KUNDLI_PREVIEW_ID ? (
+    <PreviewKundli />
+  ) : (
+    <SavedKundli id={id} initialSection={initialSection} />
+  );
 }
 
-function SavedKundli({ id }: { id: string }) {
+/** Edit and delete live on the Saved Kundlis list, not here. */
+function SavedKundli({ id, initialSection }: { id: string; initialSection?: KundliSection }) {
   const { t } = useTranslation();
   const kundli = useKundli(id);
-  const remove = useConfirmDeleteBirthProfile();
-  const name = kundli.data?.name ?? t('kundli.title');
-  const header = (
-    <Header
-      title={name}
-      right={
-        <View style={styles.actions}>
-          <IconButton
-            icon="create-outline"
-            label={t('kundli.editNamed', { name })}
-            onPress={() => router.push({ pathname: '/kundli/edit/[id]', params: { id } })}
-          />
-          <IconButton
-            icon="trash-outline"
-            color={colors.error}
-            label={t('kundli.deleteNamed', { name })}
-            disabled={remove.isPending}
-            onPress={() => remove.confirm({ id, name }, () => router.back())}
-          />
-        </View>
-      }
-    />
-  );
-
-  if (kundli.data === undefined) {
-    return (
-      <Screen header={header} scroll={false}>
-        {kundli.isError ? (
+  const profile = useBirthProfiles().data?.find((p) => p.id === id);
+  const birth = profile && {
+    ...profile,
+    birthTime: profile.timeUnknown ? null : profile.birthTime,
+  };
+  return (
+    <KundliPage
+      name={kundli.data?.name ?? profile?.name ?? t('kundli.title')}
+      birth={birth}
+      kundli={kundli.data}
+      initialSection={initialSection}
+      refreshing={kundli.isRefetching}
+      onRefresh={() => void kundli.refetch()}
+      placeholder={
+        kundli.isError ? (
           <ErrorState
             message={errorMessage(kundli.error, t)}
             onRetry={() => void kundli.refetch()}
           />
         ) : (
           <LoadingState label={t('kundli.calculating')} />
-        )}
-      </Screen>
-    );
-  }
-  return (
-    <Screen
-      header={header}
-      refreshing={kundli.isRefetching}
-      onRefresh={() => void kundli.refetch()}
-    >
-      <KundliView kundli={kundli.data} />
-    </Screen>
+        )
+      }
+    />
   );
 }
 
@@ -74,18 +57,10 @@ function PreviewKundli() {
   const preview = useLastKundliPreview().data;
   if (!preview) {
     return (
-      <Screen header={<Header title={t('kundli.title')} />} scroll={false}>
+      <Screen header={<NavyHeader title={t('kundli.title')} />} scroll={false} edges={[]}>
         <EmptyState icon="alert-circle-outline" title={t('errors.notFound')} />
       </Screen>
     );
   }
-  return (
-    <Screen header={<Header title={preview.name} />}>
-      <KundliView kundli={preview} />
-    </Screen>
-  );
+  return <KundliPage name={preview.name} birth={preview.birth} kundli={preview} />;
 }
-
-const styles = StyleSheet.create({
-  actions: { flexDirection: 'row' },
-});

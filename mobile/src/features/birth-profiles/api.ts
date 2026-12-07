@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiRequest } from '@/lib/api';
 import { GENDERS, meKeys, type Gender } from '@/features/me/api';
+import { useSignedIn } from '@/stores/session';
 
 export const MAX_BIRTH_PROFILES = 10;
 
@@ -22,7 +23,6 @@ export const birthProfileSchema = z.object({
 export type BirthProfile = z.infer<typeof birthProfileSchema>;
 
 export interface BirthProfileRequest {
-  label: string;
   name: string;
   gender: Gender;
   birthDate: string;
@@ -39,11 +39,14 @@ export const birthProfileKeys = {
   all: ['birth-profiles'] as const,
 };
 
+/** My saved birth profiles. Guests have none: the query stays idle (data undefined). */
 export function useBirthProfiles() {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: birthProfileKeys.all,
     queryFn: ({ signal }) =>
       apiRequest('/me/birth-profiles', z.array(birthProfileSchema), { signal }),
+    enabled: signedIn,
     meta: { persist: true },
   });
 }
@@ -91,10 +94,9 @@ export function toRequest(
   profile: BirthProfile,
   isPrimary = profile.isPrimary,
 ): BirthProfileRequest {
-  const { label, name, gender, birthDate, birthTime, timeUnknown, placeName } = profile;
+  const { name, gender, birthDate, birthTime, timeUnknown, placeName } = profile;
   const { latitude, longitude, timeZoneId } = profile;
   return {
-    label,
     name,
     gender,
     birthDate,
