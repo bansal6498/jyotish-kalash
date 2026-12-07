@@ -57,11 +57,10 @@ if (appEnv !== 'development') {
   }
 }
 
-// Brand colours used before JS loads (splash, adaptive icon). Keep in sync with src/theme/colors.ts.
+// Brand colour used before JS loads (splash, adaptive icon). Keep in sync with src/theme/colors.ts.
 // Launcher icons: scripts/generate-launcher-icons.py (gold emblem on night blue).
 // Splash and in-app logos: scripts/generate-brand-assets.py.
 const BRAND_NIGHT = '#10152B';
-const BRAND_CREAM = '#FFF8EF';
 
 // EAS project (expo.dev/accounts/bansalpb/projects/jyotish-kalash). Not a secret.
 const EAS_OWNER = 'bansalpb';
@@ -116,7 +115,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     '@react-native-community/datetimepicker',
     [
       'expo-splash-screen',
-      { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: BRAND_CREAM },
+      // Same emblem, size and colour as the first frame of src/components/AppSplash.tsx.
+      { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: BRAND_NIGHT },
     ],
     [
       'expo-font',

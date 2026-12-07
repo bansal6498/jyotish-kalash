@@ -3,8 +3,9 @@
 Usage (from mobile/):  python3 scripts/generate-launcher-icons.py [preview.png]
 Needs Pillow and numpy. Colours match NIGHT_* in app.config.ts and `night` in src/theme/colors.ts.
 Source: assets/brand/logo-emblem-gold.png (transparent emblem, 614x679, star tip at the top).
-Writes: icon.png, android-icon-foreground/background/monochrome.png, favicon.png.
-Splash and in-app logos still come from generate-brand-assets.py.
+Writes: icon.png, android-icon-foreground/background/monochrome.png, favicon.png and
+splash-icon.png (native splash on night blue; the animated splash in src/components/AppSplash.tsx
+starts from the same picture). In-app logos for light pages come from generate-brand-assets.py.
 """
 from PIL import Image, ImageDraw
 import numpy as np, sys, os
@@ -54,6 +55,10 @@ a = np.array(emblem)
 a[..., :3] = 255  # themed (monochrome) icon: white shape, the launcher tints it
 place(Image.fromarray(a), 1024, ADAPTIVE).save(f'{OUT}/android-icon-monochrome.png', optimize=True)
 icon.convert('RGB').resize((48, 48), Image.LANCZOS).save(f'{OUT}/favicon.png', optimize=True)
+
+# Native splash: transparent emblem filling the square (Android 12+ masks the icon to a circle, the
+# ring is inscribed in it). app.config.ts puts it on colors.night.
+emblem.resize((1024, 1024), Image.LANCZOS).save(f'{OUT}/splash-icon.png', optimize=True)
 
 if PREVIEW:
     prev = Image.new('RGBA', (900, 480), (0xF8, 0xF6, 0xF0, 255))
