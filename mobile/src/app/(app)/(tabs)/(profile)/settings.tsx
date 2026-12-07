@@ -42,6 +42,7 @@ export default function SettingsScreen() {
             key={l}
             language={l}
             label={t(`language.${l}`)}
+            hint={t(`language.${l}Hint`)}
             selected={l === language}
             onPress={() => changeLanguage(l)}
           />
