@@ -8,9 +8,12 @@ interface PreferencesState {
   language: Language | null;
   /** Skipped login: uses the app without an account (nothing is saved on the server). */
   guest: boolean;
+  /** Android folder (Storage Access Framework tree URI) the user picked for Kundli PDFs. */
+  pdfFolderUri: string | null;
   hydrated: boolean;
   setLanguage: (language: Language) => void;
   setGuest: (guest: boolean) => void;
+  setPdfFolderUri: (uri: string | null) => void;
 }
 
 export const usePreferences = create<PreferencesState>()(
@@ -18,17 +21,19 @@ export const usePreferences = create<PreferencesState>()(
     (set) => ({
       language: null,
       guest: false,
+      pdfFolderUri: null,
       hydrated: false,
       setLanguage: (language) => {
         void i18n.changeLanguage(language);
         set({ language });
       },
       setGuest: (guest) => set({ guest }),
+      setPdfFolderUri: (pdfFolderUri) => set({ pdfFolderUri }),
     }),
     {
       name: 'preferences',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ language, guest }) => ({ language, guest }),
+      partialize: ({ language, guest, pdfFolderUri }) => ({ language, guest, pdfFolderUri }),
       onRehydrateStorage: () => (state) => {
         if (state?.language) void i18n.changeLanguage(state.language);
         usePreferences.setState({ hydrated: true });

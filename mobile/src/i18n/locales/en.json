@@ -744,7 +744,14 @@
     "failed": "Could not create the PDF. Please try again.",
     "notReady": "The Kundli is still loading.",
     "shareTitle": "Share Kundli PDF",
-    "noBirth": "Birth details are still loading."
+    "noBirth": "Birth details are still loading.",
+    "readyTitle": "Kundli PDF ready",
+    "readyBody": "Save it to your phone or share it.",
+    "savePhone": "Save to phone",
+    "share": "Share",
+    "savedTo": "Saved to {{folder}}",
+    "saveFailed": "Could not save the PDF. Please try again.",
+    "savedToDownloads": "Saved to Downloads as {{name}}"
   },
   "matching": {
     "title": "Kundli Matching",

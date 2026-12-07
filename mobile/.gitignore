@@ -48,3 +48,7 @@ yarn-error.*
 # Firebase config files (download from the Firebase console; never commit)
 google-services.json
 GoogleService-Info.plist
+
+# build output of local Expo modules
+/modules/*/android/build/
+/modules/*/ios/build/
