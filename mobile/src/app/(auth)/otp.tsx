@@ -130,11 +130,7 @@ export default function OtpScreen() {
         hitSlop={6}
         style={({ pressed }) => [styles.resend, pressed && styles.dim]}
       >
-        <Ionicons
-          name="refresh"
-          size={15}
-          color={canResend ? colors.goldDeep : colors.inkMuted}
-        />
+        <Ionicons name="refresh" size={15} color={canResend ? colors.goldDeep : colors.inkMuted} />
         <AppText
           variant="caption"
           weight={canResend ? 'bold' : 'regular'}
