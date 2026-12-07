@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
-import { Animated, Pressable, StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { Animated, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AppText } from '@/components/AppText';
-import { colors } from '@/theme';
+import { useLanguage } from '@/components/useLanguage';
+import { colors, fontFamily, maxFontSizeMultiplier } from '@/theme';
 
 /** Bold field label above a control. */
 export function FieldLabel({ children }: { children: ReactNode }) {
@@ -133,8 +135,160 @@ export function PickerBox({
   );
 }
 
+/** Full-name text box with a green tick once filled. */
+export function NameInput({
+  label,
+  value,
+  onChangeText,
+  onBlur,
+  placeholder,
+  error,
+}: {
+  label: string;
+  value: string;
+  onChangeText: (value: string) => void;
+  onBlur?: () => void;
+  placeholder: string;
+  error?: boolean;
+}) {
+  const language = useLanguage();
+  return (
+    <View style={[styles.inputBox, error && styles.boxError]}>
+      <TextInput
+        accessibilityLabel={label}
+        value={value}
+        onChangeText={onChangeText}
+        onBlur={onBlur}
+        placeholder={placeholder}
+        placeholderTextColor={colors.textMuted}
+        autoCapitalize="words"
+        autoComplete="name"
+        maxLength={100}
+        maxFontSizeMultiplier={maxFontSizeMultiplier}
+        style={[styles.input, { fontFamily: fontFamily(language, 'bold') }]}
+      />
+      {value.trim().length > 0 && <Ionicons name="checkmark" size={20} color="#2E8B6A" />}
+    </View>
+  );
+}
+
+/** Birth place box: search prompt when empty, city + region and "Change" once picked. */
+export function PlaceBox({
+  label,
+  place,
+  onPress,
+  error,
+}: {
+  label: string;
+  place: { placeName?: string | undefined } | null;
+  onPress: () => void;
+  error?: boolean;
+}) {
+  const { t } = useTranslation();
+  const [title, ...rest] = (place?.placeName ?? '').split(',').map((s) => s.trim());
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityValue={{ text: place?.placeName ?? t('kundliForm.placeEmpty') }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.placeBox,
+        error && styles.boxError,
+        pressed && styles.pressed,
+      ]}
+    >
+      <View style={styles.placeIcon}>
+        <Ionicons name={place ? 'location-outline' : 'search'} size={18} color={colors.goldDeep} />
+      </View>
+      {place ? (
+        <>
+          <View style={styles.flex}>
+            <AppText weight="bold" color="ink" numberOfLines={1}>
+              {title}
+            </AppText>
+            {rest.length > 0 && (
+              <AppText variant="caption" color="inkMuted" numberOfLines={1}>
+                {rest.join(', ')}
+              </AppText>
+            )}
+          </View>
+          <AppText variant="caption" weight="bold" color="goldDeep">
+            {t('common.change')}
+          </AppText>
+        </>
+      ) : (
+        <AppText weight="bold" color="goldDeep" style={styles.flex} numberOfLines={1}>
+          {t('kundliForm.placeEmpty')}
+        </AppText>
+      )}
+    </Pressable>
+  );
+}
+
+/** Pale panel row with a bold label and a switch (e.g. "birth time not known"). */
+export function ToggleRow({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <View style={styles.toggleRow}>
+      <AppText weight="bold" color="ink" style={styles.flex}>
+        {label}
+      </AppText>
+      <Toggle label={label} value={value} onChange={onChange} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
+  inputBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    height: 54,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
+  },
+  input: { flex: 1, fontSize: 16, color: colors.ink, paddingVertical: 0 },
+  placeBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 60,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.surface,
+  },
+  placeIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: colors.goldWash,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 56,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    backgroundColor: '#F6F2E9',
+  },
   track: { width: 52, height: 30, borderRadius: 15, padding: 3, justifyContent: 'center' },
   knob: {
     width: 24,

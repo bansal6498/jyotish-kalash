@@ -834,7 +834,9 @@
     "doshaCancelled": "Cancelled",
     "emptyPoint1": "36-point Ashtakoota score",
     "emptyPoint2": "Nadi and Bhakoot dosha check",
-    "emptyPoint3": "Manglik status of both"
+    "emptyPoint3": "Manglik status of both",
+    "formSubtitle": "Enter birth details of both to match",
+    "privacy": "Birth details stay private and are used only to match the Kundlis."
   },
   "panchang": {
     "title": "Panchang",

@@ -152,12 +152,14 @@ export function DateSheet({ visible, value, onClose, onSave }: DateSheetProps) {
           <WheelColumn
             options={days}
             value={date.day}
+            loop
             onChange={(day) => update({ day })}
             accessibilityLabel={t('kundliForm.dateSheet.day')}
           />
           <WheelColumn
             options={months}
             value={date.month}
+            loop
             onChange={(month) => update({ month })}
             accessibilityLabel={t('kundliForm.dateSheet.month')}
           />

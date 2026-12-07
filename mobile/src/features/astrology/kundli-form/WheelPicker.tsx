@@ -25,64 +25,105 @@ interface WheelColumnProps<T> {
   value: T;
   onChange: (value: T) => void;
   accessibilityLabel: string;
+  /** Wrap around (Dec → Jan, 59 → 00) instead of stopping at the ends. */
+  loop?: boolean;
 }
+
+/** About this many rows are drawn for a looping wheel: room for a long fling either way. */
+const LOOP_ROWS = 200;
 
 /**
  * One snapping wheel column, drawn the same on iOS and Android (plain ScrollView, no native
  * picker). Put several in a `WheelFrame`, which draws the navy band behind the middle row.
+ * A looping wheel repeats its options and, each time it stops, jumps unseen back to the same
+ * option in the middle copy, so it can be spun either way without end.
  */
 export function WheelColumn<T extends string | number>({
   options,
   value,
   onChange,
   accessibilityLabel,
+  loop = false,
 }: WheelColumnProps<T>) {
   const ref = useRef<ScrollViewInstance>(null);
+  const n = Math.max(1, options.length);
+  // An odd number of copies, so there is a middle one.
+  const copies = loop ? Math.max(3, Math.ceil(LOOP_ROWS / n) | 1) : 1;
+  const mid = Math.floor(copies / 2);
+  const rows = copies * n;
   const found = options.findIndex((o) => o.value === value);
   const selected = found < 0 ? 0 : found;
+  const home = mid * n + selected;
   // Row under the band while the wheel moves, so the styling follows the finger.
-  const [live, setLive] = useState(selected);
-  const settled = useRef(selected);
+  const [live, setLive] = useState(home);
+  const settled = useRef(home);
+  const settledCount = useRef(n);
+
+  const scrollToRow = (row: number, animated: boolean) =>
+    ref.current?.scrollTo({ y: row * WHEEL_ITEM_HEIGHT, animated });
 
   // Follow value changes from outside (e.g. day clamped when the month changes, a preset).
   useEffect(() => {
-    if (settled.current !== selected) {
-      settled.current = selected;
-      setLive(selected);
-      ref.current?.scrollTo({ y: selected * WHEEL_ITEM_HEIGHT, animated: true });
+    if (settledCount.current !== n) {
+      // The list itself changed (28–31 days): every row moved, so re-place without animation.
+      settledCount.current = n;
+      settled.current = home;
+      setLive(home);
+      scrollToRow(home, false);
+      return;
     }
-  }, [selected]);
+    if (settled.current % n === selected) return;
+    let target = home;
+    if (loop) {
+      // Nearest row showing that option, so the wheel turns the short way round.
+      const from = settled.current % n;
+      let delta = (selected - from + n) % n;
+      if (delta > n / 2) delta -= n;
+      target = settled.current + delta;
+    }
+    settled.current = target;
+    setLive(target);
+    scrollToRow(target, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on value/list changes only
+  }, [selected, n]);
 
-  const indexAt = (y: number) =>
-    Math.max(0, Math.min(options.length - 1, Math.round(y / WHEEL_ITEM_HEIGHT)));
+  const rowAt = (y: number) => Math.max(0, Math.min(rows - 1, Math.round(y / WHEEL_ITEM_HEIGHT)));
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const i = indexAt(e.nativeEvent.contentOffset.y);
-    if (i !== live) setLive(i);
+    const r = rowAt(e.nativeEvent.contentOffset.y);
+    if (r !== live) setLive(r);
   };
 
   const settle = (y: number) => {
-    const i = indexAt(y);
-    setLive(i);
-    // A slow drag can stop between rows (no fling, so no native snap): centre the row.
-    if (Math.abs(y - i * WHEEL_ITEM_HEIGHT) > 1)
-      ref.current?.scrollTo({ y: i * WHEEL_ITEM_HEIGHT, animated: true });
-    if (i !== settled.current) {
-      settled.current = i;
-      const option = options[i];
+    const r = rowAt(y);
+    const index = r % n;
+    const target = loop ? mid * n + index : r;
+    setLive(target);
+    if (target !== r) {
+      // Same option in the middle copy: looks identical, so the jump is not seen.
+      scrollToRow(target, false);
+    } else if (Math.abs(y - r * WHEEL_ITEM_HEIGHT) > 1) {
+      // A slow drag can stop between rows (no fling, so no native snap): centre the row.
+      scrollToRow(r, true);
+    }
+    const changed = index !== settled.current % n;
+    settled.current = target;
+    if (changed) {
+      const option = options[index];
       if (option) onChange(option.value);
     }
   };
 
   const step = (delta: number) => {
-    const i = Math.max(0, Math.min(options.length - 1, selected + delta));
-    const option = options[i];
-    if (option && i !== selected) {
-      settled.current = i;
-      setLive(i);
-      ref.current?.scrollTo({ y: i * WHEEL_ITEM_HEIGHT, animated: true });
-      onChange(option.value);
-    }
+    let target = settled.current + delta;
+    if (!loop) target = Math.max(0, Math.min(rows - 1, target));
+    else if (target < 0 || target >= rows) target = mid * n + (((target % n) + n) % n);
+    if (target === settled.current) return;
+    const option = options[target % n];
+    settled.current = target;
+    setLive(target);
+    scrollToRow(target, true);
+    if (option) onChange(option.value);
   };
 
   return (
@@ -103,7 +144,7 @@ export function WheelColumn<T extends string | number>({
         scrollEventThrottle={16}
         nestedScrollEnabled
         contentContainerStyle={styles.content}
-        onLayout={() => ref.current?.scrollTo({ y: selected * WHEEL_ITEM_HEIGHT, animated: false })}
+        onLayout={() => scrollToRow(settled.current, false)}
         onScroll={onScroll}
         onMomentumScrollEnd={(e) => settle(e.nativeEvent.contentOffset.y)}
         onScrollEndDrag={(e) => {
@@ -112,13 +153,15 @@ export function WheelColumn<T extends string | number>({
           if (Math.abs(velocity) < 0.05) settle(e.nativeEvent.contentOffset.y);
         }}
       >
-        {options.map((option, i) => {
+        {Array.from({ length: options.length > 0 ? rows : 0 }, (_, i) => {
+          const option = options[i % n];
+          if (!option) return null;
           const distance = Math.abs(i - live);
           return (
             <Pressable
-              key={String(option.value)}
+              key={i}
               importantForAccessibility="no"
-              onPress={() => step(i - selected)}
+              onPress={() => step(i - settled.current)}
               style={styles.item}
             >
               <AppText

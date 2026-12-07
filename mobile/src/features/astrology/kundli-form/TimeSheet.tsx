@@ -160,12 +160,14 @@ export function TimeSheet({ visible, value, onClose, onSave }: TimeSheetProps) {
           <WheelColumn
             options={HOURS}
             value={time.hour}
+            loop
             onChange={(hour) => setTime((v) => ({ ...v, hour }))}
             accessibilityLabel={t('kundliForm.timeSheet.hour')}
           />
           <WheelColumn
             options={MINUTES}
             value={time.minute}
+            loop
             onChange={(minute) => setTime((v) => ({ ...v, minute }))}
             accessibilityLabel={t('kundliForm.timeSheet.minute')}
           />
