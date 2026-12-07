@@ -132,7 +132,6 @@ public static class GunaMilan
             MaxTotal,
             NadiDosha: nadiDosha,
             BhakootDosha: bhakootDosha,
-            ManglikMismatch: boy.Manglik.IsManglik != girl.Manglik.IsManglik,
             Verdict: VerdictFor(total),
             Cancellations: Cancellations(boy, girl, nadiDosha, bhakootDosha));
     }

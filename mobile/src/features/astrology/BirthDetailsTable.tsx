@@ -2,7 +2,12 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
-import type { BirthInput, MatchResult } from '@/features/astrology/types';
+import {
+  manglikStatus,
+  manglikStatusKey,
+  type BirthInput,
+  type MatchResult,
+} from '@/features/astrology/types';
 import { basicBirthRows } from '@/features/astrology/birthRows';
 import { colors } from '@/theme';
 
@@ -36,7 +41,7 @@ export function BirthDetailsTable({ columns }: { columns: readonly BirthColumn[]
     },
     {
       label: t('kundli.manglik'),
-      value: (_, a) => (a.manglik.isManglik ? t('kundli.manglikYes') : t('kundli.manglikNo')),
+      value: (_, a) => t(manglikStatusKey[manglikStatus(a.manglik)]),
     },
   ];
 

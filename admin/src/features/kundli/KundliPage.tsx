@@ -136,7 +136,11 @@ function KundliView({ kundli }: { kundli: KundliResponse }) {
                 <span className="flex flex-col gap-0.5">
                   <span>
                     <Badge variant={chart.manglik.isManglik ? 'destructive' : 'secondary'}>
-                      {chart.manglik.isManglik ? t('kundli.yes') : t('kundli.no')}
+                      {chart.manglik.isManglik
+                        ? t('kundli.yes')
+                        : chart.manglik.isAnshikMangal
+                          ? t('kundli.anshikMangal')
+                          : t('kundli.no')}
                     </Badge>
                   </span>
                   <span className="text-xs text-muted-foreground">

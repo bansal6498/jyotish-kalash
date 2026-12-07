@@ -567,6 +567,7 @@
     }
   },
   "kundli": {
+    "tabDosha": "Dosha",
     "title": "Kundli",
     "calculating": "Preparing the Kundli…",
     "noProfiles": "No saved Kundlis yet",
@@ -577,7 +578,6 @@
     "manglik": "Manglik",
     "tabPlanets": "Planets",
     "tabDasha": "Dasha",
-    "tabManglik": "Manglik",
     "tabNumerology": "Numerology",
     "chartLabel": "{{varga}} chart, North Indian style",
     "retrograde": "Retrograde",
@@ -591,9 +591,10 @@
     "showSub": "Show sub-periods of {{lord}}",
     "manglikYes": "Manglik",
     "manglikNo": "Not Manglik",
+    "manglikAnshik": "Anshik Mangal",
     "marsFromLagna": "Mars is in house {{house}} from the lagna.",
     "marsFromMoon": "Mars is in house {{house}} from the Moon.",
-    "manglikRule": "Manglik when Mars is in house 1, 2, 4, 7, 8 or 12 from the lagna or the Moon.",
+    "manglikRule": "Manglik when Mars is in house 1, 2, 4, 7, 8 or 12 from the lagna. If it is in those houses only from the Moon, it is Anshik (partial) Mangal.",
     "manglikAsk": "Ask the astrologer about remedies and cancellations.",
     "providerScore": "Kuja dosha score: {{score}}",
     "timeUnknown": "Birth time unknown: lagna, houses and dasha dates are approximate.",
@@ -658,6 +659,7 @@
     "fromMoon": "From Moon",
     "dosha": "Dosha",
     "noDosha": "No dosha",
+    "anshikDosha": "Anshik",
     "talk": "Talk to an astrologer",
     "groupBasic": "Basic details",
     "groupChart": "Kundli details",
@@ -797,6 +799,7 @@
     "manglikBoth": "Both are Manglik.",
     "manglikNone": "Neither is Manglik.",
     "manglikMismatch": "Only one of the two is Manglik.",
+    "manglikAnshikNote": "Anshik Mangal is a milder dosha and is not counted as Manglik when matching.",
     "personManglik": "{{name}}: {{status}}",
     "consult": "Discuss this match with the astrologer for a complete reading.",
     "edit": "Edit match",
@@ -981,6 +984,54 @@
         "night": "Night",
         "nightRange": "8 PM – 4 AM"
       }
+    }
+  },
+  "kaalSarp": {
+    "rule": "Kaal Sarp forms when all seven planets, Sun to Saturn, lie on one side of the Rahu–Ketu axis. With one planet on the other side it is Anshik (partial). The type comes from Rahu’s house.",
+    "nodeAt": "{{place}} · house {{house}}",
+    "nodeHouses": "Rahu in house {{rahu}} · Ketu in house {{ketu}}",
+    "analysisSub": "Based on where the seven planets sit around the Rahu–Ketu axis",
+    "analysisTitle": "Kaal Sarp Dosha analysis",
+    "title": "Kaal Sarp Dosh",
+    "typeLabel": "{{type}} Kaal Sarp Dosh",
+    "status": {
+      "full": "Kaal Sarp Dosh",
+      "partial": "Anshik Kaal Sarp Dosh",
+      "none": "No Kaal Sarp Dosh"
+    },
+    "type": {
+      "anant": "Anant",
+      "kulik": "Kulik",
+      "vasuki": "Vasuki",
+      "shankhpal": "Shankhpal",
+      "padma": "Padma",
+      "mahapadma": "Mahapadma",
+      "takshak": "Takshak",
+      "karkotak": "Karkotak",
+      "shankhachood": "Shankhachood",
+      "ghatak": "Ghatak",
+      "vishdhar": "Vishdhar",
+      "sheshnag": "Sheshnag"
+    },
+    "direction": {
+      "udit": "Udit (Savya)",
+      "anudit": "Anudit (Apasavya)"
+    },
+    "arc": {
+      "rahuToKetu": "Rahu to Ketu",
+      "ketuToRahu": "Ketu to Rahu"
+    },
+    "reason": {
+      "allInRahuToKetu": "All seven planets, Sun to Saturn, are between Rahu and Ketu, counting forward from Rahu.",
+      "allInKetuToRahu": "All seven planets, Sun to Saturn, are between Ketu and Rahu, counting forward from Ketu.",
+      "oneOutside": "One planet is outside the Rahu–Ketu arc.",
+      "outsideInNodeSign": "A planet is in the same sign as Rahu or Ketu, but its degree puts it outside the arc.",
+      "spread": "Planets are on both sides of the Rahu–Ketu axis.",
+      "partialNotCounted": "Only an Anshik (partial) Kaal Sarp is formed, and partial Kaal Sarp is not counted.",
+      "lagnaInside": "The lagna is also inside the same arc.",
+      "lagnaOutside": "The lagna is outside the arc, so the dosh is not counted.",
+      "onAxis": "A planet is at the same degree as Rahu or Ketu.",
+      "timeUnknown": "Birth time unknown: the lagna and houses, and so the Kaal Sarp type, are approximate."
     }
   },
   "numerology": {

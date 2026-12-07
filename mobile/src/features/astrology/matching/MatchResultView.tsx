@@ -16,7 +16,14 @@ import {
   verdictTone,
 } from '@/features/astrology/matching/parts';
 import { ScoreRing } from '@/features/astrology/ScoreRing';
-import type { KootaScore, MatchReport, MatchResult } from '@/features/astrology/types';
+import {
+  manglikStatus,
+  manglikStatusKey,
+  type KootaScore,
+  type ManglikStatus,
+  type MatchReport,
+  type MatchResult,
+} from '@/features/astrology/types';
 import { Gradient, SerifText } from '@/features/home/ui';
 import { formatShortDate } from '@/lib/dates';
 import { colors, type StatusTone } from '@/theme';
@@ -303,6 +310,12 @@ function DoshaCard({ result }: { result: MatchResult }) {
   );
 }
 
+const manglikTone: Record<ManglikStatus, StatusTone> = {
+  manglik: 'enemy',
+  anshik: 'own',
+  none: 'exalted',
+};
+
 function ManglikCard({ result }: { result: MatchResult }) {
   const { t } = useTranslation();
   const { boy, girl } = result;
@@ -313,15 +326,21 @@ function ManglikCard({ result }: { result: MatchResult }) {
         ? 'matching.manglikMismatch'
         : 'matching.manglikNone';
   const people = [
-    { key: 'boy', name: boy.name, role: t('matching.boy'), isManglik: boy.manglik.isManglik },
-    { key: 'girl', name: girl.name, role: t('matching.girl'), isManglik: girl.manglik.isManglik },
+    { key: 'boy', name: boy.name, role: t('matching.boy'), status: manglikStatus(boy.manglik) },
+    { key: 'girl', name: girl.name, role: t('matching.girl'), status: manglikStatus(girl.manglik) },
   ];
+  const anyAnshik = people.some((p) => p.status === 'anshik');
   return (
     <InfoCard icon="flame-outline" iconColor={colors.saffron} title={t('matching.manglikTitle')}>
       <AppText size={15}>{t(summaryKey)}</AppText>
+      {anyAnshik && (
+        <AppText size={12.5} color="inkMuted">
+          {t('matching.manglikAnshikNote')}
+        </AppText>
+      )}
       <View style={styles.people}>
         {people.map((p) => {
-          const status = p.isManglik ? t('kundli.manglikYes') : t('kundli.manglikNo');
+          const status = t(manglikStatusKey[p.status]);
           return (
             <View
               key={p.key}
@@ -336,7 +355,7 @@ function ManglikCard({ result }: { result: MatchResult }) {
               <AppText size={12} color="inkMuted" align="center" numberOfLines={1}>
                 {p.role}
               </AppText>
-              <Tag tone={p.isManglik ? 'enemy' : 'exalted'} text={status} center />
+              <Tag tone={manglikTone[p.status]} text={status} center />
             </View>
           );
         })}

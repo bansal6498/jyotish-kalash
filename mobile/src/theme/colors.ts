@@ -61,6 +61,8 @@ export const statusTones = {
   friendly: { bg: '#EEEAF8', fg: '#5B47A0' },
   enemy: { bg: '#FBE8E3', fg: '#A2432F' },
   shadow: { bg: '#ECEBF2', fg: '#4F4C6A' },
+  doshaPresent: { bg: '#FBE8E3', fg: '#A2432F' },
+  noDosha: { bg: '#E3F3EC', fg: '#1F6B4F' },
 } as const;
 
 export type StatusTone = keyof typeof statusTones;
