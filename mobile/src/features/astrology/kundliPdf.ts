@@ -382,6 +382,8 @@ h2 {
 }
 h3 { font-size: 10px; color: ${colors.goldDeep}; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; font-family: inherit; }
 h3:empty { display: none; }
+/* Letter-spacing breaks up Devanagari conjuncts. */
+html[lang='hi'] .brand, html[lang='hi'] h3 { letter-spacing: 0; }
 h3.sub { margin: 12px 0 6px; }
 .pair { display: flex; gap: 10px; align-items: flex-start; }
 .pair > .block { flex: 1; min-width: 0; }
