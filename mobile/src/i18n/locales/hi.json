@@ -266,8 +266,6 @@
     "dailyTitle": "आज का मार्गदर्शन"
   },
   "placeholder": {
-    "consultTitle": "परामर्श",
-    "consultBody": "ऑडियो और वीडियो परामर्श की बुकिंग जल्द ही उपलब्ध होगी।",
     "shopTitle": "दुकान",
     "shopBody": "रत्न, रुद्राक्ष, यंत्र और पूजा सामग्री जल्द ही उपलब्ध होगी।"
   },
@@ -1045,6 +1043,133 @@
       },
       "none": "कोई नहीं",
       "a11y": "{{name}}: {{numbers}}"
+    }
+  },
+  "consult": {
+    "title": "परामर्श",
+    "subtitle": "Google Meet पर ज्योतिषी से बात करें",
+    "yourAstrologer": "आपके ज्योतिषी",
+    "speaks": "भाषाएँ: {{languages}}",
+    "chooseType": "सत्र चुनें",
+    "noTypes": "अभी कोई सत्र बुकिंग के लिए खुला नहीं है।",
+    "minutes": "{{count}} मिनट",
+    "mode": {
+      "audio": "ऑडियो कॉल",
+      "video": "वीडियो कॉल"
+    },
+    "book": "बुक करें",
+    "bookNow": "परामर्श बुक करें",
+    "rules": {
+      "title": "कैसे काम करता है",
+      "meet": "सत्र Google Meet पर होता है। शुरू होने से पहले लिंक यहाँ दिखेगा।",
+      "notice": "कम से कम {{count}} घंटे पहले बुक करें।",
+      "cancel": "शुरू होने से {{count}} घंटे पहले तक रद्द करें।",
+      "reschedule": "शुरू होने से {{hours}} घंटे पहले तक {{count}} बार समय बदलें।",
+      "noReschedule": "बुकिंग का समय बदला नहीं जा सकता।"
+    },
+    "bookTitle": "परामर्श बुक करें",
+    "typeGone": "यह सत्र अब उपलब्ध नहीं है।",
+    "step": {
+      "time": "1. तारीख और समय",
+      "profile": "2. जन्म विवरण",
+      "question": "3. आपका प्रश्न",
+      "review": "पुष्टि से पहले देखें"
+    },
+    "pickDate": "तारीख चुनें",
+    "pickTime": "समय चुनें",
+    "slotCount": "{{count}} खाली",
+    "noSlots": "अगले कुछ दिनों में कोई खाली समय नहीं है। कृपया बाद में देखें।",
+    "istNote": "सभी समय भारतीय समय (IST) में हैं।",
+    "profileHint": "ज्योतिषी किसकी कुंडली देखें?",
+    "noProfile": "अभी नहीं",
+    "questionLabel": "आप क्या पूछना चाहते हैं?",
+    "questionHint": "{{count}} अक्षर बाकी",
+    "review": {
+      "session": "सत्र",
+      "when": "कब",
+      "price": "शुल्क",
+      "number": "बुकिंग नं.",
+      "astrologer": "ज्योतिषी",
+      "duration": "अवधि",
+      "profile": "जन्म विवरण",
+      "question": "प्रश्न",
+      "cancelledAt": "रद्द किया",
+      "reason": "कारण"
+    },
+    "paymentNote": "ऑनलाइन भुगतान जल्द आ रहा है। पुष्टि करते ही आपका समय आरक्षित हो जाएगा।",
+    "confirmBooking": "बुकिंग की पुष्टि करें",
+    "pickTimeFirst": "आगे बढ़ने के लिए समय चुनें",
+    "logInToBook": "बुक करने के लिए लॉग इन करें",
+    "booked": "परामर्श बुक हो गया",
+    "held": "समय आरक्षित हो गया",
+    "myTitle": "मेरे परामर्श",
+    "scope": {
+      "upcoming": "आने वाले",
+      "past": "पिछले",
+      "cancelled": "रद्द"
+    },
+    "empty": {
+      "upcoming": "कोई आने वाला परामर्श नहीं",
+      "past": "अभी तक कोई पिछला परामर्श नहीं",
+      "cancelled": "कुछ भी रद्द नहीं"
+    },
+    "status": {
+      "pendingPayment": "भुगतान बाकी",
+      "confirmed": "पुष्ट",
+      "completed": "पूरा हुआ",
+      "cancelled": "रद्द",
+      "noShow": "छूट गया",
+      "expired": "समाप्त"
+    },
+    "inProgress": "अभी चल रहा है",
+    "startsInDays": "{{days}} दिन {{hours}} घंटे में शुरू",
+    "startsInHours": "{{hours}} घंटे {{minutes}} मिनट में शुरू",
+    "startsInMinutes": "{{minutes}} मिनट में शुरू",
+    "detailTitle": "परामर्श",
+    "ist": "IST",
+    "join": "Google Meet पर जुड़ें",
+    "joinFailed": "Google Meet नहीं खुल सका।",
+    "joinOpens": "जुड़ने का बटन {{time}} पर दिखेगा।",
+    "linkPending": "ज्योतिषी सत्र से पहले Google Meet लिंक जोड़ेंगे।",
+    "holdNote": "आपका समय {{time}} तक आरक्षित है। भुगतान न होने पर यह छोड़ दिया जाएगा।",
+    "cancelTitle": "परामर्श रद्द करें?",
+    "cancelConfirm": "यह समय दूसरों के लिए खुल जाएगा।",
+    "keep": "रहने दें",
+    "cancelBooking": "बुकिंग रद्द करें",
+    "cancelled": "परामर्श रद्द हो गया",
+    "cancelUntil": "आप {{time}} तक रद्द कर सकते हैं।",
+    "cancelHold": "आप यह आरक्षण कभी भी रद्द कर सकते हैं।",
+    "reschedule": "समय बदलें",
+    "rescheduleUntil": "आप {{time}} तक समय बदल सकते हैं ({{count}} बार बाकी)।",
+    "rescheduleTitle": "समय बदलें",
+    "currentTime": "अभी का समय",
+    "reschedulesLeft": "बाकी बदलाव: {{count}}",
+    "confirmReschedule": "इस समय पर बदलें",
+    "rescheduled": "परामर्श का समय बदल गया",
+    "errors": {
+      "slot_unavailable": "यह समय अभी-अभी बुक हो गया। कृपया दूसरा चुनें।",
+      "closed": "अभी बुकिंग बंद है।",
+      "not_cancellable": "यह परामर्श अब रद्द नहीं किया जा सकता।",
+      "cancel_window_closed": "ऑनलाइन रद्द करने का समय निकल गया। कृपया हमसे संपर्क करें।",
+      "not_reschedulable": "इस परामर्श का समय बदला नहीं जा सकता।",
+      "reschedule_limit": "इस बुकिंग के सभी बदलाव इस्तेमाल हो चुके हैं।",
+      "reschedule_window_closed": "ऑनलाइन समय बदलने का समय निकल गया। कृपया हमसे संपर्क करें।",
+      "same_slot": "यह पहले से आपका बुक किया हुआ समय है।"
+    },
+    "lang": {
+      "hi": "हिन्दी",
+      "en": "अंग्रेज़ी",
+      "bn": "बांग्ला",
+      "gu": "गुजराती",
+      "kn": "कन्नड़",
+      "ml": "मलयालम",
+      "mr": "मराठी",
+      "or": "ओड़िया",
+      "pa": "पंजाबी",
+      "sa": "संस्कृत",
+      "ta": "तमिल",
+      "te": "तेलुगु",
+      "ur": "उर्दू"
     }
   }
 }

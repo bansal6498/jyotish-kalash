@@ -257,6 +257,7 @@ resource app 'Microsoft.Web/sites@2025-03-01' = {
         { name: 'Firebase__ServiceAccountJson', value: '${kv}FirebaseServiceAccountJson)' }
         { name: 'VedAstro__ApiKey', value: '${kv}VedAstroApiKey)' }
         { name: 'Storage__ConnectionString', value: '${kv}StorageConnectionString)' }
+        { name: 'Consultations__ConfirmWithoutPayment', value: 'true' } // until payments (1.7) are live; remove then
         { name: 'Cors__AdminOrigins__0', value: 'https://${admin.properties.defaultHostname}' }
         { name: 'Seed__Admins__0__Name', value: adminName }
         { name: 'Seed__Admins__0__Email', value: adminEmail }

@@ -1,6 +1,7 @@
 using JyotishKalash.Application.Auth;
 using JyotishKalash.Domain.Admins;
 using JyotishKalash.Domain.Astrologers;
+using JyotishKalash.Domain.Consultations;
 using JyotishKalash.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -63,8 +64,65 @@ public sealed partial class DatabaseSeeder(
             LogSeededAdmin(seed.Role);
         }
 
+        await SeedConsultationsAsync(astrologer.Id, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
     }
+
+    /// <summary>
+    /// First-run consultation setup agreed with the astrologer (2026-12-06): 30-minute audio and video sessions at
+    /// ₹2,100, every day 10:00–19:00 IST, default booking rules. Runs only while the astrologer has no booking settings,
+    /// so admin changes are never overwritten.
+    /// </summary>
+    private async Task SeedConsultationsAsync(Guid astrologerId, CancellationToken cancellationToken)
+    {
+        if (await db.BookingSettings.AnyAsync(s => s.AstrologerId == astrologerId, cancellationToken))
+        {
+            return;
+        }
+
+        db.BookingSettings.Add(new BookingSettings { AstrologerId = astrologerId });
+
+        if (!await db.ConsultationTypes.IgnoreQueryFilters().AnyAsync(t => t.AstrologerId == astrologerId, cancellationToken))
+        {
+            db.ConsultationTypes.AddRange(
+                new ConsultationType
+                {
+                    AstrologerId = astrologerId,
+                    NameEn = "Audio consultation",
+                    NameHi = "ऑडियो परामर्श",
+                    DurationMinutes = 30,
+                    Mode = ConsultationMode.Audio,
+                    PricePaise = 2100_00,
+                    SortOrder = 10,
+                },
+                new ConsultationType
+                {
+                    AstrologerId = astrologerId,
+                    NameEn = "Video consultation",
+                    NameHi = "वीडियो परामर्श",
+                    DurationMinutes = 30,
+                    Mode = ConsultationMode.Video,
+                    PricePaise = 2100_00,
+                    SortOrder = 20,
+                });
+        }
+
+        if (!await db.AvailabilityRules.AnyAsync(r => r.AstrologerId == astrologerId, cancellationToken))
+        {
+            db.AvailabilityRules.AddRange(Enum.GetValues<DayOfWeek>().Select(day => new AvailabilityRule
+            {
+                AstrologerId = astrologerId,
+                DayOfWeek = day,
+                StartTime = new TimeOnly(10, 0),
+                EndTime = new TimeOnly(19, 0),
+            }));
+        }
+
+        LogSeededConsultations();
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded consultation types, hours and booking rules")]
+    private partial void LogSeededConsultations();
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded astrologer")]
     private partial void LogSeededAstrologer();

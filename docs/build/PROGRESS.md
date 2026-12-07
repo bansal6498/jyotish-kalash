@@ -9,7 +9,7 @@ Claude updates this file at the end of every sub-phase.
 | 1.3 | Mobile foundation | Done — acceptance checked on a real Android phone (EAS development build) | `feature/1.3-mobile-foundation`, `feature/1.3-eas-project` | 2026-12-02 | Lint, typecheck, 30 Jest tests pass. Placeholder brand. |
 | 1.4 | Admin foundation | Built on branch — mobile Help screen not yet seen on a device; PR not opened | `feature/1.4-admin-foundation` | 2026-12-02 | 76 unit + 42 integration tests (Azurite in Testcontainers), admin lint/typecheck/build, 33 mobile Jest tests pass locally. Admin checked in the browser as owner and astrologer (en + hi, tablet width). |
 | 1.5 | Astrology | Merged to `develop` and `main` (2026-12-03); emulator-checked in Hindi; golden set 4 of 10+, Manglik rule to confirm | `feature/1.5-astrology` | 2026-12-02 | 228 backend tests pass locally (171 unit incl. live golden Kundli + Panchang, 57 integration); admin lint/typecheck/build pass; mobile lint, typecheck, format and 46 Jest tests pass, Android bundle compiles (`expo export`). Horoscope editor checked in the browser (save, copy, schedule, guard); Kundli view checked with real mapped VedAstro data. See open questions. |
-| 1.6 | Consultations | Not started | | | |
+| 1.6 | Consultations | Built on branch, not committed. Mobile checked on the Android emulator (English) | `feature/1.6-consultations` | 2026-12-06 | 305 backend tests pass locally (230 unit, 75 integration; 2 live VedAstro tests skipped), including an 8-client race on one slot. Admin lint, typecheck, i18n and build pass; checked in the browser as owner. Mobile lint, typecheck, format and 93 Jest tests pass. Bookings are confirmed without payment until 1.7, behind a flag. |
 | 1.7 | Payments | Not started | | | |
 | 1.8 | Notifications | Not started | | | |
 | 1.9 | Shop | Not started | | | |
@@ -23,6 +23,12 @@ Claude updates this file at the end of every sub-phase.
 - **1.12 – Staging deploys are manual:** run `infra/scripts/deploy-staging.sh api` / `admin` / `migrate` (signed in with `az login`). GitHub Actions deploy on merge to `develop` is still to do (rest of 1.12).
 - **1.12 – Free trial:** the subscription is an Azure free account (US$200 credit, 30 days, from 2026-12-03). Upgrade to Pay-As-You-Go before it ends or staging stops.
 
+- **1.6 – Mobile, still to check on a device:** checked on the emulator (2026-12-06, English): the Consult tab, booking (confirmed, countdown), the cancel window blocked under 24 h, rescheduling once and then the limit, cancelling, which frees the slot, and the Cancelled list. Not yet seen: Hindi, the Join button in its 15-minute window, and a race from two phones (covered by API tests).
+- **1.6 – Remove `Consultations:ConfirmWithoutPayment` in 1.7.** It is `true` in `appsettings.Development.json` and in the staging Bicep (`Consultations__ConfirmWithoutPayment`). Staging only gets it after the next infra deploy (`infra/scripts/deploy-staging.sh`). Without it, staging bookings stay "Awaiting payment" and lapse after the hold time.
+- **1.6 – To confirm with the astrologer:**
+  - Slots start every duration + buffer (10:00, 10:40, … 18:00, so 13 per day).
+  - A blocked period does not cancel bookings already made. Admin is shown the overlapping bookings and cancels them by hand.
+  - The Hindi type names are seeded ("ऑडियो परामर्श", "वीडियो परामर्श"). Edit them in admin if needed.
 - **1.5 – Mobile not checked on a device:** Kundli tab, matching, Panchang and horoscope screens pass lint/typecheck/tests and the Android bundle compiles, but nobody has opened them yet. `react-native-svg` is a new native module, so build a new development client first (`cd /Users/priyanshu/JyotishKalash/jyotish-kalash/mobile && npx eas-cli@latest build --profile development --platform android`), then check: Kundli D1/D9 charts, dasha expand, matching with saved and typed details, Panchang place/date change, horoscope in en + hi, and Kundli load time < 2 s on a second open.
 - **1.5 – VedAstro paid key needed:** the free tier is 5 calls/min; one Kundli is 12 calls, a new Panchang city/day ~40. Set it yourself (never in chat or committed config): `cd /Users/priyanshu/JyotishKalash/jyotish-kalash/backend/src/JyotishKalash.Api && dotnet user-secrets set "VedAstro:ApiKey" "<your key>"`; in Azure it goes in Key Vault as `VedAstro--ApiKey` (1.12).
 - **1.5 – Astrologer decisions (2026-12-02):** Lahiri ayanamsa, mean node, true sidereal solar year for Vimshottari — all already the defaults. Matching: North Indian Ashtakoota, 36 points, boy/girl direction explicit; Nadi and Bhakoot dosha detected; approved cancellation exceptions shown separately, **raw score kept** (no points restored); Manglik kept outside the 36 points. Approved exceptions (implemented, tables `ashtakoota-v2`): Nadi — same sign/different nakshatra, same nakshatra/different sign, same nakshatra and sign/different pada; Bhakoot — same sign lord, or lords mutual natural friends. **Manglik:** keep the basic rule (Mars in 1/2/4/7/8/12 from lagna or Moon) for now; refine after the client is consulted.
@@ -47,6 +53,41 @@ Claude updates this file at the end of every sub-phase.
 
 ## Decisions made during build
 
+- **1.6 Consultations, confirmed inputs (2026-12-06):**
+  - Seeded types: Audio and Video, 30 min, ₹2,100 each. Admin can add, edit or remove types, durations and prices.
+  - Hours: every day 10:00–19:00 IST.
+  - Booking window: 10 min buffer, 2 h notice, 14 days ahead, 10 min unpaid hold.
+  - Cancel up to 24 h before the start; reschedule up to 12 h before, once.
+- **1.6 Slot engine** (`SlotEngine`, pure function):
+  - Steps through each weekly window by duration + buffer; a slot must end inside its window.
+  - Blocked periods are applied with no buffer. Active bookings (confirmed, or pending inside their hold) are applied with the buffer on both sides.
+  - Also applies the notice and the days-ahead limit. Days are IST (`Asia/Kolkata`).
+- **1.6 Double booking** is prevented two ways:
+  - Each booking and reschedule runs in a transaction holding `sp_getapplock` per astrologer.
+  - Backup: a filtered unique index on (AstrologerId, StartAt) for PendingPayment and Confirmed. The loser gets 409 `consultation.slot_unavailable`.
+- **1.6 Holds:**
+  - A user has one unpaid hold at a time; a new booking cancels the older hold.
+  - Lapsed holds free the slot at once (the slot engine ignores them), and `HoldExpiryService` marks them Expired every 30 s.
+  - Pending holds can always be cancelled. Only confirmed bookings can be rescheduled.
+- **1.6 Bookings** keep a copy of the mode, price and times, so later admin edits do not change them:
+  - Removing a type hides it from booking (soft delete); old bookings keep it.
+  - The birth profile is optional. Deleting the profile clears it from bookings.
+  - Users see the Meet link only on confirmed bookings. The app shows Join from 15 min before the start until the end.
+- **1.6 Admin actions:**
+  - Admin may cancel at any time, with a reason. Complete and No-show only work after the start.
+  - Every admin change and every user book, cancel or reschedule is written to `AuditLog`.
+- **1.6 Endpoints:**
+  - Public: `GET consultations/types` and `GET consultations/slots?typeId&from&to` (open to guests), `POST consultations/bookings`.
+  - User: `GET me/consultations?scope=upcoming|past|cancelled`, `GET me/consultations/{id}`, `POST …/cancel`, `POST …/reschedule`.
+  - Admin: `admin/consultations/*` covers types, weekly availability, blocked periods, rules, the bookings list and calendar, detail with a Kundli summary, Meet link, notes, complete, no-show and cancel.
+  - Migration: `AddConsultations`.
+- **1.6 Mobile:** the Consult tab is its own stack:
+  - `/consult`: astrologer card, session types and the rules.
+  - `/consult/book/[typeId]`: date, time, birth profile, question, then review and confirm. Guests can browse slots and are asked to log in to book.
+  - `/consult/my`: Upcoming, Past and Cancelled.
+  - `/consult/[id]`: countdown, Join, and cancel or reschedule, with the reason shown when blocked.
+  - `/consult/reschedule/[id]`.
+  - All times are shown in IST. API error codes map to translated messages.
 - 1.5 Mobile: bottom tabs Home · Kundli · Kundli Matching · Consult · Shop · Profile (labels may wrap to two lines; Hindi breaks at the space because Android clips its own Devanagari wrap; tab bar 66 + inset). Every signed-in screen lives in its tab's own stack (`(tabs)/(home)`, `kundli/`, `matching/`, `(profile)`), so the tab bar never disappears; URLs are unchanged. `Screen` drops the bottom safe-area edge inside a tab stack. Kundli tab is a birth-details form (name, gender, date, time / time unknown, place, "Save these details") with "Open Saved Kundli" (`/kundli/saved`, the user's birth profiles). One saved Kundli per person: if the same birth (name ignoring case/spacing, date, time to the minute or both unknown, place within ~100 m; label, gender and language ignored) is already saved, Show Kundli opens it instead, and the API refuses a second copy on create or edit with 409 `birth_profile.duplicate`. Older duplicates already in the DB stay until deleted. Saved Kundlis can be edited (`/kundli/edit/[id]`, same form as Profile › Birth details) or deleted (with confirmation) from the saved list and from the Kundli view; deleting removes the birth profile. Otherwise Show Kundli with Save ticked creates a birth profile (first one becomes primary; the 10-profile limit unticks Save) and opens `/kundli/[id]`; unticked it calls `POST kundli/preview` and opens `/kundli/preview` (memory only, not stored on the device). Kundli view: overview → Charts D1 + D9 + other vargas / Planets / Dasha maha→antar→pratyantar with the running chain highlighted / Manglik; North Indian chart drawn with `react-native-svg` (same layout as admin; Hindi uses one-letter planet names, retrograde as (व)). Matching tab: history (`/matching`), form (`/matching/new`: saved profile or typed details per side, boy = male, girl = female; the saved-profile list for each side shows only male (boy) or female (girl) profiles, and the "Saved profile" choice is hidden when that side has none), result (`/matching/[id]`: score ring, then tabs that also swipe sideways: Ashtakoota (8 kootas with meaning and both values) | Birth details (boy and girl side by side: name, date, time, place, gender, lat/long, time zone, Moon sign, nakshatra + pada, Manglik; no ayanamsa or balance dasha yet, the match report doesn't carry them), doshas with approved cancellations, Manglik). Matches can be edited (`/matching/edit/[id]`: same form, filled from the stored birth details, picking the saved profile when the person is one; `PUT me/matching/{id}` recalculates and keeps the id and history place) or deleted (with confirmation) from the history list and the result header. Toasts are full width (Android clipped the last Hindi word when sized to the text). Panchang (`/panchang`): city via place search, saved on the device (cleared on logout); until one is chosen the primary birth place is used; prev/next/date picker; times shown in the place's zone. Horoscope (`/horoscope`): 12-sign grid, IST date, user's Moon sign (from the primary Kundli) preselected and marked. Home cards show today's Panchang summary and the Moon-sign horoscope. Kundli, matches, Panchang and horoscopes are persisted for offline; saving a birth profile invalidates Kundlis.
 - 1.5 Provider: `IAstrologyProvider` (`GetChartAsync`, `GetMatchAsync`, `GetPanchangAsync`) → `VedAstroProvider`; calls and gaps in `docs/api/vedastro.md`. Results stored as our DTO JSON + raw responses + settings JSON. Settings in `Astrology:*` (`NodeType` must be `Mean`). HttpClient with `Microsoft.Extensions.Http.Resilience` 10 s/attempt, 2 retries, circuit breaker.
 - 1.5 Storage: our result JSON and the raw VedAstro reply (Charts, MatchReports, PanchangCache) are stored gzip-compressed UTF-8 in `varbinary(max)` (`GzipJsonConverter`, migration `CompressAstrologyJson` converts existing rows with `COMPRESS()`): a Kundli is ~39 KB instead of ~750 KB. Birth details stay on the server (~0.2 KB each) so they survive a new phone and the astrologer can see them. On a database that already had charts, the freed space is only returned after `ALTER INDEX ALL ON Charts REBUILD` (none in Azure yet).

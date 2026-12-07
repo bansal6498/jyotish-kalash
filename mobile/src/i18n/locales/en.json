@@ -266,8 +266,6 @@
     "dailyTitle": "Today's guidance"
   },
   "placeholder": {
-    "consultTitle": "Consultations",
-    "consultBody": "Booking audio and video consultations will be available soon.",
     "shopTitle": "Shop",
     "shopBody": "Gemstones, Rudraksha, yantras and puja essentials will be available soon."
   },
@@ -1045,6 +1043,133 @@
       },
       "none": "None",
       "a11y": "{{name}}: {{numbers}}"
+    }
+  },
+  "consult": {
+    "title": "Consultation",
+    "subtitle": "Talk to the astrologer on Google Meet",
+    "yourAstrologer": "Your astrologer",
+    "speaks": "Speaks {{languages}}",
+    "chooseType": "Choose a session",
+    "noTypes": "No sessions are open for booking right now.",
+    "minutes": "{{count}} min",
+    "mode": {
+      "audio": "Audio call",
+      "video": "Video call"
+    },
+    "book": "Book",
+    "bookNow": "Book a consultation",
+    "rules": {
+      "title": "How it works",
+      "meet": "The session happens on Google Meet. The link appears here before it starts.",
+      "notice": "Book at least {{count}} h ahead.",
+      "cancel": "Cancel free up to {{count}} h before the start.",
+      "reschedule": "Reschedule {{count}} time(s), up to {{hours}} h before the start.",
+      "noReschedule": "Bookings cannot be rescheduled."
+    },
+    "bookTitle": "Book consultation",
+    "typeGone": "This session is no longer offered.",
+    "step": {
+      "time": "1. Date and time",
+      "profile": "2. Birth details",
+      "question": "3. Your question",
+      "review": "Review"
+    },
+    "pickDate": "Choose a date",
+    "pickTime": "Choose a time",
+    "slotCount": "{{count}} free",
+    "noSlots": "No free times in the next few days. Please check again later.",
+    "istNote": "All times are India time (IST).",
+    "profileHint": "Whose chart should the astrologer see?",
+    "noProfile": "Not now",
+    "questionLabel": "What would you like to ask?",
+    "questionHint": "{{count}} characters left",
+    "review": {
+      "session": "Session",
+      "when": "When",
+      "price": "Price",
+      "number": "Booking no.",
+      "astrologer": "Astrologer",
+      "duration": "Duration",
+      "profile": "Birth details",
+      "question": "Question",
+      "cancelledAt": "Cancelled on",
+      "reason": "Reason"
+    },
+    "paymentNote": "Online payment is coming soon. Your slot is reserved when you confirm.",
+    "confirmBooking": "Confirm booking",
+    "pickTimeFirst": "Choose a time to continue",
+    "logInToBook": "Log in to book",
+    "booked": "Consultation booked",
+    "held": "Slot reserved",
+    "myTitle": "My consultations",
+    "scope": {
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "cancelled": "Cancelled"
+    },
+    "empty": {
+      "upcoming": "No upcoming consultations",
+      "past": "No past consultations yet",
+      "cancelled": "Nothing cancelled"
+    },
+    "status": {
+      "pendingPayment": "Awaiting payment",
+      "confirmed": "Confirmed",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "noShow": "Missed",
+      "expired": "Expired"
+    },
+    "inProgress": "In progress now",
+    "startsInDays": "Starts in {{days}} d {{hours}} h",
+    "startsInHours": "Starts in {{hours}} h {{minutes}} min",
+    "startsInMinutes": "Starts in {{minutes}} min",
+    "detailTitle": "Consultation",
+    "ist": "IST",
+    "join": "Join on Google Meet",
+    "joinFailed": "Could not open Google Meet.",
+    "joinOpens": "The join button appears at {{time}}.",
+    "linkPending": "The astrologer will add the Google Meet link before the session.",
+    "holdNote": "Your slot is held until {{time}}. It is released if payment is not completed.",
+    "cancelTitle": "Cancel consultation?",
+    "cancelConfirm": "The slot will be released for others.",
+    "keep": "Keep it",
+    "cancelBooking": "Cancel booking",
+    "cancelled": "Consultation cancelled",
+    "cancelUntil": "You can cancel until {{time}}.",
+    "cancelHold": "You can cancel this reservation at any time.",
+    "reschedule": "Reschedule",
+    "rescheduleUntil": "You can reschedule until {{time}} ({{count}} left).",
+    "rescheduleTitle": "Reschedule",
+    "currentTime": "Current time",
+    "reschedulesLeft": "Reschedules left: {{count}}",
+    "confirmReschedule": "Move to this time",
+    "rescheduled": "Consultation moved",
+    "errors": {
+      "slot_unavailable": "That time was just taken. Please choose another.",
+      "closed": "Bookings are closed right now.",
+      "not_cancellable": "This consultation can no longer be cancelled.",
+      "cancel_window_closed": "It is too late to cancel online. Please contact us.",
+      "not_reschedulable": "This consultation cannot be rescheduled.",
+      "reschedule_limit": "You have used all your reschedules for this booking.",
+      "reschedule_window_closed": "It is too late to reschedule online. Please contact us.",
+      "same_slot": "That is already your booked time."
+    },
+    "lang": {
+      "hi": "Hindi",
+      "en": "English",
+      "bn": "Bengali",
+      "gu": "Gujarati",
+      "kn": "Kannada",
+      "ml": "Malayalam",
+      "mr": "Marathi",
+      "or": "Odia",
+      "pa": "Punjabi",
+      "sa": "Sanskrit",
+      "ta": "Tamil",
+      "te": "Telugu",
+      "ur": "Urdu"
     }
   }
 }

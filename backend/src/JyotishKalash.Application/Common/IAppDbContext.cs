@@ -3,6 +3,7 @@ using JyotishKalash.Domain.Astrologers;
 using JyotishKalash.Domain.Astrology;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Auth;
+using JyotishKalash.Domain.Consultations;
 using JyotishKalash.Domain.Places;
 using JyotishKalash.Domain.Settings;
 using JyotishKalash.Domain.Users;
@@ -38,6 +39,16 @@ public interface IAppDbContext
     DbSet<PanchangCache> PanchangCache { get; }
 
     DbSet<Horoscope> Horoscopes { get; }
+
+    DbSet<ConsultationType> ConsultationTypes { get; }
+
+    DbSet<AvailabilityRule> AvailabilityRules { get; }
+
+    DbSet<BlockedPeriod> BlockedPeriods { get; }
+
+    DbSet<BookingSettings> BookingSettings { get; }
+
+    DbSet<ConsultationBooking> ConsultationBookings { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

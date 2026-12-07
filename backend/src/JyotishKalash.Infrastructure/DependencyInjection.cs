@@ -1,9 +1,11 @@
 using JyotishKalash.Application.Astrology;
 using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Consultations;
 using JyotishKalash.Application.Uploads;
 using JyotishKalash.Infrastructure.Astrology;
 using JyotishKalash.Infrastructure.Auth;
+using JyotishKalash.Infrastructure.Consultations;
 using JyotishKalash.Infrastructure.Persistence;
 using JyotishKalash.Infrastructure.Seeding;
 using JyotishKalash.Infrastructure.Storage;
@@ -44,6 +46,9 @@ public static class DependencyInjection
         services.AddSingleton<IFirebaseTokenVerifier, FirebaseTokenVerifier>();
         services.AddSingleton<IFileStorage, BlobFileStorage>();
         services.AddSingleton<IImageProcessor, SkiaImageProcessor>();
+
+        services.AddScoped<IScheduleLock, SqlScheduleLock>();
+        services.AddHostedService<HoldExpiryService>();
 
         services.AddVedAstro(configuration);
 
