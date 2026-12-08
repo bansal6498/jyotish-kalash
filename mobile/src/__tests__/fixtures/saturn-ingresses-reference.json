@@ -1,0 +1,254 @@
+{
+  "description": "Sidereal (Lahiri) Saturn sign ingresses from published almanacs, as IST calendar dates. Sources give dates only and can differ by a day around midnight, so compare with a tolerance.",
+  "ayanamsa": "Lahiri",
+  "timeZone": "Asia/Kolkata",
+  "toleranceDays": 1,
+  "ingresses": [
+    {
+      "date": "2009-09-09",
+      "sign": "virgo",
+      "retrograde": false,
+      "source": "published almanac tables (Lahiri), agree within a day"
+    },
+    {
+      "date": "2011-11-15",
+      "sign": "libra",
+      "retrograde": false,
+      "source": "published almanac tables (Lahiri), agree within a day"
+    },
+    {
+      "date": "2012-05-15",
+      "sign": "virgo",
+      "retrograde": true,
+      "source": "published almanac tables (Lahiri), agree within a day"
+    },
+    {
+      "date": "2012-08-04",
+      "sign": "libra",
+      "retrograde": false,
+      "source": "published almanac tables (Lahiri), agree within a day"
+    },
+    {
+      "date": "2014-11-02",
+      "sign": "scorpio",
+      "retrograde": false,
+      "source": "published almanac tables (Lahiri), agree within a day"
+    },
+    {
+      "date": "2017-01-26",
+      "sign": "sagittarius",
+      "retrograde": false,
+      "source": "published almanac tables (Lahiri), agree within a day"
+    },
+    {
+      "date": "2017-06-20",
+      "sign": "scorpio",
+      "retrograde": true,
+      "source": "published almanac tables (Lahiri), agree within a day"
+    },
+    {
+      "date": "2017-10-26",
+      "sign": "sagittarius",
+      "retrograde": false,
+      "source": "published almanac tables (Lahiri), agree within a day"
+    },
+    {
+      "date": "2020-01-24",
+      "sign": "capricorn",
+      "retrograde": false,
+      "source": "published almanac tables (Lahiri), agree within a day"
+    },
+    {
+      "date": "2022-04-29",
+      "sign": "aquarius",
+      "retrograde": false,
+      "source": "published almanac tables (Lahiri), agree within a day"
+    },
+    {
+      "date": "2022-07-12",
+      "sign": "capricorn",
+      "retrograde": true,
+      "source": "published almanac tables (Lahiri), agree within a day"
+    },
+    {
+      "date": "2023-01-17",
+      "sign": "aquarius",
+      "retrograde": false,
+      "source": "published almanac tables (Lahiri), agree within a day"
+    },
+    {
+      "date": "2025-03-29",
+      "sign": "pisces",
+      "retrograde": false,
+      "source": "published almanac tables (Lahiri), agree within a day"
+    },
+    {
+      "date": "2027-06-03",
+      "sign": "aries",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2027-10-20",
+      "sign": "pisces",
+      "retrograde": true,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2028-02-23",
+      "sign": "aries",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2029-08-08",
+      "sign": "taurus",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2029-10-05",
+      "sign": "aries",
+      "retrograde": true,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2030-04-17",
+      "sign": "taurus",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2032-05-30",
+      "sign": "gemini",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2034-07-12",
+      "sign": "cancer",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2036-08-27",
+      "sign": "leo",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2038-10-22",
+      "sign": "virgo",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2039-04-05",
+      "sign": "leo",
+      "retrograde": true,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2039-07-13",
+      "sign": "virgo",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2041-01-28",
+      "sign": "libra",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2041-02-06",
+      "sign": "virgo",
+      "retrograde": true,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2041-09-26",
+      "sign": "libra",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2043-12-12",
+      "sign": "scorpio",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2044-06-23",
+      "sign": "libra",
+      "retrograde": true,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2044-08-30",
+      "sign": "scorpio",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2046-12-08",
+      "sign": "sagittarius",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2049-03-07",
+      "sign": "capricorn",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2049-07-09",
+      "sign": "sagittarius",
+      "retrograde": true,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2049-12-04",
+      "sign": "capricorn",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2052-02-25",
+      "sign": "aquarius",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2054-05-15",
+      "sign": "pisces",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2054-09-01",
+      "sign": "aquarius",
+      "retrograde": true,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2055-02-05",
+      "sign": "pisces",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2057-04-07",
+      "sign": "aries",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    },
+    {
+      "date": "2059-05-28",
+      "sign": "taurus",
+      "retrograde": false,
+      "source": "moonastro.com 1900–2100 table (Lahiri)"
+    }
+  ]
+}

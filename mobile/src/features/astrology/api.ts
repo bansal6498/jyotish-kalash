@@ -6,6 +6,7 @@ import {
   matchListItemSchema,
   matchReportSchema,
   panchangResponseSchema,
+  transitTableResponseSchema,
   type BirthDetailsRequest,
   type BirthInput,
   type KundliResponse,
@@ -26,11 +27,26 @@ export const astrologyKeys = {
   panchang: (date: string, lat: number, long: number, tz: string) =>
     ['panchang', date, lat.toFixed(2), long.toFixed(2), tz] as const,
   horoscopes: (date: string) => ['horoscopes', date] as const,
+  saturnTable: ['transits', 'saturn'] as const,
 };
 
 const HOUR_MS = 60 * 60 * 1000;
 
 /** Kundli for a saved birth profile. The server caches it; we keep it offline too. */
+/**
+ * Saturn's sign changes and stations (1900–2200). Rebuilt on the server only when the ayanamsa or
+ * range changes, so it is fetched about once a week and kept on the device.
+ */
+export function useSaturnTable() {
+  return useQuery({
+    queryKey: astrologyKeys.saturnTable,
+    queryFn: ({ signal }) =>
+      apiRequest('/transits/saturn', transitTableResponseSchema, { signal, auth: 'optional' }),
+    staleTime: 7 * 24 * HOUR_MS,
+    meta: { persist: true },
+  });
+}
+
 export function useKundli(profileId: string | undefined) {
   return useQuery({
     queryKey: astrologyKeys.kundli(profileId ?? ''),

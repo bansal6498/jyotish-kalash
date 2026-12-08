@@ -1235,5 +1235,39 @@
       "te": "Telugu",
       "ur": "Urdu"
     }
+  },
+  "shani": {
+    "title": "Shani Sade Sati & Dhaiya",
+    "sadeSati": "Sade Sati",
+    "dhaiyaTitle": "Dhaiya",
+    "active": "Active",
+    "notActive": "Not active",
+    "paused": "Paused",
+    "phase": {
+      "1": "Phase 1 · Rising",
+      "2": "Phase 2 · Peak",
+      "3": "Phase 3 · Setting"
+    },
+    "dhaiya": {
+      "kantak": "Kantak Shani",
+      "ashtama": "Ashtama Shani"
+    },
+    "timeline": {
+      "past": "Past",
+      "current": "Current",
+      "upcoming": "Upcoming"
+    },
+    "reason": {
+      "sadeSatiPhase1": "Saturn is in {{saturnSign}}, the 12th sign from your Moon sign {{moonSign}}. This is the first (rising) phase of Sade Sati.",
+      "sadeSatiPhase2": "Saturn is in {{saturnSign}}, your Moon sign. This is the second (peak) phase of Sade Sati.",
+      "sadeSatiPhase3": "Saturn is in {{saturnSign}}, the 2nd sign from your Moon sign {{moonSign}}. This is the third (setting) phase of Sade Sati.",
+      "sadeSatiPaused": "Saturn has moved back into {{saturnSign}} for a while. Sade Sati is not over; it continues when Saturn returns.",
+      "kantak": "Saturn is in {{saturnSign}}, the 4th sign from your Moon sign {{moonSign}}: Kantak Shani (Dhaiya).",
+      "ashtama": "Saturn is in {{saturnSign}}, the 8th sign from your Moon sign {{moonSign}}: Ashtama Shani (Dhaiya).",
+      "dhaiyaPaused": "Saturn has moved into {{saturnSign}} for a while. The Dhaiya is not over; it continues when Saturn returns.",
+      "none": "Saturn is in {{saturnSign}}, sign {{house}} counted from your Moon sign {{moonSign}}. Neither Sade Sati nor Dhaiya applies.",
+      "retrograde": "Saturn is retrograde at this time.",
+      "outOfRange": "This date is outside the range of Saturn positions we hold."
+    }
   }
 }
