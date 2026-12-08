@@ -654,17 +654,21 @@ export function zonedTimeToUtc(date: string, time: string | null, timeZone: stri
   return new Date(utc);
 }
 
-/** An instant as a local date (and time) for display, IST by default. */
+/** An instant as a local date (and time) for display, IST by default. `monthOnly` gives "Mar 2025". */
 export function formatShaniDate(
   value: Date,
   language: string,
-  { timeZone = DEFAULT_SHANI_OPTIONS.displayTimeZone, withTime = false } = {},
+  {
+    timeZone = DEFAULT_SHANI_OPTIONS.displayTimeZone,
+    withTime = false,
+    monthOnly = false,
+  }: { timeZone?: string; withTime?: boolean; monthOnly?: boolean } = {},
 ): string {
   return value.toLocaleString(language === 'hi' ? 'hi-IN' : 'en-IN', {
     timeZone,
-    day: 'numeric',
+    ...(monthOnly ? {} : { day: 'numeric' }),
     month: 'short',
     year: 'numeric',
-    ...(withTime ? { hour: 'numeric', minute: '2-digit', hour12: true } : {}),
+    ...(withTime && !monthOnly ? { hour: 'numeric', minute: '2-digit', hour12: true } : {}),
   });
 }

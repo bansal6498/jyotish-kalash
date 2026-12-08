@@ -568,6 +568,7 @@
   },
   "kundli": {
     "tabDosha": "Dosha",
+    "tabTransits": "Transits",
     "title": "Kundli",
     "calculating": "Preparing the Kundli…",
     "noProfiles": "No saved Kundlis yet",
@@ -1268,6 +1269,23 @@
       "none": "Saturn is in {{saturnSign}}, sign {{house}} counted from your Moon sign {{moonSign}}. Neither Sade Sati nor Dhaiya applies.",
       "retrograde": "Saturn is retrograde at this time.",
       "outOfRange": "This date is outside the range of Saturn positions we hold."
-    }
+    },
+    "analysisTitle": "Shani Sade Sati analysis",
+    "analysisSub": "Saturn's sign today, counted from your Moon sign ({{moonSign}})",
+    "nowHead": "Where you stand now",
+    "phaseUntil": "{{phase}} · until {{end}}",
+    "resumes": "Saturn has stepped back for a while · the cycle ends {{end}}",
+    "nextFrom": "Next: {{start}} – {{end}}",
+    "nextTyped": "Next: {{type}} from {{start}}",
+    "noneAhead": "None in the years we cover",
+    "currentCycle": "Current Sade Sati",
+    "nextCycle": "Next Sade Sati",
+    "saturnIn": "Saturn in {{sign}}",
+    "loopNote": "Saturn steps back into the previous sign for a few months during this cycle (retrograde). The cycle continues across it.",
+    "lifetimeHead": "Lifetime timeline",
+    "lifetimeSub": "Every Sade Sati and Dhaiya from birth to age 100. Tap a Sade Sati to see its phases.",
+    "age": "age {{from}}–{{to}}",
+    "partialRange": "Part of this range is outside the Saturn positions we hold.",
+    "rule": "Sade Sati: Saturn in the 12th, 1st and 2nd signs from the Moon sign, about 7½ years. Dhaiya: Saturn in the 4th (Kantak) or 8th (Ashtama) sign, about 2½ years. Sidereal (Lahiri) Saturn; dates in IST."
   }
 }
