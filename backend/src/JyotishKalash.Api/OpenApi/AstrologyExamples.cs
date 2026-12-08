@@ -77,6 +77,23 @@ internal static class AstrologyExamples
         [typeof(AdminHoroscopeDay)] = () => new AdminHoroscopeDay(new DateOnly(2026, 12, 2),
             [new AdminHoroscopeDto(ZodiacSign.Aries, "Travel brings good news.", "यात्रा से शुभ समाचार मिलेगा।", HoroscopeStatus.Published, Now, Now)]),
         [typeof(AdminHoroscopeDaySummary)] = () => new AdminHoroscopeDaySummary(new DateOnly(2026, 12, 2), 12, 12, Now),
+        [typeof(TransitTableResponse)] = () => new TransitTableResponse(
+            new TransitTable(
+                Planet.Saturn,
+                new DateTimeOffset(1900, 1, 1, 0, 0, 0, TimeSpan.Zero),
+                new DateTimeOffset(2201, 1, 1, 0, 0, 0, TimeSpan.Zero),
+                ZodiacSign.Sagittarius,
+                false,
+                [
+                    new SignIngress(new DateTimeOffset(2025, 3, 29, 16, 17, 0, TimeSpan.Zero), ZodiacSign.Pisces, false),
+                    new SignIngress(new DateTimeOffset(2027, 6, 2, 23, 57, 0, TimeSpan.Zero), ZodiacSign.Aries, false),
+                    new SignIngress(new DateTimeOffset(2027, 10, 20, 1, 42, 0, TimeSpan.Zero), ZodiacSign.Pisces, true),
+                ],
+                [
+                    new PlanetStation(new DateTimeOffset(2026, 7, 26, 19, 56, 0, TimeSpan.Zero), true),
+                    new PlanetStation(new DateTimeOffset(2026, 12, 10, 23, 30, 0, TimeSpan.Zero), false),
+                ]),
+            "VedAstro", "LAHIRI", Now),
         [typeof(PublishHoroscopeDayRequest)] = () => new PublishHoroscopeDayRequest(new DateTimeOffset(2026, 12, 3, 0, 30, 0, TimeSpan.Zero)),
     };
 

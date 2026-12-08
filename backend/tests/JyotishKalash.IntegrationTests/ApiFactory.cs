@@ -73,6 +73,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Seed:Admins:1:Password", AstrologerPassword);
         builder.UseSetting("RateLimiting:AuthPermitLimit", "10000");
         builder.UseSetting("RateLimiting:AstrologyPermitLimit", "10000");
+        builder.UseSetting("Astrology:BuildTransitTablesOnStartup", "false");
         builder.UseSetting("Storage:ConnectionString", _azurite.GetConnectionString());
         builder.UseSetting("Storage:CreateContainer", "true");
 

@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddOptions<AstrologyOptions>()
             .Bind(configuration.GetSection(AstrologyOptions.SectionName))
             .Validate(o => TimeZones.IsIanaId(o.HomeTimeZoneId), "Astrology:HomeTimeZoneId must be an IANA id.")
+            .Validate(o => o.TransitTableStart < o.TransitTableEnd, "Astrology:TransitTableStart must be before TransitTableEnd.")
             .ValidateOnStart();
 
         services.AddOptions<ConsultationOptions>()
@@ -52,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<KundliService>();
         services.AddScoped<MatchingService>();
         services.AddScoped<PanchangService>();
+        services.AddScoped<TransitService>();
         services.AddScoped<HoroscopeService>();
         services.AddScoped<ConsultationScheduler>();
         services.AddScoped<ConsultationService>();

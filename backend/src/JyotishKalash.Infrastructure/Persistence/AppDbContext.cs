@@ -38,6 +38,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<PanchangCache> PanchangCache => Set<PanchangCache>();
 
+    public DbSet<TransitTableCache> TransitTables => Set<TransitTableCache>();
+
     public DbSet<Horoscope> Horoscopes => Set<Horoscope>();
 
     public DbSet<ConsultationType> ConsultationTypes => Set<ConsultationType>();

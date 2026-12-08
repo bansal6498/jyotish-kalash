@@ -1,3 +1,5 @@
+using JyotishKalash.Domain.Astrology;
+
 namespace JyotishKalash.Application.Astrology;
 
 /// <summary>
@@ -20,6 +22,10 @@ public interface IAstrologyProvider
 
     /// <exception cref="AstrologyProviderException">The provider failed or is unreachable.</exception>
     Task<ProviderResult<PanchangResult>> GetPanchangAsync(DateOnly localDate, PlaceInput place, CancellationToken cancellationToken);
+
+    /// <summary>Every sign change (to the minute) and station of <paramref name="planet"/> from <paramref name="rangeStart"/> to <paramref name="rangeEnd"/> (UTC).</summary>
+    /// <exception cref="AstrologyProviderException">The provider failed or is unreachable.</exception>
+    Task<ProviderResult<TransitTable>> GetTransitTableAsync(Planet planet, DateTimeOffset rangeStart, DateTimeOffset rangeEnd, CancellationToken cancellationToken);
 }
 
 /// <summary>The astrology provider failed (HTTP error, timeout, open circuit, or an unexpected response).</summary>

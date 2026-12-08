@@ -476,3 +476,25 @@ export function wallTime(iso: string): string {
 export function wallDate(iso: string): string {
   return iso.slice(0, 10);
 }
+
+/** A planet's sign changes and stations, from GET /transits/{planet}. Times are UTC ISO strings. */
+export const transitTableSchema = z.object({
+  planet,
+  from: z.string(),
+  to: z.string(),
+  startSign: sign,
+  startRetrograde: z.boolean(),
+  /** Each entry into a new sign; retrograde = it came in moving backwards. */
+  ingresses: z.array(z.object({ time: z.string(), sign, retrograde: z.boolean() })),
+  /** Each moment the planet turns retrograde (true) or direct (false). */
+  stations: z.array(z.object({ time: z.string(), retrograde: z.boolean() })),
+});
+export type TransitTable = z.infer<typeof transitTableSchema>;
+
+export const transitTableResponseSchema = z.object({
+  table: transitTableSchema,
+  provider: z.string(),
+  ayanamsa: z.string(),
+  calculatedAt: z.string(),
+});
+export type TransitTableResponse = z.infer<typeof transitTableResponseSchema>;
