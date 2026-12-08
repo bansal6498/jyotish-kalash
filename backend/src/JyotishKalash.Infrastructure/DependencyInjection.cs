@@ -49,6 +49,7 @@ public static class DependencyInjection
 
         services.AddScoped<IScheduleLock, SqlScheduleLock>();
         services.AddHostedService<HoldExpiryService>();
+        services.AddHostedService<TransitTableWarmup>();
 
         services.AddVedAstro(configuration);
 

@@ -15,6 +15,22 @@ public sealed class VedAstroProvider(VedAstroClient client, IOptions<AstrologyOp
 
     private const string DasaSystem = "VimshottariJanma";
 
+    private const int BoundaryChunkYears = 25;
+
+    /// <summary>Walk step VedAstro uses inside PlanetSignBoundaries; a re-entry shorter than this could be missed.</summary>
+    private const int BoundaryPrecisionHours = 6;
+
+    private const int TransitParallelCalls = 6;
+
+    /// <summary>Tries per table call before the build gives up (it is retried hourly after that).</summary>
+    private const int TransitCallAttempts = 6;
+
+    private static readonly TimeSpan TransitRetryDelay = TimeSpan.FromSeconds(30);
+
+    private static readonly TimeSpan StationStep = TimeSpan.FromDays(40);
+
+    private static readonly TimeSpan StationTolerance = TimeSpan.FromHours(1);
+
     public string Name => ProviderName;
 
     public AstrologySettings Settings => new(
@@ -166,6 +182,86 @@ public sealed class VedAstroProvider(VedAstroClient client, IOptions<AstrologyOp
         };
         return new ProviderResult<PanchangResult>(result, AstroJson.Serialize(raw), Settings);
     }
+
+    public async Task<ProviderResult<TransitTable>> GetTransitTableAsync(
+        Planet planet,
+        DateTimeOffset rangeStart,
+        DateTimeOffset rangeEnd,
+        CancellationToken cancellationToken)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(rangeEnd, rangeStart);
+        var from = rangeStart.ToUniversalTime();
+        var to = rangeEnd.ToUniversalTime();
+        var name = new { Name = planet.ToString() };
+
+        // A few thousand calls in all; keep VedAstro at a steady load. A call that still fails after the
+        // HTTP retries waits and tries again (past an open circuit), so one stall does not lose the whole build.
+        using var gate = new SemaphoreSlim(TransitParallelCalls);
+        async Task<JsonElement> Limited(string method, object parameters)
+        {
+            for (var attempt = 1; ; attempt++)
+            {
+                await gate.WaitAsync(cancellationToken);
+                try
+                {
+                    return await Call(method, parameters, cancellationToken);
+                }
+                catch (AstrologyProviderException) when (attempt < TransitCallAttempts)
+                {
+                    // Retried below, after the gate is released.
+                }
+                finally
+                {
+                    gate.Release();
+                }
+
+                await Task.Delay(TransitRetryDelay * attempt, cancellationToken);
+            }
+        }
+
+        // Sign changes: VedAstro walks each chunk and returns every stay to the minute, retrograde re-entries included.
+        var chunks = new List<(DateTimeOffset Start, DateTimeOffset End)>();
+        for (var chunk = from; chunk < to; chunk = chunk.AddYears(BoundaryChunkYears))
+        {
+            var chunkEnd = chunk.AddYears(BoundaryChunkYears);
+            chunks.Add((chunk, chunkEnd < to ? chunkEnd : to));
+        }
+
+        // One chunk at a time: VedAstro answers each in ~2 s but times out when several run at once.
+        var boundaries = new List<JsonElement>(chunks.Count);
+        foreach (var c in chunks)
+        {
+            boundaries.Add(await Limited("PlanetSignBoundaries", new
+            {
+                StartTime = UtcTime(c.Start),
+                EndTime = UtcTime(c.End),
+                Planets = new[] { name },
+                PrecisionHours = BoundaryPrecisionHours,
+            }));
+        }
+
+        var stays = Map(() => boundaries.SelectMany(b => VedAstroMapper.ParseSignBoundaries(b, planet)).ToList());
+        var (startSign, ingresses) = Map(() => TransitTable.IngressesFrom(stays.Select(s => (s.Sign, s.Start))));
+
+        // Stations: where the daily speed changes sign.
+        var search = await StationFinder.FindAsync(from, to, StationStep, StationTolerance, async t =>
+        {
+            var speed = await Limited("PlanetSpeed", new { PlanetName = name, Time = UtcTime(t) });
+            return Map(() => VedAstroMapper.ParseNumber(speed) ?? throw new FormatException("PlanetSpeed missing."));
+        });
+
+        var table = new TransitTable(planet, from, to, startSign, search.StartRetrograde, ingresses, search.Stations);
+        var raw = new Dictionary<string, object>
+        {
+            ["PlanetSignBoundaries"] = boundaries,
+            ["PlanetSpeedProbes"] = search.Probes.Select(p => new { p.Time, p.Speed }),
+        };
+        return new ProviderResult<TransitTable>(table, AstroJson.Serialize(raw), Settings);
+    }
+
+    /// <summary>A UTC moment for calls whose result doesn't depend on the place (geocentric positions).</summary>
+    private static object UtcTime(DateTimeOffset time) =>
+        new { StdTime = VedAstroMapper.FormatStdTime(time.ToUniversalTime()), Location = Location(0, 0) };
 
     /// <summary>
     /// New moon nearest <paramref name="guess"/> (within ~1 day) by Newton steps on the Moon–Sun elongation, using VedAstro's

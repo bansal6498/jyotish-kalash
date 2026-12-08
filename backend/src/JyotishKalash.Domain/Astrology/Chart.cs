@@ -49,6 +49,29 @@ public sealed class MatchReport : Entity
     public required string RawJson { get; set; }
 }
 
+/// <summary>A planet's sign changes and stations over a long range (<c>TransitTable</c> JSON), one per planet and provider.</summary>
+public sealed class TransitTableCache : Entity
+{
+    public Planet Planet { get; set; }
+
+    public required string Provider { get; set; }
+
+    /// <summary>Ayanamsa used; a different configured one triggers a rebuild.</summary>
+    public required string Ayanamsa { get; set; }
+
+    public DateTimeOffset RangeStart { get; set; }
+
+    public DateTimeOffset RangeEnd { get; set; }
+
+    public DateTimeOffset CalculatedAt { get; set; }
+
+    public required string SettingsJson { get; set; }
+
+    public required string ResultJson { get; set; }
+
+    public required string RawJson { get; set; }
+}
+
 /// <summary>One Panchang per place per local date.</summary>
 public sealed class PanchangCache : Entity
 {

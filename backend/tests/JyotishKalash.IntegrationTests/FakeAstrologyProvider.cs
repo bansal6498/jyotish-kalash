@@ -86,4 +86,24 @@ public sealed class FakeAstrologyProvider : IAstrologyProvider
             throw new AstrologyProviderException("simulated outage");
         }
     }
+
+    public int TransitCalls { get; private set; }
+
+    /// <summary>Saturn in Aquarius from the range start, Pisces from 2025-03-29 16:17 UTC; one retrograde spell.</summary>
+    public Task<ProviderResult<TransitTable>> GetTransitTableAsync(Planet planet, DateTimeOffset rangeStart, DateTimeOffset rangeEnd, CancellationToken cancellationToken)
+    {
+        TransitCalls++;
+        var table = new TransitTable(
+            planet,
+            rangeStart,
+            rangeEnd,
+            ZodiacSign.Aquarius,
+            false,
+            [new SignIngress(new DateTimeOffset(2025, 3, 29, 16, 17, 0, TimeSpan.Zero), ZodiacSign.Pisces, false)],
+            [
+                new PlanetStation(new DateTimeOffset(2025, 7, 13, 4, 0, 0, TimeSpan.Zero), true),
+                new PlanetStation(new DateTimeOffset(2025, 11, 28, 8, 0, 0, TimeSpan.Zero), false),
+            ]);
+        return Task.FromResult(new ProviderResult<TransitTable>(table, "{}", Settings));
+    }
 }

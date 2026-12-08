@@ -390,4 +390,28 @@ public sealed class AstrologyTests(ApiFactory factory)
         using var forbidden = await client.GetAsync($"/api/v1/admin/users/{userId}/kundli/{profile.Id}", _ct);
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
     }
+
+    [Fact]
+    public async Task Saturn_table_is_503_until_built_then_open_to_guests()
+    {
+        using var client = factory.CreateClient();
+        using (var before = await client.GetAsync("/api/v1/transits/saturn", _ct))
+        {
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, before.StatusCode);
+        }
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            Assert.True(await scope.ServiceProvider.GetRequiredService<TransitService>().EnsureAsync(Planet.Saturn, _ct));
+        }
+
+        using var response = await client.GetAsync("/api/v1/transits/saturn", _ct);
+        response.EnsureSuccessStatusCode();
+        var body = await response.Content.ReadFromJsonAsync<TransitTableResponse>(TestClient.Json, _ct);
+        Assert.Equal(Planet.Saturn, body!.Table.Planet);
+        Assert.Equal(ZodiacSign.Aquarius, body.Table.StartSign);
+        Assert.Equal(new SignIngress(new DateTimeOffset(2025, 3, 29, 16, 17, 0, TimeSpan.Zero), ZodiacSign.Pisces, false), Assert.Single(body.Table.Ingresses));
+        Assert.Equal("Fake", body.Provider);
+        Assert.Equal(86400, response.Headers.CacheControl?.MaxAge?.TotalSeconds);
+    }
 }

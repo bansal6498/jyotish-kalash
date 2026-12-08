@@ -38,6 +38,8 @@ public interface IAppDbContext
 
     DbSet<PanchangCache> PanchangCache { get; }
 
+    DbSet<TransitTableCache> TransitTables { get; }
+
     DbSet<Horoscope> Horoscopes { get; }
 
     DbSet<ConsultationType> ConsultationTypes { get; }

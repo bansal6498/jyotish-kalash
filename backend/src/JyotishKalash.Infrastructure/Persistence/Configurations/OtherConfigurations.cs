@@ -137,6 +137,20 @@ internal sealed class PanchangCacheConfiguration : IEntityTypeConfiguration<Doma
     }
 }
 
+internal sealed class TransitTableCacheConfiguration : IEntityTypeConfiguration<Domain.Astrology.TransitTableCache>
+{
+    public void Configure(EntityTypeBuilder<Domain.Astrology.TransitTableCache> builder)
+    {
+        builder.ToTable("TransitTables");
+        builder.Property(t => t.Planet).HasConversion<string>().HasMaxLength(20);
+        builder.Property(t => t.Provider).HasMaxLength(40);
+        builder.Property(t => t.Ayanamsa).HasMaxLength(40);
+        builder.Property(t => t.ResultJson).IsGzipJson();
+        builder.Property(t => t.RawJson).IsGzipJson();
+        builder.HasIndex(t => new { t.Planet, t.Provider }).IsUnique();
+    }
+}
+
 internal sealed class HoroscopeConfiguration : IEntityTypeConfiguration<Domain.Astrology.Horoscope>
 {
     public void Configure(EntityTypeBuilder<Domain.Astrology.Horoscope> builder)

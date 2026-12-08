@@ -242,6 +242,21 @@ public static partial class VedAstroMapper
 
     public static DateTimeOffset ParseTimeOf(JsonElement time) => ParseTime(time);
 
+    /// <summary>
+    /// Sign stays of <paramref name="planet"/> from <c>PlanetSignBoundaries</c>:
+    /// <c>{ "Transitions": [{ "Planet": "Saturn", "Sign": "Pisces", "Start": "16:17 29/03/2025 +00:00", "End": … }] }</c>.
+    /// A stay cut by the requested range starts or ends at the range edge.
+    /// </summary>
+    public static IReadOnlyList<(ZodiacSign Sign, DateTimeOffset Start, DateTimeOffset End)> ParseSignBoundaries(JsonElement payload, Planet planet) =>
+        payload.GetProperty("Transitions").EnumerateArray()
+            .Where(t => t.GetProperty("Planet").GetString() == planet.ToString())
+            .Select(t => (
+                VedAstroNames.Sign(t.GetProperty("Sign").GetString()!),
+                ParseStdTime(t.GetProperty("Start").GetString()!),
+                ParseStdTime(t.GetProperty("End").GetString()!)))
+            .OrderBy(t => t.Item2)
+            .ToList();
+
     /// <summary>Tithi number 1–30 from a LunarDay object (<c>"Date": "24/30"</c>).</summary>
     public static int TithiNumber(JsonElement lunarDay)
     {
