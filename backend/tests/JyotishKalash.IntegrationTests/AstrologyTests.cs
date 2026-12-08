@@ -352,7 +352,7 @@ public sealed class AstrologyTests(ApiFactory factory)
         }
 
         var anonymous = factory.CreateClient();
-        var before = await anonymous.GetFromJsonAsync<List<DailyHoroscopeDto>>($"/api/v1/horoscopes/daily?date={date}&sign=leo", TestClient.Json, _ct);
+        var before = await anonymous.GetFromJsonAsync<List<HoroscopeDto>>($"/api/v1/horoscopes/daily?date={date}&sign=leo", TestClient.Json, _ct);
         Assert.False(Assert.Single(before!).Available);
 
         using (var publish = await admin.PostAsJsonAsync($"/api/v1/admin/horoscopes/{date}/publish", new PublishHoroscopeDayRequest(null), TestClient.Json, _ct))
@@ -360,7 +360,7 @@ public sealed class AstrologyTests(ApiFactory factory)
             publish.EnsureSuccessStatusCode();
         }
 
-        var after = await anonymous.GetFromJsonAsync<List<DailyHoroscopeDto>>($"/api/v1/horoscopes/daily?date={date}", TestClient.Json, _ct);
+        var after = await anonymous.GetFromJsonAsync<List<HoroscopeDto>>($"/api/v1/horoscopes/daily?date={date}", TestClient.Json, _ct);
         Assert.Equal(12, after!.Count);
         Assert.All(after, h => Assert.True(h.Available));
         Assert.Equal("Leo के लिए शुभ दिन।", after[(int)ZodiacSign.Leo].TextHi);
@@ -370,6 +370,39 @@ public sealed class AstrologyTests(ApiFactory factory)
 
         using var unauthorised = await anonymous.GetAsync($"/api/v1/admin/horoscopes/{date}", _ct);
         Assert.Equal(HttpStatusCode.Unauthorized, unauthorised.StatusCode);
+    }
+
+    [Fact]
+    public async Task Monthly_horoscope_write_publish_and_read_publicly()
+    {
+        var admin = factory.CreateClient();
+        var login = await admin.LoginAdminAsync(ApiFactory.AstrologerEmail, ApiFactory.AstrologerPassword, _ct);
+        admin.WithToken(login.Tokens.AccessToken);
+        const string month = "2031-03-01";
+
+        foreach (var sign in Enum.GetValues<ZodiacSign>())
+        {
+            using var put = await admin.PutAsJsonAsync($"/api/v1/admin/horoscopes/{month}/{sign.ToString().ToLowerInvariant()}?period=monthly",
+                new SaveHoroscopeRequest($"Good month for {sign}.", $"{sign} के लिए शुभ महीना।"), TestClient.Json, _ct);
+            put.EnsureSuccessStatusCode();
+        }
+
+        using (var publish = await admin.PostAsJsonAsync($"/api/v1/admin/horoscopes/{month}/publish?period=monthly", new PublishHoroscopeDayRequest(null), TestClient.Json, _ct))
+        {
+            publish.EnsureSuccessStatusCode();
+        }
+
+        var anonymous = factory.CreateClient();
+        var monthly = await anonymous.GetFromJsonAsync<List<HoroscopeDto>>("/api/v1/horoscopes/monthly?date=2031-03-20&sign=leo", TestClient.Json, _ct);
+        var leo = Assert.Single(monthly!);
+        Assert.True(leo.Available);
+        Assert.Equal(new DateOnly(2031, 3, 1), leo.Date);
+
+        var daily = await anonymous.GetFromJsonAsync<List<HoroscopeDto>>($"/api/v1/horoscopes/daily?date={month}&sign=leo", TestClient.Json, _ct);
+        Assert.False(Assert.Single(daily!).Available);
+
+        var yearly = await anonymous.GetFromJsonAsync<List<HoroscopeDto>>("/api/v1/horoscopes/yearly?date=2031-03-20", TestClient.Json, _ct);
+        Assert.All(yearly!, h => Assert.False(h.Available));
     }
 
     [Fact]

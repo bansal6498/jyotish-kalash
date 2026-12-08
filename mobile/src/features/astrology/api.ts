@@ -2,6 +2,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import { z } from 'zod';
 import {
   dailyHoroscopeSchema,
+  horoscopePeriodStart,
   kundliResponseSchema,
   matchListItemSchema,
   matchReportSchema,
@@ -9,6 +10,7 @@ import {
   transitTableResponseSchema,
   type BirthDetailsRequest,
   type BirthInput,
+  type HoroscopePeriod,
   type KundliResponse,
   type MatchRequest,
   type MatchReport,
@@ -26,7 +28,7 @@ export const astrologyKeys = {
   match: (id: string) => ['matching', id] as const,
   panchang: (date: string, lat: number, long: number, tz: string) =>
     ['panchang', date, lat.toFixed(2), long.toFixed(2), tz] as const,
-  horoscopes: (date: string) => ['horoscopes', date] as const,
+  horoscopes: (period: HoroscopePeriod, date: string) => ['horoscopes', period, date] as const,
   saturnTable: ['transits', 'saturn'] as const,
 };
 
@@ -234,16 +236,22 @@ export function usePanchang(date: string, place: PanchangPlace | null) {
   return useQuery({ ...panchangQuery(date, place ?? NO_PLACE), enabled: place !== null });
 }
 
-/** All 12 signs for a date (IST). Public endpoint. */
-export function useDailyHoroscopes(date: string) {
+/** All 12 signs for the day, month or year containing `date` (IST). Public endpoint. */
+export function useHoroscopes(period: HoroscopePeriod, date: string) {
+  const start = horoscopePeriodStart(period, date);
   return useQuery({
-    queryKey: astrologyKeys.horoscopes(date),
+    queryKey: astrologyKeys.horoscopes(period, start),
     queryFn: ({ signal }) =>
-      apiRequest(`/horoscopes/daily?date=${date}`, z.array(dailyHoroscopeSchema), {
+      apiRequest(`/horoscopes/${period}?date=${start}`, z.array(dailyHoroscopeSchema), {
         signal,
         auth: false,
       }),
-    staleTime: 5 * 60 * 1000, // the astrologer may publish later in the day
+    staleTime: 5 * 60 * 1000, // the astrologer may publish later
     meta: { persist: true },
   });
+}
+
+/** All 12 signs for a date (IST). */
+export function useDailyHoroscopes(date: string) {
+  return useHoroscopes('daily', date);
 }

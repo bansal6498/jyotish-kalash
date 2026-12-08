@@ -421,6 +421,17 @@ export const panchangResponseSchema = z.object({ panchang: panchangSchema });
 
 // ---------- Horoscope ----------
 
+export const HOROSCOPE_PERIODS = ['daily', 'monthly', 'yearly'] as const;
+export type HoroscopePeriod = (typeof HOROSCOPE_PERIODS)[number];
+
+/** First day of the period containing "YYYY-MM-DD": the day, the 1st of the month, or 1 January. */
+export function horoscopePeriodStart(period: HoroscopePeriod, date: string): string {
+  if (period === 'monthly') return `${date.slice(0, 7)}-01`;
+  if (period === 'yearly') return `${date.slice(0, 4)}-01-01`;
+  return date;
+}
+
+/** One sign's daily, monthly or yearly horoscope (`date` is the first day of the period). */
 export const dailyHoroscopeSchema = z.object({
   date: z.string(),
   sign,

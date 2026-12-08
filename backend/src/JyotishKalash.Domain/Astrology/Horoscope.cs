@@ -19,9 +19,12 @@ public enum ZodiacSign
     Pisces,
 }
 
+/// <summary>How long a horoscope covers. Its <c>Date</c> is the first day of the period.</summary>
 public enum HoroscopePeriod
 {
     Daily,
+    Monthly,
+    Yearly,
 }
 
 public enum HoroscopeStatus
@@ -30,14 +33,14 @@ public enum HoroscopeStatus
     Published,
 }
 
-/// <summary>A horoscope text for one sign and date, written by an astrologer in English and Hindi.</summary>
+/// <summary>A horoscope text for one sign and period (day, month or year), written by an astrologer in English and Hindi.</summary>
 public sealed class Horoscope : Entity
 {
     public Guid AstrologerId { get; set; }
 
     public ZodiacSign Sign { get; set; }
 
-    /// <summary>Local (IST) date the horoscope is for.</summary>
+    /// <summary>Local (IST) date the horoscope is for: the day, the 1st of the month, or 1 January of the year.</summary>
     public DateOnly Date { get; set; }
 
     public HoroscopePeriod Period { get; set; } = HoroscopePeriod.Daily;

@@ -910,13 +910,21 @@
     "cellA11y": "{{name}}, {{quality}}, {{from}} से {{to}}"
   },
   "horoscope": {
-    "title": "दैनिक राशिफल",
+    "title": "राशिफल",
     "chooseSign": "राशि चुनें",
     "yourSign": "आपकी चंद्र राशि",
-    "date": "{{date}} का राशिफल",
     "notPublished": "{{sign}} का आज का राशिफल जल्द प्रकाशित होगा।",
     "homeNoSign": "अपनी राशि का राशिफल देखने के लिए जन्म विवरण जोड़ें।",
-    "homeTitle": "आपके लिए आज का दिन"
+    "homeTitle": "आपके लिए आज का दिन",
+    "periodTabs": "राशिफल अवधि",
+    "tabDaily": "दैनिक",
+    "tabMonthly": "मासिक",
+    "tabYearly": "वार्षिक",
+    "eyebrowDaily": "आज का राशिफल",
+    "eyebrowMonthly": "इस महीने का राशिफल",
+    "eyebrowYearly": "इस वर्ष का राशिफल",
+    "notPublishedMonthly": "{{sign}} का इस महीने का राशिफल जल्द प्रकाशित होगा।",
+    "notPublishedYearly": "{{sign}} का इस वर्ष का राशिफल जल्द प्रकाशित होगा।"
   },
   "kundliForm": {
     "subtitle": "अपनी कुंडली देखने के लिए जन्म विवरण भरें",
