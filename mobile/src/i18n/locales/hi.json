@@ -755,7 +755,9 @@
     "share": "साझा करें",
     "savedTo": "{{folder}} में सहेजी गई",
     "saveFailed": "PDF सहेजी नहीं जा सकी। कृपया फिर से कोशिश करें।",
-    "savedToDownloads": "डाउनलोड में {{name}} नाम से सहेजी गई"
+    "savedToDownloads": "डाउनलोड में {{name}} नाम से सहेजी गई",
+    "chandraCharts": "चन्द्र और नवमांश कुंडली",
+    "pratyantarTitle": "प्रत्यन्तर दशा"
   },
   "matching": {
     "title": "कुंडली मिलान",
