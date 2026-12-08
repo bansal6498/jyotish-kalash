@@ -756,7 +756,9 @@
     "share": "Share",
     "savedTo": "Saved to {{folder}}",
     "saveFailed": "Could not save the PDF. Please try again.",
-    "savedToDownloads": "Saved to Downloads as {{name}}"
+    "savedToDownloads": "Saved to Downloads as {{name}}",
+    "chandraCharts": "Chandra and Navamsha charts",
+    "pratyantarTitle": "Pratyantara dasha"
   },
   "matching": {
     "title": "Kundli Matching",
