@@ -137,6 +137,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // React Native Firebase 27 ships the Firebase Apple SDK through Swift Package Manager, which
     // needs dynamic frameworks on iOS (https://rnfirebase.io/, Expo section).
     ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
+    // Lets React Native's bundling script write ip.txt on device builds; see the plugin.
+    './plugins/withNoScriptSandboxing.js',
+    // Hides warnings from third-party pods and their headers in Xcode; see the plugin.
+    './plugins/withQuietThirdPartyWarnings.js',
     // Native Firebase needs its config file at prebuild time. Without it (fresh clone, Expo Go)
     // the app still builds and phone login shows a "not available in this build" message.
     // Each platform gets Firebase only when its own file is present; see the plugin.
