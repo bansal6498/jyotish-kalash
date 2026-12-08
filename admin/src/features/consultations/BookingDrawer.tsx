@@ -1,7 +1,7 @@
 import { ExternalLink, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { Field } from '@/components/common/Field';
@@ -77,6 +77,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 function BookingDetailView({ detail }: { detail: BookingDetail }) {
   const { t, i18n } = useTranslation();
+  const location = useLocation();
   const b = detail.booking;
   const actions = useBookingActions(b.id);
   const [meetLink, setMeetLink] = useState(detail.meetLink ?? '');
@@ -158,7 +159,8 @@ function BookingDetailView({ detail }: { detail: BookingDetail }) {
         {detail.birthProfile ? (
           <dl>
             <Row label={t('consultations.drawer.name')}>
-              {detail.birthProfile.name} ({detail.birthProfile.label})
+              {detail.birthProfile.name}
+              {detail.birthProfile.label.trim() && ` (${detail.birthProfile.label.trim()})`}
             </Row>
             <Row label={t('consultations.drawer.birth')}>
               {formatLocalDate(detail.birthProfile.birthDate)}
@@ -185,7 +187,10 @@ function BookingDetailView({ detail }: { detail: BookingDetail }) {
               </Row>
             ) : null}
             <Button asChild variant="outline" size="sm" className="mt-2">
-              <Link to={`/users/${b.userId}/kundli/${detail.birthProfile.id}`}>
+              <Link
+                to={`/users/${b.userId}/kundli/${detail.birthProfile.id}`}
+                state={{ backTo: `${location.pathname}${location.search}` }}
+              >
                 {t('consultations.drawer.openKundli')}
               </Link>
             </Button>
