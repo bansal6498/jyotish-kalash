@@ -1,7 +1,7 @@
 import { ArrowLeft, ChevronLeft, ChevronRight, Copy, Save, Send, Undo2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useBlocker, useParams } from 'react-router';
+import { Link, useBlocker, useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -33,16 +33,60 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
   HOROSCOPE_MAX_LENGTH,
+  formatPeriod,
+  horoscopeEditorPath,
+  isHoroscopePeriod,
+  shiftPeriod,
   useHoroscopeDay,
   useHoroscopeDayActions,
   type AdminHoroscope,
   type AdminHoroscopeDay,
+  type HoroscopePeriod,
 } from '@/features/horoscopes/api';
+import { currentLocale } from '@/i18n';
 import type { ZodiacSign } from '@/features/kundli/types';
 import { errorMessage } from '@/lib/errors';
-import { addDays, formatDateTime, formatLocalDateLong, istLocalToIso } from '@/lib/format';
+import { formatDateTime, istLocalToIso } from '@/lib/format';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Per-period labels; the editor is shared by days, months and years. */
+const PERIOD_TEXT = {
+  daily: {
+    title: 'horoscopes.dayTitle',
+    previous: 'horoscopes.previousDay',
+    next: 'horoscopes.nextDay',
+    copy: 'horoscopes.copyPrevious',
+    copied: 'horoscopes.copied',
+    publishTitle: 'horoscopes.publishTitle',
+    unpublishDescription: 'horoscopes.unpublishDescription',
+  },
+  monthly: {
+    title: 'horoscopes.monthTitle',
+    previous: 'horoscopes.previousMonth',
+    next: 'horoscopes.nextMonth',
+    copy: 'horoscopes.copyPreviousMonth',
+    copied: 'horoscopes.copiedMonth',
+    publishTitle: 'horoscopes.publishTitleMonth',
+    unpublishDescription: 'horoscopes.unpublishDescriptionMonth',
+  },
+  yearly: {
+    title: 'horoscopes.yearTitle',
+    previous: 'horoscopes.previousYear',
+    next: 'horoscopes.nextYear',
+    copy: 'horoscopes.copyPreviousYear',
+    copied: 'horoscopes.copiedYear',
+    publishTitle: 'horoscopes.publishTitleYear',
+    unpublishDescription: 'horoscopes.unpublishDescriptionYear',
+  },
+} as const;
+
+/** Where "Calendar" goes back to: the view that shows this day, month or year. */
+function calendarPath(period: HoroscopePeriod, date: string): string {
+  if (period === 'monthly') return `/horoscopes?period=monthly&year=${date.slice(0, 4)}`;
+  if (period === 'yearly') return '/horoscopes?period=yearly';
+  return `/horoscopes?month=${date.slice(0, 7)}`;
+}
 
 interface Draft {
   textEn: string;
@@ -52,32 +96,40 @@ interface Draft {
 export function HoroscopeDayPage() {
   const { t } = useTranslation();
   const { date = '' } = useParams();
+  const [params] = useSearchParams();
+  const periodParam = params.get('period');
+  const period: HoroscopePeriod = isHoroscopePeriod(periodParam) ? periodParam : 'daily';
   const valid = DATE_PATTERN.test(date);
 
   return (
     <>
       <Button asChild variant="ghost" size="sm" className="mb-2 -ml-2">
-        <Link to={`/horoscopes?month=${date.slice(0, 7)}`}>
+        <Link to={calendarPath(period, date)}>
           <ArrowLeft />
           {t('horoscopes.backToCalendar')}
         </Link>
       </Button>
-      {valid ? <DayLoader key={date} date={date} /> : <ErrorState error={null} />}
+      {valid ? (
+        <DayLoader key={`${period}-${date}`} period={period} date={date} />
+      ) : (
+        <ErrorState error={null} />
+      )}
     </>
   );
 }
 
-function DayLoader({ date }: { date: string }) {
-  const day = useHoroscopeDay(date);
+function DayLoader({ period, date }: { period: HoroscopePeriod; date: string }) {
+  const day = useHoroscopeDay(period, date);
   if (day.isPending) return <LoadingBlock rows={8} />;
   if (day.isError) return <ErrorState error={day.error} onRetry={() => void day.refetch()} />;
-  return <DayEditor day={day.data} />;
+  return <DayEditor period={period} day={day.data} />;
 }
 
-function DayEditor({ day }: { day: AdminHoroscopeDay }) {
+function DayEditor({ period, day }: { period: HoroscopePeriod; day: AdminHoroscopeDay }) {
   const { t } = useTranslation();
   const { date } = day;
-  const actions = useHoroscopeDayActions(date);
+  const text = PERIOD_TEXT[period];
+  const actions = useHoroscopeDayActions(period, date);
   const [drafts, setDrafts] = useState<Partial<Record<ZodiacSign, Draft>>>({});
   const [savingAll, setSavingAll] = useState(false);
   const [now] = useState(() => Date.now());
@@ -155,7 +207,7 @@ function DayEditor({ day }: { day: AdminHoroscopeDay }) {
 
   const onCopy = () => {
     actions.copyPrevious.mutate(undefined, {
-      onSuccess: () => toast.success(t('horoscopes.copied')),
+      onSuccess: () => toast.success(t(text.copied)),
       onError: (error) => toast.error(errorMessage(t, error)),
     });
   };
@@ -178,7 +230,7 @@ function DayEditor({ day }: { day: AdminHoroscopeDay }) {
       <PageHeader
         title={
           <span className="flex flex-wrap items-center gap-3">
-            {t('horoscopes.dayTitle', { date: formatLocalDateLong(date) })}
+            {t(text.title, { date: formatPeriod(period, date, currentLocale()) })}
             <Badge variant={published ? 'default' : 'outline'}>
               {published
                 ? live
@@ -191,13 +243,13 @@ function DayEditor({ day }: { day: AdminHoroscopeDay }) {
         description={status}
         actions={
           <>
-            <Button asChild variant="outline" size="icon" aria-label={t('horoscopes.previousDay')}>
-              <Link to={`/horoscopes/${addDays(date, -1)}`}>
+            <Button asChild variant="outline" size="icon" aria-label={t(text.previous)}>
+              <Link to={horoscopeEditorPath(period, shiftPeriod(period, date, -1))}>
                 <ChevronLeft />
               </Link>
             </Button>
-            <Button asChild variant="outline" size="icon" aria-label={t('horoscopes.nextDay')}>
-              <Link to={`/horoscopes/${addDays(date, 1)}`}>
+            <Button asChild variant="outline" size="icon" aria-label={t(text.next)}>
+              <Link to={horoscopeEditorPath(period, shiftPeriod(period, date, 1))}>
                 <ChevronRight />
               </Link>
             </Button>
@@ -208,7 +260,7 @@ function DayEditor({ day }: { day: AdminHoroscopeDay }) {
       <div className="sticky top-0 z-10 -mx-1 mb-4 flex flex-wrap items-center gap-2 bg-background/95 px-1 py-2 backdrop-blur">
         <Button variant="outline" onClick={onCopy} disabled={actions.copyPrevious.isPending}>
           <Copy />
-          {t('horoscopes.copyPrevious')}
+          {t(text.copy)}
         </Button>
         <Button onClick={() => void onSaveAll()} disabled={!dirty || savingAll}>
           <Save />
@@ -224,13 +276,19 @@ function DayEditor({ day }: { day: AdminHoroscopeDay }) {
               </Button>
             }
             title={t('horoscopes.unpublish')}
-            description={t('horoscopes.unpublishDescription')}
+            description={t(text.unpublishDescription)}
             confirmLabel={t('horoscopes.unpublish')}
             destructive
             onConfirm={onUnpublish}
           />
         ) : null}
-        <PublishDialog date={date} missing={missing} dirty={dirty} />
+        <PublishDialog
+          period={period}
+          date={date}
+          missing={missing}
+          dirty={dirty}
+          title={t(text.publishTitle)}
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -354,16 +412,20 @@ function TextField({
 }
 
 function PublishDialog({
+  period,
   date,
   missing,
   dirty,
+  title,
 }: {
+  period: HoroscopePeriod;
   date: string;
   missing: string[];
   dirty: boolean;
+  title: string;
 }) {
   const { t } = useTranslation();
-  const { publish } = useHoroscopeDayActions(date);
+  const { publish } = useHoroscopeDayActions(period, date);
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(`${date}T05:00`);
   const blocked = missing.length > 0 || dirty;
@@ -392,7 +454,7 @@ function PublishDialog({
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('horoscopes.publishTitle')}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{t('horoscopes.publishDescription')}</DialogDescription>
         </DialogHeader>
         {dirty && <p className="text-sm text-destructive">{t('horoscopes.saveFirst')}</p>}

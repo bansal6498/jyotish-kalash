@@ -68,7 +68,7 @@ internal static class AstrologyExamples
         [typeof(PagedResult<MatchListItem>)] = () =>
             new PagedResult<MatchListItem>([new MatchListItem(Id, "Rahul Verma", "Priya Sharma", Match().Total, Match().Verdict, Now)], 1, 20, 1),
         [typeof(PanchangResponse)] = () => new PanchangResponse(Panchang(), "VedAstro", Settings),
-        [typeof(DailyHoroscopeDto)] = () => new DailyHoroscopeDto(new DateOnly(2026, 12, 2), ZodiacSign.Leo, true,
+        [typeof(HoroscopeDto)] = () => new HoroscopeDto(new DateOnly(2026, 12, 2), ZodiacSign.Leo, true,
             "A good day to finish pending work. Speak gently at home.", "रुके हुए काम पूरे करने का अच्छा दिन। घर में नम्रता से बात करें।", Now),
         [typeof(SaveHoroscopeRequest)] = () => new SaveHoroscopeRequest(
             "A good day to finish pending work. Speak gently at home.", "रुके हुए काम पूरे करने का अच्छा दिन। घर में नम्रता से बात करें।"),

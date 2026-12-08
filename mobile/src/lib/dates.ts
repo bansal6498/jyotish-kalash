@@ -62,6 +62,24 @@ export function formatMonthYear(value: string, language: string): string {
   });
 }
 
+/** "YYYY-MM-DD" → "December 2026" */
+export function formatMonthLong(value: string, language: string): string {
+  return fromIsoDate(value).toLocaleDateString(locale(language), {
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+/** "YYYY-MM-DD" → "Monday, 8 December 2026" */
+export function formatWeekdayDate(value: string, language: string): string {
+  return fromIsoDate(value).toLocaleDateString(locale(language), {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
 /** "YYYY-MM-DD" plus `days` (calendar arithmetic, no time zones). */
 export function addDays(value: string, days: number): string {
   const date = fromIsoDate(value);

@@ -8,12 +8,36 @@ using Microsoft.Extensions.Options;
 
 namespace JyotishKalash.Application.Astrology;
 
+/// <summary>Start, previous and next of a horoscope period. Monthly ones are dated the 1st, yearly ones 1 January.</summary>
+public static class HoroscopePeriods
+{
+    /// <summary>First day of the period that contains <paramref name="date"/>.</summary>
+    public static DateOnly Start(HoroscopePeriod period, DateOnly date) => period switch
+    {
+        HoroscopePeriod.Monthly => new DateOnly(date.Year, date.Month, 1),
+        HoroscopePeriod.Yearly => new DateOnly(date.Year, 1, 1),
+        _ => date,
+    };
+
+    /// <summary>Start of the period <paramref name="count"/> periods after the one containing <paramref name="date"/>.</summary>
+    public static DateOnly Shift(HoroscopePeriod period, DateOnly date, int count)
+    {
+        var start = Start(period, date);
+        return period switch
+        {
+            HoroscopePeriod.Monthly => start.AddMonths(count),
+            HoroscopePeriod.Yearly => start.AddYears(count),
+            _ => start.AddDays(count),
+        };
+    }
+}
+
 // ---------- Public ----------
 
-/// <summary>Daily horoscope query.</summary>
+/// <summary>Horoscope query (daily, monthly or yearly).</summary>
 public sealed record DailyHoroscopeQuery
 {
-    /// <summary>Local (IST) date; default today.</summary>
+    /// <summary>Local (IST) date; default today. For monthly and yearly, any date in the month or year.</summary>
     /// <example>2026-12-02</example>
     public DateOnly? Date { get; init; }
 
@@ -27,14 +51,14 @@ public sealed class DailyHoroscopeQueryValidator : AbstractValidator<DailyHorosc
     public DailyHoroscopeQueryValidator() => RuleFor(x => x.Sign).IsInEnum();
 }
 
-/// <summary>A sign's daily horoscope. <c>available</c> is false (texts null) until the astrologer publishes it: show "coming soon".</summary>
-/// <param name="Date">Date.</param>
+/// <summary>A sign's horoscope for a day, month or year. <c>available</c> is false (texts null) until the astrologer publishes it: show "coming soon".</summary>
+/// <param name="Date">Date; for monthly and yearly, the first day of the month or year.</param>
 /// <param name="Sign">Moon sign.</param>
 /// <param name="Available">Published and live.</param>
 /// <param name="TextEn">English text.</param>
 /// <param name="TextHi">Hindi text.</param>
 /// <param name="PublishedAt">When it went live.</param>
-public sealed record DailyHoroscopeDto(DateOnly Date, ZodiacSign Sign, bool Available, string? TextEn, string? TextHi, DateTimeOffset? PublishedAt);
+public sealed record HoroscopeDto(DateOnly Date, ZodiacSign Sign, bool Available, string? TextEn, string? TextHi, DateTimeOffset? PublishedAt);
 
 // ---------- Admin ----------
 
@@ -47,21 +71,25 @@ public sealed record DailyHoroscopeDto(DateOnly Date, ZodiacSign Sign, bool Avai
 /// <param name="UpdatedAt">Last saved; null if never saved.</param>
 public sealed record AdminHoroscopeDto(ZodiacSign Sign, string TextEn, string TextHi, HoroscopeStatus Status, DateTimeOffset? PublishedAt, DateTimeOffset? UpdatedAt);
 
-/// <summary>All 12 signs of a day.</summary>
-/// <param name="Date">Date.</param>
+/// <summary>All 12 signs of a day, month or year.</summary>
+/// <param name="Date">Date; for monthly and yearly, the first day of the month or year.</param>
 /// <param name="Signs">12 signs, Aries first.</param>
 public sealed record AdminHoroscopeDay(DateOnly Date, IReadOnlyList<AdminHoroscopeDto> Signs);
 
-/// <summary>Calendar cell.</summary>
-/// <param name="Date">Date.</param>
+/// <summary>Calendar cell: one day, month or year.</summary>
+/// <param name="Date">Date; for monthly and yearly, the first day of the month or year.</param>
 /// <param name="Complete">Signs with both English and Hindi text (of 12).</param>
 /// <param name="Published">Signs published (live or scheduled).</param>
 /// <param name="PublishAt">Earliest go-live time among published signs.</param>
 public sealed record AdminHoroscopeDaySummary(DateOnly Date, int Complete, int Published, DateTimeOffset? PublishAt);
 
-/// <summary>Date range for the calendar (max 62 days).</summary>
+/// <summary>Date range for the calendar: at most 62 days, 24 months or 20 years.</summary>
 public sealed record AdminHoroscopeRangeQuery
 {
+    /// <summary>daily (default), monthly or yearly.</summary>
+    /// <example>daily</example>
+    public HoroscopePeriod Period { get; init; } = HoroscopePeriod.Daily;
+
     /// <example>2026-12-01</example>
     public DateOnly From { get; init; }
 
@@ -73,9 +101,25 @@ public sealed class AdminHoroscopeRangeQueryValidator : AbstractValidator<AdminH
 {
     public AdminHoroscopeRangeQueryValidator()
     {
+        RuleFor(x => x.Period).IsInEnum();
         RuleFor(x => x.To).GreaterThanOrEqualTo(x => x.From);
-        RuleFor(x => x).Must(x => x.To.DayNumber - x.From.DayNumber <= 62).WithName("to").WithMessage("Range can be at most 62 days.");
+        RuleFor(x => x).Must(x => PeriodCount(x) <= MaxPeriods(x.Period)).WithName("to")
+            .WithMessage("Range can be at most 62 days, 24 months or 20 years.");
     }
+
+    private static int MaxPeriods(HoroscopePeriod period) => period switch
+    {
+        HoroscopePeriod.Monthly => 24,
+        HoroscopePeriod.Yearly => 20,
+        _ => 63,
+    };
+
+    private static int PeriodCount(AdminHoroscopeRangeQuery x) => x.Period switch
+    {
+        HoroscopePeriod.Monthly => ((x.To.Year - x.From.Year) * 12) + x.To.Month - x.From.Month + 1,
+        HoroscopePeriod.Yearly => x.To.Year - x.From.Year + 1,
+        _ => x.To.DayNumber - x.From.DayNumber + 1,
+    };
 }
 
 /// <summary>Save one sign's text. Saving a published horoscope keeps it published.</summary>
@@ -94,7 +138,7 @@ public sealed class SaveHoroscopeRequestValidator : AbstractValidator<SaveHorosc
     }
 }
 
-/// <summary>Publish all 12 signs of a day.</summary>
+/// <summary>Publish all 12 signs of a day, month or year.</summary>
 /// <param name="PublishAt">Go-live time; null = now. A future time schedules it.</param>
 public sealed record PublishHoroscopeDayRequest(DateTimeOffset? PublishAt);
 
@@ -109,11 +153,16 @@ public sealed class HoroscopeService(IAppDbContext db, TimeProvider timeProvider
         return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), zone).DateTime);
     }
 
-    public async Task<IReadOnlyList<DailyHoroscopeDto>> GetDailyAsync(DailyHoroscopeQuery query, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<HoroscopeDto>> GetDailyAsync(DailyHoroscopeQuery query, CancellationToken cancellationToken) =>
+        GetPublishedAsync(HoroscopePeriod.Daily, query, cancellationToken);
+
+    /// <summary>Live horoscopes of the day, month or year that contains the query date (default today).</summary>
+    public async Task<IReadOnlyList<HoroscopeDto>> GetPublishedAsync(HoroscopePeriod period, DailyHoroscopeQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
+        EnsurePeriod(period);
 
-        var date = query.Date ?? Today();
+        var date = HoroscopePeriods.Start(period, query.Date ?? Today());
         var now = timeProvider.GetUtcNow();
         var astrologerId = await db.Astrologers.AsNoTracking().Where(a => a.IsActive).OrderBy(a => a.CreatedAt)
             .Select(a => (Guid?)a.Id).FirstOrDefaultAsync(cancellationToken);
@@ -121,7 +170,7 @@ public sealed class HoroscopeService(IAppDbContext db, TimeProvider timeProvider
         var live = astrologerId is null
             ? []
             : await db.Horoscopes.AsNoTracking()
-                .Where(h => h.AstrologerId == astrologerId && h.Date == date && h.Period == HoroscopePeriod.Daily
+                .Where(h => h.AstrologerId == astrologerId && h.Date == date && h.Period == period
                     && h.Status == HoroscopeStatus.Published && h.PublishedAt <= now)
                 .ToListAsync(cancellationToken);
 
@@ -130,8 +179,8 @@ public sealed class HoroscopeService(IAppDbContext db, TimeProvider timeProvider
         {
             var h = live.FirstOrDefault(x => x.Sign == sign);
             return h is null
-                ? new DailyHoroscopeDto(date, sign, false, null, null, null)
-                : new DailyHoroscopeDto(date, sign, true, h.TextEn, h.TextHi, h.PublishedAt);
+                ? new HoroscopeDto(date, sign, false, null, null, null)
+                : new HoroscopeDto(date, sign, true, h.TextEn, h.TextHi, h.PublishedAt);
         }).ToList();
     }
 
@@ -141,14 +190,22 @@ public sealed class HoroscopeService(IAppDbContext db, TimeProvider timeProvider
     {
         ArgumentNullException.ThrowIfNull(query);
 
+        var period = query.Period;
+        EnsurePeriod(period);
+        var from = HoroscopePeriods.Start(period, query.From);
         var astrologer = await ResolveAstrologerAsync(astrologerId, cancellationToken);
         var rows = await db.Horoscopes.AsNoTracking()
-            .Where(h => h.AstrologerId == astrologer && h.Period == HoroscopePeriod.Daily && h.Date >= query.From && h.Date <= query.To)
+            .Where(h => h.AstrologerId == astrologer && h.Period == period && h.Date >= from && h.Date <= query.To)
             .Select(h => new { h.Date, h.TextEn, h.TextHi, h.Status, h.PublishedAt })
             .ToListAsync(cancellationToken);
 
-        return Enumerable.Range(0, query.To.DayNumber - query.From.DayNumber + 1)
-            .Select(i => query.From.AddDays(i))
+        var starts = new List<DateOnly>();
+        for (var date = from; date <= query.To; date = HoroscopePeriods.Shift(period, date, 1))
+        {
+            starts.Add(date);
+        }
+
+        return starts
             .Select(date =>
             {
                 var day = rows.Where(r => r.Date == date).ToList();
@@ -162,26 +219,30 @@ public sealed class HoroscopeService(IAppDbContext db, TimeProvider timeProvider
             .ToList();
     }
 
-    public async Task<AdminHoroscopeDay> GetDayAsync(Guid? astrologerId, DateOnly date, CancellationToken cancellationToken)
+    public async Task<AdminHoroscopeDay> GetDayAsync(Guid? astrologerId, HoroscopePeriod period, DateOnly date, CancellationToken cancellationToken)
     {
+        EnsurePeriod(period);
+        date = HoroscopePeriods.Start(period, date);
         var astrologer = await ResolveAstrologerAsync(astrologerId, cancellationToken);
-        return ToDay(date, await LoadDayAsync(astrologer, date, cancellationToken));
+        return ToDay(date, await LoadDayAsync(astrologer, period, date, cancellationToken));
     }
 
-    public async Task<AdminHoroscopeDto> SaveAsync(Guid adminId, Guid? astrologerId, DateOnly date, ZodiacSign sign, SaveHoroscopeRequest request, CancellationToken cancellationToken)
+    public async Task<AdminHoroscopeDto> SaveAsync(Guid adminId, Guid? astrologerId, HoroscopePeriod period, DateOnly date, ZodiacSign sign, SaveHoroscopeRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        EnsurePeriod(period);
         if (!Enum.IsDefined(sign))
         {
             throw new NotFoundException("Sign");
         }
 
+        date = HoroscopePeriods.Start(period, date);
         var astrologer = await ResolveAstrologerAsync(astrologerId, cancellationToken);
         var horoscope = await db.Horoscopes.FirstOrDefaultAsync(
-            h => h.AstrologerId == astrologer && h.Date == date && h.Sign == sign && h.Period == HoroscopePeriod.Daily, cancellationToken);
+            h => h.AstrologerId == astrologer && h.Date == date && h.Sign == sign && h.Period == period, cancellationToken);
         if (horoscope is null)
         {
-            horoscope = new Horoscope { AstrologerId = astrologer, Date = date, Sign = sign };
+            horoscope = new Horoscope { AstrologerId = astrologer, Date = date, Period = period, Sign = sign };
             db.Horoscopes.Add(horoscope);
         }
 
@@ -193,22 +254,24 @@ public sealed class HoroscopeService(IAppDbContext db, TimeProvider timeProvider
         }
 
         audit.Record(ActorType.Admin, adminId, "horoscope.save", nameof(Horoscope), horoscope.Id.ToString(),
-            new { date, sign, horoscope.Status });
+            new { period, date, sign, horoscope.Status });
         await db.SaveChangesAsync(cancellationToken);
         return ToDto(sign, horoscope);
     }
 
-    /// <summary>Copies the previous day's text into signs that have no text yet, as drafts.</summary>
-    public async Task<AdminHoroscopeDay> CopyPreviousDayAsync(Guid adminId, Guid? astrologerId, DateOnly date, CancellationToken cancellationToken)
+    /// <summary>Copies the previous day's (month's, year's) text into signs that have no text yet, as drafts.</summary>
+    public async Task<AdminHoroscopeDay> CopyPreviousDayAsync(Guid adminId, Guid? astrologerId, HoroscopePeriod period, DateOnly date, CancellationToken cancellationToken)
     {
+        EnsurePeriod(period);
+        date = HoroscopePeriods.Start(period, date);
         var astrologer = await ResolveAstrologerAsync(astrologerId, cancellationToken);
-        var previous = await LoadDayAsync(astrologer, date.AddDays(-1), cancellationToken);
+        var previous = await LoadDayAsync(astrologer, period, HoroscopePeriods.Shift(period, date, -1), cancellationToken);
         if (previous.All(p => p.TextEn.Length == 0 && p.TextHi.Length == 0))
         {
-            throw new ConflictException("horoscope.nothing_to_copy", "The previous day has no horoscopes to copy.");
+            throw new ConflictException("horoscope.nothing_to_copy", "The previous period has no horoscopes to copy.");
         }
 
-        var day = await LoadDayAsync(astrologer, date, cancellationToken);
+        var day = await LoadDayAsync(astrologer, period, date, cancellationToken);
         var copied = new List<ZodiacSign>();
         foreach (var source in previous.Where(p => p.TextEn.Length > 0 || p.TextHi.Length > 0))
         {
@@ -220,7 +283,7 @@ public sealed class HoroscopeService(IAppDbContext db, TimeProvider timeProvider
 
             if (target is null)
             {
-                target = new Horoscope { AstrologerId = astrologer, Date = date, Sign = source.Sign };
+                target = new Horoscope { AstrologerId = astrologer, Date = date, Period = period, Sign = source.Sign };
                 db.Horoscopes.Add(target);
                 day.Add(target);
             }
@@ -232,18 +295,20 @@ public sealed class HoroscopeService(IAppDbContext db, TimeProvider timeProvider
             copied.Add(source.Sign);
         }
 
-        audit.Record(ActorType.Admin, adminId, "horoscope.copy_previous", nameof(Horoscope), date.ToString("O", System.Globalization.CultureInfo.InvariantCulture), new { date, copied });
+        audit.Record(ActorType.Admin, adminId, "horoscope.copy_previous", nameof(Horoscope), date.ToString("O", System.Globalization.CultureInfo.InvariantCulture), new { period, date, copied });
         await db.SaveChangesAsync(cancellationToken);
         return ToDay(date, day);
     }
 
     /// <summary>Publishes (or schedules) all 12 signs. Every sign needs English and Hindi text.</summary>
-    public async Task<AdminHoroscopeDay> PublishDayAsync(Guid adminId, Guid? astrologerId, DateOnly date, PublishHoroscopeDayRequest request, CancellationToken cancellationToken)
+    public async Task<AdminHoroscopeDay> PublishDayAsync(Guid adminId, Guid? astrologerId, HoroscopePeriod period, DateOnly date, PublishHoroscopeDayRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        EnsurePeriod(period);
+        date = HoroscopePeriods.Start(period, date);
 
         var astrologer = await ResolveAstrologerAsync(astrologerId, cancellationToken);
-        var day = await LoadDayAsync(astrologer, date, cancellationToken);
+        var day = await LoadDayAsync(astrologer, period, date, cancellationToken);
         var missing = AllSigns.Where(s => day.FirstOrDefault(h => h.Sign == s) is not { TextEn.Length: > 0, TextHi.Length: > 0 }).ToList();
         if (missing.Count > 0)
         {
@@ -258,22 +323,24 @@ public sealed class HoroscopeService(IAppDbContext db, TimeProvider timeProvider
             h.PublishedAt = publishAt;
         }
 
-        audit.Record(ActorType.Admin, adminId, "horoscope.publish", nameof(Horoscope), date.ToString("O", System.Globalization.CultureInfo.InvariantCulture), new { date, publishAt });
+        audit.Record(ActorType.Admin, adminId, "horoscope.publish", nameof(Horoscope), date.ToString("O", System.Globalization.CultureInfo.InvariantCulture), new { period, date, publishAt });
         await db.SaveChangesAsync(cancellationToken);
         return ToDay(date, day);
     }
 
-    public async Task<AdminHoroscopeDay> UnpublishDayAsync(Guid adminId, Guid? astrologerId, DateOnly date, CancellationToken cancellationToken)
+    public async Task<AdminHoroscopeDay> UnpublishDayAsync(Guid adminId, Guid? astrologerId, HoroscopePeriod period, DateOnly date, CancellationToken cancellationToken)
     {
+        EnsurePeriod(period);
+        date = HoroscopePeriods.Start(period, date);
         var astrologer = await ResolveAstrologerAsync(astrologerId, cancellationToken);
-        var day = await LoadDayAsync(astrologer, date, cancellationToken);
+        var day = await LoadDayAsync(astrologer, period, date, cancellationToken);
         foreach (var h in day)
         {
             h.Status = HoroscopeStatus.Draft;
             h.PublishedAt = null;
         }
 
-        audit.Record(ActorType.Admin, adminId, "horoscope.unpublish", nameof(Horoscope), date.ToString("O", System.Globalization.CultureInfo.InvariantCulture), new { date });
+        audit.Record(ActorType.Admin, adminId, "horoscope.unpublish", nameof(Horoscope), date.ToString("O", System.Globalization.CultureInfo.InvariantCulture), new { period, date });
         await db.SaveChangesAsync(cancellationToken);
         return ToDay(date, day);
     }
@@ -286,8 +353,16 @@ public sealed class HoroscopeService(IAppDbContext db, TimeProvider timeProvider
         return await query.Select(a => (Guid?)a.Id).FirstOrDefaultAsync(cancellationToken) ?? throw new NotFoundException(nameof(Astrologer));
     }
 
-    private Task<List<Horoscope>> LoadDayAsync(Guid astrologerId, DateOnly date, CancellationToken cancellationToken) =>
-        db.Horoscopes.Where(h => h.AstrologerId == astrologerId && h.Date == date && h.Period == HoroscopePeriod.Daily)
+    private static void EnsurePeriod(HoroscopePeriod period)
+    {
+        if (!Enum.IsDefined(period))
+        {
+            throw new NotFoundException("Period");
+        }
+    }
+
+    private Task<List<Horoscope>> LoadDayAsync(Guid astrologerId, HoroscopePeriod period, DateOnly date, CancellationToken cancellationToken) =>
+        db.Horoscopes.Where(h => h.AstrologerId == astrologerId && h.Date == date && h.Period == period)
             .ToListAsync(cancellationToken);
 
     private static AdminHoroscopeDay ToDay(DateOnly date, List<Horoscope> rows) =>

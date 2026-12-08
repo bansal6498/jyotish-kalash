@@ -11,7 +11,8 @@ import { ZodiacGlyph } from '@/features/home/ZodiacGlyph';
 import { todayIst } from '@/lib/dates';
 import { colors } from '@/theme';
 
-function SignChip({
+/** Round zodiac chip with its name; selected = navy fill and gold ring, a gold dot marks the Moon sign. */
+export function SignChip({
   sign,
   selected,
   mine,

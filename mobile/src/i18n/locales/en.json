@@ -910,13 +910,21 @@
     "cellA11y": "{{name}}, {{quality}}, {{from}} to {{to}}"
   },
   "horoscope": {
-    "title": "Daily horoscope",
+    "title": "Horoscope",
     "chooseSign": "Choose a sign",
     "yourSign": "Your Moon sign",
-    "date": "Horoscope for {{date}}",
     "notPublished": "Today’s horoscope for {{sign}} will be published soon.",
     "homeNoSign": "Add your birth details to see your sign’s horoscope.",
-    "homeTitle": "Your day today"
+    "homeTitle": "Your day today",
+    "periodTabs": "Horoscope period",
+    "tabDaily": "Daily",
+    "tabMonthly": "Monthly",
+    "tabYearly": "Yearly",
+    "eyebrowDaily": "Today’s horoscope",
+    "eyebrowMonthly": "This month",
+    "eyebrowYearly": "This year",
+    "notPublishedMonthly": "This month’s horoscope for {{sign}} will be published soon.",
+    "notPublishedYearly": "This year’s horoscope for {{sign}} will be published soon."
   },
   "kundliForm": {
     "subtitle": "Enter birth details to see your Kundli",
