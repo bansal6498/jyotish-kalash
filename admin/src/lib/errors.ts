@@ -24,6 +24,11 @@ const KNOWN_CODES = {
   'consultation.not_cancellable': 'errors.bookingNotCancellable',
   'consultation.not_confirmed': 'errors.bookingNotConfirmed',
   'consultation.not_started': 'errors.bookingNotStarted',
+  'payment.not_refundable': 'errors.paymentNotRefundable',
+  'payment.nothing_to_refund': 'errors.paymentNothingToRefund',
+  'payment.refund_too_large': 'errors.paymentRefundTooLarge',
+  'payment.busy': 'errors.paymentBusy',
+  'payment.refund_failed': 'errors.paymentRefundFailed',
   validation_failed: 'errors.validation',
 } as const;
 

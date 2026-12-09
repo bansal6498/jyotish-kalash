@@ -118,6 +118,18 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
 
       <Card>
         <CardHeader>
+          <CardTitle>{t('settings.receipts')}</CardTitle>
+          <CardDescription>{t('settings.receiptsHint')}</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 md:grid-cols-3">
+          {text('invoiceLegalName', t('settings.invoiceLegalName'))}
+          {text('invoiceAddress', t('settings.invoiceAddress'))}
+          {text('gstin', t('settings.gstin'), { placeholder: '09ABCDE1234F1Z5' })}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>{t('settings.appVersion')}</CardTitle>
           <CardDescription>{t('settings.minAppVersionHint')}</CardDescription>
         </CardHeader>

@@ -9,6 +9,7 @@ import { ConsultationsPage } from '@/features/consultations/ConsultationsPage';
 import { HoroscopeDayPage } from '@/features/horoscopes/HoroscopeDayPage';
 import { HoroscopesPage } from '@/features/horoscopes/HoroscopesPage';
 import { KundliPage } from '@/features/kundli/KundliPage';
+import { PaymentsPage } from '@/features/payments/PaymentsPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { UserDetailPage } from '@/features/users/UserDetailPage';
 import { UsersPage } from '@/features/users/UsersPage';
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
           { path: 'horoscopes/:date', element: <HoroscopeDayPage /> },
           { path: 'astrologer', element: <AstrologerPage /> },
           { path: 'consultations', element: <ConsultationsPage /> },
+          { path: 'payments', element: <PaymentsPage /> },
           {
             path: 'settings',
             element: (

@@ -13,6 +13,9 @@ export interface AppSettings {
   maintenanceMessageEn: string | null;
   maintenanceMessageHi: string | null;
   minAppVersion: string | null;
+  invoiceLegalName: string | null;
+  invoiceAddress: string | null;
+  gstin: string | null;
 }
 
 const settingsKey = ['settings'] as const;
