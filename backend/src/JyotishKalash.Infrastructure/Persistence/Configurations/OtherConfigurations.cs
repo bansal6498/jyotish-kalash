@@ -90,9 +90,20 @@ internal sealed class PlaceConfiguration : IEntityTypeConfiguration<Place>
         builder.Property(p => p.FeatureCode).HasMaxLength(10).IsUnicode(false);
         builder.Property(p => p.TimeZoneId).HasMaxLength(64).IsUnicode(false);
 
-        // Prefix search: AsciiName LIKE 'q%'. Includes the columns returned/ordered on to avoid lookups.
+        // Stored so a search sorts on plain numbers. Keep in step with Place.SearchTier.
+        builder.Property(p => p.SearchTier).HasComputedColumnSql(
+            """
+            CAST(CASE
+                WHEN [CountryCode] = 'IN' AND ([FeatureCode] = 'PPLC' OR [FeatureCode] LIKE 'PPLA%' OR [Population] >= 100000) THEN 0
+                WHEN [FeatureCode] IN ('PPLC', 'PPLA', 'PPLA2') OR [Population] >= 100000 THEN 1
+                ELSE 2 END AS tinyint)
+            """,
+            stored: true);
+
+        // Prefix search: AsciiName LIKE 'q%'. Includes every column the search returns or sorts on, so it reads
+        // only this index.
         builder.HasIndex(p => p.AsciiName)
-            .IncludeProperties(p => new { p.District, p.State, p.Population, p.FeatureCode, p.Latitude, p.Longitude, p.TimeZoneId, p.CountryCode, p.Country });
+            .IncludeProperties(p => new { p.SearchTier, p.Population, p.District, p.State, p.CountryCode, p.Country, p.Latitude, p.Longitude, p.TimeZoneId });
     }
 }
 

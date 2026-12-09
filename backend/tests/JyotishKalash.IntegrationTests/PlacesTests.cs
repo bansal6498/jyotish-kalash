@@ -77,6 +77,16 @@ public sealed class PlacesTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Search_IndianMajorPlace_BeatsBiggerPlaceAbroad()
+    {
+        using var client = await SignedInAsync();
+
+        var results = await client.GetFromJsonAsync<List<PlaceDto>>("/api/v1/places/search?q=ka", TestClient.Json, _ct);
+
+        Assert.Equal(["Kanpur, Kanpur Nagar, Uttar Pradesh", "Karachi, Sindh, Pakistan", "Kanpur, Kathua, Jammu and Kashmir"], results!.Select(p => p.DisplayName));
+    }
+
+    [Fact]
     public async Task Search_TooShort_Returns400()
     {
         using var client = await SignedInAsync();

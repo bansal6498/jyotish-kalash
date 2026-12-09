@@ -297,6 +297,8 @@ Claude updates this file at the end of every sub-phase.
   - Checked: 559 unit tests (every zone in both seed files passes the validator; DST edges), 86 integration tests; locally the seeder loaded the world file into the dev DB, search for London/New York/Dubai/Sydney/Kathmandu, and real VedAstro Kundli (New York, DST gap) and matching (London × Sydney) returned 200. Mobile lint and typecheck pass.
   - Not changed: Sade Sati dates and consultation times stay in IST; Panchang at polar latitudes (no sunrise) is not handled.
 
+- 2026-12-09 – **Faster place search, Indian places first:** stored computed column `Places.SearchTier` (migration `AddPlaceSearchTier`): 0 = Indian capital/seat/100k+ city, 1 = capital, state or district seat or 100k+ city abroad, 2 = rest. Search sorts exact match > tier > population on plain numbers and reads only the covering `IX_Places_AsciiName` index. Locally a 2-letter search went from 80–470 ms to 35–70 ms, and "sa" now lists Salem, Sangli, Saharanpur before São Paulo. 559 unit and 87 integration tests pass.
+
 ## Web / PWA target (2026-12-09)
 
 - The Expo app also exports for the web (`mobile/WEB.md`): single-page app (`web.output: 'single'`, Metro), `public/index.html` with iOS home-screen meta tags, safe areas and a centred 480 px column on wide screens, `public/manifest.json` and icons. Native builds unchanged: web code lives in `*.web.ts(x)` files and `Platform.OS === 'web'` branches.

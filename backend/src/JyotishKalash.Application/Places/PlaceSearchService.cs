@@ -33,11 +33,10 @@ public sealed class PlaceSearchQueryValidator : AbstractValidator<PlaceSearchQue
     }
 }
 
-/// <summary>Prefix search over the seeded GeoNames places (India + world). Bigger places rank first.</summary>
+/// <summary>Prefix search over the seeded GeoNames places (India + world). Indian and bigger places rank first.</summary>
 public sealed class PlaceSearchService(IAppDbContext db)
 {
     private const string India = "IN";
-    private const long MajorCityPopulation = 100_000;
 
     /// <summary>Everyday country names that are not a prefix of the GeoNames name.</summary>
     private static readonly Dictionary<string, string> CountryAliases = new(StringComparer.OrdinalIgnoreCase)
@@ -69,15 +68,14 @@ public sealed class PlaceSearchService(IAppDbContext db)
         }
 
         var rows = await places
-            // Exact name matches first, then major places, then larger ones. Major: capitals, seats down to Indian
-            // sub-districts but only states and districts abroad (where small communes are seats too), and big cities.
+            // Exact name matches first, then by tier (Indian major places, major places abroad, the rest), then
+            // bigger places. The tier is a stored column, so this sorts on plain numbers.
             .OrderByDescending(p => p.AsciiName == name)
-            .ThenByDescending(p => p.FeatureCode == "PPLC"
-                || (p.CountryCode == India ? p.FeatureCode.StartsWith("PPLA") : p.FeatureCode == "PPLA" || p.FeatureCode == "PPLA2")
-                || p.Population >= MajorCityPopulation)
+            .ThenBy(p => p.SearchTier)
             .ThenByDescending(p => p.Population)
             .ThenBy(p => p.AsciiName)
             .Take(query.Limit)
+            .Select(p => new { p.Id, p.AsciiName, p.District, p.State, p.CountryCode, p.Country, p.Latitude, p.Longitude, p.TimeZoneId })
             .ToListAsync(cancellationToken);
 
         return rows.Select(p =>
