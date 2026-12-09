@@ -5,6 +5,7 @@ using JyotishKalash.Domain.Astrology;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Auth;
 using JyotishKalash.Domain.Consultations;
+using JyotishKalash.Domain.Payments;
 using JyotishKalash.Domain.Places;
 using JyotishKalash.Domain.Settings;
 using JyotishKalash.Domain.Users;
@@ -55,6 +56,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<BookingSettings> BookingSettings => Set<BookingSettings>();
 
     public DbSet<ConsultationBooking> ConsultationBookings => Set<ConsultationBooking>();
+
+    public DbSet<Payment> Payments => Set<Payment>();
+
+    public DbSet<Refund> Refunds => Set<Refund>();
+
+    public DbSet<WebhookEvent> WebhookEvents => Set<WebhookEvent>();
+
+    public DbSet<InvoiceSequence> InvoiceSequences => Set<InvoiceSequence>();
+
+    public void ClearChangeTracker() => ChangeTracker.Clear();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

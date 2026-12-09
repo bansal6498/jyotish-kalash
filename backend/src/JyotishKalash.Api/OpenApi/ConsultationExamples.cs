@@ -3,7 +3,9 @@ using System.Text.Json.Nodes;
 using JyotishKalash.Application.Astrology;
 using JyotishKalash.Application.Common;
 using JyotishKalash.Application.Consultations;
+using JyotishKalash.Application.Payments;
 using JyotishKalash.Domain.Consultations;
+using JyotishKalash.Domain.Payments;
 
 namespace JyotishKalash.Api.OpenApi;
 
@@ -23,7 +25,8 @@ internal static class ConsultationExamples
         Id, "C-7K3M9Q", new BookingTypeDto(TypeId, Type.NameEn, Type.NameHi, 30), ConsultationMode.Video,
         Slot, Slot.AddMinutes(30), 2100_00, BookingStatus.Confirmed, "When is a good time to change jobs?",
         new BookingProfileDto(Id, "Priya Sharma", "Self"), "Pt. Ramesh Shastri", "पं. रमेश शास्त्री", Meet,
-        Slot.AddMinutes(-15), null, true, Slot.AddHours(-24), true, Slot.AddHours(-12), 1, null, null, Booked);
+        Slot.AddMinutes(-15), null, true, Slot.AddHours(-24), true, Slot.AddHours(-12), 1, null, null, Booked,
+        new PurposePaymentDto(Id, PaymentStatus.Captured, 2100_00, 0, false));
 
     private static readonly AdminBookingListItem ListItem = new(
         Id, "C-7K3M9Q", Id, "Priya Sharma", "+919876543210", Type.NameEn, Type.NameHi, ConsultationMode.Video,
@@ -32,7 +35,7 @@ internal static class ConsultationExamples
     private static readonly AvailabilityWindowDto[] Week =
         [.. new[] { DayOfWeek.Monday, DayOfWeek.Tuesday }.Select(d => new AvailabilityWindowDto(d, new TimeOnly(10, 0), new TimeOnly(19, 0), true))];
 
-    private static readonly BookingSettingsDto Settings = new(10, 2, 14, 10, 24, 12, 1);
+    private static readonly BookingSettingsDto Settings = new(10, 2, 14, 10, 24, 12, 1, LatePaymentPolicy.ReconfirmIfFree);
 
     private static readonly BlockedPeriodDto Blocked = new(Id, new DateTimeOffset(2026, 12, 24, 0, 0, 0, Ist), new DateTimeOffset(2026, 12, 26, 0, 0, 0, Ist), "Travel");
 
@@ -65,7 +68,8 @@ internal static class ConsultationExamples
             ListItem, "priya@example.com", "When is a good time to change jobs?",
             new AdminBookingProfileDto(Id, "Priya Sharma", "Self", new DateOnly(1994, 8, 17), new TimeOnly(14, 35), "Kanpur, Uttar Pradesh",
                 new BookingKundliSummary("sagittarius", "taurus", "rohini", 2, false)),
-            Meet, "Asked about job change last year too.", null, 0, null, null, null, null, Booked),
+            Meet, "Asked about job change last year too.", null, 0, null, null, null, null, Booked,
+            new PurposePaymentDto(Id, PaymentStatus.Captured, 2100_00, 0, false)),
         [typeof(SetMeetLinkRequest)] = () => new SetMeetLinkRequest(Meet),
         [typeof(SetAdminNotesRequest)] = () => new SetAdminNotesRequest("Asked about job change last year too."),
         [typeof(AdminCancelBookingRequest)] = () => new AdminCancelBookingRequest("The astrologer is unwell; we will call you to rebook."),

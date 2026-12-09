@@ -47,6 +47,15 @@ export const settingsSchema = z
         .trim()
         .regex(/^\d{1,4}\.\d{1,4}\.\d{1,6}$/, 'validation.version'),
     ),
+    invoiceLegalName: z.string().max(200, 'validation.nameLength200'),
+    invoiceAddress: z.string().max(500, 'validation.messageLength'),
+    gstin: optional(
+      z
+        .string()
+        .trim()
+        .toUpperCase()
+        .regex(/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, 'validation.gstin'),
+    ),
   })
   .superRefine((values, ctx) => {
     if (!values.maintenanceEnabled) return;
@@ -70,6 +79,9 @@ export const SETTINGS_FIELDS = [
   'maintenanceMessageEn',
   'maintenanceMessageHi',
   'minAppVersion',
+  'invoiceLegalName',
+  'invoiceAddress',
+  'gstin',
 ] as const satisfies readonly (keyof SettingsValues)[];
 
 export function toFormValues(s: AppSettings): SettingsValues {
@@ -85,6 +97,9 @@ export function toFormValues(s: AppSettings): SettingsValues {
     maintenanceMessageEn: s.maintenanceMessageEn ?? '',
     maintenanceMessageHi: s.maintenanceMessageHi ?? '',
     minAppVersion: s.minAppVersion ?? '',
+    invoiceLegalName: s.invoiceLegalName ?? '',
+    invoiceAddress: s.invoiceAddress ?? '',
+    gstin: s.gstin ?? '',
   };
 }
 
@@ -102,5 +117,8 @@ export function toRequest(v: SettingsValues): AppSettings {
     maintenanceMessageEn: text(v.maintenanceMessageEn),
     maintenanceMessageHi: text(v.maintenanceMessageHi),
     minAppVersion: text(v.minAppVersion),
+    invoiceLegalName: text(v.invoiceLegalName),
+    invoiceAddress: text(v.invoiceAddress),
+    gstin: text(v.gstin)?.toUpperCase() ?? null,
   };
 }

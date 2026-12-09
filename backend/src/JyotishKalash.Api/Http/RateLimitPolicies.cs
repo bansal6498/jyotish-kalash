@@ -14,6 +14,9 @@ public sealed class RateLimitOptions
 
     /// <summary>Astrology calculations (provider calls) per signed-in user (or per IP for guests) per minute.</summary>
     public int AstrologyPermitLimit { get; set; } = 20;
+
+    /// <summary>Payment calls (create order, verify, check) per signed-in user per minute.</summary>
+    public int PaymentsPermitLimit { get; set; } = 20;
 }
 
 public static class RateLimitPolicies
@@ -21,6 +24,8 @@ public static class RateLimitPolicies
     public const string Auth = "auth";
 
     public const string Astrology = "astrology";
+
+    public const string Payments = "payments";
 
     public static IServiceCollection AddApiRateLimiting(this IServiceCollection services, IConfiguration configuration)
     {
@@ -42,6 +47,14 @@ public static class RateLimitPolicies
                 factory: _ => new FixedWindowRateLimiterOptions
                 {
                     PermitLimit = settings.AstrologyPermitLimit,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }));
+            options.AddPolicy(Payments, context => RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: context.User.FindFirst("sub")?.Value ?? context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = settings.PaymentsPermitLimit,
                     Window = TimeSpan.FromMinutes(1),
                     QueueLimit = 0,
                 }));

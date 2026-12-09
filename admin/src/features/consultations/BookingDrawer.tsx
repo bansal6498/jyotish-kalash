@@ -26,6 +26,7 @@ import {
   type BookingDetail,
 } from '@/features/consultations/api';
 import { BookingStatusBadge } from '@/features/consultations/StatusBadge';
+import { PaymentStatusBadge } from '@/features/payments/PaymentStatusBadge';
 import { formatTimeIst } from '@/features/consultations/time';
 import { currentLocale } from '@/i18n';
 import { errorMessage } from '@/lib/errors';
@@ -115,6 +116,26 @@ function BookingDetailView({ detail }: { detail: BookingDetail }) {
         <Row label={t('consultations.columns.type')}>
           {typeName} · {t(`consultations.mode.${b.mode}`)} ·{' '}
           {formatRupees(b.pricePaise, currentLocale())}
+        </Row>
+        <Row label={t('consultations.drawer.payment')}>
+          {detail.payment ? (
+            <span className="inline-flex flex-wrap items-center gap-2">
+              <PaymentStatusBadge status={detail.payment.status} />
+              {detail.payment.refundPending && (
+                <span className="text-muted-foreground">
+                  {t('consultations.drawer.refundPending')}
+                </span>
+              )}
+              <Link
+                to={`/payments?payment=${detail.payment.id}`}
+                className="text-muted-foreground hover:underline"
+              >
+                {t('consultations.drawer.openPayment')}
+              </Link>
+            </span>
+          ) : (
+            <span className="text-muted-foreground">{t('consultations.drawer.notPaid')}</span>
+          )}
         </Row>
         <Row label={t('consultations.columns.user')}>
           <Link to={`/users/${b.userId}`} className="font-medium hover:underline">

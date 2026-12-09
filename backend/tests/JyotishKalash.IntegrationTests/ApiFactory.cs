@@ -1,6 +1,7 @@
 using JyotishKalash.Application.Astrology;
 using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Payments;
 using JyotishKalash.Domain.Places;
 using JyotishKalash.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
@@ -31,7 +32,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         .WithInMemoryPersistence()
         .Build();
 
+    public const string RazorpayKeyId = "rzp_test_integration";
+    public const string RazorpayKeySecret = "integration-key-secret";
+    public const string RazorpayWebhookSecret = "integration-webhook-secret";
+
     public FakeAstrologyProvider Astrology { get; } = new();
+
+    public FakeRazorpayClient Razorpay { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -81,6 +88,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ContentGeneration:Provider", "offline");
         builder.UseSetting("Storage:ConnectionString", _azurite.GetConnectionString());
         builder.UseSetting("Storage:CreateContainer", "true");
+        builder.UseSetting("Payments:KeyId", RazorpayKeyId);
+        builder.UseSetting("Payments:KeySecret", RazorpayKeySecret);
+        builder.UseSetting("Payments:WebhookSecret", RazorpayWebhookSecret);
+        builder.UseSetting("Payments:JobsEnabled", "false");
+        builder.UseSetting("RateLimiting:PaymentsPermitLimit", "10000");
 
         builder.ConfigureServices(services =>
         {
@@ -88,6 +100,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IFirebaseTokenVerifier, FakeFirebaseVerifier>();
             services.RemoveAll<IAstrologyProvider>();
             services.AddSingleton<IAstrologyProvider>(Astrology);
+            services.RemoveAll<IRazorpayClient>();
+            services.AddSingleton<IRazorpayClient>(Razorpay);
         });
     }
 }

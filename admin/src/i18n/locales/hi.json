@@ -72,11 +72,14 @@
     "title": "डैशबोर्ड",
     "welcome": "नमस्ते, {{name}}",
     "todaysBookings": "आज की बुकिंग",
-    "todaysBookingsHint": "परामर्श शुरू होने पर दिखेगा।",
+    "todaysBookingsHint": "सूचनाओं के साथ आएगा।",
     "pendingOrders": "बाकी ऑर्डर",
     "pendingOrdersHint": "दुकान शुरू होने पर दिखेगा।",
-    "revenueToday": "आज की आय",
-    "revenueTodayHint": "भुगतान शुरू होने पर दिखेगा।"
+    "revenueToday": "आज की शुद्ध आय",
+    "revenueTodayHint": "आज {{count}} भुगतान मिले, धनवापसी घटाकर।",
+    "revenueMonth": "इस महीने की शुद्ध आय",
+    "revenueMonthHint": "{{received}} मिले, {{refunded}} लौटाए।",
+    "loading": "लोड हो रहा है…"
   },
   "pagination": {
     "total": "कुल: {{count}}",
@@ -166,7 +169,12 @@
     "maintenanceEnabled": "ऐप रखरखाव में है",
     "maintenanceWarning": "इसके चालू रहते उपयोगकर्ता ऐप इस्तेमाल नहीं कर सकते।",
     "maintenanceMessageEn": "संदेश (अंग्रेज़ी)",
-    "maintenanceMessageHi": "संदेश (हिन्दी)"
+    "maintenanceMessageHi": "संदेश (हिन्दी)",
+    "receipts": "भुगतान रसीद",
+    "receiptsHint": "उपयोगकर्ताओं की भुगतान रसीद पर विक्रेता का विवरण। पंजीकरण न हो तो GSTIN खाली छोड़ें।",
+    "invoiceLegalName": "कानूनी नाम",
+    "invoiceAddress": "पता",
+    "gstin": "GSTIN"
   },
   "admins": {
     "title": "एडमिन उपयोगकर्ता",
@@ -245,7 +253,9 @@
     "version": "1.2.0 जैसा संस्करण लिखें।",
     "maintenanceMessage": "रखरखाव चालू होने पर ज़रूरी है।",
     "server": "कृपया यह फ़ील्ड जाँचें।",
-    "horoscopeLength": "अधिकतम 4000 अक्षर।"
+    "horoscopeLength": "अधिकतम 4000 अक्षर।",
+    "gstin": "09ABCDE1234F1Z5 जैसा 15 अक्षरों का GSTIN लिखें।",
+    "nameLength200": "200 अक्षरों से कम रखें।"
   },
   "errors": {
     "generic": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
@@ -272,7 +282,12 @@
     "bookingClosed": "यह बुकिंग बंद हो चुकी है।",
     "bookingNotCancellable": "केवल लंबित या पुष्ट बुकिंग रद्द हो सकती हैं।",
     "bookingNotConfirmed": "केवल पुष्ट बुकिंग को पूर्ण या नहीं आए चिह्नित कर सकते हैं।",
-    "bookingNotStarted": "परामर्श अभी शुरू नहीं हुआ है।"
+    "bookingNotStarted": "परामर्श अभी शुरू नहीं हुआ है।",
+    "paymentNotRefundable": "केवल पूरा हुआ भुगतान ही लौटाया जा सकता है।",
+    "paymentNothingToRefund": "यह भुगतान पहले ही पूरा लौटाया जा चुका है।",
+    "paymentRefundTooLarge": "धनवापसी बची हुई राशि से अधिक है।",
+    "paymentBusy": "यह भुगतान इसी समय बदला। फिर से कोशिश करें।",
+    "paymentRefundFailed": "Razorpay ने धनवापसी स्वीकार नहीं की। Razorpay में बैलेंस देखें और फिर कोशिश करें।"
   },
   "astro": {
     "sign": {
@@ -596,11 +611,15 @@
       "markedNoShow": "नहीं आए चिह्नित किया गया।",
       "cancel": "बुकिंग रद्द करें",
       "cancelTitle": "यह बुकिंग रद्द करें?",
-      "cancelText": "स्लॉट खाली हो जाएगा और उपयोगकर्ता आपका कारण देखेगा। धनवापसी भुगतान के साथ आएगी।",
+      "cancelText": "स्लॉट खाली हो जाएगा और उपयोगकर्ता आपका कारण देखेगा। भुगतान हुई बुकिंग का पूरा पैसा अपने-आप लौट जाएगा।",
       "cancelReason": "उपयोगकर्ता के लिए कारण",
       "reasonRequired": "कारण लिखें (कम से कम 3 अक्षर)।",
       "cancelledToast": "बुकिंग रद्द की गई।",
-      "closeAfterStart": "सत्र शुरू होने के बाद ही पूर्ण या नहीं आए चिह्नित कर सकते हैं।"
+      "closeAfterStart": "सत्र शुरू होने के बाद ही पूर्ण या नहीं आए चिह्नित कर सकते हैं।",
+      "payment": "भुगतान",
+      "notPaid": "अभी भुगतान नहीं हुआ",
+      "refundPending": "धनवापसी प्रक्रिया में",
+      "openPayment": "भुगतान खोलें"
     },
     "schedule": {
       "weeklyTitle": "साप्ताहिक कार्य समय",
@@ -681,7 +700,93 @@
       "maxReschedulesHint": "एक बुकिंग का समय कितनी बार बदल सकते हैं ({{min}}–{{max}})।",
       "range": "{{min}} से {{max}} तक पूर्ण संख्या डालें।",
       "note": "इन नियमों के बावजूद एडमिन कभी भी बुकिंग रद्द कर सकते हैं।",
-      "saved": "नियम सहेजे गए।"
+      "saved": "नियम सहेजे गए।",
+      "latePaymentPolicy": "होल्ड खत्म होने के बाद भुगतान",
+      "latePaymentPolicyHint": "अगर कोई होल्ड खत्म होने के बाद भुगतान करे।",
+      "latePayment": {
+        "reconfirmIfFree": "स्लॉट खाली हो तो पुष्टि करें, नहीं तो पैसा लौटाएँ",
+        "refund": "हमेशा पैसा लौटाएँ"
+      }
+    }
+  },
+  "payments": {
+    "title": "भुगतान",
+    "description": "Razorpay भुगतान और धनवापसी। सर्वर की जाँच के बाद ही भुगतान गिना जाता है।",
+    "searchPlaceholder": "रसीद, Razorpay आईडी, नाम या फ़ोन",
+    "allStatuses": "सभी स्थितियाँ",
+    "allPurposes": "सब कुछ",
+    "from": "से",
+    "to": "तक",
+    "empty": "इन फ़िल्टर से कोई भुगतान नहीं मिला।",
+    "refunded": "{{amount}} लौटाए",
+    "columns": {
+      "date": "तारीख",
+      "user": "उपयोगकर्ता",
+      "for": "किसके लिए",
+      "amount": "राशि",
+      "status": "स्थिति",
+      "receipt": "रसीद",
+      "method": "तरीका"
+    },
+    "status": {
+      "created": "प्रयास नहीं हुआ",
+      "authorized": "अधिकृत",
+      "captured": "भुगतान हुआ",
+      "failed": "विफल",
+      "refunded": "लौटाया गया",
+      "partiallyRefunded": "आंशिक लौटाया"
+    },
+    "refundStatus": {
+      "pending": "प्रक्रिया में",
+      "processed": "पूरा हुआ",
+      "failed": "विफल"
+    },
+    "purpose": {
+      "consultation": "परामर्श",
+      "shopOrder": "दुकान ऑर्डर",
+      "pooja": "पूजा"
+    },
+    "method": {
+      "upi": "UPI",
+      "card": "कार्ड",
+      "netbanking": "नेट बैंकिंग",
+      "wallet": "वॉलेट",
+      "emi": "EMI"
+    },
+    "summary": {
+      "receivedMonth": "इस महीने मिले",
+      "refundedMonth": "इस महीने लौटाए",
+      "netMonth": "इस महीने शुद्ध",
+      "count": "{{count}} भुगतान",
+      "refundedHint": "Razorpay द्वारा पूरी की गई धनवापसी।",
+      "netHint": "मिले में से लौटाए घटाकर, Razorpay शुल्क से पहले।"
+    },
+    "drawer": {
+      "title": "भुगतान",
+      "loading": "लोड हो रहा है…",
+      "description": "Razorpay आईडी, रसीद और धनवापसी।",
+      "started": "शुरू",
+      "paid": "भुगतान",
+      "failure": "विफलता का कारण",
+      "orderId": "Razorpay ऑर्डर",
+      "paymentId": "Razorpay भुगतान",
+      "refunds": "धनवापसी",
+      "noRefunds": "कोई धनवापसी नहीं।",
+      "automatic": "अपने-आप",
+      "ownerOnly": "केवल मालिक पैसा लौटा सकते हैं।"
+    },
+    "refund": {
+      "action": "पैसा लौटाएँ",
+      "title": "यह भुगतान लौटाएँ",
+      "description": "अभी {{amount}} तक लौटाया जा सकता है। Razorpay इसे उसी भुगतान तरीके में वापस भेजता है।",
+      "amount": "राशि (₹)",
+      "amountHint": "कम से कम ₹1, अधिकतम {{max}}।",
+      "amountInvalid": "₹1 से {{max}} तक की राशि लिखें।",
+      "reason": "कारण",
+      "reasonPlaceholder": "पैसा क्यों लौटाया जा रहा है? ऑडिट लॉग में रहेगा।",
+      "note": "इसे वापस नहीं किया जा सकता। Razorpay के पूरा करने पर स्थिति \"लौटाया गया\" हो जाएगी।",
+      "confirm": "{{amount}} लौटाएँ",
+      "done": "धनवापसी शुरू हुई"
     }
   }
 }

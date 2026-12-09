@@ -1,10 +1,11 @@
 using System.Security.Cryptography;
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Payments;
 using JyotishKalash.Application.Users;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Consultations;
+using JyotishKalash.Domain.Payments;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 
 namespace JyotishKalash.Application.Consultations;
 
@@ -14,7 +15,7 @@ public sealed class ConsultationService(
     ConsultationScheduler scheduler,
     IScheduleLock scheduleLock,
     IAuditLogger audit,
-    IOptions<ConsultationOptions> options)
+    RefundService refunds)
 {
     private const string BookingNumberAlphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
@@ -66,8 +67,8 @@ public sealed class ConsultationService(
     }
 
     /// <summary>
-    /// Takes a slot: a <c>PendingPayment</c> hold for <c>HoldMinutes</c> (or Confirmed while
-    /// <see cref="ConsultationOptions.ConfirmWithoutPayment"/> is on). A user's earlier unpaid hold is released.
+    /// Takes a slot: a <c>PendingPayment</c> hold for <c>HoldMinutes</c>, confirmed once paid
+    /// (<see cref="ConsultationPaymentHandler"/>). A user's earlier unpaid hold is released.
     /// </summary>
     public async Task<MyBookingDto> CreateAsync(Guid userId, CreateBookingRequest request, CancellationToken cancellationToken)
     {
@@ -112,7 +113,6 @@ public sealed class ConsultationService(
                 throw SlotUnavailable();
             }
 
-            var confirm = options.Value.ConfirmWithoutPayment;
             var booking = new ConsultationBooking
             {
                 BookingNumber = NewBookingNumber(),
@@ -124,9 +124,8 @@ public sealed class ConsultationService(
                 EndAt = startAt.AddMinutes(type.DurationMinutes),
                 Mode = type.Mode,
                 PricePaise = type.PricePaise,
-                Status = confirm ? BookingStatus.Confirmed : BookingStatus.PendingPayment,
-                HoldExpiresAt = confirm ? null : now.AddMinutes(settings.HoldMinutes),
-                ConfirmedAt = confirm ? now : null,
+                Status = BookingStatus.PendingPayment,
+                HoldExpiresAt = now.AddMinutes(settings.HoldMinutes),
                 Question = string.IsNullOrWhiteSpace(request.Question) ? null : request.Question.Trim(),
             };
             db.ConsultationBookings.Add(booking);
@@ -170,7 +169,10 @@ public sealed class ConsultationService(
         return (await ToDtosAsync([booking], cancellationToken))[0];
     }
 
-    /// <summary>An unpaid hold can always be cancelled; a confirmed booking only up to <c>CancelBeforeHours</c> before it starts.</summary>
+    /// <summary>
+    /// An unpaid hold can always be cancelled; a confirmed booking only up to <c>CancelBeforeHours</c> before it starts,
+    /// and is then refunded in full automatically (owner decision 2026-12-09).
+    /// </summary>
     public async Task<MyBookingDto> CancelAsync(Guid userId, Guid id, CancelBookingRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -199,6 +201,7 @@ public sealed class ConsultationService(
         booking.HoldExpiresAt = null;
         audit.Record(ActorType.User, userId, "consultation.cancel", nameof(ConsultationBooking), booking.Id.ToString(), new { previous });
         await db.SaveChangesAsync(cancellationToken);
+        await refunds.RefundPurposeAsync(PaymentPurposeType.Consultation, booking.Id, "Cancelled by the user.", ActorType.User, userId, cancellationToken);
         return await GetAsync(userId, id, cancellationToken);
     }
 
@@ -309,6 +312,7 @@ public sealed class ConsultationService(
             settings[astrologerId] = await scheduler.GetSettingsAsync(astrologerId, track: false, cancellationToken);
         }
 
+        var payments = await PurposePayments.GetAsync(db, PaymentPurposeType.Consultation, bookings.Select(b => b.Id).ToList(), cancellationToken);
         var now = scheduler.Now;
         return bookings.Select(b =>
         {
@@ -345,7 +349,8 @@ public sealed class ConsultationService(
                 reschedulesLeft,
                 b.CancelledAt is { } c ? scheduler.InZone(c) : null,
                 b.CancelReason,
-                scheduler.InZone(b.CreatedAt));
+                scheduler.InZone(b.CreatedAt),
+                payments.GetValueOrDefault(b.Id));
         }).ToList();
     }
 }

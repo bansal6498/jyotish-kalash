@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import type { ParseKeys } from 'i18next';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -11,9 +11,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   useBookingSettings,
   useSaveBookingSettings,
   type BookingSettings,
+  type LatePaymentPolicy,
 } from '@/features/consultations/api';
 import { applyFieldErrors, errorMessage } from '@/lib/errors';
 import { fieldError } from '@/lib/forms';
@@ -25,6 +33,10 @@ const int = (min: number, max: number) =>
     .min(min, 'consultations.rules.range')
     .max(max, 'consultations.rules.range');
 
+type NumberRule = Exclude<keyof BookingSettings, 'latePaymentPolicy'>;
+
+const LATE_PAYMENT_POLICIES: readonly LatePaymentPolicy[] = ['reconfirmIfFree', 'refund'];
+
 /** Same limits as the API. */
 const LIMITS = {
   bufferMinutes: [0, 120],
@@ -34,16 +46,17 @@ const LIMITS = {
   cancelBeforeHours: [0, 168],
   rescheduleBeforeHours: [0, 168],
   maxReschedules: [0, 5],
-} as const satisfies Record<keyof BookingSettings, readonly [number, number]>;
+} as const satisfies Record<NumberRule, readonly [number, number]>;
 
-const FIELDS = Object.keys(LIMITS) as (keyof BookingSettings)[];
+const FIELDS = Object.keys(LIMITS) as NumberRule[];
 
-const schema = z.object(
-  Object.fromEntries(FIELDS.map((f) => [f, int(LIMITS[f][0], LIMITS[f][1])])) as Record<
-    keyof BookingSettings,
+const schema = z.object({
+  ...(Object.fromEntries(FIELDS.map((f) => [f, int(LIMITS[f][0], LIMITS[f][1])])) as Record<
+    NumberRule,
     ReturnType<typeof int>
-  >,
-);
+  >),
+  latePaymentPolicy: z.enum(['reconfirmIfFree', 'refund']),
+});
 type Values = z.input<typeof schema>;
 
 export function RulesForm() {
@@ -82,7 +95,7 @@ function RulesFields({ initial }: { initial: BookingSettings }) {
     save.mutate(values, {
       onSuccess: () => toast.success(t('consultations.rules.saved')),
       onError: (error) => {
-        applyFieldErrors(error, form.setError, FIELDS);
+        applyFieldErrors(error, form.setError, [...FIELDS, 'latePaymentPolicy']);
         toast.error(errorMessage(t, error));
       },
     });
@@ -116,6 +129,30 @@ function RulesFields({ initial }: { initial: BookingSettings }) {
             />
           </Field>
         ))}
+        <Field
+          id="rule-latePaymentPolicy"
+          label={t('consultations.rules.latePaymentPolicy')}
+          hint={t('consultations.rules.latePaymentPolicyHint')}
+        >
+          <Controller
+            control={form.control}
+            name="latePaymentPolicy"
+            render={({ field }) => (
+              <Select value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="rule-latePaymentPolicy" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {LATE_PAYMENT_POLICIES.map((policy) => (
+                    <SelectItem key={policy} value={policy}>
+                      {t(`consultations.rules.latePayment.${policy}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+        </Field>
       </div>
       <p className="text-xs text-muted-foreground">{t('consultations.rules.note')}</p>
       <div className="flex gap-2">

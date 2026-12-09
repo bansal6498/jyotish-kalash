@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
@@ -18,6 +18,9 @@ import {
 } from '@/features/consultations/format';
 import { ModeIcon, StatusPill, useCountdownLabel } from '@/features/consultations/ui';
 import { Gradient, SerifText } from '@/features/home/ui';
+import { isPaid } from '@/features/payments/api';
+import { PaymentStatusPill, usePaymentOutcomeToast, useRefundLine } from '@/features/payments/ui';
+import { usePayment } from '@/features/payments/usePayment';
 import { errorMessage } from '@/lib/errors';
 import { useNow } from '@/lib/useNow';
 import { colors } from '@/theme';
@@ -61,6 +64,15 @@ function BookingDetail({ booking }: { booking: Booking }) {
   const cancel = useCancelBooking(booking.id);
   const joinable = canJoin(booking, now);
   const upcoming = booking.status === 'confirmed' || booking.status === 'pendingPayment';
+  const payment = usePayment('consultation');
+  const showOutcome = usePaymentOutcomeToast();
+  const paid = booking.payment != null && isPaid(booking.payment.status);
+
+  const pay = () =>
+    payment
+      .pay(booking.id)
+      .then(showOutcome)
+      .catch((error: unknown) => showToast(errorMessage(error, t), 'error'));
 
   const join = () => {
     if (!booking.meetLink) return;
@@ -68,18 +80,22 @@ function BookingDetail({ booking }: { booking: Booking }) {
   };
 
   const confirmCancel = () =>
-    showAlert(t('consult.cancelTitle'), t('consult.cancelConfirm'), [
-      { text: t('consult.keep'), style: 'cancel' },
-      {
-        text: t('consult.cancelBooking'),
-        style: 'destructive',
-        onPress: () =>
-          cancel.mutate(null, {
-            onSuccess: () => showToast(t('consult.cancelled')),
-            onError: (error) => showToast(errorMessage(error, t), 'error'),
-          }),
-      },
-    ]);
+    showAlert(
+      t('consult.cancelTitle'),
+      paid ? t('consult.cancelConfirmPaid') : t('consult.cancelConfirm'),
+      [
+        { text: t('consult.keep'), style: 'cancel' },
+        {
+          text: t('consult.cancelBooking'),
+          style: 'destructive',
+          onPress: () =>
+            cancel.mutate(null, {
+              onSuccess: () => showToast(t('consult.cancelled')),
+              onError: (error) => showToast(errorMessage(error, t), 'error'),
+            }),
+        },
+      ],
+    );
 
   return (
     <View style={styles.body}>
@@ -126,11 +142,18 @@ function BookingDetail({ booking }: { booking: Booking }) {
         </View>
       )}
 
-      {booking.status === 'pendingPayment' && booking.holdExpiresAt && (
-        <View style={styles.notice}>
-          <AppText size={14} color="warning">
-            {t('consult.holdNote', { time: formatSlotTime(booking.holdExpiresAt, lang) })}
-          </AppText>
+      {booking.status === 'pendingPayment' && (
+        <View style={styles.payBox}>
+          {booking.holdExpiresAt && (
+            <AppText size={14} color="warning">
+              {t('consult.holdNote', { time: formatSlotTime(booking.holdExpiresAt, lang) })}
+            </AppText>
+          )}
+          <Button
+            title={t('consult.payNow', { amount: formatRupees(booking.pricePaise, lang) })}
+            loading={payment.paying}
+            onPress={() => void pay()}
+          />
         </View>
       )}
 
@@ -145,6 +168,7 @@ function BookingDetail({ booking }: { booking: Booking }) {
           value={t('consult.minutes', { count: booking.type.durationMinutes })}
         />
         <Row label={t('consult.review.price')} value={formatRupees(booking.pricePaise, lang)} />
+        {booking.payment && <PaymentRow payment={booking.payment} />}
         <Row
           label={t('consult.review.profile')}
           value={booking.birthProfile?.name ?? t('consult.noProfile')}
@@ -205,6 +229,31 @@ function BookingDetail({ booking }: { booking: Booking }) {
   );
 }
 
+function PaymentRow({ payment }: { payment: NonNullable<Booking['payment']> }) {
+  const { t } = useTranslation();
+  const refund = useRefundLine(payment);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.push({ pathname: '/payments/[id]', params: { id: payment.id } })}
+      style={styles.row}
+    >
+      <AppText size={14} color="inkMuted" style={styles.rowLabel}>
+        {t('consult.review.payment')}
+      </AppText>
+      <View style={[styles.flex, styles.paymentValue]}>
+        <PaymentStatusPill status={payment.status} />
+        {refund && (
+          <AppText size={13} color="inkMuted">
+            {refund}
+          </AppText>
+        )}
+      </View>
+      <Ionicons name="chevron-forward" size={16} color={colors.inkMuted} />
+    </Pressable>
+  );
+}
+
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.row}>
@@ -239,7 +288,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   meetRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  notice: { padding: 14, borderRadius: 16, backgroundColor: colors.warningSoft },
+  payBox: { gap: 12, padding: 14, borderRadius: 16, backgroundColor: colors.warningSoft },
+  paymentValue: { alignItems: 'flex-start', gap: 4 },
   card: {
     gap: 10,
     padding: 16,

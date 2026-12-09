@@ -72,11 +72,14 @@
     "title": "Dashboard",
     "welcome": "Namaste, {{name}}",
     "todaysBookings": "Today's bookings",
-    "todaysBookingsHint": "Available once consultations are set up.",
+    "todaysBookingsHint": "Coming with notifications.",
     "pendingOrders": "Pending orders",
     "pendingOrdersHint": "Available once the shop is set up.",
-    "revenueToday": "Revenue today",
-    "revenueTodayHint": "Available once payments are set up."
+    "revenueToday": "Net revenue today",
+    "revenueTodayHint": "{{count}} payment(s) received today, after refunds.",
+    "revenueMonth": "Net revenue this month",
+    "revenueMonthHint": "{{received}} received, {{refunded}} refunded.",
+    "loading": "Loading…"
   },
   "pagination": {
     "total": "Total: {{count}}",
@@ -166,7 +169,12 @@
     "maintenanceEnabled": "App under maintenance",
     "maintenanceWarning": "While this is on, users can't use the app.",
     "maintenanceMessageEn": "Message (English)",
-    "maintenanceMessageHi": "Message (Hindi)"
+    "maintenanceMessageHi": "Message (Hindi)",
+    "receipts": "Payment receipts",
+    "receiptsHint": "Seller details shown on users' payment receipts. Leave GSTIN empty if not registered.",
+    "invoiceLegalName": "Legal name",
+    "invoiceAddress": "Address",
+    "gstin": "GSTIN"
   },
   "admins": {
     "title": "Admin users",
@@ -245,7 +253,9 @@
     "version": "Use a version like 1.2.0.",
     "maintenanceMessage": "Required while maintenance is on.",
     "server": "Please check this field.",
-    "horoscopeLength": "At most 4000 characters."
+    "horoscopeLength": "At most 4000 characters.",
+    "gstin": "Enter a 15-character GSTIN like 09ABCDE1234F1Z5.",
+    "nameLength200": "Keep it under 200 characters."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -272,7 +282,12 @@
     "bookingClosed": "This booking is closed.",
     "bookingNotCancellable": "Only pending or confirmed bookings can be cancelled.",
     "bookingNotConfirmed": "Only confirmed bookings can be marked completed or no-show.",
-    "bookingNotStarted": "The consultation has not started yet."
+    "bookingNotStarted": "The consultation has not started yet.",
+    "paymentNotRefundable": "Only a paid payment can be refunded.",
+    "paymentNothingToRefund": "This payment is already refunded in full.",
+    "paymentRefundTooLarge": "The refund is more than what is left to refund.",
+    "paymentBusy": "This payment changed at the same moment. Try again.",
+    "paymentRefundFailed": "Razorpay did not accept the refund. Check the balance in Razorpay and try again."
   },
   "astro": {
     "sign": {
@@ -596,11 +611,15 @@
       "markedNoShow": "Marked as no-show.",
       "cancel": "Cancel booking",
       "cancelTitle": "Cancel this booking?",
-      "cancelText": "The slot becomes free and the user sees your reason. Refunds come with payments.",
+      "cancelText": "The slot becomes free and the user sees your reason. A paid booking is refunded in full automatically.",
       "cancelReason": "Reason for the user",
       "reasonRequired": "Write a reason (at least 3 characters).",
       "cancelledToast": "Booking cancelled.",
-      "closeAfterStart": "Completed and no-show can be set once the session has started."
+      "closeAfterStart": "Completed and no-show can be set once the session has started.",
+      "payment": "Payment",
+      "notPaid": "Not paid yet",
+      "refundPending": "Refund on its way",
+      "openPayment": "Open payment"
     },
     "schedule": {
       "weeklyTitle": "Weekly working hours",
@@ -681,7 +700,93 @@
       "maxReschedulesHint": "How many times one booking can be moved ({{min}}–{{max}}).",
       "range": "Enter a whole number from {{min}} to {{max}}.",
       "note": "Admins can always cancel a booking, whatever these rules say.",
-      "saved": "Rules saved."
+      "saved": "Rules saved.",
+      "latePaymentPolicy": "Payment after the hold expired",
+      "latePaymentPolicyHint": "If someone pays after their hold ran out.",
+      "latePayment": {
+        "reconfirmIfFree": "Confirm if the slot is still free, else refund",
+        "refund": "Always refund"
+      }
+    }
+  },
+  "payments": {
+    "title": "Payments",
+    "description": "Razorpay payments and refunds. A payment counts only after the server verifies it.",
+    "searchPlaceholder": "Receipt, Razorpay id, name or phone",
+    "allStatuses": "All statuses",
+    "allPurposes": "Everything",
+    "from": "From",
+    "to": "To",
+    "empty": "No payments match these filters.",
+    "refunded": "{{amount}} refunded",
+    "columns": {
+      "date": "Date",
+      "user": "User",
+      "for": "For",
+      "amount": "Amount",
+      "status": "Status",
+      "receipt": "Receipt",
+      "method": "Method"
+    },
+    "status": {
+      "created": "Not attempted",
+      "authorized": "Authorised",
+      "captured": "Paid",
+      "failed": "Failed",
+      "refunded": "Refunded",
+      "partiallyRefunded": "Partly refunded"
+    },
+    "refundStatus": {
+      "pending": "Pending",
+      "processed": "Processed",
+      "failed": "Failed"
+    },
+    "purpose": {
+      "consultation": "Consultation",
+      "shopOrder": "Shop order",
+      "pooja": "Pooja"
+    },
+    "method": {
+      "upi": "UPI",
+      "card": "Card",
+      "netbanking": "Net banking",
+      "wallet": "Wallet",
+      "emi": "EMI"
+    },
+    "summary": {
+      "receivedMonth": "Received this month",
+      "refundedMonth": "Refunded this month",
+      "netMonth": "Net this month",
+      "count": "{{count}} payment(s)",
+      "refundedHint": "Refunds Razorpay has processed.",
+      "netHint": "Received minus refunded, before Razorpay fees."
+    },
+    "drawer": {
+      "title": "Payment",
+      "loading": "Loading…",
+      "description": "Razorpay ids, receipt and refunds.",
+      "started": "Started",
+      "paid": "Paid",
+      "failure": "Failure reason",
+      "orderId": "Razorpay order",
+      "paymentId": "Razorpay payment",
+      "refunds": "Refunds",
+      "noRefunds": "No refunds.",
+      "automatic": "Automatic",
+      "ownerOnly": "Only the owner can refund."
+    },
+    "refund": {
+      "action": "Refund",
+      "title": "Refund this payment",
+      "description": "Up to {{amount}} can still be refunded. Razorpay sends it back to the original payment method.",
+      "amount": "Amount (₹)",
+      "amountHint": "At least ₹1, at most {{max}}.",
+      "amountInvalid": "Enter an amount from ₹1 to {{max}}.",
+      "reason": "Reason",
+      "reasonPlaceholder": "Why is this refunded? Kept in the audit log.",
+      "note": "This cannot be undone. The status changes to refunded once Razorpay processes it.",
+      "confirm": "Refund {{amount}}",
+      "done": "Refund started"
     }
   }
 }

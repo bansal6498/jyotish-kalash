@@ -4,6 +4,7 @@ using JyotishKalash.Domain.Astrology;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Auth;
 using JyotishKalash.Domain.Consultations;
+using JyotishKalash.Domain.Payments;
 using JyotishKalash.Domain.Places;
 using JyotishKalash.Domain.Settings;
 using JyotishKalash.Domain.Users;
@@ -56,5 +57,16 @@ public interface IAppDbContext
 
     DbSet<ConsultationBooking> ConsultationBookings { get; }
 
+    DbSet<Payment> Payments { get; }
+
+    DbSet<Refund> Refunds { get; }
+
+    DbSet<WebhookEvent> WebhookEvents { get; }
+
+    DbSet<InvoiceSequence> InvoiceSequences { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Forgets every tracked entity, e.g. after a concurrency conflict, so the next query reads fresh rows.</summary>
+    void ClearChangeTracker();
 }

@@ -1,8 +1,10 @@
 using JyotishKalash.Application.Astrology;
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Payments;
 using JyotishKalash.Domain.Astrology;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Consultations;
+using JyotishKalash.Domain.Payments;
 using JyotishKalash.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,7 +14,7 @@ namespace JyotishKalash.Application.Consultations;
 /// Admin side of consultations: types and prices, weekly availability, blocked periods, booking rules and bookings.
 /// Astrologer admins manage their own calendar; the owner manages the (first) astrologer's. Every change is audited.
 /// </summary>
-public sealed class AdminConsultationService(IAppDbContext db, ConsultationScheduler scheduler, IAuditLogger audit)
+public sealed class AdminConsultationService(IAppDbContext db, ConsultationScheduler scheduler, IAuditLogger audit, RefundService refunds)
 {
     // ---------- Types ----------
 
@@ -174,6 +176,7 @@ public sealed class AdminConsultationService(IAppDbContext db, ConsultationSched
         settings.CancelBeforeHours = request.CancelBeforeHours;
         settings.RescheduleBeforeHours = request.RescheduleBeforeHours;
         settings.MaxReschedules = request.MaxReschedules;
+        settings.LatePaymentPolicy = request.LatePaymentPolicy;
         audit.Record(ActorType.Admin, adminId, "booking_settings.update", nameof(BookingSettings), settings.Id.ToString(), new { before, after = request });
         await db.SaveChangesAsync(cancellationToken);
         return ToDto(settings);
@@ -258,7 +261,8 @@ public sealed class AdminConsultationService(IAppDbContext db, ConsultationSched
             b.CancelledAt is { } c ? scheduler.InZone(c) : null,
             b.CancelReason, b.CancelledBy,
             b.CompletedAt is { } done ? scheduler.InZone(done) : null,
-            scheduler.InZone(b.CreatedAt));
+            scheduler.InZone(b.CreatedAt),
+            (await PurposePayments.GetAsync(db, PaymentPurposeType.Consultation, [b.Id], cancellationToken)).GetValueOrDefault(b.Id));
     }
 
     /// <summary>Sets or clears the Meet link of a pending or confirmed booking. The user sees it once confirmed.</summary>
@@ -291,8 +295,18 @@ public sealed class AdminConsultationService(IAppDbContext db, ConsultationSched
     public Task<AdminBookingDetail> NoShowAsync(Guid adminId, Guid? astrologerId, Guid id, CancellationToken cancellationToken) =>
         CloseAsync(adminId, astrologerId, id, BookingStatus.NoShow, "consultation.no_show", cancellationToken);
 
-    /// <summary>Cancels a pending or confirmed booking at any time, with a reason shown to the user. Refunds come with payments (1.7).</summary>
-    public Task<AdminBookingDetail> CancelAsync(Guid adminId, Guid? astrologerId, Guid id, AdminCancelBookingRequest request, CancellationToken cancellationToken) =>
+    /// <summary>
+    /// Cancels a pending or confirmed booking at any time, with a reason shown to the user. A paid booking is refunded in
+    /// full automatically (owner decision 2026-12-09).
+    /// </summary>
+    public async Task<AdminBookingDetail> CancelAsync(Guid adminId, Guid? astrologerId, Guid id, AdminCancelBookingRequest request, CancellationToken cancellationToken)
+    {
+        await CancelBookingAsync(adminId, astrologerId, id, request, cancellationToken);
+        await refunds.RefundPurposeAsync(PaymentPurposeType.Consultation, id, "Cancelled by the astrologer.", ActorType.Admin, adminId, cancellationToken);
+        return await GetBookingAsync(astrologerId, id, cancellationToken);
+    }
+
+    private Task<AdminBookingDetail> CancelBookingAsync(Guid adminId, Guid? astrologerId, Guid id, AdminCancelBookingRequest request, CancellationToken cancellationToken) =>
         ChangeAsync(adminId, astrologerId, id, "consultation.admin_cancel", booking =>
         {
             ArgumentNullException.ThrowIfNull(request);
@@ -411,5 +425,5 @@ public sealed class AdminConsultationService(IAppDbContext db, ConsultationSched
     private BlockedPeriodDto ToDto(BlockedPeriod b) => new(b.Id, scheduler.InZone(b.StartAt), scheduler.InZone(b.EndAt), b.Reason);
 
     private static BookingSettingsDto ToDto(BookingSettings s) =>
-        new(s.BufferMinutes, s.MinNoticeHours, s.MaxDaysAhead, s.HoldMinutes, s.CancelBeforeHours, s.RescheduleBeforeHours, s.MaxReschedules);
+        new(s.BufferMinutes, s.MinNoticeHours, s.MaxDaysAhead, s.HoldMinutes, s.CancelBeforeHours, s.RescheduleBeforeHours, s.MaxReschedules, s.LatePaymentPolicy);
 }

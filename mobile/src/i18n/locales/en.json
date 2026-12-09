@@ -32,7 +32,8 @@
     "addAddress": "Add address",
     "editAddress": "Edit address",
     "help": "Help",
-    "matching": "Kundli Matching"
+    "matching": "Kundli Matching",
+    "payments": "Payments"
   },
   "language": {
     "title": "Choose your language",
@@ -1190,14 +1191,13 @@
       "profile": "Birth details",
       "question": "Question",
       "cancelledAt": "Cancelled on",
-      "reason": "Reason"
+      "reason": "Reason",
+      "payment": "Payment"
     },
-    "paymentNote": "Online payment is coming soon. Your slot is reserved when you confirm.",
-    "confirmBooking": "Confirm booking",
+    "paymentNote": "Your slot is held while you pay. Payment is taken securely by Razorpay.",
     "pickTimeFirst": "Choose a time to continue",
     "logInToBook": "Log in to book",
     "booked": "Consultation booked",
-    "held": "Slot reserved",
     "myTitle": "My consultations",
     "scope": {
       "upcoming": "Upcoming",
@@ -1266,7 +1266,10 @@
       "ta": "Tamil",
       "te": "Telugu",
       "ur": "Urdu"
-    }
+    },
+    "bookAndPay": "Book and pay {{amount}}",
+    "payNow": "Pay {{amount}}",
+    "cancelConfirmPaid": "The slot will be released and your payment refunded in full."
   },
   "shani": {
     "title": "Shani Sade Sati & Dhaiya",
@@ -1318,5 +1321,56 @@
     "age": "age {{from}}–{{to}}",
     "partialRange": "Part of this range is outside the Saturn positions we hold.",
     "rule": "Sade Sati: Saturn in the 12th, 1st and 2nd signs from the Moon sign, about 7½ years. Dhaiya: Saturn in the 4th (Kantak) or 8th (Ashtama) sign, about 2½ years. Sidereal (Lahiri) Saturn; dates in IST."
+  },
+  "payments": {
+    "title": "Payments",
+    "detailTitle": "Payment",
+    "empty": "No payments yet",
+    "emptyHint": "Payments for consultations, orders and poojas show here.",
+    "status": {
+      "created": "Not paid",
+      "authorized": "Processing",
+      "captured": "Paid",
+      "failed": "Failed",
+      "refunded": "Refunded",
+      "partiallyRefunded": "Part refunded"
+    },
+    "refundStatus": {
+      "pending": "On its way",
+      "processed": "Refunded",
+      "failed": "Being retried"
+    },
+    "purpose": {
+      "consultation": "Consultation",
+      "shopOrder": "Shop order",
+      "pooja": "Pooja"
+    },
+    "refundPending": "Refund on its way. It reaches your account in 5–7 working days.",
+    "refundedFull": "Refunded {{amount}}",
+    "refundedPart": "Refunded {{amount}} of {{total}}",
+    "paid": "Payment received. Your booking is confirmed.",
+    "paidRefunded": "Payment received, but the slot was no longer free. A full refund has been started.",
+    "notCompleted": "Payment not completed. No money was taken. You can try again.",
+    "pending": "We are still waiting for your bank. We will update this booking as soon as we hear back.",
+    "unavailable": "Payments work in the Android and iOS app. Please update the app and try again.",
+    "recheckPaid": "Your earlier payment went through.",
+    "amount": "Amount",
+    "method": "Method",
+    "paidAt": "Paid on",
+    "startedAt": "Started on",
+    "receiptNo": "Receipt no.",
+    "reference": "For",
+    "receipt": "Receipt",
+    "seller": "Seller",
+    "gstin": "GSTIN",
+    "refunds": "Refunds",
+    "openBooking": "Open booking",
+    "errors": {
+      "not_configured": "Online payment is not available right now. Please try again later.",
+      "already_paid": "This is already paid.",
+      "in_progress": "A payment for this is still being processed. Please wait a minute.",
+      "provider_unavailable": "The payment service is not responding. Please try again.",
+      "not_payable": "This can no longer be paid. The slot hold may have ended."
+    }
   }
 }
