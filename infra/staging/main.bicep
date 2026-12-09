@@ -68,6 +68,9 @@ param contentMaxOutputTokens int = 3000
 @description('reasoning_effort sent to thinking models (e.g. minimal for Gemini, low for gpt-oss); empty = not sent.')
 param contentReasoningEffort string = ''
 
+@description('Razorpay key id (rzp_test_… on staging; public). Empty leaves payments off. The key secret and webhook secret are the Key Vault secrets RazorpayKeySecret and RazorpayWebhookSecret.')
+param razorpayKeyId string = ''
+
 var suffix = take(uniqueString(resourceGroup().id), 6)
 var names = {
   logs: 'log-jk-${env}'
@@ -293,7 +296,9 @@ resource app 'Microsoft.Web/sites@2025-03-01' = {
         { name: 'Firebase__ServiceAccountJson', value: '${kv}FirebaseServiceAccountJson)' }
         { name: 'VedAstro__ApiKey', value: '${kv}VedAstroApiKey)' }
         { name: 'Storage__ConnectionString', value: '${kv}StorageConnectionString)' }
-        { name: 'Consultations__ConfirmWithoutPayment', value: 'true' } // until payments (1.7) are live; remove then
+        { name: 'Payments__KeyId', value: razorpayKeyId }
+        { name: 'Payments__KeySecret', value: empty(razorpayKeyId) ? '' : '${kv}RazorpayKeySecret)' }
+        { name: 'Payments__WebhookSecret', value: empty(razorpayKeyId) ? '' : '${kv}RazorpayWebhookSecret)' }
         // Horoscopes are generated a few days ahead and wait for the astrologer to approve them in the admin panel.
         // Set AutoPublishDaily/Monthly to true to publish passing entries without review.
         { name: 'ContentGeneration__Provider', value: contentProvider }
