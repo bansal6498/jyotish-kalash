@@ -86,12 +86,13 @@ internal sealed class PlaceConfiguration : IEntityTypeConfiguration<Place>
         builder.Property(p => p.District).HasMaxLength(100);
         builder.Property(p => p.State).HasMaxLength(100);
         builder.Property(p => p.CountryCode).HasMaxLength(2).IsUnicode(false);
+        builder.Property(p => p.Country).HasMaxLength(100);
         builder.Property(p => p.FeatureCode).HasMaxLength(10).IsUnicode(false);
         builder.Property(p => p.TimeZoneId).HasMaxLength(64).IsUnicode(false);
 
         // Prefix search: AsciiName LIKE 'q%'. Includes the columns returned/ordered on to avoid lookups.
         builder.HasIndex(p => p.AsciiName)
-            .IncludeProperties(p => new { p.District, p.State, p.Population, p.FeatureCode, p.Latitude, p.Longitude, p.TimeZoneId, p.CountryCode });
+            .IncludeProperties(p => new { p.District, p.State, p.Population, p.FeatureCode, p.Latitude, p.Longitude, p.TimeZoneId, p.CountryCode, p.Country });
     }
 }
 

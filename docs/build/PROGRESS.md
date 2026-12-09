@@ -289,6 +289,14 @@ Claude updates this file at the end of every sub-phase.
   - Staging: Bicep and `deploy-staging.sh` take the response format, max-tokens field, output limit and reasoning effort.
   - Open astrologer questions (Vedha, eclipses, midnight dates, Moon at sunrise, Gochara table, Sade Sati) are listed in the pipeline doc; no rule was changed.
   - Remedies: each Rashi now gets a different remedy for the same period. The brief offers unused traditional remedies for the sign's challenged grahas (from the shared remedy bank) and the checks reject a repeat. Gemini benchmark on 15 Dec 2026: 24/24 passed (23 first time), 12/12 distinct remedies in each language (before: 3/12 in English).
+- 2026-12-09 – **Births outside India (Kundli, matching, Panchang place):**
+  - Places: new `backend/data/places-world.tsv.gz` (165,073 GeoNames places of 1000+ people outside India, 4.5 MB; `build_places.py world`). `Places.Country` column (migration `AddPlaceCountry`, existing rows = India). `Seed:Places:Files` replaces `File`; the seeder loads each file once (skipped when its first place is in the table), so staging gets the world file on its next start without reloading India. Migration command timeout raised to 10 min for the index rebuild.
+  - Search: ", country" narrows too (name prefix, ISO code, or usa/uk/uae/america/britain/holland). Places abroad show the country in the display name; Indian names unchanged. Ranking abroad counts only state/district seats and cities of 100k+ as major, so tiny communes do not push big cities down.
+  - Time: `TimeZones.IsIanaId` checks the zone itself (`HasIanaId`), so new IANA zones without a Windows twin (e.g. Europe/Kyiv) pass. Birth times in a daylight-saving gap use the offset before the jump; times in a repeated hour use the first (daylight) pass.
+  - App: hints mention ", country"; popular cities add Dubai, London, New York, Singapore (en + hi).
+  - Checked: 559 unit tests (every zone in both seed files passes the validator; DST edges), 86 integration tests; locally the seeder loaded the world file into the dev DB, search for London/New York/Dubai/Sydney/Kathmandu, and real VedAstro Kundli (New York, DST gap) and matching (London × Sydney) returned 200. Mobile lint and typecheck pass.
+  - Not changed: Sade Sati dates and consultation times stay in IST; Panchang at polar latitudes (no sunrise) is not handled.
+
 ## Web / PWA target (2026-12-09)
 
 - The Expo app also exports for the web (`mobile/WEB.md`): single-page app (`web.output: 'single'`, Metro), `public/index.html` with iOS home-screen meta tags, safe areas and a centred 480 px column on wide screens, `public/manifest.json` and icons. Native builds unchanged: web code lives in `*.web.ts(x)` files and `Platform.OS === 'web'` branches.

@@ -6,7 +6,7 @@ using JyotishKalash.Application.Common;
 
 namespace JyotishKalash.Application.Places;
 
-/// <param name="Q">Place name prefix, at least 2 characters. Add a comma to narrow by district or state, e.g. "kanpur, uttar".</param>
+/// <param name="Q">Place name prefix, at least 2 characters. Add a comma to narrow by district, state or country, e.g. "kanpur, uttar" or "london, united kingdom".</param>
 /// <param name="Limit">Max results, 1–50 (default 20).</param>
 public sealed record PlaceSearchQuery(string? Q, int Limit = 20);
 
@@ -19,7 +19,7 @@ public sealed record PlaceSearchQuery(string? Q, int Limit = 20);
 /// <param name="Latitude">Latitude.</param>
 /// <param name="Longitude">Longitude.</param>
 /// <param name="TimeZoneId">IANA time zone, e.g. Asia/Kolkata.</param>
-/// <param name="DisplayName">"Name, District, State" for showing in a list and saving as the birth place name.</param>
+/// <param name="DisplayName">"Name, District, State" (plus ", Country" outside India) for showing in a list and saving as the birth place name.</param>
 public sealed record PlaceDto(int Id, string Name, string? District, string? State, string Country, double Latitude, double Longitude, string TimeZoneId, string DisplayName);
 
 public sealed class PlaceSearchQueryValidator : AbstractValidator<PlaceSearchQuery>
@@ -33,10 +33,23 @@ public sealed class PlaceSearchQueryValidator : AbstractValidator<PlaceSearchQue
     }
 }
 
-/// <summary>Prefix search over the seeded GeoNames India places. Bigger places rank first.</summary>
+/// <summary>Prefix search over the seeded GeoNames places (India + world). Bigger places rank first.</summary>
 public sealed class PlaceSearchService(IAppDbContext db)
 {
-    private static readonly Dictionary<string, string> Countries = new(StringComparer.Ordinal) { ["IN"] = "India" };
+    private const string India = "IN";
+    private const long MajorCityPopulation = 100_000;
+
+    /// <summary>Everyday country names that are not a prefix of the GeoNames name.</summary>
+    private static readonly Dictionary<string, string> CountryAliases = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["usa"] = "US",
+        ["america"] = "US",
+        ["uk"] = "GB",
+        ["britain"] = "GB",
+        ["great britain"] = "GB",
+        ["uae"] = "AE",
+        ["holland"] = "NL",
+    };
 
     public async Task<IReadOnlyList<PlaceDto>> SearchAsync(PlaceSearchQuery query, CancellationToken cancellationToken)
     {
@@ -49,13 +62,19 @@ public sealed class PlaceSearchService(IAppDbContext db)
         var places = db.Places.AsNoTracking().Where(p => p.AsciiName.StartsWith(name));
         if (area.Length > 0)
         {
-            places = places.Where(p => p.District!.StartsWith(area) || p.State!.StartsWith(area));
+            // A 2-letter area also matches the country code ("us", "ae").
+            var code = CountryAliases.GetValueOrDefault(area) ?? (area.Length == 2 ? area.ToUpperInvariant() : null);
+            places = places.Where(p =>
+                p.District!.StartsWith(area) || p.State!.StartsWith(area) || p.Country.StartsWith(area) || p.CountryCode == code);
         }
 
         var rows = await places
-            // Exact name matches first, then administrative seats and larger places.
+            // Exact name matches first, then major places, then larger ones. Major: capitals, seats down to Indian
+            // sub-districts but only states and districts abroad (where small communes are seats too), and big cities.
             .OrderByDescending(p => p.AsciiName == name)
-            .ThenByDescending(p => p.FeatureCode == "PPLC" || p.FeatureCode.StartsWith("PPLA"))
+            .ThenByDescending(p => p.FeatureCode == "PPLC"
+                || (p.CountryCode == India ? p.FeatureCode.StartsWith("PPLA") : p.FeatureCode == "PPLA" || p.FeatureCode == "PPLA2")
+                || p.Population >= MajorCityPopulation)
             .ThenByDescending(p => p.Population)
             .ThenBy(p => p.AsciiName)
             .Take(query.Limit)
@@ -63,11 +82,12 @@ public sealed class PlaceSearchService(IAppDbContext db)
 
         return rows.Select(p =>
         {
-            var country = Countries.GetValueOrDefault(p.CountryCode, p.CountryCode);
-            var display = string.Join(", ", new[] { p.AsciiName, p.District, p.State }
+            // India is the home market: its places read "Kanpur, Kanpur Nagar, Uttar Pradesh" as before.
+            var country = p.CountryCode == India ? null : p.Country;
+            var display = string.Join(", ", new[] { p.AsciiName, p.District, p.State, country }
                 .Where(s => !string.IsNullOrEmpty(s))
                 .Distinct(StringComparer.OrdinalIgnoreCase));
-            return new PlaceDto(p.Id, p.AsciiName, p.District, p.State, country, p.Latitude, p.Longitude, p.TimeZoneId, display);
+            return new PlaceDto(p.Id, p.AsciiName, p.District, p.State, p.Country, p.Latitude, p.Longitude, p.TimeZoneId, display);
         }).ToList();
     }
 
