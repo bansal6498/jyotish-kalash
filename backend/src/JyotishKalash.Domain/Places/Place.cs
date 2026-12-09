@@ -31,4 +31,10 @@ public sealed class Place
     public required string FeatureCode { get; set; }
 
     public required string TimeZoneId { get; set; }
+
+    /// <summary>
+    /// Search order, computed by the database: 0 = Indian capital, seat or city of 100k+; 1 = capital, state or
+    /// district seat or city of 100k+ abroad; 2 = any other place.
+    /// </summary>
+    public byte SearchTier { get; private set; }
 }

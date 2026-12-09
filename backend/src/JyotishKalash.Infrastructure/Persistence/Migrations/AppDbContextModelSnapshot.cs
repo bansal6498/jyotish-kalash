@@ -959,6 +959,11 @@ namespace JyotishKalash.Infrastructure.Persistence.Migrations
                     b.Property<long>("Population")
                         .HasColumnType("bigint");
 
+                    b.Property<byte>("SearchTier")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("tinyint")
+                        .HasComputedColumnSql("CAST(CASE\n    WHEN [CountryCode] = 'IN' AND ([FeatureCode] = 'PPLC' OR [FeatureCode] LIKE 'PPLA%' OR [Population] >= 100000) THEN 0\n    WHEN [FeatureCode] IN ('PPLC', 'PPLA', 'PPLA2') OR [Population] >= 100000 THEN 1\n    ELSE 2 END AS tinyint)", true);
+
                     b.Property<string>("State")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -973,7 +978,7 @@ namespace JyotishKalash.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AsciiName");
 
-                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("AsciiName"), new[] { "District", "State", "Population", "FeatureCode", "Latitude", "Longitude", "TimeZoneId", "CountryCode", "Country" });
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("AsciiName"), new[] { "SearchTier", "Population", "District", "State", "CountryCode", "Country", "Latitude", "Longitude", "TimeZoneId" });
 
                     b.ToTable("Places");
                 });
