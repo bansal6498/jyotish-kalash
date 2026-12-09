@@ -3,9 +3,6 @@
     "rewrite": "/index.html",
     "exclude": ["/_expo/*", "/assets/*", "/icons/*", "/*.png", "/*.ico", "/*.json"]
   },
-  "mimeTypes": {
-    "json": "application/json"
-  },
   "routes": [
     {
       "route": "/_expo/*",

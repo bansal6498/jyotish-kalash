@@ -13,6 +13,16 @@ describe('web build config', () => {
     expect(pkg.scripts['web:staging']).toContain(`API_URL=${previewApi} `);
   });
 
+  it('uses the same firebase version as React Native Firebase', () => {
+    // Two versions install two @firebase/app cores; web auth then fails with
+    // "Component auth has not been registered yet".
+    const pkg = readJson('package.json') as { dependencies: Record<string, string> };
+    const rnfb = readJson('node_modules/@react-native-firebase/app/package.json') as {
+      dependencies: Record<string, string>;
+    };
+    expect(pkg.dependencies.firebase).toBe(rnfb.dependencies.firebase);
+  });
+
   it('has a standalone PWA manifest whose icons exist', () => {
     const manifest = readJson('public/manifest.json') as {
       display: string;
