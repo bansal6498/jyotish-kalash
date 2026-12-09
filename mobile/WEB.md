@@ -37,6 +37,10 @@ npm run deploy:web:staging                 # export + deploy (az login required)
 
 The deploy reads the `EXPO_PUBLIC_FIREBASE_*` values from your shell or `.env.local`.
 
+The `firebase` package is pinned to the exact version `@react-native-firebase/app` depends on.
+A different version installs a second Firebase core and web login fails with "Component auth
+has not been registered yet"; `webConfig.test.ts` checks this. Upgrade both together.
+
 ## Required environment variables
 
 | Variable                                   | Where                | Notes                                 |
