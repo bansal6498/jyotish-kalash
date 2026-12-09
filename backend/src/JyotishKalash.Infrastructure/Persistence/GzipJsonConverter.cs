@@ -39,4 +39,8 @@ internal static class GzipJsonPropertyExtensions
     /// <summary>Keep this JSON property gzip-compressed in the database (see <see cref="GzipJsonConverter"/>).</summary>
     public static PropertyBuilder<string> IsGzipJson(this PropertyBuilder<string> property) =>
         property.HasConversion(new GzipJsonConverter()).HasColumnType("varbinary(max)");
+
+    /// <summary>Same for an optional JSON property (EF Core never passes null to the converter).</summary>
+    public static PropertyBuilder<string?> IsOptionalGzipJson(this PropertyBuilder<string?> property) =>
+        property.HasConversion((ValueConverter)new GzipJsonConverter()).HasColumnType("varbinary(max)");
 }

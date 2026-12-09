@@ -102,6 +102,23 @@ public static partial class VedAstroMapper
             MapDignity(data));
     }
 
+    /// <summary>A graha for the horoscope sky snapshot (no lagna, so no house).</summary>
+    public static Application.Horoscopes.SkyPlanet MapSkyPlanet(Planet planet, JsonElement data)
+    {
+        var position = MapPlanet(planet, data, ZodiacSign.Aries);
+        var speed = data.TryGetProperty("PlanetSpeed", out var s) ? ParseNumber(s) : null;
+        return new Application.Horoscopes.SkyPlanet(
+            planet,
+            position.Sign,
+            position.DegreeInSign,
+            position.Longitude,
+            position.Nakshatra,
+            position.Pada,
+            position.IsRetrograde,
+            position.IsCombust,
+            speed);
+    }
+
     public static Dignity MapDignity(JsonElement data)
     {
         if (Flag(data, "IsPlanetExalted"))

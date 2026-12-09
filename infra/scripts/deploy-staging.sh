@@ -10,6 +10,10 @@
 #   infra/scripts/deploy-staging.sh web       # export + deploy the customer web app (PWA)
 #   infra/scripts/deploy-staging.sh all       # infra, migrate, api, admin
 #
+# Horoscope text service: CONTENT_PROVIDER=chat-completions CONTENT_BASE_URL=... CONTENT_MODEL=... infra/scripts/deploy-staging.sh infra
+# (store the key first as the Key Vault secret ContentGenerationApiKey). Optional: CONTENT_RESPONSE_FORMAT,
+# CONTENT_MAX_TOKENS_FIELD, CONTENT_MAX_OUTPUT_TOKENS, CONTENT_REASONING_EFFORT (see docs/api/horoscope-pipeline.md).
+#
 # Secrets are generated into a temporary parameters file (mode 600, deleted on exit) and Key Vault; never echoed.
 set -euo pipefail
 
@@ -19,6 +23,14 @@ export SWA_LOCATION="${SWA_LOCATION:-eastasia}"
 export RUNTIME="${RUNTIME:-DOTNETCORE|10.0}"
 export FIREBASE_PROJECT_ID="${FIREBASE_PROJECT_ID:-jyotish-kalash}"
 export ADMIN_NAME="${ADMIN_NAME:-Owner}"
+# Horoscope text service (not secret; the key is the Key Vault secret ContentGenerationApiKey).
+export CONTENT_PROVIDER="${CONTENT_PROVIDER:-none}"
+export CONTENT_BASE_URL="${CONTENT_BASE_URL:-}"
+export CONTENT_MODEL="${CONTENT_MODEL:-}"
+export CONTENT_RESPONSE_FORMAT="${CONTENT_RESPONSE_FORMAT:-json_object}"
+export CONTENT_MAX_TOKENS_FIELD="${CONTENT_MAX_TOKENS_FIELD:-max_tokens}"
+export CONTENT_MAX_OUTPUT_TOKENS="${CONTENT_MAX_OUTPUT_TOKENS:-3000}"
+export CONTENT_REASONING_EFFORT="${CONTENT_REASONING_EFFORT:-}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -63,7 +75,12 @@ v = {"sqlAdminPassword": os.environ["P_SQL"], "jwtSigningKey": os.environ["P_JWT
      "firebaseProjectId": os.environ["FIREBASE_PROJECT_ID"], "adminEmail": os.environ["ADMIN_EMAIL"],
      "adminName": os.environ["ADMIN_NAME"], "deployerObjectId": os.environ["P_DEPLOYER"],
      "clientIp": os.environ["P_IP"], "linuxFxVersion": os.environ["RUNTIME"],
-     "staticWebAppLocation": os.environ["SWA_LOCATION"]}
+     "staticWebAppLocation": os.environ["SWA_LOCATION"], "contentProvider": os.environ["CONTENT_PROVIDER"],
+     "contentBaseUrl": os.environ["CONTENT_BASE_URL"], "contentModel": os.environ["CONTENT_MODEL"],
+     "contentResponseFormat": os.environ["CONTENT_RESPONSE_FORMAT"],
+     "contentMaxTokensField": os.environ["CONTENT_MAX_TOKENS_FIELD"],
+     "contentMaxOutputTokens": int(os.environ["CONTENT_MAX_OUTPUT_TOKENS"]),
+     "contentReasoningEffort": os.environ["CONTENT_REASONING_EFFORT"]}
 json.dump({"$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
            "contentVersion": "1.0.0.0", "parameters": {k: {"value": x} for k, x in v.items()}},
           open(sys.argv[1], "w"))' "$WORK/params.json"
@@ -75,7 +92,7 @@ json.dump({"$schema": "https://schema.management.azure.com/schemas/2019-04-01/de
 secrets() {
   local vault; vault="$(out vaultName)"
   say "Owner secrets in $vault"
-  for s in VedAstroApiKey FirebaseServiceAccountJson AdminPassword; do
+  for s in VedAstroApiKey FirebaseServiceAccountJson AdminPassword ContentGenerationApiKey; do
     if az keyvault secret show --vault-name "$vault" -n "$s" --query id -o tsv >/dev/null 2>&1; then echo "$s: set"; else echo "$s: MISSING"; fi
   done
 }

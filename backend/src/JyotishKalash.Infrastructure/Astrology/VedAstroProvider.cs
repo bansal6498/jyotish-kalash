@@ -259,6 +259,26 @@ public sealed class VedAstroProvider(VedAstroClient client, IOptions<AstrologyOp
         return new ProviderResult<TransitTable>(table, AstroJson.Serialize(raw), Settings);
     }
 
+    public async Task<ProviderResult<IReadOnlyList<Application.Horoscopes.SkyPlanet>>> GetSkyPositionsAsync(
+        DateTimeOffset moment,
+        double latitude,
+        double longitude,
+        CancellationToken cancellationToken)
+    {
+        // One AllPlanetData call per graha (9 calls); the same call the Kundli uses, so mapping and retrograde rules match.
+        var time = new { StdTime = VedAstroMapper.FormatStdTime(moment), Location = Location(latitude, longitude) };
+        var tasks = Enum.GetValues<Planet>().ToDictionary(
+            p => p,
+            p => Call("AllPlanetData", new { PlanetName = new { Name = p.ToString() }, Time = time }, cancellationToken));
+        await WhenAll([.. tasks.Values]);
+
+        var planets = Map(() => (IReadOnlyList<Application.Horoscopes.SkyPlanet>)tasks
+            .Select(kv => VedAstroMapper.MapSkyPlanet(kv.Key, kv.Value.Result))
+            .ToList());
+        var raw = tasks.ToDictionary(kv => $"AllPlanetData:{kv.Key}", kv => kv.Value.Result);
+        return new ProviderResult<IReadOnlyList<Application.Horoscopes.SkyPlanet>>(planets, AstroJson.Serialize(raw), Settings);
+    }
+
     /// <summary>A UTC moment for calls whose result doesn't depend on the place (geocentric positions).</summary>
     private static object UtcTime(DateTimeOffset time) =>
         new { StdTime = VedAstroMapper.FormatStdTime(time.ToUniversalTime()), Location = Location(0, 0) };

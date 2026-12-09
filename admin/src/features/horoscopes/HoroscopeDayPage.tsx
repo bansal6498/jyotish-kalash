@@ -1,4 +1,14 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, Copy, Save, Send, Undo2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  RefreshCw,
+  Save,
+  Send,
+  TriangleAlert,
+  Undo2,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useBlocker, useParams, useSearchParams } from 'react-router';
@@ -31,6 +41,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { ContentEditor } from '@/features/horoscopes/ContentEditor';
+import { contentProblems, parseIssue, type ContentPair } from '@/features/horoscopes/content';
 import {
   HOROSCOPE_MAX_LENGTH,
   formatPeriod,
@@ -93,6 +105,13 @@ interface Draft {
   textHi: string;
 }
 
+/** The sign's sections in both languages, when it has them (generated, or edited section by section). */
+function contentOf(sign: AdminHoroscope): ContentPair | null {
+  return sign.contentEn && sign.contentHi ? { en: sign.contentEn, hi: sign.contentHi } : null;
+}
+
+const sameContent = (a: ContentPair, b: ContentPair) => JSON.stringify(a) === JSON.stringify(b);
+
 export function HoroscopeDayPage() {
   const { t } = useTranslation();
   const { date = '' } = useParams();
@@ -131,13 +150,18 @@ function DayEditor({ period, day }: { period: HoroscopePeriod; day: AdminHorosco
   const text = PERIOD_TEXT[period];
   const actions = useHoroscopeDayActions(period, date);
   const [drafts, setDrafts] = useState<Partial<Record<ZodiacSign, Draft>>>({});
+  const [contentDrafts, setContentDrafts] = useState<Partial<Record<ZodiacSign, ContentPair>>>({});
   const [savingAll, setSavingAll] = useState(false);
   const [now] = useState(() => Date.now());
 
   const dirtySigns = day.signs
     .filter((s) => {
       const d = drafts[s.sign];
-      return d && (d.textEn !== s.textEn || d.textHi !== s.textHi);
+      const c = contentDrafts[s.sign];
+      const saved = contentOf(s);
+      const textChanged = d !== undefined && (d.textEn !== s.textEn || d.textHi !== s.textHi);
+      const contentChanged = c !== undefined && saved !== null && !sameContent(c, saved);
+      return textChanged || contentChanged;
     })
     .map((s) => s.sign);
   const dirty = dirtySigns.length > 0;
@@ -155,6 +179,7 @@ function DayEditor({ period, day }: { period: HoroscopePeriod; day: AdminHorosco
   }, [dirty]);
 
   const published = day.signs.some((s) => s.status === 'published');
+  const toReview = day.signs.filter((s) => s.status === 'needsReview').length;
   const publishAt = day.signs.find((s) => s.publishedAt)?.publishedAt ?? null;
   const live = published && publishAt !== null && Date.parse(publishAt) <= now;
   const missing = day.signs
@@ -173,9 +198,19 @@ function DayEditor({ period, day }: { period: HoroscopePeriod; day: AdminHorosco
     setDrafts((current) =>
       Object.fromEntries(Object.entries(current).filter(([key]) => key !== sign)),
     );
+    setContentDrafts((current) =>
+      Object.fromEntries(Object.entries(current).filter(([key]) => key !== sign)),
+    );
   };
 
   const saveSign = async (sign: ZodiacSign) => {
+    const content = contentDrafts[sign];
+    if (content) {
+      if (contentProblems(content)) throw new Error(t('horoscopes.sectionsIncomplete'));
+      await actions.saveContent.mutateAsync({ sign, contentEn: content.en, contentHi: content.hi });
+      clearDraft(sign);
+      return;
+    }
     const draft = drafts[sign];
     if (!draft) return;
     await actions.save.mutateAsync({
@@ -205,6 +240,16 @@ function DayEditor({ period, day }: { period: HoroscopePeriod; day: AdminHorosco
     }
   };
 
+  const onRegenerate = (sign: ZodiacSign) => {
+    actions.regenerate.mutate(sign, {
+      onSuccess: () => {
+        clearDraft(sign);
+        toast.success(t('horoscopes.regenerated', { sign: t(`astro.sign.${sign}`) }));
+      },
+      onError: (error) => toast.error(errorMessage(t, error)),
+    });
+  };
+
   const onCopy = () => {
     actions.copyPrevious.mutate(undefined, {
       onSuccess: () => toast.success(t(text.copied)),
@@ -223,7 +268,9 @@ function DayEditor({ period, day }: { period: HoroscopePeriod; day: AdminHorosco
     ? live
       ? t('horoscopes.liveSince', { time: formatDateTime(publishAt) })
       : t('horoscopes.scheduledFor', { time: formatDateTime(publishAt) })
-    : t('horoscopes.written', { count: 12 - missing.length });
+    : toReview > 0
+      ? t('horoscopes.toReviewDescription', { count: toReview })
+      : t('horoscopes.written', { count: 12 - missing.length });
 
   return (
     <>
@@ -231,12 +278,14 @@ function DayEditor({ period, day }: { period: HoroscopePeriod; day: AdminHorosco
         title={
           <span className="flex flex-wrap items-center gap-3">
             {t(text.title, { date: formatPeriod(period, date, currentLocale()) })}
-            <Badge variant={published ? 'default' : 'outline'}>
+            <Badge variant={published ? 'default' : toReview > 0 ? 'secondary' : 'outline'}>
               {published
                 ? live
                   ? t('horoscopes.statusLive')
                   : t('horoscopes.statusScheduled')
-                : t('horoscopes.statusDraft')}
+                : toReview > 0
+                  ? t('horoscopes.statusReview')
+                  : t('horoscopes.statusDraft')}
             </Badge>
           </span>
         }
@@ -295,45 +344,130 @@ function DayEditor({ period, day }: { period: HoroscopePeriod; day: AdminHorosco
         {day.signs.map((sign) => {
           const value = valueOf(sign);
           const isDirty = dirtySigns.includes(sign.sign);
+          const signName = t(`astro.sign.${sign.sign}`);
+          const savedContent = contentOf(sign);
+          const regenerating =
+            actions.regenerate.isPending && actions.regenerate.variables === sign.sign;
           return (
             <Card key={sign.sign}>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2">
-                  {t(`astro.sign.${sign.sign}`)}
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+                <CardTitle className="flex flex-wrap items-center gap-2">
+                  {signName}
+                  {sign.status === 'needsReview' && (
+                    <Badge className="bg-orange-500/15 text-orange-700 dark:text-orange-300">
+                      {t('horoscopes.statusReview')}
+                    </Badge>
+                  )}
+                  {sign.source === 'generated' && !sign.isTemplate && (
+                    <Badge variant="outline" title={sign.generator ?? undefined}>
+                      {t('horoscopes.sourceGenerated')}
+                    </Badge>
+                  )}
+                  {sign.isTemplate && (
+                    <Badge
+                      className="bg-red-500/15 text-red-700 dark:text-red-300"
+                      title={t('horoscopes.sourceTemplateHint')}
+                    >
+                      {t('horoscopes.sourceTemplate')}
+                    </Badge>
+                  )}
                   {isDirty && <Badge variant="secondary">{t('horoscopes.unsaved')}</Badge>}
                 </CardTitle>
-                <Button
-                  size="sm"
-                  variant={isDirty ? 'default' : 'ghost'}
-                  disabled={!isDirty || actions.save.isPending}
-                  onClick={() => {
-                    onSaveSign(sign.sign);
-                  }}
-                >
-                  {t('horoscopes.saveSign')}
-                </Button>
+                <div className="flex items-center gap-1">
+                  <ConfirmDialog
+                    trigger={
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={actions.regenerate.isPending || sign.status === 'published'}
+                        title={
+                          sign.status === 'published' ? t('errors.horoscopePublished') : undefined
+                        }
+                        aria-label={t('horoscopes.regenerateSign', { sign: signName })}
+                      >
+                        <RefreshCw className={regenerating ? 'animate-spin' : undefined} />
+                        {t('horoscopes.regenerate')}
+                      </Button>
+                    }
+                    title={t('horoscopes.regenerateSign', { sign: signName })}
+                    description={t('horoscopes.regenerateDescription')}
+                    confirmLabel={t('horoscopes.regenerate')}
+                    onConfirm={() => {
+                      onRegenerate(sign.sign);
+                    }}
+                  />
+                  <Button
+                    size="sm"
+                    variant={isDirty ? 'default' : 'ghost'}
+                    disabled={!isDirty || actions.save.isPending || actions.saveContent.isPending}
+                    onClick={() => {
+                      onSaveSign(sign.sign);
+                    }}
+                  >
+                    {t('horoscopes.saveSign')}
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
-                <TextField
-                  id={`${sign.sign}-en`}
-                  signName={t(`astro.sign.${sign.sign}`)}
-                  label={t('horoscopes.textEn')}
-                  lang="en"
-                  value={value.textEn}
-                  onChange={(textEn) => {
-                    edit(sign.sign, { textEn });
-                  }}
-                />
-                <TextField
-                  id={`${sign.sign}-hi`}
-                  signName={t(`astro.sign.${sign.sign}`)}
-                  label={t('horoscopes.textHi')}
-                  lang="hi"
-                  value={value.textHi}
-                  onChange={(textHi) => {
-                    edit(sign.sign, { textHi });
-                  }}
-                />
+                {sign.issues && sign.issues.length > 0 && (
+                  <div className="rounded-md border border-orange-500/40 bg-orange-500/10 p-3 text-sm">
+                    <p className="mb-1 flex items-center gap-1.5 font-medium">
+                      <TriangleAlert className="size-4" />
+                      {t('horoscopes.issuesTitle')}
+                    </p>
+                    <ul className="list-disc pl-5 text-muted-foreground">
+                      {sign.issues.map((issue) => {
+                        const { language, section, message } = parseIssue(issue);
+                        return (
+                          <li key={issue}>
+                            {language && (
+                              <span className="font-medium text-foreground">
+                                {t(language === 'en' ? 'horoscopes.textEn' : 'horoscopes.textHi')}
+                                {section &&
+                                  ` · ${t(`horoscopes.section.${section}` as 'horoscopes.section.overview')}`}
+                                {': '}
+                              </span>
+                            )}
+                            {message}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+                {savedContent ? (
+                  <ContentEditor
+                    id={sign.sign}
+                    period={period}
+                    value={contentDrafts[sign.sign] ?? savedContent}
+                    onChange={(next) => {
+                      setContentDrafts((current) => ({ ...current, [sign.sign]: next }));
+                    }}
+                  />
+                ) : (
+                  <>
+                    <TextField
+                      id={`${sign.sign}-en`}
+                      signName={t(`astro.sign.${sign.sign}`)}
+                      label={t('horoscopes.textEn')}
+                      lang="en"
+                      value={value.textEn}
+                      onChange={(textEn) => {
+                        edit(sign.sign, { textEn });
+                      }}
+                    />
+                    <TextField
+                      id={`${sign.sign}-hi`}
+                      signName={t(`astro.sign.${sign.sign}`)}
+                      label={t('horoscopes.textHi')}
+                      lang="hi"
+                      value={value.textHi}
+                      onChange={(textHi) => {
+                        edit(sign.sign, { textHi });
+                      }}
+                    />
+                  </>
+                )}
                 {sign.updatedAt && (
                   <p className="text-xs text-muted-foreground">
                     {t('horoscopes.lastSaved', { time: formatDateTime(sign.updatedAt) })}

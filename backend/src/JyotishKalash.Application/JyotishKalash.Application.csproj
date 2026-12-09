@@ -3,6 +3,10 @@
     <ProjectReference Include="..\JyotishKalash.Domain\JyotishKalash.Domain.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Editable data for the horoscope pipeline (see docs/api/horoscope-pipeline.md). -->
+    <EmbeddedResource Include="Horoscopes/Data/*.json" LogicalName="JyotishKalash.Application.Horoscopes.Data.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="FluentValidation" Version="12.2.0" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />

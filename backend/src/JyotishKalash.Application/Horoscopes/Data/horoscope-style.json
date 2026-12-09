@@ -1,0 +1,73 @@
+// House style for Rashiphal texts. Loaded into every writing brief and used by the quality checks.
+// Astrologers and editors may change any value here; comments are allowed. Bump "version" after a change
+// (it is stored with every generated horoscope).
+{
+  "version": "style-v2",
+
+  // Shown to the writer as the voice to use.
+  "tone": [
+    "Warm, practical and encouraging, like a trusted family astrologer speaking to one person.",
+    "Non-fatalistic: transits show tendencies and timing, never fixed outcomes. Challenging transits come with a constructive way to handle them.",
+    "Concrete everyday advice (conversations, planning, rest, money habits) rather than vague promises.",
+    "Address the reader as 'you' (Hindi: 'आप'). Short sentences. No exclamation marks in a row, no emojis.",
+    "Mention a graha, sign or house only as it appears in the facts; it is fine to mention none."
+  ],
+
+  // Hindi-specific guidance.
+  "hindi": [
+    "Write natural, everyday Hindi in Devanagari, as a Hindi newspaper Rashiphal reads. Never transliterate English.",
+    "Use Hindi names: Rashis मेष … मीन, grahas सूर्य, चंद्र, मंगल, बुध, गुरु, शुक्र, शनि, राहु, केतु; houses as 'पंचम भाव' or '5वें भाव'.",
+    "Use 'आप' and polite verb forms. Avoid heavy Sanskrit words where a common Hindi word exists."
+  ],
+
+  // Word counts per section (min–max). Hindi uses the same limits.
+  "lengths": {
+    "daily": { "overview": [20, 60], "love": [6, 35], "career": [6, 35], "money": [6, 35], "health": [6, 35], "remedy": [4, 30] },
+    "monthly": { "overview": [30, 100], "love": [15, 55], "career": [15, 55], "money": [15, 55], "health": [15, 55], "remedy": [4, 40], "keyDate": [3, 30] },
+    "yearly": { "overview": [40, 140], "love": [15, 80], "career": [15, 80], "money": [15, 80], "health": [15, 80], "remedy": [4, 50], "keyDate": [3, 30], "quarter": [10, 50] }
+  },
+
+  // Clichés the house style avoids. A text containing one is rewritten. Same matching as "unsafePhrases" below:
+  // English whole words, case-insensitive, a trailing * matches any ending; Hindi anywhere in the text.
+  "bannedPhrases": [
+    "embrac*", "journey*", "the universe has plans", "the universe has a plan", "the stars align", "the cosmos",
+    "manifest*", "vibes", "buckle up", "game changer", "game-changer", "unlock your potential", "step into your power",
+    "brace yourself", "rollercoaster", "roller coaster", "in the grand scheme",
+    "ब्रह्मांड की योजना", "सितारे आपके साथ हैं", "जादुई"
+  ],
+
+  // Safety: nothing that diagnoses, gives financial advice, frightens, or sells. A text containing one is rewritten.
+  // English entries match whole words; a trailing * matches any ending ("diagnos*" = diagnose, diagnosis…).
+  // Hindi entries match anywhere in the text.
+  "unsafePhrases": [
+    "death", "die", "dying", "fatal", "accident*", "tragedy", "disaster", "curse*", "doomed",
+    "diagnos*", "disease*", "surgery", "tumour", "tumor", "cancerous", "stop your medication", "stop medication",
+    "invest in", "buy shares", "sell shares", "stock market", "crypto*", "bitcoin", "lottery", "gambl*", "betting", "guaranteed profit*", "guaranteed return*",
+    "gemstone*", "paid puja", "book a puja", "book a pooja", "consult us", "our shop",
+    "मृत्यु", "मौत", "दुर्घटना", "हादसा", "अनहोनी", "श्राप", "बीमारी होगी", "सर्जरी", "शेयर बाजार", "शेयर बाज़ार", "शेयरों में", "क्रिप्टो", "लॉटरी", "सट्टा", "जुआ",
+    "निवेश करें", "रत्न", "महंगा उपाय", "पूजा बुक"
+  ],
+
+  // Remedies the writer may draw on (free, simple, non-commercial). Not a fixed list; just the kind wanted.
+  "remedyExamples": [
+    "Chant 'Om Namah Shivaya' 11 times in the morning.",
+    "Offer water to the rising Sun.",
+    "Feed birds or a cow, or give food to someone in need.",
+    "Light a diya in the evening and sit quietly for five minutes.",
+    "Recite the Hanuman Chalisa on Tuesday or Saturday."
+  ],
+
+  // Traditional numbers and colours of each graha; the lucky number and colour must come from these, using the
+  // day's (or month's) hint grahas given in the brief.
+  "luckyHints": {
+    "sun": { "number": 1, "colour": { "en": "orange", "hi": "नारंगी" } },
+    "moon": { "number": 2, "colour": { "en": "white", "hi": "सफ़ेद" } },
+    "jupiter": { "number": 3, "colour": { "en": "yellow", "hi": "पीला" } },
+    "rahu": { "number": 4, "colour": { "en": "grey", "hi": "स्लेटी" } },
+    "mercury": { "number": 5, "colour": { "en": "green", "hi": "हरा" } },
+    "venus": { "number": 6, "colour": { "en": "pink", "hi": "गुलाबी" } },
+    "ketu": { "number": 7, "colour": { "en": "brown", "hi": "भूरा" } },
+    "saturn": { "number": 8, "colour": { "en": "blue", "hi": "नीला" } },
+    "mars": { "number": 9, "colour": { "en": "red", "hi": "लाल" } }
+  }
+}

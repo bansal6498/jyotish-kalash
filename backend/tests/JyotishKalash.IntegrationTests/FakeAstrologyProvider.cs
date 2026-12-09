@@ -106,4 +106,23 @@ public sealed class FakeAstrologyProvider : IAstrologyProvider
             ]);
         return Task.FromResult(new ProviderResult<TransitTable>(table, "{}", Settings));
     }
+
+    /// <summary>Mean daily motion from an arbitrary epoch: deterministic, smooth, every graha changes sign now and then.</summary>
+    public Task<ProviderResult<IReadOnlyList<Application.Horoscopes.SkyPlanet>>> GetSkyPositionsAsync(
+        DateTimeOffset moment, double latitude, double longitude, CancellationToken cancellationToken)
+    {
+        Count("sky");
+        Fail(moment.Year == DownYear);
+
+        double[] start = [250, 10, 200, 240, 80, 280, 335, 340, 160];
+        double[] speed = [0.9856, 13.176, 0.524, 1.383, 0.0831, 1.602, 0.0335, -0.0529, -0.0529];
+        var days = (moment - new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero)).TotalDays;
+        IReadOnlyList<Application.Horoscopes.SkyPlanet> planets = Enum.GetValues<Planet>().Select(p =>
+        {
+            var lon = (((start[(int)p] + (speed[(int)p] * days)) % 360) + 360) % 360;
+            var (nakshatra, pada) = Zodiac.NakshatraAt(lon);
+            return new Application.Horoscopes.SkyPlanet(p, (ZodiacSign)(int)(lon / 30), lon % 30, lon, nakshatra, pada, speed[(int)p] < 0, false, speed[(int)p]);
+        }).ToList();
+        return Task.FromResult(new ProviderResult<IReadOnlyList<Application.Horoscopes.SkyPlanet>>(planets, "{}", Settings));
+    }
 }

@@ -21,6 +21,7 @@
     <None Include="Astrology/Fixtures/*.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Astrology/golden-set.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Astrology/panchang-golden.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../src/JyotishKalash.Application/Horoscopes/Data/*.json" Link="Horoscopes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

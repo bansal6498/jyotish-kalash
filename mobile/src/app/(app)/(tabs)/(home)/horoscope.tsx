@@ -8,9 +8,11 @@ import { NavyTabs } from '@/components/NavyTabs';
 import { Screen } from '@/components/Screen';
 import { ErrorState } from '@/components/StateViews';
 import { useHoroscopes } from '@/features/astrology/api';
+import { HoroscopeBody } from '@/features/astrology/HoroscopeBody';
 import {
   HOROSCOPE_PERIODS,
   ZODIAC_SIGNS,
+  horoscopeFor,
   type HoroscopePeriod,
   type ZodiacSign,
 } from '@/features/astrology/types';
@@ -70,7 +72,10 @@ export default function HoroscopeScreen() {
   const date = todayIst();
   const query = useHoroscopes(period, date);
   const entry = query.data?.find((h) => h.sign === sign);
-  const text = entry?.available ? (i18n.language === 'hi' ? entry.textHi : entry.textEn) : null;
+  const { text, content } =
+    entry?.available === true
+      ? horoscopeFor(entry, i18n.language === 'hi' ? 'hi' : 'en')
+      : { text: null, content: null };
   const label = periodLabel(period, date, i18n.language);
   const signName = t(`astro.sign.${sign}`);
 
@@ -92,33 +97,38 @@ export default function HoroscopeScreen() {
       headerOverlap={NAVY_HEADER_RADIUS}
       refreshing={query.isRefetching}
       onRefresh={() => void query.refetch()}
+      // The sign row stays in view while the horoscope scrolls.
+      stickyHeaderIndices={[1]}
     >
-      <View style={styles.section}>
-        <SerifText size={20} accessibilityRole="header">
-          {t('horoscope.chooseSign')}
-        </SerifText>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.chipScroll}
-          contentContainerStyle={styles.chips}
-          contentOffset={{
-            x: Math.max(0, ZODIAC_SIGNS.indexOf(sign) * CHIP_STEP - 2 * CHIP_STEP),
-            y: 0,
-          }}
-          accessibilityRole="tablist"
-          accessibilityLabel={t('horoscope.chooseSign')}
-        >
-          {ZODIAC_SIGNS.map((s) => (
-            <SignChip
-              key={s}
-              sign={s}
-              selected={s === sign}
-              mine={s === moonSign}
-              onPress={() => setChosen(s)}
-            />
-          ))}
-        </ScrollView>
+      <SerifText size={20} accessibilityRole="header" style={styles.title}>
+        {t('horoscope.chooseSign')}
+      </SerifText>
+      {/* Sticky: its top padding hides under the header's curve once stuck, so the chips stay visible. */}
+      <View style={styles.sticky} collapsable={false}>
+        <View style={styles.stickyBar}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.chipScroll}
+            contentContainerStyle={styles.chips}
+            contentOffset={{
+              x: Math.max(0, ZODIAC_SIGNS.indexOf(sign) * CHIP_STEP - 2 * CHIP_STEP),
+              y: 0,
+            }}
+            accessibilityRole="tablist"
+            accessibilityLabel={t('horoscope.chooseSign')}
+          >
+            {ZODIAC_SIGNS.map((s) => (
+              <SignChip
+                key={s}
+                sign={s}
+                selected={s === sign}
+                mine={s === moonSign}
+                onPress={() => setChosen(s)}
+              />
+            ))}
+          </ScrollView>
+        </View>
       </View>
 
       <View style={styles.card}>
@@ -157,6 +167,8 @@ export default function HoroscopeScreen() {
           ) : (
             <ActivityIndicator color={colors.goldDeep} style={styles.loading} />
           )
+        ) : content ? (
+          <HoroscopeBody content={content} />
         ) : text ? (
           <SerifText size={16} style={styles.text}>
             {text}
@@ -171,7 +183,15 @@ export default function HoroscopeScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  section: { gap: 4 },
+  // "Choose a sign" sits 4 dp above the chips; the negative margin cancels the page gap and the sticky
+  // row's top padding (NAVY_HEADER_RADIUS), which is only there to clear the header's curve when stuck.
+  title: { marginBottom: 4 - spacing.lg - NAVY_HEADER_RADIUS },
+  sticky: { paddingTop: NAVY_HEADER_RADIUS },
+  stickyBar: {
+    backgroundColor: colors.background,
+    marginHorizontal: -spacing.lg,
+    paddingHorizontal: spacing.lg,
+  },
   // Full-bleed sign row: the chips scroll edge to edge past the page margin.
   chipScroll: { marginHorizontal: -spacing.lg, flexGrow: 0 },
   chips: { gap: 8, paddingHorizontal: spacing.lg, paddingTop: 8, paddingBottom: 6 },

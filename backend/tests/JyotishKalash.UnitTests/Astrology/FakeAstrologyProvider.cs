@@ -36,7 +36,7 @@ internal sealed class FakeAstrologyProvider : IAstrologyProvider
         throw new NotSupportedException();
 
     public Task<ProviderResult<PanchangResult>> GetPanchangAsync(DateOnly localDate, PlaceInput place, CancellationToken cancellationToken) =>
-        throw new NotSupportedException();
+        throw new AstrologyProviderException("No Panchang in the fake.");
 
     public int TransitCalls { get; private set; }
 
@@ -61,5 +61,25 @@ internal sealed class FakeAstrologyProvider : IAstrologyProvider
                 new PlanetStation(new DateTimeOffset(2025, 11, 28, 8, 0, 0, TimeSpan.Zero), false),
             ]);
         return Task.FromResult(new ProviderResult<TransitTable>(table, "{}", Settings));
+    }
+
+    public int SkyCalls { get; private set; }
+
+    /// <summary>Positions for moments not in <see cref="Sky"/>.</summary>
+    public Func<DateTimeOffset, IReadOnlyList<Application.Horoscopes.SkyPlanet>>? SkyModel { get; set; }
+
+    /// <summary>Positions per moment; tests fill it. A moment that is not set fails like an outage.</summary>
+    public Dictionary<DateTimeOffset, IReadOnlyList<Application.Horoscopes.SkyPlanet>> Sky { get; } = [];
+
+    public Task<ProviderResult<IReadOnlyList<Application.Horoscopes.SkyPlanet>>> GetSkyPositionsAsync(
+        DateTimeOffset moment, double latitude, double longitude, CancellationToken cancellationToken)
+    {
+        SkyCalls++;
+        if (Down || !(Sky.TryGetValue(moment, out var planets) || (SkyModel is not null && (planets = SkyModel(moment)) is not null)))
+        {
+            throw new AstrologyProviderException("down");
+        }
+
+        return Task.FromResult(new ProviderResult<IReadOnlyList<Application.Horoscopes.SkyPlanet>>(planets, "{}", Settings));
     }
 }

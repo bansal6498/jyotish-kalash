@@ -74,6 +74,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("RateLimiting:AuthPermitLimit", "10000");
         builder.UseSetting("RateLimiting:AstrologyPermitLimit", "10000");
         builder.UseSetting("Astrology:BuildTransitTablesOnStartup", "false");
+        builder.UseSetting("Horoscopes:AutomationEnabled", "false");
+        builder.UseSetting("ContentGeneration:Provider", "offline");
         builder.UseSetting("Storage:ConnectionString", _azurite.GetConnectionString());
         builder.UseSetting("Storage:CreateContainer", "true");
 
