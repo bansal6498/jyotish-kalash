@@ -3,7 +3,8 @@ import type { Language } from '@/i18n';
 
 export type FontWeight = 'regular' | 'medium' | 'bold';
 
-// Fonts are embedded by the expo-font config plugin (app.config.ts). On Android the
+// Fonts are embedded by the expo-font config plugin (app.config.ts); the web loads the same files at
+// runtime under the Android names (src/theme/useAppFonts.web.ts). On Android the
 // font family name is the file name, so each weight is its own family. On iOS the name comes
 // from inside the font file; we use each file's PostScript name, which is unique per weight.
 const androidFamilies: Record<Language, Record<FontWeight, string>> = {

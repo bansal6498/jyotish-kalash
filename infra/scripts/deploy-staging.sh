@@ -7,6 +7,7 @@
 #   infra/scripts/deploy-staging.sh migrate   # EF Core migrations against staging SQL
 #   infra/scripts/deploy-staging.sh api       # publish + zip deploy the API
 #   infra/scripts/deploy-staging.sh admin     # build + deploy the admin panel
+#   infra/scripts/deploy-staging.sh web       # export + deploy the customer web app (PWA)
 #   infra/scripts/deploy-staging.sh all       # infra, migrate, api, admin
 #
 # Horoscope text service: CONTENT_PROVIDER=chat-completions CONTENT_BASE_URL=... CONTENT_MODEL=... infra/scripts/deploy-staging.sh infra
@@ -130,6 +131,18 @@ admin() {
   echo "done"
 }
 
+web() {
+  local token api
+  api="https://$(out apiHost)"
+  say "Exporting web app for $api"
+  # EXPO_PUBLIC_FIREBASE_* must be set in the shell or mobile/.env.local (see mobile/WEB.md).
+  (cd "$ROOT/mobile" && npm ci --silent && APP_PLATFORM=web APP_ENV=staging API_URL="$api" npx expo export -p web --clear >/dev/null)
+  token="$(az staticwebapp secrets list -n "$(out webName)" -g "$RG" --query properties.apiKey -o tsv)"
+  say "Deploying web app to https://$(out webHost)"
+  (cd "$ROOT/mobile" && npx -y @azure/static-web-apps-cli@2 deploy ./dist --env production --deployment-token "$token" >/dev/null)
+  echo "done"
+}
+
 case "${1:-}" in
   check) check ;;
   infra) infra ;;
@@ -137,6 +150,7 @@ case "${1:-}" in
   migrate) migrate ;;
   api) api ;;
   admin) admin ;;
+  web) web ;;
   all) infra; migrate; api; admin ;;
   *) sed -n '2,12p' "$0"; exit 1 ;;
 esac

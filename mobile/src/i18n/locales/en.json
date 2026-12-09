@@ -671,6 +671,7 @@
     "panchangFailed": "Could not load the Panchang."
   },
   "kundliPdf": {
+    "webPrintHint": "Use the print window to save the PDF",
     "reportTitle": "Janam Kundli",
     "preparedOn": "Prepared on {{date}}",
     "avakahada": "Avakahada Chakra",

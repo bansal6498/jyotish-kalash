@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
@@ -21,6 +21,7 @@ import { Gradient, SerifText } from '@/features/home/ui';
 import { errorMessage } from '@/lib/errors';
 import { useNow } from '@/lib/useNow';
 import { colors } from '@/theme';
+import { showAlert } from '@/lib/alert';
 
 export default function ConsultationDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -67,7 +68,7 @@ function BookingDetail({ booking }: { booking: Booking }) {
   };
 
   const confirmCancel = () =>
-    Alert.alert(t('consult.cancelTitle'), t('consult.cancelConfirm'), [
+    showAlert(t('consult.cancelTitle'), t('consult.cancelConfirm'), [
       { text: t('consult.keep'), style: 'cancel' },
       {
         text: t('consult.cancelBooking'),

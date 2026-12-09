@@ -10,6 +10,7 @@ import { persistOptions, queryClient } from '@/lib/queryClient';
 import { usePreferences } from '@/stores/preferences';
 import { useSession } from '@/stores/session';
 import { colors } from '@/theme';
+import { useAppFonts } from '@/theme/useAppFonts';
 
 // The native splash stays until AppSplash has drawn the same emblem, then AppSplash plays its intro
 // and stays until the stored session and language are loaded. The navigator mounts underneath the
@@ -25,7 +26,9 @@ export default function RootLayout() {
   const status = useSession((s) => s.status);
   const guest = usePreferences((s) => s.guest);
   const preferencesLoaded = usePreferences((s) => s.hydrated);
-  const ready = status !== 'loading' && preferencesLoaded;
+  // Native fonts are embedded; the web loads them first so text doesn't re-flow under the splash.
+  const fontsLoaded = useAppFonts();
+  const ready = status !== 'loading' && preferencesLoaded && fontsLoaded;
 
   useEffect(() => {
     void useSession.getState().bootstrap();
