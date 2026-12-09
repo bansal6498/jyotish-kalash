@@ -27,6 +27,16 @@ public sealed class VedAstroOptions
     /// <summary>Retries after the first attempt (exponential backoff with jitter).</summary>
     [Range(0, 5)]
     public int MaxRetries { get; set; } = 2;
+
+    /// <summary>Free tier limit (calls per minute) used when no key and no explicit limit are set.</summary>
+    public const int FreeTierPerMinute = 5;
+
+    /// <summary>
+    /// Calls per minute this API may make (all features share it). Empty = 5 without a key, unlimited with one.
+    /// Set it to the plan's limit when the key has one.
+    /// </summary>
+    [Range(1, 100_000)]
+    public int? RequestsPerMinute { get; set; }
 }
 
 /// <summary>Typed HttpClient for <c>POST /Calculate/{Method}</c>. Retry, timeout and circuit breaker come from the resilience handler.</summary>

@@ -233,3 +233,59 @@ Claude updates this file at the end of every sub-phase.
 - Admin: the Horoscopes page has Daily · Monthly · Yearly tabs (`?period=`). Daily is the existing calendar; Monthly shows the 12 months of a year; Yearly shows 6 years at a time. The editor (`/horoscopes/:date?period=`) is shared, with per-period titles, prev/next, copy and publish texts.
 - Mobile: the Horoscope screen (`/horoscope?sign&period`) is redesigned in the Home style: navy header with Daily · Monthly · Yearly gold tabs (`NavyTabs`, now also used by the Kundli header), the Home sign chips (scrolled to the chosen sign, Moon sign marked), and a card with the sign medallion, period, "Your Moon sign" tag and the text, or a per-period "will be published soon". `useHoroscopes(period, date)`; Home still uses the daily one.
 - Checked: backend build, horoscope unit (19) and integration (2) tests; admin lint/typecheck; mobile lint/typecheck and 135 Jest tests. **Not yet checked on a device or in the browser.**
+
+## Generated horoscopes (2026-12-09, `feature/horoscope-automation`, not committed)
+
+- The server now writes Rashiphal for all 12 Rashis, daily, monthly and yearly, in English and Hindi. See `docs/api/horoscope-pipeline.md`.
+  - Sky data: VedAstro at 06:00 IST, New Delhi, Lahiri, cached in `SkySnapshots`.
+  - Our own Gochara fact sheet, then a swappable text generator (`ContentGeneration:*`), then quality checks with up to 2 rewrites.
+  - Results go into the existing `Horoscopes` rows: new columns `Source`, `ContentEnJson`/`ContentHiJson`, `FactSheetJson`, `GenerationJson`, `GeneratedAt`, and the new status `NeedsReview`.
+  - Migrations: `AddSkySnapshots`, `AddGeneratedHoroscopes`.
+- Scheduler (`HoroscopeGenerationJob`, one instance at a time through a SQL app lock):
+  - daily entries 3 days ahead;
+  - next month from the 20th;
+  - next year from 1 December.
+  - Passing daily and monthly entries publish themselves. Yearly entries always wait for review. Typed entries are never overwritten.
+- New admin endpoints: review queue, regenerate one entry, save edited sections. All are audited. No admin UI yet.
+- Public horoscope responses now include `contentEn`/`contentHi` sections and are cached for 5 minutes.
+- New CLI: `horoscopes generate | dry-run | sky`.
+- VedAstro calls are paced at 5/min without a key (`VedAstro:RequestsPerMinute`).
+- Mobile: the zod schema now includes the sections, plus `horoscopeFor(h, lang)`, `useHoroscope(period, date, sign)` and section titles under `horoscope.section.*` (en + hi). No new screens.
+- Admin: the `HoroscopeStatus` type now includes `needsReview`.
+- Checked:
+  - backend build has no warnings;
+  - 506 unit tests (2 live VedAstro tests skipped) and 79 integration tests pass;
+  - admin lint and typecheck pass;
+  - mobile lint, typecheck and 246 Jest tests pass;
+  - `horoscopes dry-run` was run against live VedAstro.
+- **Open:**
+  - no text service is configured (`ContentGeneration:Provider=none`), so nothing is generated on staging yet. Choose a service and put its key in Key Vault.
+  - The astrologer should review the Gochara table, the style guide and the first week of output.
+  - Vedha is not applied.
+  - Eclipse visibility from India is not checked.
+  - The sections are not shown in the app or admin until screens are designed.
+
+- 2026-12-09 – **Astrologer approves every day (option A):**
+  - Auto-publish is now off by default (`Horoscopes:AutoPublishDaily`/`Monthly` = false, in code, `appsettings.json` and the staging Bicep). Generated entries wait as "To review" until the astrologer publishes the day in the admin panel.
+  - Admin panel: the calendar shows a "To review" state; a banner lists the days waiting. The day editor shows the generated sections per sign (English/Hindi tabs, lucky values, key dates, quarters), a "Generated" tag, the failed checks, a section save (the sign becomes the astrologer's) and **Regenerate**. Publish and schedule work as before. Strings in en and hi.
+  - Staging: `main.bicep` takes `contentProvider`/`contentBaseUrl`/`contentModel` (default `none`) and reads the key from the Key Vault secret `ContentGenerationApiKey`; `deploy-staging.sh` passes `CONTENT_*` and lists the secret under `secrets`. Not deployed yet.
+  - Checked locally: three days written with the offline writer; in the browser: calendar and banner, section edit and save, Hindi tab, schedule publish, regenerate, readable check list, no console errors; the app endpoint shows the day only after its publish time. 508 unit tests; admin lint/typecheck/i18n pass.
+  - To switch to automatic later (option B): `Horoscopes__AutoPublishDaily=true`.
+
+- 2026-12-09 – **Shorter, per-sign horoscopes:**
+  - Style guide `style-v2`: shorter texts (daily overview 20–60 words, sections 6–35, remedy 4–30; monthly and yearly shortened too).
+  - Lucky number and colour: one graha per sign and date instead of the weekday lord for everyone.
+  - Offline writer rewritten: text built from each sign's Moon house and graha natures, from en/hi phrase banks (`OfflinePhrases.cs`), seeded per sign and date, skipping lines the sign used recently. Hindi houses now use ordinals (पंचम भाव).
+  - Checked: 507 unit and 79 integration tests pass; 9–12 December regenerated locally with no failed checks.
+
+- 2026-12-09 – **Generation job runs once a day:** `Horoscopes:DailyRunTime` (default 01:00 IST) replaces the hourly `CheckIntervalMinutes`. One extra run a minute after start-up fills any gap left while the app was down. `HoroscopeGenerationJob.NextRun` has unit tests.
+
+- 2026-12-09 – **Horoscope production readiness:**
+  - Text service: optional `ContentGeneration:ReasoningEffort`; token usage (`usage`) and time are read from each call and kept per language in the generation record. Gemini and Groq both work through `chat-completions` by configuration (settings in `docs/api/horoscope-pipeline.md`).
+  - Benchmark: `horoscopes benchmark --profiles offline,gemini,groq` writes the same fact sheets with each service and saves texts, metrics (checks, issues by kind, cross-sign repetition, tokens, cost, time) and blind review sheets for the astrologer. Nothing goes to the database.
+  - Reliability: no row is saved when the text service gives nothing (the next run retries); published entries are never rewritten (`--force` skips them, Regenerate returns 409); `rowversion` on `Horoscopes` stops a stale save overwriting a newer edit; a failed save no longer breaks the rest of the run; the schedule also writes this month (and this year before December) when missing.
+  - Template text: generator shown in the admin DTO; "Template text (not AI)" badge; publishing a day with template text is refused.
+  - Version history: `HoroscopeVersions` (migration `AddHoroscopeVersions`, with version 1 for existing rows) and `GET /admin/horoscopes/{date}/{sign}/versions`.
+  - Staging: Bicep and `deploy-staging.sh` take the response format, max-tokens field, output limit and reasoning effort.
+  - Open astrologer questions (Vedha, eclipses, midnight dates, Moon at sunrise, Gochara table, Sade Sati) are listed in the pipeline doc; no rule was changed.
+  - Remedies: each Rashi now gets a different remedy for the same period. The brief offers unused traditional remedies for the sign's challenged grahas (from the shared remedy bank) and the checks reject a repeat. Gemini benchmark on 15 Dec 2026: 24/24 passed (23 first time), 12/12 distinct remedies in each language (before: 3/12 in English).

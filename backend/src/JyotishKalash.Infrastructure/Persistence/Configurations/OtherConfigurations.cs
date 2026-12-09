@@ -151,13 +151,45 @@ internal sealed class TransitTableCacheConfiguration : IEntityTypeConfiguration<
     }
 }
 
+internal sealed class SkySnapshotCacheConfiguration : IEntityTypeConfiguration<Domain.Astrology.SkySnapshotCache>
+{
+    public void Configure(EntityTypeBuilder<Domain.Astrology.SkySnapshotCache> builder)
+    {
+        builder.ToTable("SkySnapshots");
+        builder.Property(s => s.PlaceKey).HasMaxLength(100).IsUnicode(false);
+        builder.Property(s => s.Ayanamsa).HasMaxLength(40);
+        builder.Property(s => s.Provider).HasMaxLength(40);
+        builder.Property(s => s.LastError).HasMaxLength(400);
+        builder.Property(s => s.ResultJson).IsGzipJson();
+        builder.Property(s => s.RawJson).IsGzipJson();
+        builder.HasIndex(s => new { s.DateLocal, s.PlaceKey, s.Ayanamsa, s.Provider }).IsUnique();
+    }
+}
+
 internal sealed class HoroscopeConfiguration : IEntityTypeConfiguration<Domain.Astrology.Horoscope>
 {
     public void Configure(EntityTypeBuilder<Domain.Astrology.Horoscope> builder)
     {
-        builder.Property(h => h.TextEn).HasMaxLength(4000);
-        builder.Property(h => h.TextHi).HasMaxLength(4000);
+        // Generated yearly texts run past 4,000 characters; typed ones are still limited by the request validator.
+        builder.Property(h => h.TextEn);
+        builder.Property(h => h.TextHi);
+        builder.Property(h => h.FactSheetJson).IsOptionalGzipJson();
+        builder.Property(h => h.GenerationJson).IsOptionalGzipJson();
         builder.HasIndex(h => new { h.AstrologerId, h.Date, h.Period, h.Sign }).IsUnique();
+        builder.HasIndex(h => new { h.Status, h.Period });
         builder.HasOne<Astrologer>().WithMany().HasForeignKey(h => h.AstrologerId).OnDelete(DeleteBehavior.Restrict);
+        builder.Property(h => h.RowVersion).IsRowVersion();
+    }
+}
+
+internal sealed class HoroscopeVersionConfiguration : IEntityTypeConfiguration<Domain.Astrology.HoroscopeVersion>
+{
+    public void Configure(EntityTypeBuilder<Domain.Astrology.HoroscopeVersion> builder)
+    {
+        builder.Property(v => v.TextEn);
+        builder.Property(v => v.TextHi);
+        builder.Property(v => v.GenerationJson).IsOptionalGzipJson();
+        builder.HasIndex(v => new { v.HoroscopeId, v.Number }).IsUnique();
+        builder.HasOne<Domain.Astrology.Horoscope>().WithMany().HasForeignKey(v => v.HoroscopeId).OnDelete(DeleteBehavior.Cascade);
     }
 }

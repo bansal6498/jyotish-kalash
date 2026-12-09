@@ -14,6 +14,7 @@ import {
   type KundliResponse,
   type MatchRequest,
   type MatchReport,
+  type ZodiacSign,
 } from '@/features/astrology/types';
 import { apiRequest } from '@/lib/api';
 import { useSignedIn } from '@/stores/session';
@@ -249,6 +250,13 @@ export function useHoroscopes(period: HoroscopePeriod, date: string) {
     staleTime: 5 * 60 * 1000, // the astrologer may publish later
     meta: { persist: true },
   });
+}
+
+/** One sign for the day, month or year containing `date`; shares the cache of {@link useHoroscopes}. */
+export function useHoroscope(period: HoroscopePeriod, date: string, sign: ZodiacSign | null) {
+  const query = useHoroscopes(period, date);
+  const horoscope = sign ? (query.data?.find((h) => h.sign === sign) ?? null) : null;
+  return { ...query, horoscope };
 }
 
 /** All 12 signs for a date (IST). */

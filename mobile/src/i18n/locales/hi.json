@@ -924,7 +924,23 @@
     "eyebrowMonthly": "इस महीने का राशिफल",
     "eyebrowYearly": "इस वर्ष का राशिफल",
     "notPublishedMonthly": "{{sign}} का इस महीने का राशिफल जल्द प्रकाशित होगा।",
-    "notPublishedYearly": "{{sign}} का इस वर्ष का राशिफल जल्द प्रकाशित होगा।"
+    "notPublishedYearly": "{{sign}} का इस वर्ष का राशिफल जल्द प्रकाशित होगा।",
+    "section": {
+      "overview": "सारांश",
+      "love": "प्रेम और परिवार",
+      "career": "करियर",
+      "money": "धन",
+      "health": "स्वास्थ्य",
+      "luckyNumber": "शुभ अंक",
+      "luckyColour": "शुभ रंग",
+      "remedy": "उपाय",
+      "keyDates": "मुख्य तिथियाँ",
+      "quarterHighlights": "तिमाही अनुसार",
+      "quarter1": "जनवरी–मार्च",
+      "quarter2": "अप्रैल–जून",
+      "quarter3": "जुलाई–सितंबर",
+      "quarter4": "अक्टूबर–दिसंबर"
+    }
   },
   "kundliForm": {
     "subtitle": "अपनी कुंडली देखने के लिए जन्म विवरण भरें",

@@ -26,6 +26,10 @@ public interface IAstrologyProvider
     /// <summary>Every sign change (to the minute) and station of <paramref name="planet"/> from <paramref name="rangeStart"/> to <paramref name="rangeEnd"/> (UTC).</summary>
     /// <exception cref="AstrologyProviderException">The provider failed or is unreachable.</exception>
     Task<ProviderResult<TransitTable>> GetTransitTableAsync(Planet planet, DateTimeOffset rangeStart, DateTimeOffset rangeEnd, CancellationToken cancellationToken);
+
+    /// <summary>Sign, degree, nakshatra, retrograde and combust flags of all nine grahas at <paramref name="moment"/>, seen from the place.</summary>
+    /// <exception cref="AstrologyProviderException">The provider failed or is unreachable.</exception>
+    Task<ProviderResult<IReadOnlyList<Horoscopes.SkyPlanet>>> GetSkyPositionsAsync(DateTimeOffset moment, double latitude, double longitude, CancellationToken cancellationToken);
 }
 
 /// <summary>The astrology provider failed (HTTP error, timeout, open circuit, or an unexpected response).</summary>

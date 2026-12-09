@@ -40,7 +40,11 @@ public interface IAppDbContext
 
     DbSet<TransitTableCache> TransitTables { get; }
 
+    DbSet<SkySnapshotCache> SkySnapshots { get; }
+
     DbSet<Horoscope> Horoscopes { get; }
+
+    DbSet<HoroscopeVersion> HoroscopeVersions { get; }
 
     DbSet<ConsultationType> ConsultationTypes { get; }
 

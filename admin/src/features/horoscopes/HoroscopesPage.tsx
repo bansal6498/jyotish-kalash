@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
@@ -13,7 +13,9 @@ import {
   horoscopeEditorPath,
   isHoroscopePeriod,
   periodStart,
+  reviewDates,
   useHoroscopeRange,
+  useHoroscopeReview,
   type AdminHoroscopeDaySummary,
   type DayStatus,
   type HoroscopePeriod,
@@ -25,6 +27,7 @@ import { cn } from '@/lib/utils';
 const STATUS_STYLE: Record<DayStatus, string> = {
   live: 'border-emerald-500/40 bg-emerald-500/10',
   scheduled: 'border-sky-500/40 bg-sky-500/10',
+  review: 'border-orange-500/50 bg-orange-500/10',
   draft: 'border-amber-500/40 bg-amber-500/10',
   empty: '',
 };
@@ -32,6 +35,7 @@ const STATUS_STYLE: Record<DayStatus, string> = {
 const STATUS_LABEL = {
   live: 'horoscopes.statusLive',
   scheduled: 'horoscopes.statusScheduled',
+  review: 'horoscopes.statusReview',
   draft: 'horoscopes.statusDraft',
   empty: 'horoscopes.statusEmpty',
 } as const;
@@ -87,6 +91,7 @@ export function HoroscopesPage() {
           </Button>
         }
       />
+      <ReviewBanner key={period} period={period} />
       <div
         role="tablist"
         aria-label={t('horoscopes.period')}
@@ -115,6 +120,36 @@ export function HoroscopesPage() {
         <YearCalendar today={today} />
       )}
     </>
+  );
+}
+
+/** Days (months, years) with generated horoscopes waiting for the astrologer, with links to each. */
+function ReviewBanner({ period }: { period: HoroscopePeriod }) {
+  const { t } = useTranslation();
+  const review = useHoroscopeReview(period);
+  const dates = reviewDates(review.data?.items ?? []);
+  if (dates.length === 0) return null;
+  const locale = currentLocale();
+  return (
+    <div
+      role="status"
+      className="mb-4 flex flex-col gap-2 rounded-lg border border-orange-500/40 bg-orange-500/10 p-3 text-sm"
+    >
+      <p className="flex items-center gap-1.5 font-medium">
+        <TriangleAlert className="size-4" />
+        {t('horoscopes.reviewBanner', { count: review.data?.totalCount ?? 0 })}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {dates.map(({ date, count }) => (
+          <Button key={date} asChild size="sm" variant="outline">
+            <Link to={horoscopeEditorPath(period, date)}>
+              {formatPeriod(period, date, locale)}
+              <Badge variant="secondary">{count}</Badge>
+            </Link>
+          </Button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -185,10 +220,16 @@ function PeriodCell({
       <Badge variant={status === 'empty' ? 'outline' : 'secondary'} className="w-fit">
         {t(STATUS_LABEL[status])}
       </Badge>
-      {status !== 'empty' && (
+      {status === 'review' ? (
         <span className="text-xs text-muted-foreground tabular-nums">
-          {t('horoscopes.written', { count: summary.complete })}
+          {t('horoscopes.toReview', { count: summary.needsReview ?? 0 })}
         </span>
+      ) : (
+        status !== 'empty' && (
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {t('horoscopes.written', { count: summary.complete })}
+          </span>
+        )
       )}
     </Link>
   );

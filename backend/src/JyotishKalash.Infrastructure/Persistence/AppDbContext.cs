@@ -40,7 +40,11 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<TransitTableCache> TransitTables => Set<TransitTableCache>();
 
+    public DbSet<SkySnapshotCache> SkySnapshots => Set<SkySnapshotCache>();
+
     public DbSet<Horoscope> Horoscopes => Set<Horoscope>();
+
+    public DbSet<HoroscopeVersion> HoroscopeVersions => Set<HoroscopeVersion>();
 
     public DbSet<ConsultationType> ConsultationTypes => Set<ConsultationType>();
 

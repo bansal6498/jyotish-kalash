@@ -924,7 +924,23 @@
     "eyebrowMonthly": "This month",
     "eyebrowYearly": "This year",
     "notPublishedMonthly": "This month’s horoscope for {{sign}} will be published soon.",
-    "notPublishedYearly": "This year’s horoscope for {{sign}} will be published soon."
+    "notPublishedYearly": "This year’s horoscope for {{sign}} will be published soon.",
+    "section": {
+      "overview": "Overview",
+      "love": "Love and family",
+      "career": "Career",
+      "money": "Money",
+      "health": "Health",
+      "luckyNumber": "Lucky number",
+      "luckyColour": "Lucky colour",
+      "remedy": "Remedy",
+      "keyDates": "Key dates",
+      "quarterHighlights": "Quarter by quarter",
+      "quarter1": "January–March",
+      "quarter2": "April–June",
+      "quarter3": "July–September",
+      "quarter4": "October–December"
+    }
   },
   "kundliForm": {
     "subtitle": "Enter birth details to see your Kundli",

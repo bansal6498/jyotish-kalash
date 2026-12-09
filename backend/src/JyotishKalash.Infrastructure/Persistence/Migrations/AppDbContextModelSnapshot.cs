@@ -175,11 +175,26 @@ namespace JyotishKalash.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("AstrologerId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("ContentEnJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContentHiJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date");
+
+                    b.Property<byte[]>("FactSheetJson")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<DateTimeOffset?>("GeneratedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("GenerationJson")
+                        .HasColumnType("varbinary(max)");
 
                     b.Property<string>("Period")
                         .IsRequired()
@@ -189,7 +204,17 @@ namespace JyotishKalash.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("PublishedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<string>("Sign")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Source")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
@@ -201,23 +226,90 @@ namespace JyotishKalash.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("TextEn")
                         .IsRequired()
-                        .HasMaxLength(4000)
-                        .HasColumnType("nvarchar(4000)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TextHi")
                         .IsRequired()
-                        .HasMaxLength(4000)
-                        .HasColumnType("nvarchar(4000)");
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("VersionNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "Period");
+
+                    b.HasIndex("AstrologerId", "Date", "Period", "Sign")
+                        .IsUnique();
+
+                    b.ToTable("Horoscopes");
+                });
+
+            modelBuilder.Entity("JyotishKalash.Domain.Astrology.HoroscopeVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid?>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ContentEnJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContentHiJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("GenerationJson")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<Guid>("HoroscopeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("TextEn")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TextHi")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("datetimeoffset");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AstrologerId", "Date", "Period", "Sign")
+                    b.HasIndex("HoroscopeId", "Number")
                         .IsUnique();
 
-                    b.ToTable("Horoscopes");
+                    b.ToTable("HoroscopeVersions");
                 });
 
             modelBuilder.Entity("JyotishKalash.Domain.Astrology.MatchReport", b =>
@@ -324,6 +416,72 @@ namespace JyotishKalash.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("PanchangCache", (string)null);
+                });
+
+            modelBuilder.Entity("JyotishKalash.Domain.Astrology.SkySnapshotCache", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Ayanamsa")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly>("DateLocal")
+                        .HasColumnType("date");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<DateTimeOffset>("Moment")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("PlaceKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<byte[]>("RawJson")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<byte[]>("ResultJson")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("SettingsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DateLocal", "PlaceKey", "Ayanamsa", "Provider")
+                        .IsUnique();
+
+                    b.ToTable("SkySnapshots", (string)null);
                 });
 
             modelBuilder.Entity("JyotishKalash.Domain.Astrology.TransitTableCache", b =>
@@ -1098,6 +1256,15 @@ namespace JyotishKalash.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("AstrologerId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("JyotishKalash.Domain.Astrology.HoroscopeVersion", b =>
+                {
+                    b.HasOne("JyotishKalash.Domain.Astrology.Horoscope", null)
+                        .WithMany()
+                        .HasForeignKey("HoroscopeId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

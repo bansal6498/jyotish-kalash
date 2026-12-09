@@ -431,15 +431,69 @@ export function horoscopePeriodStart(period: HoroscopePeriod, date: string): str
   return date;
 }
 
-/** One sign's daily, monthly or yearly horoscope (`date` is the first day of the period). */
+/** A date the period's text calls out ("YYYY-MM-DD" and a short note). */
+export const horoscopeKeyDateSchema = z.object({ date: z.string(), note: z.string() });
+export type HoroscopeKeyDate = z.infer<typeof horoscopeKeyDateSchema>;
+
+/**
+ * A horoscope split into sections, in one language. Daily: all but `keyDates` and `quarterHighlights`.
+ * Monthly: daily sections plus key dates. Yearly: no lucky values or rating; four quarter highlights.
+ */
+export const horoscopeContentSchema = z.object({
+  overview: z.string(),
+  love: z.string(),
+  career: z.string(),
+  money: z.string(),
+  health: z.string(),
+  luckyNumber: z.number().int().nullish(),
+  luckyColour: z.string().nullish(),
+  /** 1–5 */
+  rating: z.number().int().min(1).max(5).nullish(),
+  remedy: z.string(),
+  keyDates: z.array(horoscopeKeyDateSchema).nullish(),
+  quarterHighlights: z.array(z.string()).nullish(),
+});
+export type HoroscopeContent = z.infer<typeof horoscopeContentSchema>;
+
+/** Section keys in display order; titles live under `horoscope.section.*`. */
+export const HOROSCOPE_TEXT_SECTIONS = [
+  'overview',
+  'love',
+  'career',
+  'money',
+  'health',
+  'remedy',
+] as const;
+export type HoroscopeTextSection = (typeof HOROSCOPE_TEXT_SECTIONS)[number];
+
+/**
+ * One sign's daily, monthly or yearly horoscope (`date` is the first day of the period). `textEn`/`textHi` always
+ * hold the full text; `contentEn`/`contentHi` hold the same text in sections when the horoscope has them.
+ */
 export const dailyHoroscopeSchema = z.object({
   date: z.string(),
   sign,
   available: z.boolean(),
   textEn: z.string().nullable(),
   textHi: z.string().nullable(),
+  contentEn: horoscopeContentSchema.nullish(),
+  contentHi: horoscopeContentSchema.nullish(),
 });
 export type DailyHoroscope = z.infer<typeof dailyHoroscopeSchema>;
+
+/** The text and sections in the app language, falling back to the other language when one is empty. */
+export function horoscopeFor(horoscope: DailyHoroscope, language: 'en' | 'hi') {
+  const hi = language === 'hi';
+  const text =
+    (hi ? horoscope.textHi : horoscope.textEn) ||
+    (hi ? horoscope.textEn : horoscope.textHi) ||
+    null;
+  const content =
+    (hi ? horoscope.contentHi : horoscope.contentEn) ??
+    (hi ? horoscope.contentEn : horoscope.contentHi) ??
+    null;
+  return { text, content };
+}
 
 // ---------- Chart helpers ----------
 

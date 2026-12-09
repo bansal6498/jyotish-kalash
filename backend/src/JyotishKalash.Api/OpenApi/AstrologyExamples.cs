@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using JyotishKalash.Application.Astrology;
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Horoscopes;
 using JyotishKalash.Domain.Astrology;
 using JyotishKalash.Domain.Common;
 
@@ -15,6 +16,35 @@ internal static class AstrologyExamples
     private static readonly DateTimeOffset Now = new(2026, 12, 2, 10, 15, 0, TimeSpan.Zero);
 
     private static readonly AstrologySettings Settings = new("LAHIRI", "Mean", "VimshottariJanma", "TrueSiderealSolar", GunaMilan.TablesVersion);
+
+    private static readonly HoroscopeContent ContentEn = new()
+    {
+        Overview = "With the Moon in your 10th house, work takes centre stage today. Finish pending tasks before noon.",
+        Love = "Speak gently at home; a small gesture is worth more than long explanations.",
+        Career = "A senior notices steady effort. Keep promises small and deliver them on time.",
+        Money = "Avoid lending money today. Small savings made now help next week.",
+        Health = "Drink enough water and take a short walk after lunch.",
+        LuckyNumber = 1,
+        LuckyColour = "Orange",
+        Rating = 4,
+        Remedy = "Offer water to the Sun at sunrise.",
+    };
+
+    private static readonly HoroscopeContent ContentHi = new()
+    {
+        Overview = "चंद्रमा आपके दसवें भाव में है, आज काम पर ध्यान रहेगा। दोपहर से पहले रुके काम पूरे करें।",
+        Love = "घर में नम्रता से बात करें; छोटा-सा स्नेह लंबी बातों से अधिक असर करेगा।",
+        Career = "वरिष्ठ आपकी लगन देखेंगे। छोटे वादे करें और समय पर पूरे करें।",
+        Money = "आज उधार देने से बचें। अभी की छोटी बचत अगले सप्ताह काम आएगी।",
+        Health = "पर्याप्त पानी पिएँ और दोपहर के भोजन के बाद थोड़ा टहलें।",
+        LuckyNumber = 1,
+        LuckyColour = "नारंगी",
+        Rating = 4,
+        Remedy = "सूर्योदय के समय सूर्य को जल अर्पित करें।",
+    };
+
+    private static readonly AdminHoroscopeReviewItem ReviewItem = new(HoroscopePeriod.Yearly, new DateOnly(2027, 1, 1), ZodiacSign.Leo,
+        new DateTimeOffset(2026, 12, 1, 0, 30, 0, TimeSpan.Zero), []);
 
     private static readonly BirthDetailsRequest Details =
         new("Priya Sharma", Gender.Female, new DateOnly(1994, 8, 17), new TimeOnly(14, 35), false, "Kanpur, Kanpur Nagar, Uttar Pradesh", 26.46523, 80.34975, "Asia/Kolkata");
@@ -69,14 +99,27 @@ internal static class AstrologyExamples
             new PagedResult<MatchListItem>([new MatchListItem(Id, "Rahul Verma", "Priya Sharma", Match().Total, Match().Verdict, Now)], 1, 20, 1),
         [typeof(PanchangResponse)] = () => new PanchangResponse(Panchang(), "VedAstro", Settings),
         [typeof(HoroscopeDto)] = () => new HoroscopeDto(new DateOnly(2026, 12, 2), ZodiacSign.Leo, true,
-            "A good day to finish pending work. Speak gently at home.", "रुके हुए काम पूरे करने का अच्छा दिन। घर में नम्रता से बात करें।", Now),
+            "A good day to finish pending work. Speak gently at home.", "रुके हुए काम पूरे करने का अच्छा दिन। घर में नम्रता से बात करें।", Now,
+            ContentEn, ContentHi),
+        [typeof(HoroscopeContent)] = () => ContentEn,
+        [typeof(SaveHoroscopeContentRequest)] = () => new SaveHoroscopeContentRequest(ContentEn, ContentHi, true),
+        [typeof(AdminHoroscopeReviewItem)] = () => ReviewItem,
+        [typeof(PagedResult<AdminHoroscopeReviewItem>)] = () => new PagedResult<AdminHoroscopeReviewItem>([ReviewItem], 1, 20, 1),
         [typeof(SaveHoroscopeRequest)] = () => new SaveHoroscopeRequest(
             "A good day to finish pending work. Speak gently at home.", "रुके हुए काम पूरे करने का अच्छा दिन। घर में नम्रता से बात करें।"),
         [typeof(AdminHoroscopeDto)] = () => new AdminHoroscopeDto(ZodiacSign.Leo,
-            "A good day to finish pending work.", "रुके हुए काम पूरे करने का अच्छा दिन।", HoroscopeStatus.Draft, null, Now),
+            "A good day to finish pending work.", "रुके हुए काम पूरे करने का अच्छा दिन।", HoroscopeStatus.NeedsReview, null, Now,
+            HoroscopeSource.Generated, ContentEn, ContentHi, ["en length/love: 38 words, expected 40–70"], "chat-completions:gemini-3.5-flash-lite", false),
+        [typeof(IReadOnlyList<AdminHoroscopeVersionDto>)] = () => new List<AdminHoroscopeVersionDto>
+        {
+            new(2, HoroscopeVersionAction.Edited, Now, Id, HoroscopeSource.Manual, HoroscopeStatus.Draft, null,
+                "A good day to finish pending work.", "रुके हुए काम पूरे करने का अच्छा दिन।", ContentEn, ContentHi, null, false),
+            new(1, HoroscopeVersionAction.Generated, Now.AddHours(-20), null, HoroscopeSource.Generated, HoroscopeStatus.NeedsReview, null,
+                "A good day to finish old work.", "पुराने काम पूरे करने का अच्छा दिन।", ContentEn, ContentHi, "chat-completions:gemini-3.5-flash-lite", false),
+        },
         [typeof(AdminHoroscopeDay)] = () => new AdminHoroscopeDay(new DateOnly(2026, 12, 2),
             [new AdminHoroscopeDto(ZodiacSign.Aries, "Travel brings good news.", "यात्रा से शुभ समाचार मिलेगा।", HoroscopeStatus.Published, Now, Now)]),
-        [typeof(AdminHoroscopeDaySummary)] = () => new AdminHoroscopeDaySummary(new DateOnly(2026, 12, 2), 12, 12, Now),
+        [typeof(AdminHoroscopeDaySummary)] = () => new AdminHoroscopeDaySummary(new DateOnly(2026, 12, 2), 12, 11, Now, 1),
         [typeof(TransitTableResponse)] = () => new TransitTableResponse(
             new TransitTable(
                 Planet.Saturn,

@@ -1,6 +1,8 @@
 using JyotishKalash.Api.Auth;
 using JyotishKalash.Api.Http;
 using JyotishKalash.Application.Astrology;
+using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Horoscopes;
 using JyotishKalash.Domain.Astrology;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,7 +16,7 @@ namespace JyotishKalash.Api.Controllers;
 [Route($"{ApiRoutes.V1}/admin/horoscopes")]
 [Authorize(Policy = AuthPolicies.AdminAny)]
 [Produces("application/json")]
-public sealed class AdminHoroscopesController(HoroscopeService horoscopes) : ControllerBase
+public sealed class AdminHoroscopesController(HoroscopeService horoscopes, HoroscopeGenerationService generation) : ControllerBase
 {
     /// <summary>Calendar: per day (month, year), how many signs are written and published.</summary>
     [HttpGet]
@@ -59,4 +61,41 @@ public sealed class AdminHoroscopesController(HoroscopeService horoscopes) : Con
     [ProducesResponseType<AdminHoroscopeDay>(StatusCodes.Status200OK)]
     public async Task<ActionResult<AdminHoroscopeDay>> Unpublish(DateOnly date, [FromQuery] HoroscopePeriod period = HoroscopePeriod.Daily, CancellationToken cancellationToken = default) =>
         Ok(await horoscopes.UnpublishDayAsync(User.GetSubjectId(), User.GetAstrologerId(), period, date, cancellationToken));
+
+    /// <summary>Generated horoscopes waiting for a person (failed a quality check, or a yearly one awaiting approval).</summary>
+    [HttpGet("review")]
+    [ProducesResponseType<PagedResult<AdminHoroscopeReviewItem>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    public async Task<ActionResult<PagedResult<AdminHoroscopeReviewItem>>> Review([FromQuery] AdminHoroscopeReviewQuery query, CancellationToken cancellationToken) =>
+        Ok(await horoscopes.GetReviewQueueAsync(User.GetAstrologerId(), query, cancellationToken));
+
+    /// <summary>Write one sign again from the sky data, in both languages. The result is saved for review (never published
+    /// directly), whoever wrote the entry before. Takes up to a minute or two. Audited.</summary>
+    /// <response code="409">The sign is published (unpublish it first), or it was changed while it was being written.</response>
+    /// <response code="503">Sky data or the text generator is unavailable; nothing was changed. Try again later.</response>
+    [HttpPost("{date}/{sign}/regenerate")]
+    [ProducesResponseType<AdminHoroscopeDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status503ServiceUnavailable, "application/problem+json")]
+    public async Task<ActionResult<AdminHoroscopeDto>> Regenerate(DateOnly date, ZodiacSign sign, [FromQuery] HoroscopePeriod period = HoroscopePeriod.Daily, CancellationToken cancellationToken = default)
+    {
+        var astrologer = await horoscopes.AuditRegenerateAsync(User.GetSubjectId(), User.GetAstrologerId(), period, date, sign, cancellationToken);
+        await generation.RegenerateAsync(astrologer, User.GetSubjectId(), period, date, sign, cancellationToken);
+        return Ok(await horoscopes.GetOneAsync(astrologer, period, date, sign, cancellationToken));
+    }
+
+    /// <summary>Every saved state of one sign, newest first: the generated text, each edit, each regeneration, and each
+    /// publish or unpublish. Use it to see or copy back an earlier text.</summary>
+    [HttpGet("{date}/{sign}/versions")]
+    [ProducesResponseType<IReadOnlyList<AdminHoroscopeVersionDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<AdminHoroscopeVersionDto>>> Versions(DateOnly date, ZodiacSign sign, [FromQuery] HoroscopePeriod period = HoroscopePeriod.Daily, CancellationToken cancellationToken = default) =>
+        Ok(await horoscopes.GetVersionsAsync(User.GetAstrologerId(), period, date, sign, cancellationToken));
+
+    /// <summary>Save one sign's sections in English and Hindi and optionally publish that sign now. The entry then counts as
+    /// written by a person and the automatic job never overwrites it. Audited.</summary>
+    [HttpPut("{date}/{sign}/content")]
+    [ProducesResponseType<AdminHoroscopeDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
+    public async Task<ActionResult<AdminHoroscopeDto>> SaveContent(DateOnly date, ZodiacSign sign, SaveHoroscopeContentRequest request, [FromQuery] HoroscopePeriod period = HoroscopePeriod.Daily, CancellationToken cancellationToken = default) =>
+        Ok(await horoscopes.SaveContentAsync(User.GetSubjectId(), User.GetAstrologerId(), period, date, sign, request, cancellationToken));
 }
