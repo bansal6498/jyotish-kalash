@@ -14,7 +14,11 @@ const DEV_API_PORT = 5080;
  * developer's computer as the phone or emulator sees it, e.g. "192.168.1.35:8081".
  */
 function devApiUrl(appEnv: string): string {
-  const host = Constants.expoConfig?.hostUri?.split(':')[0];
+  // On the web the page itself is served by Metro, so its host is the developer's computer.
+  const host =
+    Platform.OS === 'web' && typeof window !== 'undefined'
+      ? window.location.hostname
+      : Constants.expoConfig?.hostUri?.split(':')[0];
   if (appEnv !== 'development' || !host) {
     throw new Error('API_URL is not set (see mobile/.env.example)');
   }

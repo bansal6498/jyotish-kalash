@@ -53,6 +53,7 @@ var names = {
   storage: 'stjk${env}${suffix}'
   vault: 'kv-jk-${env}-${suffix}'
   admin: 'swa-jk-admin-${env}'
+  web: 'swa-jk-web-${env}'
 }
 var tags = { app: 'jyotish-kalash', environment: 'staging' }
 
@@ -215,6 +216,15 @@ resource admin 'Microsoft.Web/staticSites@2025-03-01' = {
   properties: {}
 }
 
+// Customer web app / PWA (mobile/ exported for the web; see mobile/WEB.md).
+resource web 'Microsoft.Web/staticSites@2025-03-01' = {
+  name: names.web
+  location: staticWebAppLocation
+  tags: tags
+  sku: { name: 'Free', tier: 'Free' }
+  properties: {}
+}
+
 // ---------- API ----------
 
 resource plan 'Microsoft.Web/serverfarms@2025-03-01' = {
@@ -282,6 +292,8 @@ output apiHost string = app.properties.defaultHostName
 output appName string = app.name
 output adminHost string = admin.properties.defaultHostname
 output adminName string = admin.name
+output webHost string = web.properties.defaultHostname
+output webName string = web.name
 output vaultName string = vault.name
 output sqlServer string = sql.name
 output sqlHost string = sql.properties.fullyQualifiedDomainName

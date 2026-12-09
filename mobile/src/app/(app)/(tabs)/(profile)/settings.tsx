@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Header } from '@/components/Header';
 import { LanguageOption } from '@/components/LanguageOption';
@@ -11,6 +11,7 @@ import { LANGUAGES, type Language } from '@/i18n';
 import { usePreferences } from '@/stores/preferences';
 import { useSession, useSignedIn } from '@/stores/session';
 import { colors, radius, spacing } from '@/theme';
+import { showAlert } from '@/lib/alert';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
@@ -26,7 +27,7 @@ export default function SettingsScreen() {
   };
 
   const confirmLogout = () =>
-    Alert.alert(t('settings.logoutTitle'), t('settings.logoutMessage'), [
+    showAlert(t('settings.logoutTitle'), t('settings.logoutMessage'), [
       { text: t('common.cancel'), style: 'cancel' },
       { text: t('settings.logout'), style: 'destructive', onPress: () => void signOut() },
     ]);

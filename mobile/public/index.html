@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <!--
+      viewport-fit=cover lets the app draw under the notch and home indicator; the screens pad
+      themselves with the safe-area insets (react-native-safe-area-context reads env(safe-area-inset-*)).
+      maximum-scale=1 stops iOS Safari zooming into a text field on focus.
+    -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
+    />
+    <title>%WEB_TITLE%</title>
+    <meta name="description" content="Kundli, matching, Panchang and consultations" />
+    <meta name="theme-color" content="#10152B" />
+
+    <!-- PWA manifest (Android / desktop install) -->
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- iOS "Add to Home Screen": full screen, navy status bar, app icon and name -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Jyotish Kalash" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+
+    <style id="expo-reset">
+      /* react-native-web's recommended reset: full-height page, the app scrolls inside ScrollViews */
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        margin: 0;
+        background-color: #f8f6f0;
+        /* No rubber-band of the whole page or pull-to-refresh behind the app's own scrolling */
+        overscroll-behavior: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      /* Text fields draw their own gold focus border (TextField), so drop the browser's outline */
+      input,
+      textarea {
+        outline: none;
+      }
+
+      /*
+        Home-screen app on iOS: with the black-translucent status bar the page starts under the
+        clock and battery, whose text is white. Screens already pad by the top inset; this navy strip
+        keeps that text readable on the ivory screens too.
+      */
+      @media (display-mode: standalone) {
+        body::before {
+          content: '';
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: env(safe-area-inset-top);
+          background-color: #10152b;
+          z-index: 2147483647;
+          pointer-events: none;
+        }
+      }
+
+      /* Wide screens: keep the phone layout in a centred column on the navy night sky. */
+      @media (min-width: 600px) {
+        html,
+        body {
+          background-color: #10152b;
+        }
+        #root {
+          max-width: 480px;
+          margin: 0 auto;
+          background-color: #f8f6f0;
+          box-shadow: 0 0 48px rgba(0, 0, 0, 0.35);
+          /* Fixed-position children (toasts) stay inside the column */
+          transform: translateZ(0);
+        }
+        /* Modals (bottom sheets, pickers) render in a portal outside #root: centre them too */
+        body > div:not([id]) > div {
+          max-width: 480px;
+          margin: 0 auto;
+          /* The modal's own fixed layers are then laid out inside this box, not the window */
+          transform: translateZ(0);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>You need to enable JavaScript to run Jyotish Kalash.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

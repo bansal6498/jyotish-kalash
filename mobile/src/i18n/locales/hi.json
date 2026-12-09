@@ -671,6 +671,7 @@
     "panchangFailed": "पंचांग लोड नहीं हो सका।"
   },
   "kundliPdf": {
+    "webPrintHint": "प्रिंट विंडो से PDF सेव करें",
     "reportTitle": "जन्म कुंडली",
     "preparedOn": "{{date}} को तैयार",
     "avakahada": "अवकहड़ा चक्र",
