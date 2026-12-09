@@ -321,9 +321,30 @@ public sealed class VedAstroProvider(VedAstroClient client, IOptions<AstrologyOp
         return new { StdTime = VedAstroMapper.FormatStdTime(local), Location = Location(input.Latitude, input.Longitude) };
     }
 
-    private static DateTimeOffset LocalTime(TimeZoneInfo zone, DateOnly date, TimeOnly time)
+    /// <summary>
+    /// A wall-clock time in <paramref name="zone"/> with the offset in force then. Daylight-saving edges, which
+    /// Indian time never had but much of the world does:
+    /// <list type="bullet">
+    /// <item>Skipped (clocks jumped forward past it): read with the offset from before the jump, as the clock
+    /// that was not yet moved would show it; the instant falls just after the jump.</item>
+    /// <item>Repeated (clocks fell back over it): the first pass, still on daylight time.</item>
+    /// </list>
+    /// </summary>
+    public static DateTimeOffset LocalTime(TimeZoneInfo zone, DateOnly date, TimeOnly time)
     {
+        ArgumentNullException.ThrowIfNull(zone);
         var local = date.ToDateTime(time, DateTimeKind.Unspecified);
+        if (zone.IsInvalidTime(local))
+        {
+            // Zones never change offset twice within a day, so a day earlier has the offset from before the jump.
+            return new DateTimeOffset(local, zone.GetUtcOffset(local.AddDays(-1)));
+        }
+
+        if (zone.IsAmbiguousTime(local))
+        {
+            return new DateTimeOffset(local, zone.GetAmbiguousTimeOffsets(local).Max());
+        }
+
         return new DateTimeOffset(local, zone.GetUtcOffset(local));
     }
 

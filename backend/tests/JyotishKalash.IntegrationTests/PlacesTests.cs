@@ -39,6 +39,44 @@ public sealed class PlacesTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Search_WorldPlace_ShowsCountry()
+    {
+        using var client = await SignedInAsync();
+
+        var results = await client.GetFromJsonAsync<List<PlaceDto>>("/api/v1/places/search?q=lond", TestClient.Json, _ct);
+
+        Assert.Equal(2, results!.Count);
+        Assert.Equal("London, Greater London, England, United Kingdom", results[0].DisplayName);
+        Assert.Equal("Europe/London", results[0].TimeZoneId);
+        Assert.Equal("United Kingdom", results[0].Country);
+    }
+
+    [Theory]
+    [InlineData("london,%20united%20king")]
+    [InlineData("london,%20uk")]
+    [InlineData("london,%20gb")]
+    public async Task Search_ByCountry_Narrows(string q)
+    {
+        using var client = await SignedInAsync();
+
+        var results = await client.GetFromJsonAsync<List<PlaceDto>>($"/api/v1/places/search?q={q}", TestClient.Json, _ct);
+
+        Assert.Equal("United Kingdom", Assert.Single(results!).Country);
+    }
+
+    [Theory]
+    [InlineData("london,%20usa")]
+    [InlineData("london,%20kentucky")]
+    public async Task Search_ByUsArea_Narrows(string q)
+    {
+        using var client = await SignedInAsync();
+
+        var results = await client.GetFromJsonAsync<List<PlaceDto>>($"/api/v1/places/search?q={q}", TestClient.Json, _ct);
+
+        Assert.Equal("America/New_York", Assert.Single(results!).TimeZoneId);
+    }
+
+    [Fact]
     public async Task Search_TooShort_Returns400()
     {
         using var client = await SignedInAsync();

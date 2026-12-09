@@ -15,7 +15,10 @@ public static class DatabaseInitializer
 
         if (options.MigrateOnStartup)
         {
-            await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync(cancellationToken);
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database;
+            // Some migrations rebuild indexes on big tables (e.g. Places, 700k rows): give them more than the 30 s default.
+            db.SetCommandTimeout(TimeSpan.FromMinutes(10));
+            await db.MigrateAsync(cancellationToken);
         }
 
         if (options.SeedOnStartup)

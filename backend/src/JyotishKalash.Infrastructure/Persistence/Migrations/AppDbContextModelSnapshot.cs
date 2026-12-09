@@ -924,6 +924,11 @@ namespace JyotishKalash.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("CountryCode")
                         .IsRequired()
                         .HasMaxLength(2)
@@ -968,7 +973,7 @@ namespace JyotishKalash.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AsciiName");
 
-                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("AsciiName"), new[] { "District", "State", "Population", "FeatureCode", "Latitude", "Longitude", "TimeZoneId", "CountryCode" });
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("AsciiName"), new[] { "District", "State", "Population", "FeatureCode", "Latitude", "Longitude", "TimeZoneId", "CountryCode", "Country" });
 
                     b.ToTable("Places");
                 });

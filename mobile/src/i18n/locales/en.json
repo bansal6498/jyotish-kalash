@@ -104,7 +104,7 @@
     "selectTime": "Select time",
     "place": "Place of birth",
     "placePlaceholder": "Type the city, town or village",
-    "placeHint": "Type at least 2 letters. Add “, state” to narrow it down.",
+    "placeHint": "Type at least 2 letters. Add “, state” or “, country” to narrow it down.",
     "placeNoResults": "No matching places. Check the spelling.",
     "placeSearchFailed": "Could not search places. Try again.",
     "primary": "Make this my main profile",
@@ -964,10 +964,10 @@
     "selected": "Selected:",
     "placeSearch": {
       "placeholder": "Type the place name",
-      "hint": "Type a city, town or village. Add “, state” to narrow it down.",
+      "hint": "Type a city, town or village, in India or abroad. Add “, state” or “, country” to narrow it down.",
       "clear": "Clear search",
       "results": "Results",
-      "notFound": "Can’t find your village? Pick the nearest town or district, your Kundli stays accurate.",
+      "notFound": "Can’t find your village? Pick the nearest town or district, your Kundli stays accurate. Outside India, towns of 1,000+ people are listed.",
       "popular": "Popular cities"
     },
     "cities": {
@@ -978,7 +978,11 @@
       "Varanasi": "Varanasi",
       "Jaipur": "Jaipur",
       "Patna": "Patna",
-      "Bhopal": "Bhopal"
+      "Bhopal": "Bhopal",
+      "Dubai": "Dubai",
+      "London": "London",
+      "New York": "New York",
+      "Singapore": "Singapore"
     },
     "dateSheet": {
       "title": "Date of birth",
