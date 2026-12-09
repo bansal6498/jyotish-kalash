@@ -6,6 +6,7 @@ using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
 using JyotishKalash.Application.Consultations;
 using JyotishKalash.Application.Horoscopes;
+using JyotishKalash.Application.Payments;
 using JyotishKalash.Application.Places;
 using JyotishKalash.Application.Settings;
 using JyotishKalash.Application.Uploads;
@@ -44,6 +45,14 @@ public static class DependencyInjection
             .Validate(o => o.HoldSweepSeconds is >= 5 and <= 600, "Consultations:HoldSweepSeconds must be 5–600.")
             .ValidateOnStart();
 
+        services.AddOptions<PaymentOptions>()
+            .Bind(configuration.GetSection(PaymentOptions.SectionName))
+            .Validate(o => o.KeyId.Length == 0 || o.KeyId.StartsWith("rzp_", StringComparison.Ordinal), "Payments:KeyId must be a Razorpay key id (rzp_…).")
+            .Validate(o => (o.KeyId.Length == 0) == (o.KeySecret.Length == 0), "Payments:KeyId and Payments:KeySecret must be set together.")
+            .Validate(o => o.ReconcileIntervalMinutes is >= 1 and <= 60 && o.ReconcileAfterMinutes is >= 1 and <= 120 && o.ReconcileWindowHours is >= 1 and <= 168, "Payments reconciliation settings out of range.")
+            .Validate(o => o.InvoicePrefix.Length is >= 1 and <= 8, "Payments:InvoicePrefix must be 1–8 characters.")
+            .ValidateOnStart();
+
         services.AddValidatorsFromAssemblyContaining<RefreshTokenService>(includeInternalTypes: false);
 
         services.AddScoped<IAuditLogger, AuditLogger>();
@@ -72,6 +81,10 @@ public static class DependencyInjection
         services.AddScoped<ConsultationScheduler>();
         services.AddScoped<ConsultationService>();
         services.AddScoped<AdminConsultationService>();
+        services.AddScoped<IPaymentPurposeHandler, ConsultationPaymentHandler>();
+        services.AddScoped<RefundService>();
+        services.AddScoped<PaymentService>();
+        services.AddScoped<AdminPaymentService>();
         return services;
     }
 }

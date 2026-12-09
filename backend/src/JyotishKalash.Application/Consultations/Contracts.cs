@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using FluentValidation;
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Payments;
 using JyotishKalash.Domain.Consultations;
 
 namespace JyotishKalash.Application.Consultations;
@@ -9,12 +10,6 @@ namespace JyotishKalash.Application.Consultations;
 public sealed class ConsultationOptions
 {
     public const string SectionName = "Consultations";
-
-    /// <summary>
-    /// Until payments (1.7) are live: create bookings as Confirmed instead of holding them for payment, so the
-    /// whole flow can be tried. Must stay false in production.
-    /// </summary>
-    public bool ConfirmWithoutPayment { get; set; }
 
     /// <summary>How often the background job expires unpaid holds.</summary>
     public int HoldSweepSeconds { get; set; } = 30;
@@ -203,6 +198,7 @@ public sealed record BookingProfileDto(Guid Id, string Name, string Label);
 /// <param name="CancelledAt">When cancelled.</param>
 /// <param name="CancelReason">Why cancelled.</param>
 /// <param name="CreatedAt">Booked at.</param>
+/// <param name="Payment">The booking's payment (paid, failed or refunded); null before checkout.</param>
 public sealed record MyBookingDto(
     Guid Id,
     string BookingNumber,
@@ -226,7 +222,8 @@ public sealed record MyBookingDto(
     int ReschedulesLeft,
     DateTimeOffset? CancelledAt,
     string? CancelReason,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    PurposePaymentDto? Payment = null);
 
 // ---------- Admin ----------
 
@@ -344,7 +341,8 @@ public sealed record BlockedPeriodsQuery
 /// <param name="CancelBeforeHours">User cancellation cut-off, 0–168 hours before start.</param>
 /// <param name="RescheduleBeforeHours">User reschedule cut-off, 0–168 hours before start.</param>
 /// <param name="MaxReschedules">Reschedules per booking, 0–5.</param>
-public sealed record BookingSettingsDto(int BufferMinutes, int MinNoticeHours, int MaxDaysAhead, int HoldMinutes, int CancelBeforeHours, int RescheduleBeforeHours, int MaxReschedules);
+/// <param name="LatePaymentPolicy">Payment captured after the hold lapsed: <c>reconfirmIfFree</c> (confirm if the slot is still free, else refund) or <c>refund</c>.</param>
+public sealed record BookingSettingsDto(int BufferMinutes, int MinNoticeHours, int MaxDaysAhead, int HoldMinutes, int CancelBeforeHours, int RescheduleBeforeHours, int MaxReschedules, LatePaymentPolicy LatePaymentPolicy = LatePaymentPolicy.ReconfirmIfFree);
 
 public sealed class BookingSettingsDtoValidator : AbstractValidator<BookingSettingsDto>
 {
@@ -357,6 +355,7 @@ public sealed class BookingSettingsDtoValidator : AbstractValidator<BookingSetti
         RuleFor(x => x.CancelBeforeHours).InclusiveBetween(0, 168);
         RuleFor(x => x.RescheduleBeforeHours).InclusiveBetween(0, 168);
         RuleFor(x => x.MaxReschedules).InclusiveBetween(0, 5);
+        RuleFor(x => x.LatePaymentPolicy).IsInEnum();
     }
 }
 
@@ -471,6 +470,7 @@ public sealed record AdminBookingProfileDto(Guid Id, string Name, string Label, 
 /// <param name="CancelledBy">user, admin or system.</param>
 /// <param name="CompletedAt">When marked completed / no-show.</param>
 /// <param name="CreatedAt">Booked at.</param>
+/// <param name="Payment">The booking's payment; null before checkout.</param>
 public sealed record AdminBookingDetail(
     AdminBookingListItem Booking,
     string? UserEmail,
@@ -484,7 +484,8 @@ public sealed record AdminBookingDetail(
     string? CancelReason,
     string? CancelledBy,
     DateTimeOffset? CompletedAt,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    PurposePaymentDto? Payment = null);
 
 /// <summary>Set or clear the Google Meet link.</summary>
 /// <param name="MeetLink">https://meet.google.com/abc-defg-hij, or null to clear.</param>

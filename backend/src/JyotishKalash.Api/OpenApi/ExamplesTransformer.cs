@@ -245,6 +245,10 @@ public sealed class ExamplesTransformer : IOpenApiSchemaTransformer
         {
             schema.Examples = [consultation!];
         }
+        else if (PaymentExamples.TryGet(context.JsonTypeInfo.Type, out var payment))
+        {
+            schema.Examples = [payment!];
+        }
 
         return Task.CompletedTask;
     }

@@ -73,6 +73,9 @@ internal sealed class AppSettingsConfiguration : IEntityTypeConfiguration<AppSet
         builder.Property(s => s.MaintenanceMessageEn).HasMaxLength(500);
         builder.Property(s => s.MaintenanceMessageHi).HasMaxLength(500);
         builder.Property(s => s.MinAppVersion).HasMaxLength(20).IsUnicode(false);
+        builder.Property(s => s.InvoiceLegalName).HasMaxLength(200);
+        builder.Property(s => s.InvoiceAddress).HasMaxLength(500);
+        builder.Property(s => s.Gstin).HasMaxLength(15).IsUnicode(false);
     }
 }
 

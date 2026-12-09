@@ -1,6 +1,8 @@
 using JyotishKalash.Application.Astrology;
 using JyotishKalash.Application.Common;
 using JyotishKalash.Application.Consultations;
+using JyotishKalash.Application.Payments;
+using JyotishKalash.UnitTests.Payments;
 using JyotishKalash.Domain.Astrologers;
 using JyotishKalash.Domain.Common;
 using JyotishKalash.Domain.Consultations;
@@ -8,6 +10,7 @@ using JyotishKalash.Domain.Users;
 using JyotishKalash.Infrastructure.Consultations;
 using JyotishKalash.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 
@@ -28,7 +31,6 @@ public sealed class ConsultationServiceTests
     private readonly Guid _alice;
     private readonly Guid _bob;
     private readonly Guid _adminId = Guid.NewGuid();
-    private readonly ConsultationOptions _options = new();
 
     public ConsultationServiceTests()
     {
@@ -69,10 +71,12 @@ public sealed class ConsultationServiceTests
 
     private ConsultationScheduler Scheduler() => new(_db, _clock, Options.Create(new AstrologyOptions()));
 
-    private ConsultationService Service() =>
-        new(_db, Scheduler(), new SqlScheduleLock(_db), new AuditLogger(_db, _clock), Options.Create(_options));
+    private RefundService Refunds() => new(_db, new FakeRazorpay(), new AuditLogger(_db, _clock), _clock, NullLogger<RefundService>.Instance);
 
-    private AdminConsultationService Admin() => new(_db, Scheduler(), new AuditLogger(_db, _clock));
+    private ConsultationService Service() =>
+        new(_db, Scheduler(), new SqlScheduleLock(_db), new AuditLogger(_db, _clock), Refunds());
+
+    private AdminConsultationService Admin() => new(_db, Scheduler(), new AuditLogger(_db, _clock), Refunds());
 
     private static DateTimeOffset At(int day, int hour, int minute = 0) => new(2026, 12, day, hour, minute, 0, Ist);
 
@@ -81,15 +85,13 @@ public sealed class ConsultationServiceTests
 
     private async Task<MyBookingDto> BookConfirmedAsync(Guid user, DateTimeOffset start)
     {
-        _options.ConfirmWithoutPayment = true;
-        try
-        {
-            return await BookAsync(user, start);
-        }
-        finally
-        {
-            _options.ConfirmWithoutPayment = false;
-        }
+        var booking = await BookAsync(user, start);
+        var row = await _db.ConsultationBookings.FirstAsync(b => b.Id == booking.Id, _ct);
+        row.Status = BookingStatus.Confirmed;
+        row.HoldExpiresAt = null;
+        row.ConfirmedAt = _clock.GetUtcNow();
+        await _db.SaveChangesAsync(_ct);
+        return await Service().GetAsync(user, booking.Id, _ct);
     }
 
     private async Task<List<string>> FreeTimesAsync(int day)

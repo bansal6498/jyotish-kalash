@@ -3,11 +3,13 @@ using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
 using JyotishKalash.Application.Consultations;
 using JyotishKalash.Application.Horoscopes;
+using JyotishKalash.Application.Payments;
 using JyotishKalash.Application.Uploads;
 using JyotishKalash.Infrastructure.Astrology;
 using JyotishKalash.Infrastructure.Auth;
 using JyotishKalash.Infrastructure.Consultations;
 using JyotishKalash.Infrastructure.ContentGeneration;
+using JyotishKalash.Infrastructure.Payments;
 using JyotishKalash.Infrastructure.Persistence;
 using JyotishKalash.Infrastructure.Seeding;
 using JyotishKalash.Infrastructure.Storage;
@@ -55,6 +57,7 @@ public static class DependencyInjection
         services.AddHostedService<Horoscopes.HoroscopeGenerationJob>();
 
         services.AddVedAstro(configuration);
+        services.AddRazorpay();
         services.AddContentGeneration(configuration);
 
         services.AddScoped<DatabaseSeeder>();
@@ -110,6 +113,18 @@ public static class DependencyInjection
             OfflineTextGenerator.ProviderName => new OfflineTextGenerator(),
             _ => new UnconfiguredTextGenerator(),
         });
+    }
+
+    private static void AddRazorpay(this IServiceCollection services)
+    {
+        services.AddScoped<IInvoiceNumbers, SqlInvoiceNumbers>();
+        services.AddHostedService<PaymentReconciliationService>();
+        services.AddHttpClient<IRazorpayClient, RazorpayClient>((sp, http) =>
+            {
+                var options = sp.GetRequiredService<IOptions<PaymentOptions>>().Value;
+                http.BaseAddress = new Uri(options.BaseUrl.EndsWith('/') ? options.BaseUrl : options.BaseUrl + "/");
+                http.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+            });
     }
 
     private static void AddVedAstro(this IServiceCollection services, IConfiguration configuration)
