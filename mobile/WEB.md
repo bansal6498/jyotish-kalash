@@ -61,15 +61,13 @@ Without the first four, the web app runs but phone login shows "not available in
 
 ### Backend CORS
 
-The API only allows the admin origin (`Cors:AdminOrigins`). The web app needs its origin too.
-In `infra/staging/main.bicep`, next to `Cors__AdminOrigins__0`, add:
+Staging allows the web app's origin through `Cors__AdminOrigins__1` in
+`infra/staging/main.bicep` (set to the web Static Web App's host). It takes effect when
+`deploy-staging.sh infra` is run.
 
-```bicep
-{ name: 'Cors__AdminOrigins__1', value: 'https://${web.properties.defaultHostname}' }
-```
-
-and for local web development against a local API, add `http://localhost:8081` to
-`Cors.AdminOrigins` in `backend/src/JyotishKalash.Api/appsettings.Development.json`.
+For local web development against a local API, add the web dev server's origin (e.g.
+`http://localhost:8081`) to `Cors.AdminOrigins` in
+`backend/src/JyotishKalash.Api/appsettings.Development.json`.
 
 ## Differences from the native app
 

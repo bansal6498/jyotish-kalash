@@ -269,6 +269,7 @@ resource app 'Microsoft.Web/sites@2025-03-01' = {
         { name: 'Storage__ConnectionString', value: '${kv}StorageConnectionString)' }
         { name: 'Consultations__ConfirmWithoutPayment', value: 'true' } // until payments (1.7) are live; remove then
         { name: 'Cors__AdminOrigins__0', value: 'https://${admin.properties.defaultHostname}' }
+        { name: 'Cors__AdminOrigins__1', value: 'https://${web.properties.defaultHostname}' }
         { name: 'Seed__Admins__0__Name', value: adminName }
         { name: 'Seed__Admins__0__Email', value: adminEmail }
         { name: 'Seed__Admins__0__Role', value: 'Owner' }
