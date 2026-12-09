@@ -10,11 +10,14 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const CACHE_MAX_AGE_MS = 7 * DAY_MS;
 
 // TanStack Query pauses queries and mutations while offline and refetches on reconnect.
-onlineManager.setEventListener((setOnline) =>
-  NetInfo.addEventListener((state) => {
-    setOnline(state.isConnected !== false);
-  }),
-);
+// On the web its default listener (navigator.onLine + window online/offline events) is used.
+if (Platform.OS !== 'web') {
+  onlineManager.setEventListener((setOnline) =>
+    NetInfo.addEventListener((state) => {
+      setOnline(state.isConnected !== false);
+    }),
+  );
+}
 
 // Refetch stale queries when the app comes back to the foreground.
 AppState.addEventListener('change', (status) => {

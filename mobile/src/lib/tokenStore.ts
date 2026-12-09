@@ -1,5 +1,5 @@
-import * as SecureStore from 'expo-secure-store';
 import { z } from 'zod';
+import { secureStorage } from '@/lib/secureStorage';
 
 const STORAGE_KEY = 'auth.session';
 
@@ -17,12 +17,13 @@ const storedSessionSchema = z.object({
 });
 export type StoredSession = z.infer<typeof storedSessionSchema>;
 
-// Tokens live only in expo-secure-store (Android Keystore-backed), cached in memory.
+// Tokens live only in expo-secure-store (Android Keystore / iOS Keychain), cached in memory.
+// On the web they fall back to localStorage; see secureStorage.web.ts for the trade-off.
 let cache: StoredSession | null = null;
 
 export const tokenStore = {
   async load(): Promise<StoredSession | null> {
-    const raw = await SecureStore.getItemAsync(STORAGE_KEY);
+    const raw = await secureStorage.getItem(STORAGE_KEY);
     if (!raw) {
       cache = null;
       return null;
@@ -33,7 +34,7 @@ export const tokenStore = {
     } catch {
       cache = null;
     }
-    if (!cache) await SecureStore.deleteItemAsync(STORAGE_KEY);
+    if (!cache) await secureStorage.removeItem(STORAGE_KEY);
     return cache;
   },
 
@@ -43,7 +44,7 @@ export const tokenStore = {
 
   async save(session: StoredSession): Promise<void> {
     cache = session;
-    await SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(session));
+    await secureStorage.setItem(STORAGE_KEY, JSON.stringify(session));
   },
 
   async setTokens(tokens: AuthTokens): Promise<void> {
@@ -52,6 +53,6 @@ export const tokenStore = {
 
   async clear(): Promise<void> {
     cache = null;
-    await SecureStore.deleteItemAsync(STORAGE_KEY);
+    await secureStorage.removeItem(STORAGE_KEY);
   },
 };
