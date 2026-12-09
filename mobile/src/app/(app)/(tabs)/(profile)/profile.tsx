@@ -62,6 +62,11 @@ export default function ProfileTab() {
               title={t('nav.addresses')}
               onPress={() => router.push('/addresses')}
             />
+            <ListItem
+              icon="receipt-outline"
+              title={t('nav.payments')}
+              onPress={() => router.push('/payments')}
+            />
           </>
         )}
         <ListItem

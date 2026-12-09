@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { purposePaymentSchema } from '@/features/payments/schemas';
 
 // Response shapes of the consultation endpoints (kept apart from the hooks so tests can load them).
 
@@ -86,6 +87,8 @@ export const bookingSchema = z.object({
   cancelledAt: z.string().nullable(),
   cancelReason: z.string().nullable(),
   createdAt: z.string(),
+  /** The latest payment for this booking; null before one is started. */
+  payment: purposePaymentSchema.nullable().optional(),
 });
 export type Booking = z.infer<typeof bookingSchema>;
 

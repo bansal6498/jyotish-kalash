@@ -95,6 +95,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     infoPlist: {
       // Only standard HTTPS/TLS is used, so no export-compliance documents are needed.
       ITSAppUsesNonExemptEncryption: false,
+      // Lets Razorpay Checkout open these UPI apps directly (react-native-razorpay README).
+      LSApplicationQueriesSchemes: ['tez', 'phonepe', 'paytmmp'],
     },
     ...(iosFirebase.configured ? { googleServicesFile: iosFirebase.path } : {}),
   },
