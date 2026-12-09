@@ -1,7 +1,13 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 import { AppText } from '@/components/AppText';
 import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { NavyTabs } from '@/components/NavyTabs';
@@ -79,6 +85,18 @@ export default function HoroscopeScreen() {
   const label = periodLabel(period, date, i18n.language);
   const signName = t(`astro.sign.${sign}`);
 
+  // Scroll the chosen sign into view once, clamped so the last signs stay flush right.
+  const chipRef = useRef<ScrollViewInstance>(null);
+  const chipSizes = useRef({ view: 0, content: 0, done: false });
+  const scrollChipsIntoView = () => {
+    const m = chipSizes.current;
+    if (m.done || m.view === 0 || m.content === 0) return;
+    m.done = true;
+    const want = ZODIAC_SIGNS.indexOf(sign) * CHIP_STEP - 2 * CHIP_STEP;
+    const x = Math.min(Math.max(0, want), Math.max(0, m.content - m.view));
+    chipRef.current?.scrollTo({ x, y: 0, animated: false });
+  };
+
   return (
     <Screen
       // Re-mount on a language switch: Android keeps the old text measurements and clips labels.
@@ -111,9 +129,14 @@ export default function HoroscopeScreen() {
             showsHorizontalScrollIndicator={false}
             style={styles.chipScroll}
             contentContainerStyle={styles.chips}
-            contentOffset={{
-              x: Math.max(0, ZODIAC_SIGNS.indexOf(sign) * CHIP_STEP - 2 * CHIP_STEP),
-              y: 0,
+            ref={chipRef}
+            onLayout={(e) => {
+              chipSizes.current.view = e.nativeEvent.layout.width;
+              scrollChipsIntoView();
+            }}
+            onContentSizeChange={(w) => {
+              chipSizes.current.content = w;
+              scrollChipsIntoView();
             }}
             accessibilityRole="tablist"
             accessibilityLabel={t('horoscope.chooseSign')}
