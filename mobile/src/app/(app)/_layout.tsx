@@ -3,16 +3,28 @@ import { useEffect } from 'react';
 import { useLanguage } from '@/components/useLanguage';
 import { updateMe, useMe } from '@/features/me/api';
 import { usePendingPaymentRecheck } from '@/features/payments/usePayment';
+import { useSession } from '@/stores/session';
 import { colors } from '@/theme';
 
-/** Signed-in area. Every screen lives in a tab's own stack, so the tab bar is always shown. */
+/** Signed-in area. Shows profile setup when the profile is not yet complete. */
 export default function AppLayout() {
   useSyncLanguageToProfile();
   usePendingPaymentRecheck();
+  const profileComplete = useSession((s) => s.profileComplete);
+  const signedIn = useSession((s) => s.status === 'signedIn');
+  const needsSetup = signedIn && !profileComplete;
+
   return (
     <Stack
       screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
-    />
+    >
+      <Stack.Protected guard={needsSetup}>
+        <Stack.Screen name="profile-setup" />
+      </Stack.Protected>
+      <Stack.Protected guard={!needsSetup}>
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+    </Stack>
   );
 }
 

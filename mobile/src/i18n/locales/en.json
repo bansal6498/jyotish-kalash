@@ -76,6 +76,23 @@
       "generic": "Something went wrong while logging in. Please try again."
     }
   },
+  "profileSetup": {
+    "title": "Complete your profile",
+    "subtitle": "Tell us about yourself so we can personalise your experience.",
+    "name": "Your name",
+    "namePlaceholder": "Enter your name",
+    "email": "Email",
+    "emailPlaceholder": "Enter email address",
+    "city": "Your city",
+    "dob": "Date of birth",
+    "tob": "Time of birth",
+    "skip": "Skip for now",
+    "save": "Save and continue",
+    "locationDetecting": "Detecting your city…",
+    "locationFailed": "Could not detect your city. You can pick one.",
+    "tobTip": "Birth time helps show your personalised horoscope.",
+    "privacy": "Your details stay private and are used only to personalise the app."
+  },
   "guest": {
     "title": "Using as guest",
     "body": "Log in with your phone number to save Kundlis, matches and your profile.",
