@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { showToast } from '@/components/Toast';
+import { askForPushAfterBooking } from '@/features/notifications/askForPush';
 import { formatDateTime, formatRupees } from '@/features/consultations/format';
 import {
   refundState,
@@ -58,13 +59,12 @@ export function usePaymentOutcomeToast() {
   return useCallback(
     (outcome: PaymentOutcome) => {
       // Paid, but the purchase could not be kept (e.g. the slot was taken): the API refunds.
-      if (outcome.kind === 'paid')
-        showToast(
-          refundState(outcome.detail.payment) !== null
-            ? t('payments.paidRefunded')
-            : t('payments.paid'),
-        );
-      else if (outcome.kind === 'pending') showToast(t('payments.pending'));
+      if (outcome.kind === 'paid') {
+        const refunded = refundState(outcome.detail.payment) !== null;
+        showToast(refunded ? t('payments.paidRefunded') : t('payments.paid'));
+        // Reminders and the Meet link arrive as notifications: ask once, now that there is a booking.
+        if (!refunded) void askForPushAfterBooking();
+      } else if (outcome.kind === 'pending') showToast(t('payments.pending'));
       else if (outcome.kind === 'unavailable') showToast(t('payments.unavailable'), 'error');
       else showToast(t('payments.notCompleted'), 'error');
     },

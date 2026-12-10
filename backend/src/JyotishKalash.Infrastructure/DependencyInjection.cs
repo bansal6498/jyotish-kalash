@@ -3,12 +3,14 @@ using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
 using JyotishKalash.Application.Consultations;
 using JyotishKalash.Application.Horoscopes;
+using JyotishKalash.Application.Notifications;
 using JyotishKalash.Application.Payments;
 using JyotishKalash.Application.Uploads;
 using JyotishKalash.Infrastructure.Astrology;
 using JyotishKalash.Infrastructure.Auth;
 using JyotishKalash.Infrastructure.Consultations;
 using JyotishKalash.Infrastructure.ContentGeneration;
+using JyotishKalash.Infrastructure.Notifications;
 using JyotishKalash.Infrastructure.Payments;
 using JyotishKalash.Infrastructure.Persistence;
 using JyotishKalash.Infrastructure.Seeding;
@@ -50,6 +52,16 @@ public static class DependencyInjection
         services.AddSingleton<IFirebaseTokenVerifier, FirebaseTokenVerifier>();
         services.AddSingleton<IFileStorage, BlobFileStorage>();
         services.AddSingleton<IImageProcessor, SkiaImageProcessor>();
+
+        services.AddOptions<SmtpOptions>()
+            .Bind(configuration.GetSection(SmtpOptions.SectionName))
+            .Validate(o => o.Port is > 0 and <= 65535, "Smtp:Port must be 1–65535.")
+            .Validate(o => o.Security is "StartTls" or "SslOnConnect" or "None", "Smtp:Security must be StartTls, SslOnConnect or None.")
+            .Validate(o => o.Host.Length == 0 || o.FromAddress.Length > 0, "Smtp:FromAddress is required when Smtp:Host is set.")
+            .ValidateOnStart();
+        services.AddSingleton<IPushSender, FcmPushSender>();
+        services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        services.AddHostedService<ReminderJob>();
 
         services.AddScoped<IScheduleLock, SqlScheduleLock>();
         services.AddHostedService<HoldExpiryService>();

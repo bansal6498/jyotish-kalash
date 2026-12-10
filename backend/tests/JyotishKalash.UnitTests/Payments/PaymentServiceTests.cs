@@ -1,3 +1,4 @@
+using JyotishKalash.UnitTests.Notifications;
 using System.Text;
 using System.Text.Json;
 using JyotishKalash.Application.Astrology;
@@ -71,22 +72,24 @@ public sealed class PaymentServiceTests
 
     // ---------- Wiring ----------
 
+    private readonly RecordingEvents Events = new();
+
     private ConsultationScheduler Scheduler() => new(_db, _clock, Options.Create(new AstrologyOptions()));
 
     private AuditLogger Audit() => new(_db, _clock);
 
-    private RefundService Refunds() => new(_db, _razorpay, Audit(), _clock, NullLogger<RefundService>.Instance);
+    private RefundService Refunds() => new(_db, _razorpay, Audit(), _clock, NullLogger<RefundService>.Instance, Events);
 
-    private ConsultationService Consultations() => new(_db, Scheduler(), new SqlScheduleLock(_db), Audit(), Refunds());
+    private ConsultationService Consultations() => new(_db, Scheduler(), new SqlScheduleLock(_db), Audit(), Refunds(), Events);
 
-    private AdminConsultationService AdminConsultations() => new(_db, Scheduler(), Audit(), Refunds());
+    private AdminConsultationService AdminConsultations() => new(_db, Scheduler(), Audit(), Refunds(), Events);
 
     private PaymentService Payments() => new(
         _db, _razorpay,
-        [new ConsultationPaymentHandler(_db, Scheduler(), new SqlScheduleLock(_db), Audit())],
+        [new ConsultationPaymentHandler(_db, Scheduler(), new SqlScheduleLock(_db), Audit(), Events)],
         Refunds(),
         new SqlInvoiceNumbers(_db, Options.Create(_options), Options.Create(new AstrologyOptions())),
-        Audit(), Options.Create(_options), Options.Create(new AstrologyOptions()), _clock, NullLogger<PaymentService>.Instance);
+        Audit(), Options.Create(_options), Options.Create(new AstrologyOptions()), _clock, NullLogger<PaymentService>.Instance, Events);
 
     private AdminPaymentService AdminPayments() => new(_db, Refunds(), Options.Create(new AstrologyOptions()), _clock);
 

@@ -8,6 +8,7 @@ import { ListItem } from '@/components/ListItem';
 import { Screen } from '@/components/Screen';
 import { formatIndianMobile } from '@/features/auth/phoneNumber';
 import { useMe } from '@/features/me/api';
+import { useUnreadCount } from '@/features/notifications/api';
 import { usePreferences } from '@/stores/preferences';
 import { useSignedIn } from '@/stores/session';
 import { colors, radius, spacing } from '@/theme';
@@ -16,6 +17,7 @@ export default function ProfileTab() {
   const { t } = useTranslation();
   const me = useMe();
   const signedIn = useSignedIn();
+  const unread = useUnreadCount().data ?? 0;
   // Leaving guest mode shows the phone number screen.
   const logIn = usePreferences((s) => s.setGuest);
 
@@ -61,6 +63,12 @@ export default function ProfileTab() {
               icon="location-outline"
               title={t('nav.addresses')}
               onPress={() => router.push('/addresses')}
+            />
+            <ListItem
+              icon="notifications-outline"
+              title={t('notifications.title')}
+              badge={unread > 0 ? String(unread) : undefined}
+              onPress={() => router.push('/notifications')}
             />
             <ListItem
               icon="receipt-outline"

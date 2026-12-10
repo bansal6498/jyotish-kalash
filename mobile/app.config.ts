@@ -46,6 +46,12 @@ const iosFirebase = firebaseFile('GOOGLE_SERVICE_INFO_PLIST', './GoogleService-I
 // configured from EXPO_PUBLIC_FIREBASE_* (see WEB.md), so the native config files are not needed.
 const webBuild = process.env.APP_PLATFORM === 'web';
 
+// iOS push needs the Push Notifications capability (aps-environment entitlement), which a free
+// personal Apple team cannot sign. So it is added only for builds that opt in (IOS_PUSH=true, set
+// in the preview and production profiles of eas.json, which use the paid team). Local device builds
+// still run; they just get no push. The APNs key must also be uploaded in the Firebase console.
+const iosPush = process.env.IOS_PUSH === 'true';
+
 // A release build must have Firebase (phone login) on the platform being built. EAS tells us the
 // platform; elsewhere (e.g. `expo config`) we can't know it, so either file is enough.
 const buildPlatform = process.env.EAS_BUILD_PLATFORM;
@@ -97,7 +103,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       ITSAppUsesNonExemptEncryption: false,
       // Lets Razorpay Checkout open these UPI apps directly (react-native-razorpay README).
       LSApplicationQueriesSchemes: ['tez', 'phonepe', 'paytmmp'],
+      // Lets a push wake the app in the background (React Native Firebase Messaging).
+      UIBackgroundModes: ['remote-notification'],
     },
+    ...(iosPush ? { entitlements: { 'aps-environment': 'production' } } : {}),
     ...(iosFirebase.configured ? { googleServicesFile: iosFirebase.path } : {}),
   },
   android: {
@@ -109,6 +118,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    // Android 13+ asks before showing notifications (requested after the first booking or in Settings).
+    permissions: ['android.permission.POST_NOTIFICATIONS'],
     ...(androidFirebase.configured ? { googleServicesFile: androidFirebase.path } : {}),
   },
   // Web / PWA (see WEB.md). A single-page app: public/index.html is the page shell (iOS home-screen

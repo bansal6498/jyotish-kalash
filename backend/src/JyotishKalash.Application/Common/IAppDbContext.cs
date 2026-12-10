@@ -4,6 +4,7 @@ using JyotishKalash.Domain.Astrology;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Auth;
 using JyotishKalash.Domain.Consultations;
+using JyotishKalash.Domain.Notifications;
 using JyotishKalash.Domain.Payments;
 using JyotishKalash.Domain.Places;
 using JyotishKalash.Domain.Settings;
@@ -64,6 +65,14 @@ public interface IAppDbContext
     DbSet<WebhookEvent> WebhookEvents { get; }
 
     DbSet<InvoiceSequence> InvoiceSequences { get; }
+
+    DbSet<DeviceToken> DeviceTokens { get; }
+
+    DbSet<Notification> Notifications { get; }
+
+    DbSet<NotificationPreference> NotificationPreferences { get; }
+
+    DbSet<Announcement> Announcements { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 

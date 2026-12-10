@@ -1,3 +1,4 @@
+using JyotishKalash.UnitTests.Notifications;
 using JyotishKalash.Application.Astrology;
 using JyotishKalash.Application.Common;
 using JyotishKalash.Application.Consultations;
@@ -69,14 +70,16 @@ public sealed class ConsultationServiceTests
         return user.Id;
     }
 
+    private readonly RecordingEvents Events = new();
+
     private ConsultationScheduler Scheduler() => new(_db, _clock, Options.Create(new AstrologyOptions()));
 
-    private RefundService Refunds() => new(_db, new FakeRazorpay(), new AuditLogger(_db, _clock), _clock, NullLogger<RefundService>.Instance);
+    private RefundService Refunds() => new(_db, new FakeRazorpay(), new AuditLogger(_db, _clock), _clock, NullLogger<RefundService>.Instance, Events);
 
     private ConsultationService Service() =>
-        new(_db, Scheduler(), new SqlScheduleLock(_db), new AuditLogger(_db, _clock), Refunds());
+        new(_db, Scheduler(), new SqlScheduleLock(_db), new AuditLogger(_db, _clock), Refunds(), Events);
 
-    private AdminConsultationService Admin() => new(_db, Scheduler(), new AuditLogger(_db, _clock), Refunds());
+    private AdminConsultationService Admin() => new(_db, Scheduler(), new AuditLogger(_db, _clock), Refunds(), Events);
 
     private static DateTimeOffset At(int day, int hour, int minute = 0) => new(2026, 12, day, hour, minute, 0, Ist);
 

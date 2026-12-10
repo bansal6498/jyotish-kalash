@@ -2,6 +2,8 @@ import { Stack } from 'expo-router';
 import { useEffect } from 'react';
 import { useLanguage } from '@/components/useLanguage';
 import { updateMe, useMe } from '@/features/me/api';
+import { useOpenPendingNotification } from '@/features/notifications/useNotificationTaps';
+import { useRegisterPushDevice } from '@/features/notifications/useRegisterPushDevice';
 import { usePendingPaymentRecheck } from '@/features/payments/usePayment';
 import { useSession } from '@/stores/session';
 import { colors } from '@/theme';
@@ -10,9 +12,11 @@ import { colors } from '@/theme';
 export default function AppLayout() {
   useSyncLanguageToProfile();
   usePendingPaymentRecheck();
+  useRegisterPushDevice();
   const profileComplete = useSession((s) => s.profileComplete);
   const signedIn = useSession((s) => s.status === 'signedIn');
   const needsSetup = signedIn && !profileComplete;
+  useOpenPendingNotification(signedIn && !needsSetup);
 
   return (
     <Stack

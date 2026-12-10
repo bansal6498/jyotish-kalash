@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Notifications;
 using JyotishKalash.Application.Payments;
 using JyotishKalash.Application.Users;
 using JyotishKalash.Domain.Auditing;
@@ -15,7 +16,8 @@ public sealed class ConsultationService(
     ConsultationScheduler scheduler,
     IScheduleLock scheduleLock,
     IAuditLogger audit,
-    RefundService refunds)
+    RefundService refunds,
+    INotificationEvents events)
 {
     private const string BookingNumberAlphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
@@ -202,6 +204,12 @@ public sealed class ConsultationService(
         audit.Record(ActorType.User, userId, "consultation.cancel", nameof(ConsultationBooking), booking.Id.ToString(), new { previous });
         await db.SaveChangesAsync(cancellationToken);
         await refunds.RefundPurposeAsync(PaymentPurposeType.Consultation, booking.Id, "Cancelled by the user.", ActorType.User, userId, cancellationToken);
+        if (previous == BookingStatus.Confirmed)
+        {
+            // An unpaid hold the user lets go of is not worth a notification.
+            await events.BookingCancelledAsync(id, byAstrologer: false, cancellationToken);
+        }
+
         return await GetAsync(userId, id, cancellationToken);
     }
 
@@ -261,6 +269,7 @@ public sealed class ConsultationService(
             return true;
         }, cancellationToken);
 
+        await events.BookingRescheduledAsync(id, cancellationToken);
         return await GetAsync(userId, id, cancellationToken);
     }
 

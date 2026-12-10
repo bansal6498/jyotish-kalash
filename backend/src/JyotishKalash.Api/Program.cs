@@ -30,7 +30,8 @@ if (isCommand)
 builder.Services.AddSerilog((services, logger) => logger
     .ReadFrom.Configuration(builder.Configuration)
     .ReadFrom.Services(services)
-    .Enrich.FromLogContext());
+    .Enrich.FromLogContext()
+    .Enrich.With<JyotishKalash.Api.Http.RequestPathRedactionEnricher>());
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddApplication(builder.Configuration);
@@ -125,7 +126,11 @@ if (isCommand)
 
 app.UseForwardedHeaders();
 app.UseMiddleware<CorrelationIdMiddleware>();
-app.UseSerilogRequestLogging();
+app.UseSerilogRequestLogging(options =>
+{
+    options.MessageTemplate = "HTTP {RequestMethod} {SafePath} responded {StatusCode} in {Elapsed:0.0000} ms";
+    options.EnrichDiagnosticContext = (diagnostics, http) => diagnostics.Set("SafePath", LogPaths.Redact(http.Request.Path));
+});
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 

@@ -6,6 +6,7 @@ using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
 using JyotishKalash.Application.Consultations;
 using JyotishKalash.Application.Horoscopes;
+using JyotishKalash.Application.Notifications;
 using JyotishKalash.Application.Payments;
 using JyotishKalash.Application.Places;
 using JyotishKalash.Application.Settings;
@@ -43,6 +44,12 @@ public static class DependencyInjection
         services.AddOptions<ConsultationOptions>()
             .Bind(configuration.GetSection(ConsultationOptions.SectionName))
             .Validate(o => o.HoldSweepSeconds is >= 5 and <= 600, "Consultations:HoldSweepSeconds must be 5–600.")
+            .ValidateOnStart();
+
+        services.AddOptions<NotificationOptions>()
+            .Bind(configuration.GetSection(NotificationOptions.SectionName))
+            .Validate(o => o.ReminderSweepSeconds is >= 10 and <= 600, "Notifications:ReminderSweepSeconds must be 10–600.")
+            .Validate(o => o.AdminBaseUrl.Length == 0 || Uri.TryCreate(o.AdminBaseUrl, UriKind.Absolute, out _), "Notifications:AdminBaseUrl must be an absolute URL.")
             .ValidateOnStart();
 
         services.AddOptions<PaymentOptions>()
@@ -85,6 +92,11 @@ public static class DependencyInjection
         services.AddScoped<RefundService>();
         services.AddScoped<PaymentService>();
         services.AddScoped<AdminPaymentService>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<INotificationEvents, NotificationEvents>();
+        services.AddScoped<MyNotificationService>();
+        services.AddScoped<AnnouncementService>();
+        services.AddScoped<ReminderService>();
         return services;
     }
 }
