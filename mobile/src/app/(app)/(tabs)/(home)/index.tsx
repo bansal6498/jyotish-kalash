@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +12,8 @@ import { ShopSection } from '@/features/home/ShopSection';
 import { TodayHero } from '@/features/home/TodayHero';
 import { ToolsSection } from '@/features/home/ToolsSection';
 import { useMe } from '@/features/me/api';
+import { getDeviceLocation } from '@/features/places/deviceLocation';
+import { usePanchangPlace } from '@/stores/panchangPlace';
 import { colors } from '@/theme';
 
 export default function HomeScreen() {
@@ -23,6 +25,7 @@ export default function HomeScreen() {
   const name = useMe().data?.name?.trim();
   // Height of the fixed header; the content starts under it and scrolls beneath its rounded edge.
   const [headerHeight, setHeaderHeight] = useState(insets.top + 72);
+  useAutoDetectPanchangPlace();
 
   const refresh = async () => {
     setRefreshing(true);
@@ -67,6 +70,29 @@ export default function HomeScreen() {
       </View>
     </View>
   );
+}
+
+/** Set the panchang place from the device GPS when the user has not picked one yet. */
+function useAutoDetectPanchangPlace() {
+  const place = usePanchangPlace((s) => s.place);
+  useEffect(() => {
+    if (place) return;
+    let cancelled = false;
+    getDeviceLocation()
+      .then((loc) => {
+        if (cancelled || !loc) return;
+        usePanchangPlace.getState().setPlace({
+          placeName: loc.placeName,
+          latitude: loc.latitude,
+          longitude: loc.longitude,
+          timeZoneId: loc.timeZoneId,
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [place]);
 }
 
 const styles = StyleSheet.create({
