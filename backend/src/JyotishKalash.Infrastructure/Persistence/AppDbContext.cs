@@ -5,6 +5,7 @@ using JyotishKalash.Domain.Astrology;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Auth;
 using JyotishKalash.Domain.Consultations;
+using JyotishKalash.Domain.Notifications;
 using JyotishKalash.Domain.Payments;
 using JyotishKalash.Domain.Places;
 using JyotishKalash.Domain.Settings;
@@ -64,6 +65,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<WebhookEvent> WebhookEvents => Set<WebhookEvent>();
 
     public DbSet<InvoiceSequence> InvoiceSequences => Set<InvoiceSequence>();
+
+    public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
+
+    public DbSet<Notification> Notifications => Set<Notification>();
+
+    public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
+
+    public DbSet<Announcement> Announcements => Set<Announcement>();
 
     public void ClearChangeTracker() => ChangeTracker.Clear();
 

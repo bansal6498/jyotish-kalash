@@ -6,6 +6,7 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { AppSplash } from '@/components/AppSplash';
 import { ToastHost } from '@/components/Toast';
+import { useNotificationTaps } from '@/features/notifications/useNotificationTaps';
 import { persistOptions, queryClient } from '@/lib/queryClient';
 import { usePreferences } from '@/stores/preferences';
 import { useSession } from '@/stores/session';
@@ -21,6 +22,12 @@ void SplashScreen.preventAutoHideAsync();
 // not with a <StatusBar> element, which re-applies its style on every re-render of this layout and
 // would override the style a focused screen has set.
 setStatusBarStyle('dark');
+
+/** Listens for notification taps and pushes while the app is open; needs the query client. */
+function NotificationTaps() {
+  useNotificationTaps();
+  return null;
+}
 
 export default function RootLayout() {
   const status = useSession((s) => s.status);
@@ -54,6 +61,7 @@ export default function RootLayout() {
           <Stack.Screen name="(app)" />
         </Stack.Protected>
       </Stack>
+      <NotificationTaps />
       <ToastHost />
       {splashVisible && <AppSplash ready={ready} onFinish={hideSplash} />}
     </PersistQueryClientProvider>

@@ -51,7 +51,8 @@
     "payments": "Payments",
     "settings": "Settings",
     "admins": "Admin users",
-    "audit": "Audit log"
+    "audit": "Audit log",
+    "announcements": "Announcements"
   },
   "userMenu": {
     "language": "Language",
@@ -255,7 +256,9 @@
     "server": "Please check this field.",
     "horoscopeLength": "At most 4000 characters.",
     "gstin": "Enter a 15-character GSTIN like 09ABCDE1234F1Z5.",
-    "nameLength200": "Keep it under 200 characters."
+    "nameLength200": "Keep it under 200 characters.",
+    "titleLength": "Use 1 to 80 characters.",
+    "bodyLength": "Use 1 to 300 characters."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -788,5 +791,53 @@
       "confirm": "Refund {{amount}}",
       "done": "Refund started"
     }
+  },
+  "announcements": {
+    "title": "Announcements",
+    "description": "Send a push notification to app users. Every send is recorded in the audit log.",
+    "compose": "New announcement",
+    "composeHint": "Write it in both languages. Each user receives the one that matches their app language.",
+    "titleEn": "Title (English)",
+    "titleHi": "Title (Hindi)",
+    "bodyEn": "Message (English)",
+    "bodyHi": "Message (Hindi)",
+    "audience": "Send to",
+    "audiences": {
+      "all": "All users",
+      "language": "Users of one language"
+    },
+    "language": "Language",
+    "category": "Type",
+    "categories": {
+      "updates": "Updates",
+      "marketing": "Marketing"
+    },
+    "categoryHint": {
+      "updates": "Service news. Users get it unless they turned updates off.",
+      "marketing": "Offers. Only users who opted in get it."
+    },
+    "previewAction": "Preview",
+    "previewTitle": "What users will see",
+    "stats": {
+      "matching": "Users in audience",
+      "recipients": "Will receive it",
+      "optedOut": "Opted out",
+      "devices": "Phones"
+    },
+    "send": "Send announcement",
+    "confirmTitle": "Send this announcement?",
+    "confirmBody": "It will go to {{recipients}} users on {{devices}} phones. This can't be undone.",
+    "confirmSend": "Send now",
+    "nobody": "Nobody in this audience can receive it.",
+    "sent": "Sent to {{count}} users.",
+    "history": "Sent announcements",
+    "empty": "No announcements have been sent yet.",
+    "columns": {
+      "sent": "Sent",
+      "message": "Message",
+      "audience": "Audience",
+      "reach": "Reached"
+    },
+    "reach": "{{recipients}} users · {{devices}} phones"
   }
 }

@@ -1,6 +1,7 @@
 using JyotishKalash.Application.Astrology;
 using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Notifications;
 using JyotishKalash.Application.Payments;
 using JyotishKalash.Domain.Places;
 using JyotishKalash.Infrastructure.Persistence;
@@ -39,6 +40,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public FakeAstrologyProvider Astrology { get; } = new();
 
     public FakeRazorpayClient Razorpay { get; } = new();
+
+    public FakePushSender Push { get; } = new();
+
+    public FakeEmailSender Email { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -93,6 +98,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Payments:WebhookSecret", RazorpayWebhookSecret);
         builder.UseSetting("Payments:JobsEnabled", "false");
         builder.UseSetting("RateLimiting:PaymentsPermitLimit", "10000");
+        builder.UseSetting("Notifications:RemindersEnabled", "false");
 
         builder.ConfigureServices(services =>
         {
@@ -102,6 +108,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IAstrologyProvider>(Astrology);
             services.RemoveAll<IRazorpayClient>();
             services.AddSingleton<IRazorpayClient>(Razorpay);
+            services.RemoveAll<IPushSender>();
+            services.AddSingleton<IPushSender>(Push);
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(Email);
         });
     }
 }

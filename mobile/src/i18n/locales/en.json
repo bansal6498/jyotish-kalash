@@ -299,7 +299,8 @@
     "logout": "Log out",
     "logoutTitle": "Log out?",
     "logoutMessage": "You will need to verify your mobile number again to log in.",
-    "account": "Account"
+    "account": "Account",
+    "notifications": "Notifications"
   },
   "about": {
     "version": "App version",
@@ -1389,5 +1390,35 @@
       "provider_unavailable": "The payment service is not responding. Please try again.",
       "not_payable": "This can no longer be paid. The slot hold may have ended."
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "open": "Notifications",
+    "openUnread": "Notifications, {{count}} unread",
+    "unread": "Unread",
+    "markAllRead": "Mark all as read",
+    "empty": "No notifications yet",
+    "emptyHint": "Booking confirmations, reminders and updates will appear here."
+  },
+  "notificationCategory": {
+    "consultation": "Consultations",
+    "consultationHint": "Booking confirmations, the Meet link, reminders, cancellations.",
+    "payment": "Payments",
+    "paymentHint": "Failed payments and refunds.",
+    "updates": "Updates",
+    "updatesHint": "News about the app and our services.",
+    "marketing": "Offers",
+    "marketingHint": "Special offers and promotions. Off unless you turn it on."
+  },
+  "push": {
+    "promptTitle": "Get booking reminders?",
+    "promptMessage": "We can remind you before your consultation and send the Meet link when it is ready. You can change this any time in Settings.",
+    "notNow": "Not now",
+    "turnOn": "Turn on",
+    "off": "Notifications are off on this phone",
+    "offHint": "Tap to turn them on so you get reminders and the Meet link.",
+    "blockedTitle": "Turn on in phone settings",
+    "blockedMessage": "Notifications are blocked for this app. Open your phone's settings and allow notifications.",
+    "openSettings": "Open settings"
   }
 }

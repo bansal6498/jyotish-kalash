@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using JyotishKalash.Application.Astrology;
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Notifications;
 using JyotishKalash.Application.Users;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Payments;
@@ -27,7 +28,8 @@ public sealed partial class PaymentService(
     IOptions<PaymentOptions> options,
     IOptions<AstrologyOptions> astrology,
     TimeProvider timeProvider,
-    ILogger<PaymentService> logger)
+    ILogger<PaymentService> logger,
+    INotificationEvents events)
 {
     public const string Provider = "razorpay";
 
@@ -414,7 +416,10 @@ public sealed partial class PaymentService(
                 return;
         }
 
-        await SaveIgnoringRaceAsync(cancellationToken);
+        if (await SaveIgnoringRaceAsync(cancellationToken) && payment.Status == PaymentStatus.Failed)
+        {
+            await events.PaymentFailedAsync(paymentId, cancellationToken);
+        }
     }
 
     /// <summary>Moves a payment to Captured. Only the caller that wins that change fulfils the purpose.</summary>

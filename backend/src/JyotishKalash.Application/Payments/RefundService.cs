@@ -1,4 +1,5 @@
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Notifications;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Payments;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +12,7 @@ namespace JyotishKalash.Application.Payments;
 /// recorded before Razorpay is asked, with its id as the receipt and idempotency key, so a retry never refunds twice.
 /// The payment's status moves to (Partially)Refunded only once Razorpay reports the refund processed.
 /// </summary>
-public sealed partial class RefundService(IAppDbContext db, IRazorpayClient razorpay, IAuditLogger audit, TimeProvider timeProvider, ILogger<RefundService> logger)
+public sealed partial class RefundService(IAppDbContext db, IRazorpayClient razorpay, IAuditLogger audit, TimeProvider timeProvider, ILogger<RefundService> logger, INotificationEvents events)
 {
     public const string DashboardReason = "Refunded from the Razorpay Dashboard.";
 
@@ -80,8 +81,14 @@ public sealed partial class RefundService(IAppDbContext db, IRazorpayClient razo
             refund.RazorpayRefundId ??= remote.Id;
         }
 
+        var wasProcessed = refund.Status == RefundStatus.Processed;
         Apply(payment, refund, remote.Status);
         await db.SaveChangesAsync(cancellationToken);
+        if (!wasProcessed && refund.Status == RefundStatus.Processed)
+        {
+            await events.RefundProcessedAsync(refund.Id, cancellationToken);
+        }
+
         return true;
     }
 
@@ -194,6 +201,10 @@ public sealed partial class RefundService(IAppDbContext db, IRazorpayClient razo
             refund.Error = null;
             Apply(payment, refund, remote.Status);
             await db.SaveChangesAsync(cancellationToken);
+            if (refund.Status == RefundStatus.Processed)
+            {
+                await events.RefundProcessedAsync(refund.Id, cancellationToken);
+            }
         }
         catch (RazorpayException ex)
         {

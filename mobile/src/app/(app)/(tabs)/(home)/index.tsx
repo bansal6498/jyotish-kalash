@@ -5,6 +5,7 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavyHeader } from '@/components/NavyHeader';
 import { ProfileAvatar } from '@/features/home/ProfileAvatar';
+import { NotificationBell } from '@/features/notifications/ui';
 import { BookingSection } from '@/features/home/BookingSection';
 import { DailySection } from '@/features/home/DailySection';
 import { HoroscopeSection } from '@/features/home/HoroscopeSection';
@@ -65,7 +66,12 @@ export default function HomeScreen() {
           title={name || t('home.greetingNoName')}
           titleSize={28}
           back={false}
-          right={<ProfileAvatar name={name} />}
+          right={
+            <View style={styles.headerActions}>
+              <NotificationBell />
+              <ProfileAvatar name={name} />
+            </View>
+          }
         />
       </View>
     </View>
@@ -100,4 +106,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingBottom: 24 },
   header: { position: 'absolute', top: 0, left: 0, right: 0 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

@@ -1,5 +1,6 @@
 using JyotishKalash.Application.Astrology;
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Notifications;
 using JyotishKalash.Application.Payments;
 using JyotishKalash.Domain.Astrology;
 using JyotishKalash.Domain.Auditing;
@@ -14,7 +15,7 @@ namespace JyotishKalash.Application.Consultations;
 /// Admin side of consultations: types and prices, weekly availability, blocked periods, booking rules and bookings.
 /// Astrologer admins manage their own calendar; the owner manages the (first) astrologer's. Every change is audited.
 /// </summary>
-public sealed class AdminConsultationService(IAppDbContext db, ConsultationScheduler scheduler, IAuditLogger audit, RefundService refunds)
+public sealed class AdminConsultationService(IAppDbContext db, ConsultationScheduler scheduler, IAuditLogger audit, RefundService refunds, INotificationEvents events)
 {
     // ---------- Types ----------
 
@@ -265,9 +266,14 @@ public sealed class AdminConsultationService(IAppDbContext db, ConsultationSched
             (await PurposePayments.GetAsync(db, PaymentPurposeType.Consultation, [b.Id], cancellationToken)).GetValueOrDefault(b.Id));
     }
 
-    /// <summary>Sets or clears the Meet link of a pending or confirmed booking. The user sees it once confirmed.</summary>
-    public Task<AdminBookingDetail> SetMeetLinkAsync(Guid adminId, Guid? astrologerId, Guid id, SetMeetLinkRequest request, CancellationToken cancellationToken) =>
-        ChangeAsync(adminId, astrologerId, id, "consultation.meet_link", booking =>
+    /// <summary>
+    /// Sets or clears the Meet link of a pending or confirmed booking. The user sees it once confirmed, and is told when a
+    /// confirmed booking gets a new link (a link set before payment is announced with the confirmation).
+    /// </summary>
+    public async Task<AdminBookingDetail> SetMeetLinkAsync(Guid adminId, Guid? astrologerId, Guid id, SetMeetLinkRequest request, CancellationToken cancellationToken)
+    {
+        var tellUser = false;
+        var detail = await ChangeAsync(adminId, astrologerId, id, "consultation.meet_link", booking =>
         {
             ArgumentNullException.ThrowIfNull(request);
             if (booking.Status is not (BookingStatus.PendingPayment or BookingStatus.Confirmed))
@@ -275,9 +281,19 @@ public sealed class AdminConsultationService(IAppDbContext db, ConsultationSched
                 throw new ConflictException("consultation.closed", "This booking is closed.");
             }
 
+            var before = booking.MeetLink;
             booking.MeetLink = string.IsNullOrWhiteSpace(request.MeetLink) ? null : request.MeetLink.Trim();
+            tellUser = booking.Status == BookingStatus.Confirmed && booking.MeetLink is not null && booking.MeetLink != before;
             return new { set = booking.MeetLink != null };
         }, cancellationToken);
+
+        if (tellUser)
+        {
+            await events.MeetLinkAddedAsync(id, cancellationToken);
+        }
+
+        return detail;
+    }
 
     public Task<AdminBookingDetail> SetNotesAsync(Guid adminId, Guid? astrologerId, Guid id, SetAdminNotesRequest request, CancellationToken cancellationToken) =>
         ChangeAsync(adminId, astrologerId, id, "consultation.notes", booking =>
@@ -301,8 +317,14 @@ public sealed class AdminConsultationService(IAppDbContext db, ConsultationSched
     /// </summary>
     public async Task<AdminBookingDetail> CancelAsync(Guid adminId, Guid? astrologerId, Guid id, AdminCancelBookingRequest request, CancellationToken cancellationToken)
     {
+        var wasConfirmed = await db.ConsultationBookings.AsNoTracking().AnyAsync(b => b.Id == id && b.Status == BookingStatus.Confirmed, cancellationToken);
         await CancelBookingAsync(adminId, astrologerId, id, request, cancellationToken);
         await refunds.RefundPurposeAsync(PaymentPurposeType.Consultation, id, "Cancelled by the astrologer.", ActorType.Admin, adminId, cancellationToken);
+        if (wasConfirmed)
+        {
+            await events.BookingCancelledAsync(id, byAstrologer: true, cancellationToken);
+        }
+
         return await GetBookingAsync(astrologerId, id, cancellationToken);
     }
 

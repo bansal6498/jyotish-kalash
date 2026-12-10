@@ -1,0 +1,223 @@
+using System.Security.Cryptography;
+using System.Text;
+using JyotishKalash.Application.Consultations;
+using JyotishKalash.Domain.Admins;
+using JyotishKalash.Domain.Consultations;
+using JyotishKalash.Domain.Payments;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using JyotishKalash.Application.Common;
+
+namespace JyotishKalash.Application.Notifications;
+
+/// <summary>
+/// Things that happen in the business flows that users (or the astrologer) are told about. Each call runs after the
+/// change is saved and never throws: a failed notification must not undo a booking, payment or refund.
+/// </summary>
+public interface INotificationEvents
+{
+    /// <summary>A booking became confirmed (paid). Tells the user, repeats the Meet link if already set, emails the admins.</summary>
+    Task BookingConfirmedAsync(Guid bookingId, CancellationToken cancellationToken);
+
+    /// <summary>The astrologer added or changed the Meet link of a confirmed booking.</summary>
+    Task MeetLinkAddedAsync(Guid bookingId, CancellationToken cancellationToken);
+
+    /// <summary>A confirmed booking was cancelled, by the user or by the astrologer.</summary>
+    Task BookingCancelledAsync(Guid bookingId, bool byAstrologer, CancellationToken cancellationToken);
+
+    Task BookingRescheduledAsync(Guid bookingId, CancellationToken cancellationToken);
+
+    Task RefundProcessedAsync(Guid refundId, CancellationToken cancellationToken);
+
+    /// <summary>An attempt to pay failed and the purpose can still be paid for.</summary>
+    Task PaymentFailedAsync(Guid paymentId, CancellationToken cancellationToken);
+}
+
+/// <inheritdoc />
+public sealed partial class NotificationEvents(
+    IAppDbContext db,
+    INotificationService notifications,
+    IEmailSender email,
+    ConsultationScheduler scheduler,
+    IOptions<NotificationOptions> options,
+    ILogger<NotificationEvents> logger) : INotificationEvents
+{
+    public Task BookingConfirmedAsync(Guid bookingId, CancellationToken cancellationToken) => RunAsync(nameof(BookingConfirmedAsync), async () =>
+    {
+        var (booking, type, user) = await LoadAsync(bookingId, cancellationToken);
+        var start = scheduler.InZone(booking.StartAt);
+        await notifications.NotifyAsync(
+            new NotifyRequest(booking.UserId, NotificationTemplates.BookingConfirmed(booking.Id, booking.BookingNumber, type.NameEn, type.NameHi, start), $"booking-confirmed:{booking.Id:N}"),
+            cancellationToken);
+
+        // A link added while the booking was still unpaid was kept quiet until now.
+        if (booking.MeetLink is not null)
+        {
+            await SendMeetLinkAsync(booking, start, cancellationToken);
+        }
+
+        await EmailAdminsAsync(booking, type, user?.Name, start, cancellationToken);
+    });
+
+    public Task MeetLinkAddedAsync(Guid bookingId, CancellationToken cancellationToken) => RunAsync(nameof(MeetLinkAddedAsync), async () =>
+    {
+        var (booking, _, _) = await LoadAsync(bookingId, cancellationToken);
+        if (booking.Status == BookingStatus.Confirmed && booking.MeetLink is not null)
+        {
+            await SendMeetLinkAsync(booking, scheduler.InZone(booking.StartAt), cancellationToken);
+        }
+    });
+
+    public Task BookingCancelledAsync(Guid bookingId, bool byAstrologer, CancellationToken cancellationToken) => RunAsync(nameof(BookingCancelledAsync), async () =>
+    {
+        var (booking, _, _) = await LoadAsync(bookingId, cancellationToken);
+        await notifications.NotifyAsync(
+            new NotifyRequest(
+                booking.UserId,
+                NotificationTemplates.BookingCancelled(booking.Id, booking.BookingNumber, scheduler.InZone(booking.StartAt), byAstrologer, booking.CancelReason),
+                $"booking-cancelled:{booking.Id:N}"),
+            cancellationToken);
+    });
+
+    public Task BookingRescheduledAsync(Guid bookingId, CancellationToken cancellationToken) => RunAsync(nameof(BookingRescheduledAsync), async () =>
+    {
+        var (booking, type, _) = await LoadAsync(bookingId, cancellationToken);
+        await notifications.NotifyAsync(
+            new NotifyRequest(
+                booking.UserId,
+                NotificationTemplates.BookingRescheduled(booking.Id, type.NameEn, type.NameHi, scheduler.InZone(booking.StartAt)),
+                $"booking-rescheduled:{booking.Id:N}:{booking.StartAt.UtcTicks}"),
+            cancellationToken);
+    });
+
+    public Task RefundProcessedAsync(Guid refundId, CancellationToken cancellationToken) => RunAsync(nameof(RefundProcessedAsync), async () =>
+    {
+        var refund = await db.Refunds.AsNoTracking().FirstOrDefaultAsync(r => r.Id == refundId, cancellationToken);
+        if (refund is null || refund.Status != RefundStatus.Processed)
+        {
+            return;
+        }
+
+        var payment = await db.Payments.AsNoTracking().FirstAsync(p => p.Id == refund.PaymentId, cancellationToken);
+        await notifications.NotifyAsync(
+            new NotifyRequest(payment.UserId, NotificationTemplates.RefundProcessed(payment.Id, payment.Description, refund.AmountPaise), $"refund:{refund.Id:N}"),
+            cancellationToken);
+    });
+
+    public Task PaymentFailedAsync(Guid paymentId, CancellationToken cancellationToken) => RunAsync(nameof(PaymentFailedAsync), async () =>
+    {
+        var payment = await db.Payments.AsNoTracking().FirstOrDefaultAsync(p => p.Id == paymentId, cancellationToken);
+        if (payment is null || payment.IsPaid)
+        {
+            return;
+        }
+
+        string retryPath;
+        if (payment.PurposeType == PaymentPurposeType.Consultation)
+        {
+            // The retry link is the booking, which offers "Pay" while its hold lasts. Past that there is nothing to retry.
+            var booking = await db.ConsultationBookings.AsNoTracking().FirstOrDefaultAsync(b => b.Id == payment.PurposeId, cancellationToken);
+            if (booking is null || booking.Status != BookingStatus.PendingPayment || booking.HoldExpiresAt <= scheduler.Now)
+            {
+                return;
+            }
+
+            retryPath = DeepLinks.Consultation(booking.Id);
+        }
+        else
+        {
+            retryPath = DeepLinks.Payment(payment.Id);
+        }
+
+        // One push per payment, however many attempts fail while the user is still in checkout.
+        await notifications.NotifyAsync(
+            new NotifyRequest(payment.UserId, NotificationTemplates.PaymentFailed(retryPath, payment.Description, payment.AmountPaise), $"payment-failed:{payment.Id:N}"),
+            cancellationToken);
+    });
+
+    private Task<NotifyOutcome> SendMeetLinkAsync(ConsultationBooking booking, DateTimeOffset startIst, CancellationToken cancellationToken)
+    {
+        // The link is part of the key, so a changed link is announced again and the same link never twice.
+        var fingerprint = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(booking.MeetLink!)))[..12];
+        return notifications.NotifyAsync(
+            new NotifyRequest(booking.UserId, NotificationTemplates.MeetLinkAdded(booking.Id, startIst), $"meet-link:{booking.Id:N}:{fingerprint}"),
+            cancellationToken);
+    }
+
+    /// <summary>Tells the owner and the astrologer about a new (paid) booking. Names only; no phone numbers.</summary>
+    private async Task EmailAdminsAsync(ConsultationBooking booking, ConsultationType type, string? userName, DateTimeOffset startIst, CancellationToken cancellationToken)
+    {
+        var recipients = await db.AdminUsers.AsNoTracking()
+            .Where(a => a.IsActive && (a.Role == AdminRole.Owner || (a.Role == AdminRole.Astrologer && a.AstrologerId == booking.AstrologerId)))
+            .Select(a => a.Email)
+            .ToListAsync(cancellationToken);
+        if (recipients.Count == 0)
+        {
+            return;
+        }
+
+        if (!email.IsConfigured)
+        {
+            LogEmailNotConfigured(booking.BookingNumber);
+            return;
+        }
+
+        var lines = new List<string>
+        {
+            $"{(string.IsNullOrWhiteSpace(userName) ? "A user" : userName.Trim())} booked a consultation.",
+            string.Empty,
+            $"Booking: {booking.BookingNumber}",
+            $"Type: {type.NameEn} ({booking.Mode}, {type.DurationMinutes} min)",
+            $"When: {NotificationTemplates.WhenEn(startIst)} IST",
+            $"Paid: {NotificationTemplates.Rupees(booking.PricePaise)}",
+        };
+        if (!string.IsNullOrWhiteSpace(booking.Question))
+        {
+            lines.Add($"Question: {NotificationTemplates.Truncate(booking.Question.Trim(), 300)}");
+        }
+
+        lines.Add(booking.MeetLink is null ? "Meet link: not added yet. Please add it in the admin panel." : "Meet link: added.");
+        if (Uri.TryCreate(options.Value.AdminBaseUrl, UriKind.Absolute, out var adminUrl))
+        {
+            lines.Add(string.Empty);
+            lines.Add($"Open in admin: {new Uri(adminUrl, "consultations")}");
+        }
+
+        await email.SendAsync(
+            new EmailMessage(recipients, $"New booking {booking.BookingNumber} · {NotificationTemplates.WhenEn(startIst)}", string.Join('\n', lines)),
+            cancellationToken);
+    }
+
+    private async Task<(ConsultationBooking Booking, ConsultationType Type, JyotishKalash.Domain.Users.User? User)> LoadAsync(Guid bookingId, CancellationToken cancellationToken)
+    {
+        var booking = await db.ConsultationBookings.AsNoTracking().FirstAsync(b => b.Id == bookingId, cancellationToken);
+        var type = await db.ConsultationTypes.IgnoreQueryFilters().AsNoTracking().FirstAsync(t => t.Id == booking.ConsultationTypeId, cancellationToken);
+        var user = await db.Users.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(u => u.Id == booking.UserId, cancellationToken);
+        return (booking, type, user);
+    }
+
+    private async Task RunAsync(string name, Func<Task> action)
+    {
+        try
+        {
+            await action();
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+#pragma warning disable CA1031 // Telling people about a change must never fail the change itself.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            LogEventFailed(ex, name);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Notification event {Event} failed")]
+    private partial void LogEventFailed(Exception exception, string @event);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "SMTP is not set up; no alert email for booking {BookingNumber}")]
+    private partial void LogEmailNotConfigured(string bookingNumber);
+}

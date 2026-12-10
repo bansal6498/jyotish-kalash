@@ -1,4 +1,5 @@
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Notifications;
 using JyotishKalash.Application.Payments;
 using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Consultations;
@@ -12,7 +13,7 @@ namespace JyotishKalash.Application.Consultations;
 /// becomes Confirmed; if the hold lapsed meanwhile, <see cref="BookingSettings.LatePaymentPolicy"/> decides between
 /// confirming (when the slot is still free) and refunding.
 /// </summary>
-public sealed class ConsultationPaymentHandler(IAppDbContext db, ConsultationScheduler scheduler, IScheduleLock scheduleLock, IAuditLogger audit)
+public sealed class ConsultationPaymentHandler(IAppDbContext db, ConsultationScheduler scheduler, IScheduleLock scheduleLock, IAuditLogger audit, INotificationEvents events)
     : IPaymentPurposeHandler
 {
     public PaymentPurposeType PurposeType => PaymentPurposeType.Consultation;
@@ -43,8 +44,10 @@ public sealed class ConsultationPaymentHandler(IAppDbContext db, ConsultationSch
             return CaptureOutcome.Refund("The booking no longer exists.");
         }
 
-        return await scheduleLock.RunExclusiveAsync(astrologerId.Value, async ct =>
+        var confirmedNow = false;
+        var outcome = await scheduleLock.RunExclusiveAsync(astrologerId.Value, async ct =>
         {
+            confirmedNow = false; // the lock may run this again after a transient failure
             var booking = await db.ConsultationBookings.FirstAsync(b => b.Id == bookingId, ct);
             if (booking.Status is BookingStatus.Confirmed or BookingStatus.Completed or BookingStatus.NoShow)
             {
@@ -95,7 +98,16 @@ public sealed class ConsultationPaymentHandler(IAppDbContext db, ConsultationSch
                 return CaptureOutcome.Refund("The payment arrived after the hold expired and the slot is no longer free.");
             }
 
+            confirmedNow = true;
             return CaptureOutcome.Done;
         }, cancellationToken);
+
+        // Outside the lock: telling the user must not hold up other bookings.
+        if (confirmedNow)
+        {
+            await events.BookingConfirmedAsync(bookingId, cancellationToken);
+        }
+
+        return outcome;
     }
 }
