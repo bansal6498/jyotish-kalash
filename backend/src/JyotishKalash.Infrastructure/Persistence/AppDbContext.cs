@@ -9,6 +9,7 @@ using JyotishKalash.Domain.Notifications;
 using JyotishKalash.Domain.Payments;
 using JyotishKalash.Domain.Places;
 using JyotishKalash.Domain.Settings;
+using JyotishKalash.Domain.Shop;
 using JyotishKalash.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -73,6 +74,18 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<NotificationPreference> NotificationPreferences => Set<NotificationPreference>();
 
     public DbSet<Announcement> Announcements => Set<Announcement>();
+
+    public DbSet<ShopCategory> ShopCategories => Set<ShopCategory>();
+
+    public DbSet<ShopProduct> ShopProducts => Set<ShopProduct>();
+
+    public DbSet<ShopProductImage> ShopProductImages => Set<ShopProductImage>();
+
+    public DbSet<ShopCartItem> ShopCartItems => Set<ShopCartItem>();
+
+    public DbSet<ShopOrder> ShopOrders => Set<ShopOrder>();
+
+    public DbSet<ShopOrderItem> ShopOrderItems => Set<ShopOrderItem>();
 
     public void ClearChangeTracker() => ChangeTracker.Clear();
 

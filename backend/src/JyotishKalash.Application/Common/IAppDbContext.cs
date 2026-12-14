@@ -8,6 +8,7 @@ using JyotishKalash.Domain.Notifications;
 using JyotishKalash.Domain.Payments;
 using JyotishKalash.Domain.Places;
 using JyotishKalash.Domain.Settings;
+using JyotishKalash.Domain.Shop;
 using JyotishKalash.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -73,6 +74,18 @@ public interface IAppDbContext
     DbSet<NotificationPreference> NotificationPreferences { get; }
 
     DbSet<Announcement> Announcements { get; }
+
+    DbSet<ShopCategory> ShopCategories { get; }
+
+    DbSet<ShopProduct> ShopProducts { get; }
+
+    DbSet<ShopProductImage> ShopProductImages { get; }
+
+    DbSet<ShopCartItem> ShopCartItems { get; }
+
+    DbSet<ShopOrder> ShopOrders { get; }
+
+    DbSet<ShopOrderItem> ShopOrderItems { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 

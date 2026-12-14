@@ -144,10 +144,21 @@ public sealed class AdminPaymentService(IAppDbContext db, RefundService refunds,
     private async Task<Dictionary<Guid, string>> ReferencesAsync(IReadOnlyCollection<Payment> payments, CancellationToken cancellationToken)
     {
         var consultationIds = payments.Where(p => p.PurposeType == PaymentPurposeType.Consultation).Select(p => p.PurposeId).Distinct().ToList();
-        return consultationIds.Count == 0
+        var orderIds = payments.Where(p => p.PurposeType == PaymentPurposeType.ShopOrder).Select(p => p.PurposeId).Distinct().ToList();
+        var references = consultationIds.Count == 0
             ? []
             : await db.ConsultationBookings.AsNoTracking().Where(b => consultationIds.Contains(b.Id))
                 .ToDictionaryAsync(b => b.Id, b => b.BookingNumber, cancellationToken);
+        if (orderIds.Count > 0)
+        {
+            var orders = await db.ShopOrders.AsNoTracking().Where(o => orderIds.Contains(o.Id)).Select(o => new { o.Id, o.OrderNumber }).ToListAsync(cancellationToken);
+            foreach (var o in orders)
+            {
+                references[o.Id] = o.OrderNumber;
+            }
+        }
+
+        return references;
     }
 
     private AdminPaymentListItem ToItem(Row row, Dictionary<Guid, string> references)

@@ -8,6 +8,7 @@ using JyotishKalash.Application.Consultations;
 using JyotishKalash.Application.Horoscopes;
 using JyotishKalash.Application.Notifications;
 using JyotishKalash.Application.Payments;
+using JyotishKalash.Application.Shop;
 using JyotishKalash.Application.Places;
 using JyotishKalash.Application.Settings;
 using JyotishKalash.Application.Uploads;
@@ -44,6 +45,11 @@ public static class DependencyInjection
         services.AddOptions<ConsultationOptions>()
             .Bind(configuration.GetSection(ConsultationOptions.SectionName))
             .Validate(o => o.HoldSweepSeconds is >= 5 and <= 600, "Consultations:HoldSweepSeconds must be 5–600.")
+            .ValidateOnStart();
+
+        services.AddOptions<ShopOptions>()
+            .Bind(configuration.GetSection(ShopOptions.SectionName))
+            .Validate(o => o.OrderExpiryMinutes is >= 5 and <= 240 && o.ExpirySweepSeconds is >= 10 and <= 600, "Shop expiry settings out of range.")
             .ValidateOnStart();
 
         services.AddOptions<NotificationOptions>()
@@ -89,6 +95,10 @@ public static class DependencyInjection
         services.AddScoped<ConsultationService>();
         services.AddScoped<AdminConsultationService>();
         services.AddScoped<IPaymentPurposeHandler, ConsultationPaymentHandler>();
+        services.AddScoped<IPaymentPurposeHandler, ShopOrderPaymentHandler>();
+        services.AddScoped<ShopService>();
+        services.AddScoped<ShopOrderService>();
+        services.AddScoped<AdminShopService>();
         services.AddScoped<RefundService>();
         services.AddScoped<PaymentService>();
         services.AddScoped<AdminPaymentService>();

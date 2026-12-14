@@ -20,6 +20,10 @@ public enum NotificationType
     RefundProcessed,
     PaymentFailed,
     Announcement,
+    OrderPaid,
+    OrderShipped,
+    OrderDelivered,
+    OrderCancelled,
 }
 
 /// <summary>
