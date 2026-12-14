@@ -7,6 +7,7 @@ import type { Href } from 'expo-router';
 const ID = '[0-9a-fA-F-]{32,36}';
 const CONSULTATION = new RegExp(`^/consultations/(${ID})$`);
 const PAYMENT = new RegExp(`^/payments/(${ID})$`);
+const SHOP_ORDER = new RegExp(`^/shop/orders/(${ID})$`);
 
 /** The screen for a notification path, or null when the path is not one the app opens. */
 export function notificationTarget(path: string | null | undefined): Href | null {
@@ -15,6 +16,8 @@ export function notificationTarget(path: string | null | undefined): Href | null
   if (consultation?.[1]) return { pathname: '/consult/[id]', params: { id: consultation[1] } };
   const payment = PAYMENT.exec(path);
   if (payment?.[1]) return { pathname: '/payments/[id]', params: { id: payment[1] } };
+  const order = SHOP_ORDER.exec(path);
+  if (order?.[1]) return { pathname: '/shop/orders/[id]', params: { id: order[1] } };
   if (path === '/notifications') return '/notifications';
   return null;
 }

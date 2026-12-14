@@ -35,7 +35,7 @@ export const PENDING_MAX_AGE_MS = 48 * 60 * 60 * 1000;
 
 const PURPOSE_KEYS: Record<PaymentPurpose, readonly string[]> = {
   consultation: ['consultations'],
-  shopOrder: ['orders'],
+  shopOrder: ['shop'],
   pooja: ['poojas'],
 };
 

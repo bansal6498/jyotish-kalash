@@ -287,10 +287,6 @@
     "toolHoroscope": "Horoscope",
     "dailyTitle": "Today's guidance"
   },
-  "placeholder": {
-    "shopTitle": "Shop",
-    "shopBody": "Gemstones, Rudraksha, yantras and puja essentials will be available soon."
-  },
   "profileTab": {
     "manage": "Manage"
   },
@@ -1420,5 +1416,131 @@
     "blockedTitle": "Turn on in phone settings",
     "blockedMessage": "Notifications are blocked for this app. Open your phone's settings and allow notifications.",
     "openSettings": "Open settings"
+  },
+  "shop": {
+    "title": "Shop",
+    "subtitle": "Gemstones, Rudraksha, yantras and puja essentials",
+    "searchLabel": "Search",
+    "searchPlaceholder": "Search gemstones, malas, yantras…",
+    "allCategories": "All",
+    "featured": "Featured",
+    "allProducts": "All products",
+    "emptyAll": "Products will appear here soon.",
+    "emptyFilter": "Nothing matches. Try another word or category.",
+    "percentOff": "{{percent}}% off",
+    "outOfStock": "Out of stock",
+    "inStock": "In stock",
+    "onlyLeft": "Only {{count}} left",
+    "inCart": "{{count}} already in your cart",
+    "certified": "Certified",
+    "certifiedLong": "Comes with a lab certificate",
+    "productTitle": "Product",
+    "photo": "Photo {{index}} of {{count}}",
+    "inclusiveOfTaxes": "Inclusive of all taxes",
+    "description": "About this product",
+    "benefits": "Benefits",
+    "sku": "Item code",
+    "weight": "Weight",
+    "grams": "{{count}} g",
+    "deliveryLabel": "Delivery",
+    "deliveryNote": "Shipped by courier with a tracking number.",
+    "cancelLabel": "Cancellation",
+    "cancelNote": "Cancel any time before it is packed for a full refund. No returns.",
+    "addToCart": "Add to cart",
+    "buyNow": "Buy now",
+    "added": "Added to cart",
+    "goToCart": "Go to cart",
+    "logInToBuy": "Log in to buy",
+    "less": "One less",
+    "more": "One more",
+    "status": {
+      "pendingPayment": "Awaiting payment",
+      "paid": "Paid",
+      "packed": "Packed",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "expired": "Expired",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded"
+    },
+    "totals": {
+      "subtotal": "Items",
+      "shipping": "Shipping",
+      "free": "Free",
+      "total": "Total",
+      "gstIncluded": "Includes GST of {{amount}}"
+    },
+    "cart": {
+      "title": "Cart",
+      "titleCount": "Cart, {{count}} items",
+      "logIn": "Log in to see your cart.",
+      "empty": "Your cart is empty.",
+      "browse": "Browse the shop",
+      "each": "{{amount}} each",
+      "remove": "Remove",
+      "checkout": "Checkout · {{amount}}",
+      "fixFirst": "Some items are no longer available in that quantity. Change them to continue.",
+      "freeShippingHint": "Add {{amount}} more for free shipping."
+    },
+    "checkout": {
+      "title": "Checkout",
+      "deliverTo": "Deliver to",
+      "noAddress": "Add an address to deliver your order to.",
+      "addAddress": "Add a new address",
+      "items": "Items ({{count}})",
+      "notes": "Note for the seller",
+      "notesHint": "For example, a gift message.",
+      "policy": "You can cancel before your order is packed for a full refund. Orders cannot be returned.",
+      "pay": "Pay {{amount}}"
+    },
+    "orders": {
+      "title": "My orders",
+      "empty": "No orders yet.",
+      "andMore": "{{name}} + {{count}} more"
+    },
+    "order": {
+      "title": "Order",
+      "placed": "Placed {{when}}",
+      "statusLine": {
+        "pendingPayment": "Waiting for your payment.",
+        "paid": "Paid. We will pack it soon.",
+        "packed": "Packed and ready to ship.",
+        "shipped": "On its way to you.",
+        "delivered": "Delivered. Thank you!",
+        "expired": "Not paid in time, so the order was closed.",
+        "cancelled": "Cancelled.",
+        "refunded": "Cancelled and refunded in full."
+      },
+      "payBy": "Pay by {{time}} to keep this order.",
+      "payNow": "Pay {{amount}}",
+      "trackingLine": "{{courier}} · tracking {{number}}",
+      "items": "Items",
+      "deliverTo": "Delivering to",
+      "payment": "Payment",
+      "notes": "Your note",
+      "reason": "Reason",
+      "invoiceNumber": "Invoice no.",
+      "invoice": "Download invoice",
+      "invoiceFailed": "Could not open the invoice.",
+      "cancel": "Cancel order",
+      "cancelTitle": "Cancel this order?",
+      "cancelConfirm": "The order will be cancelled.",
+      "cancelConfirmPaid": "The order will be cancelled and your payment refunded in full.",
+      "keep": "Keep order",
+      "cancelled": "Order cancelled",
+      "cancelNote": "You can cancel until you pay.",
+      "cancelNotePaid": "You can cancel until it is packed. The refund goes back to your payment method."
+    },
+    "errors": {
+      "cart_empty": "Your cart is empty.",
+      "cart_full": "Your cart is full. Remove something first.",
+      "insufficient_stock": "Some items have just sold out or have fewer in stock. Your cart has been updated.",
+      "product_unavailable": "This product is no longer available.",
+      "quantity_limit": "You can buy at most 10 of one item.",
+      "unavailable": "The shop is not available right now.",
+      "not_cancellable": "This order can no longer be cancelled.",
+      "changed": "This order just changed. Pull down to refresh.",
+      "invoice_unavailable": "The invoice is ready once the order is paid."
+    }
   }
 }
