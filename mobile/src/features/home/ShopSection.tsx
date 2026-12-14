@@ -9,13 +9,22 @@ import { colors } from '@/theme';
 type TileKey = 'gems' | 'rudraksha' | 'yantra' | 'pujaItems' | 'poojaBook' | 'remedies';
 
 // `ready: false` = the service is not open yet; the tile shows a "Soon" tag and does nothing.
-const TILES: { key: TileKey; bg: string; fg: string; icon: string; ready: boolean }[] = [
+// `category`: the shop category slug the tile opens (as seeded; an unknown one shows all).
+const TILES: {
+  key: TileKey;
+  bg: string;
+  fg: string;
+  icon: string;
+  ready: boolean;
+  category?: string;
+}[] = [
   {
     key: 'gems',
     bg: '#EEEAF8',
     fg: colors.violet,
     icon: 'M9 5h14l5 7-12 15L4 12zM4 12h24M12 5l4 22 4-22',
     ready: true,
+    category: 'gemstones',
   },
   {
     key: 'rudraksha',
@@ -23,6 +32,7 @@ const TILES: { key: TileKey; bg: string; fg: string; icon: string; ready: boolea
     fg: '#8A4B2A',
     icon: 'M16 5a10 11 0 1 0 0.01 0zM16 5v22M10 7c-2 6-2 12 0 18M22 7c2 6 2 12 0 18',
     ready: true,
+    category: 'rudraksha-malas',
   },
   {
     key: 'yantra',
@@ -30,6 +40,7 @@ const TILES: { key: TileKey; bg: string; fg: string; icon: string; ready: boolea
     fg: colors.goldDeep,
     icon: 'M4 4h24v24H4zM16 7l8 14H8zM16 25 8 11h16z',
     ready: true,
+    category: 'yantras',
   },
   {
     key: 'pujaItems',
@@ -37,6 +48,7 @@ const TILES: { key: TileKey; bg: string; fg: string; icon: string; ready: boolea
     fg: '#2F5E73',
     icon: 'M4 17h24c0 5-5 9-12 9S4 22 4 17zM16 6c2 2.5 3 4 3 5.5a3 3 0 0 1-6 0C13 10 14 8.5 16 6zM12 26l-2 3h12l-2-3',
     ready: true,
+    category: 'puja-essentials',
   },
   {
     key: 'poojaBook',
@@ -63,7 +75,9 @@ function Tile({ tile }: { tile: (typeof TILES)[number] }) {
       accessibilityLabel={tile.ready ? label : `${label}, ${t('common.comingSoon')}`}
       accessibilityState={{ disabled: !tile.ready }}
       disabled={!tile.ready}
-      onPress={() => router.navigate('/shop')}
+      onPress={() =>
+        router.navigate({ pathname: '/shop', params: { category: tile.category ?? '' } })
+      }
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
     >
       <View style={[styles.icon, { backgroundColor: tile.bg }]}>

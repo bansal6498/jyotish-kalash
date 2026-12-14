@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
@@ -23,7 +23,12 @@ export default function ShopScreen() {
   const signedIn = useSignedIn();
   const cart = useCart();
   const categories = useShopCategories();
-  const [category, setCategory] = useState(ALL);
+  // The category lives in the URL, so Home's tiles can open one.
+  const params = useLocalSearchParams<{ category?: string }>();
+  const wanted = params.category ?? ALL;
+  const category =
+    wanted !== ALL && categories.data?.some((c) => c.slug === wanted) === true ? wanted : ALL;
+  const setCategory = (slug: string) => router.setParams({ category: slug });
   const [search, setSearch] = useState('');
   const q = useDebouncedValue(search.trim(), 350);
   const browsing = category === ALL && q === '';
@@ -112,6 +117,7 @@ export default function ShopScreen() {
 
         <ScrollView
           horizontal
+          style={styles.chipScroller}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.chips}
           accessibilityRole="tablist"
@@ -190,7 +196,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chips: { gap: 8, paddingRight: 8 },
+  chipScroller: { flexGrow: 0 },
+  chips: { gap: 8, paddingRight: 8, alignItems: 'center' },
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
