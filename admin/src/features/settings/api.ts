@@ -16,6 +16,10 @@ export interface AppSettings {
   invoiceLegalName: string | null;
   invoiceAddress: string | null;
   gstin: string | null;
+  /** Shop shipping charge per order, paise. */
+  shopShippingPaise: number;
+  /** Shop subtotal (paise) from which shipping is free. */
+  shopFreeShippingFromPaise: number;
 }
 
 const settingsKey = ['settings'] as const;
