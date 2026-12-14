@@ -112,6 +112,7 @@ function ProductDetail({
     <View style={styles.footer}>
       <QuantityStepper
         value={quantity}
+        min={1}
         max={max}
         onChange={(v) => setQuantity(Math.max(1, Math.min(v, max)))}
         disabled={add.isPending}

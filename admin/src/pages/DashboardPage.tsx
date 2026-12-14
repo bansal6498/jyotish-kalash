@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useAdmin } from '@/features/auth/authContext';
 import { formatRupees } from '@/features/consultations/api';
 import { usePaymentSummary } from '@/features/payments/api';
+import { useOrders } from '@/features/shop/api';
 import { currentLocale } from '@/i18n';
 
 interface Stat {
@@ -43,11 +44,13 @@ export function DashboardPage() {
   const { t } = useTranslation();
   const admin = useAdmin();
   const summary = usePaymentSummary();
+  // Paid orders waiting to be packed.
+  const toPack = useOrders({ status: 'paid', search: '', page: 1 });
   const locale = currentLocale();
   const money = (paise: number | undefined) =>
     paise === undefined ? null : formatRupees(paise, locale);
 
-  // Bookings and orders are wired up with notifications (1.8) and the shop (1.9).
+  // Bookings are wired up with notifications (1.8).
   const stats: Stat[] = [
     {
       label: 'dashboard.revenueToday',
@@ -80,7 +83,8 @@ export function DashboardPage() {
       label: 'dashboard.pendingOrders',
       hint: t('dashboard.pendingOrdersHint'),
       icon: Package,
-      value: null,
+      value: toPack.data ? String(toPack.data.totalCount) : null,
+      to: '/shop?status=paid',
     },
   ];
 

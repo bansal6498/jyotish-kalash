@@ -1379,6 +1379,7 @@
     "gstin": "GSTIN",
     "refunds": "Refunds",
     "openBooking": "Open booking",
+    "openOrder": "Open order",
     "errors": {
       "not_configured": "Online payment is not available right now. Please try again later.",
       "already_paid": "This is already paid.",
@@ -1529,7 +1530,9 @@
       "keep": "Keep order",
       "cancelled": "Order cancelled",
       "cancelNote": "You can cancel until you pay.",
-      "cancelNotePaid": "You can cancel until it is packed. The refund goes back to your payment method."
+      "cancelNotePaid": "You can cancel until it is packed. The refund goes back to your payment method.",
+      "placedTitle": "Thank you! Your order is placed.",
+      "placedBody": "We will let you know when it ships. You can cancel until it is packed."
     },
     "errors": {
       "cart_empty": "Your cart is empty.",

@@ -75,7 +75,10 @@ export default function CheckoutScreen() {
       {
         onSuccess: (order) => {
           const open = () =>
-            router.replace({ pathname: '/shop/orders/[id]', params: { id: order.id } });
+            router.replace({
+              pathname: '/shop/orders/[id]',
+              params: { id: order.id, placed: '1' },
+            });
           // The order holds its prices for a while; pay straight away. Whatever happens, the
           // order screen shows where it stands and offers to pay again while it can.
           payment

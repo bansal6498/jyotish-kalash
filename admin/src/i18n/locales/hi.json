@@ -75,7 +75,7 @@
     "todaysBookings": "आज की बुकिंग",
     "todaysBookingsHint": "सूचनाओं के साथ आएगा।",
     "pendingOrders": "बाकी ऑर्डर",
-    "pendingOrdersHint": "दुकान शुरू होने पर दिखेगा।",
+    "pendingOrdersHint": "भुगतान हो चुका, पैक होना बाकी।",
     "revenueToday": "आज की शुद्ध आय",
     "revenueTodayHint": "आज {{count}} भुगतान मिले, धनवापसी घटाकर।",
     "revenueMonth": "इस महीने की शुद्ध आय",

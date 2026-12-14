@@ -75,6 +75,11 @@ export default function ProfileTab() {
               title={t('nav.payments')}
               onPress={() => router.push('/payments')}
             />
+            <ListItem
+              icon="bag-handle-outline"
+              title={t('shop.orders.title')}
+              onPress={() => router.navigate('/shop/orders')}
+            />
           </>
         )}
         <ListItem

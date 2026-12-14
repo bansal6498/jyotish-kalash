@@ -138,24 +138,32 @@ export function QuantityStepper({
   max,
   onChange,
   disabled,
+  min = 0,
 }: {
   value: number;
   max: number;
   onChange: (value: number) => void;
   disabled?: boolean;
+  /** Lowest value. At 0 (the cart), going below 1 removes the item and shows a bin icon. */
+  min?: number;
 }) {
+  const removes = min === 0 && value <= 1;
+  const atMin = min > 0 && value <= min;
   const { t } = useTranslation();
   return (
     <View style={styles.stepper}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={value <= 1 ? t('shop.cart.remove') : t('shop.less')}
-        disabled={disabled}
+        accessibilityLabel={removes ? t('shop.cart.remove') : t('shop.less')}
+        disabled={disabled === true || atMin}
         hitSlop={6}
         onPress={() => onChange(value - 1)}
-        style={({ pressed }) => [styles.stepButton, (pressed || disabled) && styles.pressed]}
+        style={({ pressed }) => [
+          styles.stepButton,
+          (pressed || disabled === true || atMin) && styles.pressed,
+        ]}
       >
-        <Ionicons name={value <= 1 ? 'trash-outline' : 'remove'} size={18} color={colors.primary} />
+        <Ionicons name={removes ? 'trash-outline' : 'remove'} size={18} color={colors.primary} />
       </Pressable>
       <AppText weight="bold" color="ink" style={styles.stepValue} accessibilityLiveRegion="polite">
         {String(value)}

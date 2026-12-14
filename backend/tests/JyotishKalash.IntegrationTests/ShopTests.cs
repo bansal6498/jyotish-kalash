@@ -126,6 +126,15 @@ public sealed class ShopTests(ApiFactory factory)
         Assert.Equal([ShopOrderStatus.PendingPayment, ShopOrderStatus.Paid], paid.Timeline.Select(t => t.Status));
         Assert.Equal(3, await StockAsync(product.Id));
 
+        // The owner and the astrologer hear about it, without the buyer's phone or street.
+        var alert = Assert.Single(factory.Email.Sent, e => e.Subject.Contains(order.OrderNumber, StringComparison.Ordinal));
+        Assert.Contains(ApiFactory.OwnerEmail, alert.To);
+        Assert.Contains(ApiFactory.AstrologerEmail, alert.To);
+        Assert.Contains("Yellow Sapphire", alert.TextBody, StringComparison.Ordinal);
+        Assert.Contains("Kanpur", alert.TextBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("9876543210", alert.TextBody.Replace(" ", string.Empty, StringComparison.Ordinal), StringComparison.Ordinal);
+        Assert.DoesNotContain("MG Road", alert.TextBody, StringComparison.Ordinal);
+
         var cart = await client.GetFromJsonAsync<CartDto>("/api/v1/me/cart", TestClient.Json, _ct);
         Assert.Empty(cart!.Items);
 

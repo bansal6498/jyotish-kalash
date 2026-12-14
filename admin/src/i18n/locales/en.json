@@ -75,7 +75,7 @@
     "todaysBookings": "Today's bookings",
     "todaysBookingsHint": "Coming with notifications.",
     "pendingOrders": "Pending orders",
-    "pendingOrdersHint": "Available once the shop is set up.",
+    "pendingOrdersHint": "Paid and waiting to be packed.",
     "revenueToday": "Net revenue today",
     "revenueTodayHint": "{{count}} payment(s) received today, after refunds.",
     "revenueMonth": "Net revenue this month",

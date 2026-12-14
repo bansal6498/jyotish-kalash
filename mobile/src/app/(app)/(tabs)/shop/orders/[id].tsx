@@ -27,7 +27,7 @@ import { errorMessage } from '@/lib/errors';
 import { colors } from '@/theme';
 
 export default function OrderDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, placed } = useLocalSearchParams<{ id: string; placed?: string }>();
   const { t } = useTranslation();
   const query = useOrder(id);
   const header = <NavyHeader title={t('shop.order.title')} />;
@@ -51,12 +51,12 @@ export default function OrderDetailScreen() {
       refreshing={query.isRefetching}
       onRefresh={() => void query.refetch()}
     >
-      <OrderDetail order={query.data} />
+      <OrderDetail order={query.data} justPlaced={placed === '1'} />
     </Screen>
   );
 }
 
-function OrderDetail({ order }: { order: ShopOrder }) {
+function OrderDetail({ order, justPlaced }: { order: ShopOrder; justPlaced: boolean }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const cancel = useCancelOrder(order.id);
@@ -92,6 +92,19 @@ function OrderDetail({ order }: { order: ShopOrder }) {
 
   return (
     <View style={styles.body}>
+      {justPlaced && paid && order.status === 'paid' && (
+        <View style={styles.success} accessibilityRole="alert">
+          <Ionicons name="checkmark-circle" size={28} color={colors.success} />
+          <View style={styles.flex}>
+            <AppText weight="bold" color="ink">
+              {t('shop.order.placedTitle')}
+            </AppText>
+            <AppText size={14} color="inkMuted">
+              {t('shop.order.placedBody')}
+            </AppText>
+          </View>
+        </View>
+      )}
       <View style={styles.hero}>
         <Gradient colors={[colors.indigo, colors.navy]} />
         <View style={styles.heroTop}>
@@ -255,6 +268,14 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(214,174,104,0.35)',
   },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
+  success: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: colors.successSoft,
+  },
   payBox: { gap: 12, padding: 14, borderRadius: 16, backgroundColor: colors.warningSoft },
   card: {
     gap: 10,
