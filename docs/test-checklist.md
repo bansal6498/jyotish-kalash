@@ -4,6 +4,27 @@ Run on **staging** with an **EAS preview build** (Razorpay test keys), before ev
 Every user flow is checked on **3 Android phones** and in **both languages**. Admin flows are checked once in each
 admin language, signed in as the owner and as the astrologer where the role matters.
 
+## Before the manual run: automated checks
+
+All must pass on the release commit (CI runs the same, plus the security scan):
+
+```bash
+cd backend && dotnet build && dotnet test
+cd admin && npm run lint && npm run typecheck && npm run build
+cd mobile && npm run lint && npm run typecheck && npx jest
+```
+
+Coverage of the Application layer (business rules), target at least 70 % of lines, unit and integration tests together:
+
+```bash
+cd backend
+dotnet test --project tests/JyotishKalash.UnitTests --coverage --coverage-output-format cobertura --coverage-output /tmp/cov-unit.xml
+dotnet test --project tests/JyotishKalash.IntegrationTests --coverage --coverage-output-format cobertura --coverage-output /tmp/cov-int.xml
+python3 scripts/coverage-summary.py JyotishKalash.Application /tmp/cov-unit.xml /tmp/cov-int.xml
+```
+
+2026-12-15 (`feature/1.11-hardening`): 91.2 % (8,358 of 9,167 lines); lowest folder Shop 74.3 %. Unit tests alone 67.6 %.
+
 ## Devices
 
 Pick phones that cover small screens, old Android and a common Indian brand. Note the exact models used.
