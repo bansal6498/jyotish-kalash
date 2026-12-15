@@ -116,18 +116,5 @@
   <body>
     <noscript>You need to enable JavaScript to run Jyotish Kalash.</noscript>
     <div id="root"></div>
-    <script>
-      // iOS can leave the page scrolled after the keyboard closes; put it back.
-      (function () {
-        var reset = function () {
-          if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
-        };
-        window.addEventListener('focusout', function () {
-          setTimeout(reset, 50);
-        });
-        window.addEventListener('resize', reset);
-        window.addEventListener('orientationchange', reset);
-      })();
-    </script>
   </body>
 </html>
