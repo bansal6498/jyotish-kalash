@@ -298,7 +298,9 @@
     "logoutTitle": "Log out?",
     "logoutMessage": "You will need to verify your mobile number again to log in.",
     "account": "Account",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "deleteAccount": "Delete my account",
+    "deleteAccountHint": "Remove your account and personal data"
   },
   "about": {
     "version": "App version",
@@ -1661,5 +1663,33 @@
       "cancelNotePaid": "You can cancel until the day before the pooja. {{percent}}% of the amount paid is kept as a fee.",
       "contactSupport": "To cancel now, please contact support."
     }
+  },
+  "deleteAccount": {
+    "title": "Delete account",
+    "intro": "Your account will be deleted straight away. This cannot be undone.",
+    "removedTitle": "What is deleted",
+    "removed": "Your name, mobile number, email, birth profiles and Kundlis, saved addresses, matching reports, notifications and the login on every phone.",
+    "keptTitle": "What is kept",
+    "kept": "Records of payments, orders and bookings, without your name, number or address. The law requires us to keep these for accounts and tax.",
+    "openItemsTitle": "Some bookings or orders are still open",
+    "openItems": "Wait until these are finished, or ask us to cancel and refund them, then try again.",
+    "itemType": {
+      "consultation": "Consultation",
+      "shopOrder": "Shop order",
+      "pooja": "Pooja booking"
+    },
+    "understand": "I understand that my account and data will be deleted for good.",
+    "button": "Delete my account",
+    "confirmTitle": "Delete your account?",
+    "confirmMessage": "You will be logged out on every phone. You can sign up again later with the same number, as a new account.",
+    "confirmButton": "Delete",
+    "done": "Your account has been deleted."
+  },
+  "appGate": {
+    "updateTitle": "Update required",
+    "updateMessage": "This version of the app is no longer supported. Please install the latest version to continue.",
+    "updateButton": "Update now",
+    "maintenanceTitle": "Under maintenance",
+    "maintenanceMessage": "We are improving the app. Please try again in a little while."
   }
 }

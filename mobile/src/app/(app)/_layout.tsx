@@ -5,6 +5,7 @@ import { updateMe, useMe } from '@/features/me/api';
 import { useOpenPendingNotification } from '@/features/notifications/useNotificationTaps';
 import { useRegisterPushDevice } from '@/features/notifications/useRegisterPushDevice';
 import { usePendingPaymentRecheck } from '@/features/payments/usePayment';
+import { setCrashReportingUser } from '@/lib/crashReporting';
 import { useSession } from '@/stores/session';
 import { colors } from '@/theme';
 
@@ -13,6 +14,7 @@ export default function AppLayout() {
   useSyncLanguageToProfile();
   usePendingPaymentRecheck();
   useRegisterPushDevice();
+  useCrashReportingUser();
   const profileComplete = useSession((s) => s.profileComplete);
   const signedIn = useSession((s) => s.status === 'signedIn');
   const needsSetup = signedIn && !profileComplete;
@@ -42,4 +44,13 @@ function useSyncLanguageToProfile() {
       .then(() => refetch())
       .catch(() => undefined); // retried on the next change or app start
   }, [me, language, refetch]);
+}
+
+/** Crash reports name the signed-in account by its internal id (never the phone number). */
+function useCrashReportingUser() {
+  const { data: me } = useMe();
+  const userId = me?.id ?? null;
+  useEffect(() => {
+    void setCrashReportingUser(userId);
+  }, [userId]);
 }
