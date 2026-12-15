@@ -12,6 +12,7 @@ import { KundliPage } from '@/features/kundli/KundliPage';
 import { AnnouncementsPage } from '@/features/announcements/AnnouncementsPage';
 import { PaymentsPage } from '@/features/payments/PaymentsPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
+import { PoojaPage } from '@/features/pooja/PoojaPage';
 import { ShopPage } from '@/features/shop/ShopPage';
 import { UserDetailPage } from '@/features/users/UserDetailPage';
 import { UsersPage } from '@/features/users/UsersPage';
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
           { path: 'astrologer', element: <AstrologerPage /> },
           { path: 'consultations', element: <ConsultationsPage /> },
           { path: 'shop', element: <ShopPage /> },
+          { path: 'pooja', element: <PoojaPage /> },
           { path: 'payments', element: <PaymentsPage /> },
           {
             path: 'announcements',

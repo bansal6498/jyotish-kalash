@@ -35,7 +35,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/horoscopes', label: 'nav.horoscopes', icon: Sparkles },
   { to: '/consultations', label: 'nav.consultations', icon: CalendarClock },
   { to: '/shop', label: 'nav.shop', icon: ShoppingBag },
-  { to: '/pooja', label: 'nav.pooja', icon: Flame, disabled: true },
+  { to: '/pooja', label: 'nav.pooja', icon: Flame },
   { to: '/payments', label: 'nav.payments', icon: CreditCard },
   { to: '/announcements', label: 'nav.announcements', icon: Megaphone, roles: OWNER },
   { to: '/settings', label: 'nav.settings', icon: Settings, roles: OWNER },
