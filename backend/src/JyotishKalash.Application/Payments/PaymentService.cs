@@ -222,7 +222,7 @@ public sealed partial class PaymentService(
             Provider = Provider,
             EventId = id,
             EventType = eventType.Length > 50 ? eventType[..50] : eventType,
-            PayloadJson = Encoding.UTF8.GetString(rawBody),
+            PayloadJson = WebhookPayloadRedactor.Redact(Encoding.UTF8.GetString(rawBody)), // no payer contact, email, UPI id or card details
             ReceivedAt = Now,
         };
         db.WebhookEvents.Add(evt);
