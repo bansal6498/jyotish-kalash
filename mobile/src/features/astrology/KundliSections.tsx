@@ -34,7 +34,15 @@ import { colors, spacing, statusTones, touchTarget, type StatusTone } from '@/th
 // ---------- Shared pieces ----------
 
 /** Serif section heading with an optional line under it. */
-function SectionHead({ title, sub, right }: { title: string; sub?: string; right?: ReactNode }) {
+export function SectionHead({
+  title,
+  sub,
+  right,
+}: {
+  title: string;
+  sub?: string;
+  right?: ReactNode;
+}) {
   return (
     <View style={styles.sectionHead}>
       <View style={styles.flex}>
@@ -52,7 +60,7 @@ function SectionHead({ title, sub, right }: { title: string; sub?: string; right
   );
 }
 
-function Tag({ tone, text }: { tone: StatusTone; text: string }) {
+export function Tag({ tone, text }: { tone: StatusTone; text: string }) {
   const { bg, fg } = statusTones[tone];
   return (
     <View style={[styles.tag, { backgroundColor: bg }]}>
@@ -770,7 +778,7 @@ export function DoshaSection({ chart }: { chart: ChartResult }) {
 }
 
 /** Navy result card shared by the Manglik and Kaal Sarp analyses. */
-function ResultHero({ title, children }: { title: string; children?: ReactNode }) {
+export function ResultHero({ title, children }: { title: string; children?: ReactNode }) {
   const { t } = useTranslation();
   return (
     <View style={[styles.hero, styles.heroCentered]}>
@@ -778,7 +786,7 @@ function ResultHero({ title, children }: { title: string; children?: ReactNode }
       <AppText size={12} weight="bold" color="gold" style={styles.overline}>
         {t('kundli.result')}
       </AppText>
-      <SerifText size={26} color="ivory" style={styles.centered}>
+      <SerifText size={26} color="ivory" style={[styles.centered, styles.stretch]}>
         {title}
       </SerifText>
       {children}

@@ -6,10 +6,12 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { AppSplash } from '@/components/AppSplash';
 import { ToastHost } from '@/components/Toast';
+import { useNotificationTaps } from '@/features/notifications/useNotificationTaps';
 import { persistOptions, queryClient } from '@/lib/queryClient';
 import { usePreferences } from '@/stores/preferences';
 import { useSession } from '@/stores/session';
 import { colors } from '@/theme';
+import { useAppFonts } from '@/theme/useAppFonts';
 
 // The native splash stays until AppSplash has drawn the same emblem, then AppSplash plays its intro
 // and stays until the stored session and language are loaded. The navigator mounts underneath the
@@ -21,11 +23,19 @@ void SplashScreen.preventAutoHideAsync();
 // would override the style a focused screen has set.
 setStatusBarStyle('dark');
 
+/** Listens for notification taps and pushes while the app is open; needs the query client. */
+function NotificationTaps() {
+  useNotificationTaps();
+  return null;
+}
+
 export default function RootLayout() {
   const status = useSession((s) => s.status);
   const guest = usePreferences((s) => s.guest);
   const preferencesLoaded = usePreferences((s) => s.hydrated);
-  const ready = status !== 'loading' && preferencesLoaded;
+  // Native fonts are embedded; the web loads them first so text doesn't re-flow under the splash.
+  const fontsLoaded = useAppFonts();
+  const ready = status !== 'loading' && preferencesLoaded && fontsLoaded;
 
   useEffect(() => {
     void useSession.getState().bootstrap();
@@ -51,6 +61,7 @@ export default function RootLayout() {
           <Stack.Screen name="(app)" />
         </Stack.Protected>
       </Stack>
+      <NotificationTaps />
       <ToastHost />
       {splashVisible && <AppSplash ready={ready} onFinish={hideSplash} />}
     </PersistQueryClientProvider>

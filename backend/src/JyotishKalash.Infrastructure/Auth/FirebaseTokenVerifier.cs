@@ -1,6 +1,4 @@
-using FirebaseAdmin;
 using FirebaseAdmin.Auth;
-using Google.Apis.Auth.OAuth2;
 using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
 using Microsoft.Extensions.Logging;
@@ -65,21 +63,7 @@ public sealed partial class FirebaseTokenVerifier : IFirebaseTokenVerifier
         return new FirebaseIdentity(token.Uid, phone);
     }
 
-    private FirebaseAuth CreateAuth()
-    {
-        if (string.IsNullOrWhiteSpace(_options.ProjectId))
-        {
-            throw new InvalidOperationException("Firebase:ProjectId is not configured.");
-        }
-
-        var credential = string.IsNullOrWhiteSpace(_options.ServiceAccountJson)
-            ? GoogleCredential.GetApplicationDefault()
-            : CredentialFactory.FromJson<ServiceAccountCredential>(_options.ServiceAccountJson).ToGoogleCredential();
-
-        var app = FirebaseApp.GetInstance(nameof(FirebaseTokenVerifier))
-            ?? FirebaseApp.Create(new AppOptions { Credential = credential, ProjectId = _options.ProjectId }, nameof(FirebaseTokenVerifier));
-        return FirebaseAuth.GetAuth(app);
-    }
+    private FirebaseAuth CreateAuth() => FirebaseAuth.GetAuth(FirebaseAppProvider.GetOrCreate(_options));
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Firebase ID token rejected ({ErrorCode})")]
     private partial void LogInvalidToken(AuthErrorCode? errorCode);

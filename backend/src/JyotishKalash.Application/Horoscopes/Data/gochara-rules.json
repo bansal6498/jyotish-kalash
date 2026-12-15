@@ -1,0 +1,22 @@
+// Gochara (transit) results counted from the Moon sign (Janma Rashi), following the standard Gochara rules of classical
+// Jyotish: a graha transiting one of its "favourable" houses from the Moon gives good results; every other house is
+// "challenging" unless listed under "neutral". House 1 is the Moon sign itself.
+//
+// Astrologers may edit this file: change the house lists, add a house to "neutral" to soften it, then bump "version"
+// (it is stored with every generated horoscope). Comments are allowed. The code reads it at startup; nothing else changes.
+//
+// Not in v1: Vedha (obstruction from a graha in the Vedha house). The engine has a marked extension point for it.
+{
+  "version": "gochara-v1",
+  "grahas": {
+    "sun": { "favourable": [3, 6, 10, 11], "neutral": [] },
+    "moon": { "favourable": [1, 3, 6, 7, 10, 11], "neutral": [] },
+    "mars": { "favourable": [3, 6, 11], "neutral": [] },
+    "mercury": { "favourable": [2, 4, 6, 8, 10, 11], "neutral": [] },
+    "jupiter": { "favourable": [2, 5, 7, 9, 11], "neutral": [] },
+    "venus": { "favourable": [1, 2, 3, 4, 5, 8, 9, 11, 12], "neutral": [] },
+    "saturn": { "favourable": [3, 6, 11], "neutral": [] },
+    "rahu": { "favourable": [3, 6, 11], "neutral": [] },
+    "ketu": { "favourable": [3, 6, 11], "neutral": [] }
+  }
+}

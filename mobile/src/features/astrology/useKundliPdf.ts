@@ -6,9 +6,8 @@ import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Platform } from 'react-native';
 import { showToast } from '@/components/Toast';
-import { panchangQuery } from '@/features/astrology/api';
-import { kundliPdfHtml, PDF_PAGE, pdfFileName } from '@/features/astrology/kundliPdf';
-import { panchangDate } from '@/features/astrology/panchangAtBirth';
+import { PDF_PAGE, pdfFileName } from '@/features/astrology/kundliPdf';
+import { buildKundliPdfHtml } from '@/features/astrology/kundliPdfDocument';
 import type { BirthInput, KundliResponse } from '@/features/astrology/types';
 import { usePreferences } from '@/stores/preferences';
 import PublicDownloads from '@/lib/publicDownloads';
@@ -111,19 +110,7 @@ export function useKundliPdf(kundli: KundliResponse | undefined, birth: BirthInp
     setBusy(true);
     let pdf: File;
     try {
-      const place = {
-        placeName: birth.placeName,
-        latitude: birth.latitude,
-        longitude: birth.longitude,
-        timeZoneId: birth.timeZoneId,
-      };
-      // A birth before sunrise belongs to the previous Vedic day.
-      const sameDay = await queryClient.fetchQuery(panchangQuery(birth.birthDate, place));
-      const day = panchangDate(birth, sameDay);
-      const panchang =
-        day === birth.birthDate ? sameDay : await queryClient.fetchQuery(panchangQuery(day, place));
-
-      const html = kundliPdfHtml({ kundli, birth, panchang, t, language: i18n.language });
+      const html = await buildKundliPdfHtml(queryClient, kundli, birth, t, i18n.language);
       const printed = await printToFileAsync({ html, ...PDF_PAGE });
       // Give the file a readable name; print output gets a random one.
       pdf = new File(Paths.cache, pdfFileName(kundli.name));

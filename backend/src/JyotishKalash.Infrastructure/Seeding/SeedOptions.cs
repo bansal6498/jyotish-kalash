@@ -39,8 +39,9 @@ public sealed class PlacesSeed
 {
     public bool Enabled { get; set; } = true;
 
-    /// <summary>Path to the gzipped GeoNames TSV, relative to the app's base directory.</summary>
-    public string File { get; set; } = "data/places-in.tsv.gz";
+    /// <summary>Gzipped GeoNames TSVs, relative to the app's base directory. Each is loaded once, all or nothing.</summary>
+    /// <remarks>Bound from config, which replaces this default list.</remarks>
+    public IList<string> Files { get; } = [];
 }
 
 /// <summary>Database startup behaviour (<c>Database</c> section).</summary>

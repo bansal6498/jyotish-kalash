@@ -42,6 +42,35 @@ param deployerObjectId string
 @description('Public IP allowed through the SQL firewall for running migrations; empty for none.')
 param clientIp string = ''
 
+@description('Horoscope text service: none (generation off), offline (template text, never published) or chat-completions. Its key is the Key Vault secret ContentGenerationApiKey.')
+@allowed([ 'none', 'offline', 'chat-completions' ])
+param contentProvider string = 'none'
+
+@description('Base URL of the horoscope text service (chat-completions only).')
+param contentBaseUrl string = ''
+
+@description('Model name at the horoscope text service (chat-completions only).')
+param contentModel string = ''
+
+@description('Output format asked of the text service: json_object, json_schema or none (when the service has no JSON mode).')
+@allowed([ 'json_object', 'json_schema', 'none' ])
+param contentResponseFormat string = 'json_object'
+
+@description('Name of the output-length field the text service expects: max_tokens or max_completion_tokens.')
+@allowed([ 'max_tokens', 'max_completion_tokens' ])
+param contentMaxTokensField string = 'max_tokens'
+
+@description('Output limit per call. Thinking tokens of reasoning models count against it.')
+@minValue(256)
+@maxValue(32000)
+param contentMaxOutputTokens int = 3000
+
+@description('reasoning_effort sent to thinking models (e.g. minimal for Gemini, low for gpt-oss); empty = not sent.')
+param contentReasoningEffort string = ''
+
+@description('Razorpay key id (rzp_test_… on staging; public). Empty leaves payments off. The key secret and webhook secret are the Key Vault secrets RazorpayKeySecret and RazorpayWebhookSecret.')
+param razorpayKeyId string = ''
+
 var suffix = take(uniqueString(resourceGroup().id), 6)
 var names = {
   logs: 'log-jk-${env}'
@@ -53,6 +82,7 @@ var names = {
   storage: 'stjk${env}${suffix}'
   vault: 'kv-jk-${env}-${suffix}'
   admin: 'swa-jk-admin-${env}'
+  web: 'swa-jk-web-${env}'
 }
 var tags = { app: 'jyotish-kalash', environment: 'staging' }
 
@@ -215,6 +245,15 @@ resource admin 'Microsoft.Web/staticSites@2025-03-01' = {
   properties: {}
 }
 
+// Customer web app / PWA (mobile/ exported for the web; see mobile/WEB.md).
+resource web 'Microsoft.Web/staticSites@2025-03-01' = {
+  name: names.web
+  location: staticWebAppLocation
+  tags: tags
+  sku: { name: 'Free', tier: 'Free' }
+  properties: {}
+}
+
 // ---------- API ----------
 
 resource plan 'Microsoft.Web/serverfarms@2025-03-01' = {
@@ -257,8 +296,24 @@ resource app 'Microsoft.Web/sites@2025-03-01' = {
         { name: 'Firebase__ServiceAccountJson', value: '${kv}FirebaseServiceAccountJson)' }
         { name: 'VedAstro__ApiKey', value: '${kv}VedAstroApiKey)' }
         { name: 'Storage__ConnectionString', value: '${kv}StorageConnectionString)' }
-        { name: 'Consultations__ConfirmWithoutPayment', value: 'true' } // until payments (1.7) are live; remove then
+        { name: 'Payments__KeyId', value: razorpayKeyId }
+        { name: 'Payments__KeySecret', value: empty(razorpayKeyId) ? '' : '${kv}RazorpayKeySecret)' }
+        { name: 'Payments__WebhookSecret', value: empty(razorpayKeyId) ? '' : '${kv}RazorpayWebhookSecret)' }
+        // Horoscopes are generated a few days ahead and wait for the astrologer to approve them in the admin panel.
+        // Set AutoPublishDaily/Monthly to true to publish passing entries without review.
+        { name: 'ContentGeneration__Provider', value: contentProvider }
+        { name: 'ContentGeneration__BaseUrl', value: contentBaseUrl }
+        { name: 'ContentGeneration__Model', value: contentModel }
+        { name: 'ContentGeneration__ResponseFormat', value: contentResponseFormat }
+        { name: 'ContentGeneration__MaxTokensField', value: contentMaxTokensField }
+        { name: 'ContentGeneration__MaxOutputTokens', value: string(contentMaxOutputTokens) }
+        { name: 'ContentGeneration__ReasoningEffort', value: contentReasoningEffort }
+        { name: 'ContentGeneration__ApiKey', value: contentProvider == 'chat-completions' ? '${kv}ContentGenerationApiKey)' : '' }
+        { name: 'Horoscopes__AutoPublishDaily', value: 'false' }
+        { name: 'Horoscopes__AutoPublishMonthly', value: 'false' }
+        { name: 'Horoscopes__AutoPublishYearly', value: 'false' }
         { name: 'Cors__AdminOrigins__0', value: 'https://${admin.properties.defaultHostname}' }
+        { name: 'Cors__AdminOrigins__1', value: 'https://${web.properties.defaultHostname}' }
         { name: 'Seed__Admins__0__Name', value: adminName }
         { name: 'Seed__Admins__0__Email', value: adminEmail }
         { name: 'Seed__Admins__0__Role', value: 'Owner' }
@@ -282,6 +337,8 @@ output apiHost string = app.properties.defaultHostName
 output appName string = app.name
 output adminHost string = admin.properties.defaultHostname
 output adminName string = admin.name
+output webHost string = web.properties.defaultHostname
+output webName string = web.name
 output vaultName string = vault.name
 output sqlServer string = sql.name
 output sqlHost string = sql.properties.fullyQualifiedDomainName

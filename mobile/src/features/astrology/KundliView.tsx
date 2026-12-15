@@ -14,6 +14,7 @@ import {
   PlanetsSection,
 } from '@/features/astrology/KundliSections';
 import { NumerologySection } from '@/features/astrology/NumerologySection';
+import { TransitsSection } from '@/features/astrology/TransitsSection';
 import type { BirthInput, KundliResponse } from '@/features/astrology/types';
 import { useKundliPdf } from '@/features/astrology/useKundliPdf';
 import { SerifText } from '@/features/home/ui';
@@ -24,6 +25,7 @@ export const KUNDLI_SECTIONS = [
   'planets',
   'dasha',
   'dosha',
+  'transits',
   'numerology',
   'birth',
 ] as const;
@@ -88,6 +90,7 @@ export function KundliPage({
         { value: 'planets', label: t('kundli.tabPlanets') },
         { value: 'dasha', label: t('kundli.tabDasha') },
         { value: 'dosha', label: t('kundli.tabDosha') },
+        { value: 'transits', label: t('kundli.tabTransits') },
         { value: 'numerology', label: t('kundli.tabNumerology') },
         ...(birth ? [{ value: 'birth' as const, label: t('kundli.tabBirth') }] : []),
       ]}
@@ -129,6 +132,7 @@ export function KundliPage({
         {section === 'planets' && <PlanetsSection chart={chart} />}
         {section === 'dasha' && <DashaSection chart={chart} />}
         {section === 'dosha' && <DoshaSection chart={chart} />}
+        {section === 'transits' && <TransitsSection chart={chart} birth={birth} />}
         {section === 'numerology' && <NumerologySection birthDate={birth?.birthDate} />}
         {section === 'birth' && birth && (
           <View style={styles.birth}>

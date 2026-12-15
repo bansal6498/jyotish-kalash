@@ -1,6 +1,8 @@
 using JyotishKalash.Application.Astrology;
 using JyotishKalash.Application.Auth;
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Notifications;
+using JyotishKalash.Application.Payments;
 using JyotishKalash.Domain.Places;
 using JyotishKalash.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
@@ -31,7 +33,17 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         .WithInMemoryPersistence()
         .Build();
 
+    public const string RazorpayKeyId = "rzp_test_integration";
+    public const string RazorpayKeySecret = "integration-key-secret";
+    public const string RazorpayWebhookSecret = "integration-webhook-secret";
+
     public FakeAstrologyProvider Astrology { get; } = new();
+
+    public FakeRazorpayClient Razorpay { get; } = new();
+
+    public FakePushSender Push { get; } = new();
+
+    public FakeEmailSender Email { get; } = new();
 
     public async ValueTask InitializeAsync()
     {
@@ -43,9 +55,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         db.Places.AddRange(
-            new Place { Id = 1267995, Name = "Kanpur", AsciiName = "Kanpur", District = "Kanpur Nagar", State = "Uttar Pradesh", CountryCode = "IN", Latitude = 26.46523, Longitude = 80.34975, Population = 2823249, FeatureCode = "PPLA2", TimeZoneId = "Asia/Kolkata" },
-            new Place { Id = 1267994, Name = "Kānpur", AsciiName = "Kanpur", District = "Kathua", State = "Jammu and Kashmir", CountryCode = "IN", Latitude = 32.4238, Longitude = 75.35573, Population = 0, FeatureCode = "PPL", TimeZoneId = "Asia/Kolkata" },
-            new Place { Id = 1264733, Name = "Lucknow", AsciiName = "Lucknow", District = "Lucknow", State = "Uttar Pradesh", CountryCode = "IN", Latitude = 26.83928, Longitude = 80.92313, Population = 2472011, FeatureCode = "PPLA", TimeZoneId = "Asia/Kolkata" });
+            new Place { Id = 1267995, Name = "Kanpur", AsciiName = "Kanpur", District = "Kanpur Nagar", State = "Uttar Pradesh", CountryCode = "IN", Country = "India", Latitude = 26.46523, Longitude = 80.34975, Population = 2823249, FeatureCode = "PPLA2", TimeZoneId = "Asia/Kolkata" },
+            new Place { Id = 1267994, Name = "Kānpur", AsciiName = "Kanpur", District = "Kathua", State = "Jammu and Kashmir", CountryCode = "IN", Country = "India", Latitude = 32.4238, Longitude = 75.35573, Population = 0, FeatureCode = "PPL", TimeZoneId = "Asia/Kolkata" },
+            new Place { Id = 1264733, Name = "Lucknow", AsciiName = "Lucknow", District = "Lucknow", State = "Uttar Pradesh", CountryCode = "IN", Country = "India", Latitude = 26.83928, Longitude = 80.92313, Population = 2472011, FeatureCode = "PPLA", TimeZoneId = "Asia/Kolkata" },
+            new Place { Id = 1174872, Name = "Karachi", AsciiName = "Karachi", State = "Sindh", CountryCode = "PK", Country = "Pakistan", Latitude = 24.8608, Longitude = 67.0104, Population = 11624219, FeatureCode = "PPLA", TimeZoneId = "Asia/Karachi" },
+            new Place { Id = 2643743, Name = "London", AsciiName = "London", District = "Greater London", State = "England", CountryCode = "GB", Country = "United Kingdom", Latitude = 51.50853, Longitude = -0.12574, Population = 8961989, FeatureCode = "PPLC", TimeZoneId = "Europe/London" },
+            new Place { Id = 4298960, Name = "London", AsciiName = "London", District = "Laurel County", State = "Kentucky", CountryCode = "US", Country = "United States", Latitude = 37.12898, Longitude = -84.08326, Population = 8126, FeatureCode = "PPLA2", TimeZoneId = "America/New_York" });
         await db.SaveChangesAsync();
     }
 
@@ -73,8 +88,17 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Seed:Admins:1:Password", AstrologerPassword);
         builder.UseSetting("RateLimiting:AuthPermitLimit", "10000");
         builder.UseSetting("RateLimiting:AstrologyPermitLimit", "10000");
+        builder.UseSetting("Astrology:BuildTransitTablesOnStartup", "false");
+        builder.UseSetting("Horoscopes:AutomationEnabled", "false");
+        builder.UseSetting("ContentGeneration:Provider", "offline");
         builder.UseSetting("Storage:ConnectionString", _azurite.GetConnectionString());
         builder.UseSetting("Storage:CreateContainer", "true");
+        builder.UseSetting("Payments:KeyId", RazorpayKeyId);
+        builder.UseSetting("Payments:KeySecret", RazorpayKeySecret);
+        builder.UseSetting("Payments:WebhookSecret", RazorpayWebhookSecret);
+        builder.UseSetting("Payments:JobsEnabled", "false");
+        builder.UseSetting("RateLimiting:PaymentsPermitLimit", "10000");
+        builder.UseSetting("Notifications:RemindersEnabled", "false");
 
         builder.ConfigureServices(services =>
         {
@@ -82,6 +106,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IFirebaseTokenVerifier, FakeFirebaseVerifier>();
             services.RemoveAll<IAstrologyProvider>();
             services.AddSingleton<IAstrologyProvider>(Astrology);
+            services.RemoveAll<IRazorpayClient>();
+            services.AddSingleton<IRazorpayClient>(Razorpay);
+            services.RemoveAll<IPushSender>();
+            services.AddSingleton<IPushSender>(Push);
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(Email);
         });
     }
 }

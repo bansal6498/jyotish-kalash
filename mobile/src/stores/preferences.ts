@@ -10,10 +10,13 @@ interface PreferencesState {
   guest: boolean;
   /** Android folder (Storage Access Framework tree URI) the user picked for Kundli PDFs. */
   pdfFolderUri: string | null;
+  /** The "turn on notifications?" question was shown (once, after the first paid booking). */
+  pushPrompted: boolean;
   hydrated: boolean;
   setLanguage: (language: Language) => void;
   setGuest: (guest: boolean) => void;
   setPdfFolderUri: (uri: string | null) => void;
+  setPushPrompted: (prompted: boolean) => void;
 }
 
 export const usePreferences = create<PreferencesState>()(
@@ -22,6 +25,7 @@ export const usePreferences = create<PreferencesState>()(
       language: null,
       guest: false,
       pdfFolderUri: null,
+      pushPrompted: false,
       hydrated: false,
       setLanguage: (language) => {
         void i18n.changeLanguage(language);
@@ -29,11 +33,17 @@ export const usePreferences = create<PreferencesState>()(
       },
       setGuest: (guest) => set({ guest }),
       setPdfFolderUri: (pdfFolderUri) => set({ pdfFolderUri }),
+      setPushPrompted: (pushPrompted) => set({ pushPrompted }),
     }),
     {
       name: 'preferences',
       storage: createJSONStorage(() => AsyncStorage),
-      partialize: ({ language, guest, pdfFolderUri }) => ({ language, guest, pdfFolderUri }),
+      partialize: ({ language, guest, pdfFolderUri, pushPrompted }) => ({
+        language,
+        guest,
+        pdfFolderUri,
+        pushPrompted,
+      }),
       onRehydrateStorage: () => (state) => {
         if (state?.language) void i18n.changeLanguage(state.language);
         usePreferences.setState({ hydrated: true });

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/api';
+import type { PurposePayment } from '@/features/payments/api';
 import { queryString, type PagedResult } from '@/lib/paged';
 
 export type ConsultationMode = 'audio' | 'video';
@@ -64,7 +65,10 @@ export interface BookingSettings {
   cancelBeforeHours: number;
   rescheduleBeforeHours: number;
   maxReschedules: number;
+  latePaymentPolicy: LatePaymentPolicy;
 }
+
+export type LatePaymentPolicy = 'reconfirmIfFree' | 'refund';
 
 export interface BookingListItem {
   id: string;
@@ -112,6 +116,7 @@ export interface BookingDetail {
   cancelledBy: string | null;
   completedAt: string | null;
   createdAt: string;
+  payment: PurposePayment | null;
 }
 
 export interface BookingFilters {

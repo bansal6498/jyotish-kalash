@@ -87,7 +87,7 @@ Never put secrets in `appsettings*.json`.
 dotnet ef migrations add AddBookings --project src/JyotishKalash.Infrastructure --startup-project src/JyotishKalash.Api --output-dir Persistence/Migrations
 ```
 
-**Place data:** `backend/data/places-in.tsv.gz` is built from [GeoNames](https://www.geonames.org) (CC BY 4.0, attribution required in the app's About screen) by `backend/data/build_places.py`.
+**Place data:** `backend/data/places-in.tsv.gz` (every Indian place) and `backend/data/places-world.tsv.gz` (places of 1000+ people elsewhere) are built from [GeoNames](https://www.geonames.org) (CC BY 4.0, attribution required in the app's About screen) by `backend/data/build_places.py`. On start-up the API loads each file it has not loaded yet.
 
 ## 4. Run the admin panel
 

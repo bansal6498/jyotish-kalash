@@ -23,6 +23,16 @@ public enum BookingStatus
     Expired,
 }
 
+/// <summary>What happens when a payment is captured after its hold lapsed.</summary>
+public enum LatePaymentPolicy
+{
+    /// <summary>Confirm the booking if its slot is still free, else refund in full.</summary>
+    ReconfirmIfFree,
+
+    /// <summary>Always refund in full; the booking stays expired.</summary>
+    Refund,
+}
+
 /// <summary>A bookable consultation: duration, audio or video, fixed price. Removed types are soft-deleted so old bookings keep their name.</summary>
 public sealed class ConsultationType : Entity, ISoftDeletable
 {
@@ -100,6 +110,9 @@ public sealed class BookingSettings : Entity
 
     /// <summary>How many times a user may reschedule one booking.</summary>
     public int MaxReschedules { get; set; } = 1;
+
+    /// <summary>A payment captured after the hold lapsed: confirm if the slot is free, or always refund.</summary>
+    public LatePaymentPolicy LatePaymentPolicy { get; set; } = LatePaymentPolicy.ReconfirmIfFree;
 }
 
 /// <summary>A user's consultation booking. Mode, price and times are copied from the type when booked.</summary>

@@ -201,20 +201,25 @@ describe('Kundli PDF', () => {
       writeFileSync(`${process.env.KUNDLI_PDF_OUT}-${language}.html`, html);
 
     const headings = [...html.matchAll(/<h2>(.*?)<\/h2>/g)].map((m) => m[1]);
-    expect(headings).toEqual([
+    const expected = [
       t('kundli.tabBirth'),
       t('kundliPdf.avakahada'),
       t('kundliPdf.charts'),
       t('kundli.planetsTitle'),
+      t('kundliPdf.chandraCharts'),
       t('kundli.dashaTitle'),
-      t('kundliPdf.houses'),
-    ]);
+    ];
+    // Pratyantara section appears only when the running mahadasha has sub-sub-periods.
+    if (html.includes(t('kundliPdf.pratyantarTitle'))) {
+      expected.push(t('kundliPdf.pratyantarTitle'));
+    }
+    expect(headings).toEqual(expected);
     // No key leaks through untranslated, and user text is escaped.
     expect(html).not.toMatch(/kundliPdf\.|astro\.|kundli\./);
     expect(html).toContain('Ravi &lt;Sharma&gt;');
     expect(html).not.toContain('Ravi <Sharma>');
-    // Both charts, the Panchang and the current mahadasha.
-    expect(html.match(/<svg /g)).toHaveLength(2);
+    // D1, D9, Chandra, and Navamsha-on-Chandra-page charts; plus the Panchang and the current mahadasha.
+    expect(html.match(/<svg /g)).toHaveLength(4);
     expect(html).toContain(t('astro.yoga.siddhi'));
     expect(html).toContain(`class="now"`);
   });

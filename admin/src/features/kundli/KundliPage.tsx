@@ -1,7 +1,7 @@
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ErrorState, LoadingBlock } from '@/components/common/states';
 import { Badge } from '@/components/ui/badge';
@@ -31,20 +31,30 @@ import {
   type Planet,
   type Varga,
 } from '@/features/kundli/types';
-import { formatDate, formatDateTime } from '@/lib/format';
+import { useUser, type BirthProfile } from '@/features/users/api';
+import { formatDate, formatDateTime, formatLocalDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 export function KundliPage() {
   const { t } = useTranslation();
   const { id = '', profileId = '' } = useParams();
+  const location = useLocation();
   const kundli = useUserKundli(id, profileId);
+  const user = useUser(id);
+  const profile = user.data?.birthProfiles.find((p) => p.id === profileId);
+  // Opened from a booking: go back to that consultations view (drawer included), not the user.
+  const state = location.state as { backTo?: unknown } | null;
+  const backTo =
+    typeof state?.backTo === 'string' && state.backTo.startsWith('/consultations')
+      ? state.backTo
+      : null;
 
   return (
     <>
       <Button asChild variant="ghost" size="sm" className="mb-2 -ml-2">
-        <Link to={`/users/${id}`}>
+        <Link to={backTo ?? `/users/${id}`}>
           <ArrowLeft />
-          {t('kundli.back')}
+          {backTo ? t('kundli.backToConsultations') : t('kundli.back')}
         </Link>
       </Button>
       {kundli.isPending ? (
@@ -52,7 +62,7 @@ export function KundliPage() {
       ) : kundli.isError ? (
         <ErrorState error={kundli.error} onRetry={() => void kundli.refetch()} />
       ) : (
-        <KundliView kundli={kundli.data} />
+        <KundliView kundli={kundli.data} profile={profile} />
       )}
     </>
   );
@@ -74,7 +84,13 @@ function dms(degrees: number) {
   return `${String(whole)}°${String(minutes).padStart(2, '0')}′`;
 }
 
-function KundliView({ kundli }: { kundli: KundliResponse }) {
+function KundliView({
+  kundli,
+  profile,
+}: {
+  kundli: KundliResponse;
+  profile: BirthProfile | undefined;
+}) {
   const { t } = useTranslation();
   const { chart, settings } = kundli;
   const [varga, setVarga] = useState<Varga>('d1');
@@ -125,6 +141,25 @@ function KundliView({ kundli }: { kundli: KundliResponse }) {
           </CardHeader>
           <CardContent>
             <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+              {profile && (
+                <>
+                  <Detail label={t('kundli.dateOfBirth')}>
+                    {formatLocalDate(profile.birthDate)}
+                  </Detail>
+                  <Detail label={t('kundli.timeOfBirth')}>
+                    {profile.timeUnknown || !profile.birthTime
+                      ? t('users.timeUnknown')
+                      : profile.birthTime.slice(0, 5)}
+                  </Detail>
+                  <Detail label={t('kundli.placeOfBirth')}>
+                    {profile.placeName}
+                    <span className="block text-xs text-muted-foreground">
+                      {profile.latitude.toFixed(4)}, {profile.longitude.toFixed(4)} ·{' '}
+                      {profile.timeZoneId}
+                    </span>
+                  </Detail>
+                </>
+              )}
               <Detail label={t('kundli.lagna')}>
                 {t(`astro.sign.${chart.lagna.sign}`)} {dms(chart.lagna.degreeInSign)}
               </Detail>

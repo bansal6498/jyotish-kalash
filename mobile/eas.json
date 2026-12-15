@@ -26,14 +26,16 @@
       },
       "env": {
         "APP_ENV": "staging",
-        "API_URL": "https://app-jyotishkalash-stg-347vha.azurewebsites.net"
+        "API_URL": "https://app-jyotishkalash-stg-347vha.azurewebsites.net",
+        "IOS_PUSH": "true"
       }
     },
     "production": {
       "environment": "production",
       "autoIncrement": true,
       "env": {
-        "APP_ENV": "production"
+        "APP_ENV": "production",
+        "IOS_PUSH": "true"
       }
     }
   },

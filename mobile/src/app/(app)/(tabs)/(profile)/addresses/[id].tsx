@@ -1,6 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Alert } from 'react-native';
 import { Button } from '@/components/Button';
 import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
@@ -10,6 +9,7 @@ import { useAddresses, useDeleteAddress, useSaveAddress } from '@/features/addre
 import { AddressForm } from '@/features/addresses/AddressForm';
 import { addressToForm } from '@/features/addresses/schema';
 import { errorMessage } from '@/lib/errors';
+import { showAlert } from '@/lib/alert';
 
 export default function EditAddressScreen() {
   const { t } = useTranslation();
@@ -33,7 +33,7 @@ export default function EditAddressScreen() {
   }
 
   const confirmDelete = () =>
-    Alert.alert(t('address.deleteTitle'), t('address.deleteMessage'), [
+    showAlert(t('address.deleteTitle'), t('address.deleteMessage'), [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('common.delete'),

@@ -23,8 +23,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- GeoNames India places, bulk-loaded into an empty Places table on startup -->
+    <!-- GeoNames places (India + world), each file bulk-loaded on startup if not yet in the Places table -->
     <None Include="..\..\data\places-in.tsv.gz" Link="data\places-in.tsv.gz" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\data\places-world.tsv.gz" Link="data\places-world.tsv.gz" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -1,4 +1,14 @@
+import {
+  PhoneAuthUnavailableError,
+  type PhoneVerificationEvent,
+} from '@/features/auth/phoneAuthShared';
 import { env } from '@/lib/env';
+
+export {
+  firebaseErrorCode,
+  PhoneAuthUnavailableError,
+  type PhoneVerificationEvent,
+} from '@/features/auth/phoneAuthShared';
 
 // React Native Firebase (modular API, v22+). Native code: works only in a development or
 // release build that was prebuilt with google-services.json, never in Expo Go. The module is
@@ -13,21 +23,6 @@ async function firebaseAuth(): Promise<FirebaseAuthModule> {
     throw new PhoneAuthUnavailableError();
   }
 }
-
-export class PhoneAuthUnavailableError extends Error {
-  constructor() {
-    super('Firebase phone auth is not available in this build');
-    this.name = 'PhoneAuthUnavailableError';
-  }
-}
-
-export type PhoneVerificationEvent =
-  | { type: 'codeSent'; verificationId: string }
-  /** Android verified the number itself (SMS auto-retrieval or instant verification). */
-  | { type: 'autoVerified'; verificationId: string; code: string | null }
-  /** Auto-retrieval gave up; the user types the code. */
-  | { type: 'timeout'; verificationId: string }
-  | { type: 'error'; error: unknown };
 
 // How long Android waits for the SMS to be read automatically.
 const AUTO_VERIFY_TIMEOUT_SECONDS = 60;
@@ -94,13 +89,4 @@ export async function firebaseSignOut(): Promise<void> {
   if (!env.firebaseConfigured) return;
   const { getAuth, signOut } = await firebaseAuth();
   if (getAuth().currentUser) await signOut(getAuth());
-}
-
-/** Firebase error code (e.g. 'auth/invalid-verification-code'), if any. */
-export function firebaseErrorCode(error: unknown): string | undefined {
-  if (typeof error === 'object' && error !== null && 'code' in error) {
-    const { code } = error as { code: unknown };
-    if (typeof code === 'string') return code.startsWith('auth/') ? code : `auth/${code}`;
-  }
-  return undefined;
 }

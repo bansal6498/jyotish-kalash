@@ -2,6 +2,7 @@ using JyotishKalash.Application.Auth;
 using JyotishKalash.Domain.Admins;
 using JyotishKalash.Domain.Astrologers;
 using JyotishKalash.Domain.Consultations;
+using JyotishKalash.Domain.Poojas;
 using JyotishKalash.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -65,6 +66,7 @@ public sealed partial class DatabaseSeeder(
         }
 
         await SeedConsultationsAsync(astrologer.Id, cancellationToken);
+        await SeedPoojasAsync(astrologer.Id, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
     }
 
@@ -120,6 +122,41 @@ public sealed partial class DatabaseSeeder(
 
         LogSeededConsultations();
     }
+
+    /// <summary>
+    /// Three PLACEHOLDER poojas with one placeholder place each, so the screens can be tried (agreed 2026-12-15). Names are
+    /// real pooja names; prices, text and places must be replaced in admin before go-live. Pay in full, 20% cancellation
+    /// fee. Runs only while the astrologer has no poojas; poojas are never deleted (only hidden), so it runs once.
+    /// </summary>
+    private async Task SeedPoojasAsync(Guid astrologerId, CancellationToken cancellationToken)
+    {
+        if (await db.Poojas.AnyAsync(p => p.AstrologerId == astrologerId, cancellationToken))
+        {
+            return;
+        }
+
+        (string En, string Hi, long PricePaise)[] placeholders =
+        [
+            ("Rudrabhishek", "रुद्राभिषेक", 2100_00),
+            ("Navgraha Shanti", "नवग्रह शांति", 3100_00),
+            ("Maha Mrityunjaya Jaap", "महामृत्युंजय जाप", 5100_00),
+        ];
+        db.Poojas.AddRange(placeholders.Select((p, index) => new Pooja
+        {
+            AstrologerId = astrologerId,
+            NameEn = p.En,
+            NameHi = p.Hi,
+            DescriptionEn = "Placeholder description. Replace it in admin.",
+            DescriptionHi = "नमूना विवरण। इसे एडमिन में बदलें।",
+            PricePaise = p.PricePaise,
+            SortOrder = index,
+            Places = { new PoojaPlace { NameEn = "Placeholder place (edit in admin)", NameHi = "नमूना स्थान (एडमिन में बदलें)" } },
+        }));
+        LogSeededPoojas();
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Seeded placeholder poojas")]
+    private partial void LogSeededPoojas();
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Seeded consultation types, hours and booking rules")]
     private partial void LogSeededConsultations();

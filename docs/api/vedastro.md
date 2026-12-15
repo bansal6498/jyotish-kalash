@@ -20,6 +20,7 @@ Apps never call VedAstro: everything goes through `IAstrologyProvider` → `VedA
 |---|---|---|
 | Kundli | `AllPlanetData` ×9, `AllHouseData` (House1), `DasaForLife` (`VimshottariJanma`, depth 3, `Options.YearConvention`), `KujaDosaScore` — in parallel | `Charts` row per birth profile, keyed by SHA-256 of birth input + provider + settings |
 | Matching | `MatchReport` (stored raw only), `AllPlanetData` Moon + Mars per person | `MatchReports` row per request (last 50 per user) |
+| Saturn transit table | `PlanetSignBoundaries` (Saturn, 25-year chunks one at a time, `PrecisionHours` 6; every sign stay to the minute, retrograde re-entries included), `PlanetSpeed` every 40 days then regula falsi to the hour around each sign change of the speed (stations). About 5,000 calls, 6 at a time; a call that still fails after the HTTP retries waits 30 s × attempt and tries again, up to 6 times. Built at startup by `TransitTableWarmup` (hourly retry on failure), served by `GET /api/v1/transits/saturn` | One `TransitTables` row per planet + provider; rebuilt only when the ayanamsa or range (`Astrology:TransitTableStart`/`End`, default 1900-01-01 → 2201-01-01) changes. 503 until the first build |
 | Panchang | `SunriseTime`, `SunsetTime` (noon), `SunriseTime` (next day's noon, for the end of the Vedic day), `PanchangaTable` (visible sunrise + 2 min), `GetConstellationTransitStartTime` (Moon), `LunarDay` probes for the tithi end (~28 calls, k-ary search to the minute), `AllPlanetData` Sun + Moon for the two new moons (~8 calls, Newton steps). Rahu Kaal, Yamaganda, Gulika, Abhijit and the 16 Choghadiya (sunrise → next sunrise) are computed by us (`PanchangMath`) | `PanchangCache` row per IST date + place rounded to 0.01° + zone |
 
 When VedAstro fails, the last stored result is served (`isStale: true` on Kundli); with nothing stored the API returns
@@ -54,12 +55,17 @@ When VedAstro fails, the last stored result is served (`isStale: true` on Kundli
     weekday comes from the requested date (the Panchang day starts at that date's sunrise).
 6. **Manglik is a score only** (`KujaDosaScore`). Our flag: Mars in house 1, 2, 4, 7, 8 or 12 from lagna or Moon; the
    VedAstro score is shown beside it. **Astrologer to confirm the rule and whether a score threshold applies.**
+11. **Saturn ingress times differ from other almanacs by hours.** VedAstro's Lahiri runs ~15–25″ ahead of AstroSage's;
+    at Saturn's ~2′/day that moves a sign change by several hours (more near a station). Dates match published
+    almanacs within a day (`mobile/src/__tests__/fixtures/saturn-ingresses-reference.json`, 41 ingresses 2009–2059).
+    Calling many `PlanetSignBoundaries` at once times out, so the chunks run one at a time (~2 s each).
 7. VedAstro spellings (Jyesta, Pubba, Kaarteeka, Taitula…) are mapped to our enums in `VedAstroNames.cs`.
 
 ## Settings (`appsettings.json`)
 
 ```json
-"Astrology": { "Ayanamsa": "LAHIRI", "NodeType": "Mean", "DasaYearConvention": "TrueSiderealSolar", "HomeTimeZoneId": "Asia/Kolkata" },
+"Astrology": { "Ayanamsa": "LAHIRI", "NodeType": "Mean", "DasaYearConvention": "TrueSiderealSolar", "HomeTimeZoneId": "Asia/Kolkata",
+               "TransitTableStart": "1900-01-01", "TransitTableEnd": "2201-01-01", "BuildTransitTablesOnStartup": true },
 "VedAstro": { "BaseUrl": "https://vedastro.zaishi.net/api/", "ApiKey": "", "TimeoutSeconds": 10, "MaxRetries": 2 }
 ```
 

@@ -31,6 +31,11 @@ const POPULAR = [
   'Jaipur',
   'Patna',
   'Bhopal',
+  // Abroad, for births outside India.
+  'Dubai',
+  'London',
+  'New York',
+  'Singapore',
 ] as const;
 
 const coord = (value: number, pos: string, neg: string) =>

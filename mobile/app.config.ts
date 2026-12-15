@@ -42,10 +42,20 @@ function firebaseFile(envVar: string, localPath: string) {
 const androidFirebase = firebaseFile('GOOGLE_SERVICES_JSON', './google-services.json');
 const iosFirebase = firebaseFile('GOOGLE_SERVICE_INFO_PLIST', './GoogleService-Info.plist');
 
+// Web builds (`npm run web`, `npm run export:web`) set APP_PLATFORM=web. They use the Firebase JS SDK,
+// configured from EXPO_PUBLIC_FIREBASE_* (see WEB.md), so the native config files are not needed.
+const webBuild = process.env.APP_PLATFORM === 'web';
+
+// iOS push needs the Push Notifications capability (aps-environment entitlement), which a free
+// personal Apple team cannot sign. So it is added only for builds that opt in (IOS_PUSH=true, set
+// in the preview and production profiles of eas.json, which use the paid team). Local device builds
+// still run; they just get no push. The APNs key must also be uploaded in the Firebase console.
+const iosPush = process.env.IOS_PUSH === 'true';
+
 // A release build must have Firebase (phone login) on the platform being built. EAS tells us the
 // platform; elsewhere (e.g. `expo config`) we can't know it, so either file is enough.
 const buildPlatform = process.env.EAS_BUILD_PLATFORM;
-if (appEnv !== 'development') {
+if (appEnv !== 'development' && !webBuild) {
   if (buildPlatform === 'android' && !androidFirebase.configured) {
     throw new Error(`google-services.json not found at "${androidFirebase.path}"`);
   }
@@ -91,7 +101,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     infoPlist: {
       // Only standard HTTPS/TLS is used, so no export-compliance documents are needed.
       ITSAppUsesNonExemptEncryption: false,
+      // Lets Razorpay Checkout open these UPI apps directly (react-native-razorpay README).
+      LSApplicationQueriesSchemes: ['tez', 'phonepe', 'paytmmp'],
+      // Lets a push wake the app in the background (React Native Firebase Messaging).
+      UIBackgroundModes: ['remote-notification'],
     },
+    ...(iosPush ? { entitlements: { 'aps-environment': 'production' } } : {}),
     ...(iosFirebase.configured ? { googleServicesFile: iosFirebase.path } : {}),
   },
   android: {
@@ -103,10 +118,25 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: './assets/android-icon-monochrome.png',
     },
     predictiveBackGestureEnabled: false,
+    // Android 13+ asks before showing notifications (requested after the first booking or in Settings).
+    permissions: ['android.permission.POST_NOTIFICATIONS'],
     ...(androidFirebase.configured ? { googleServicesFile: androidFirebase.path } : {}),
   },
+  // Web / PWA (see WEB.md). A single-page app: public/index.html is the page shell (iOS home-screen
+  // meta tags, safe areas, desktop column) and public/manifest.json the PWA manifest.
   web: {
+    bundler: 'metro',
+    output: 'single',
     favicon: './assets/favicon.png',
+    name: 'Jyotish Kalash',
+    shortName: 'Jyotish',
+    description: 'Kundli, matching, Panchang and consultations',
+    lang: 'en',
+    themeColor: BRAND_NIGHT,
+    backgroundColor: BRAND_NIGHT,
+    display: 'standalone',
+    orientation: 'portrait',
+    startUrl: '/',
   },
   plugins: [
     'expo-router',
@@ -137,6 +167,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // React Native Firebase 27 ships the Firebase Apple SDK through Swift Package Manager, which
     // needs dynamic frameworks on iOS (https://rnfirebase.io/, Expo section).
     ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
+    // Lets React Native's bundling script write ip.txt on device builds; see the plugin.
+    './plugins/withNoScriptSandboxing.js',
+    // Hides warnings from third-party pods and their headers in Xcode; see the plugin.
+    './plugins/withQuietThirdPartyWarnings.js',
     // Native Firebase needs its config file at prebuild time. Without it (fresh clone, Expo Go)
     // the app still builds and phone login shows a "not available in this build" message.
     // Each platform gets Firebase only when its own file is present; see the plugin.

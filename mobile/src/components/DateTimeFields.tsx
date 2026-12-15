@@ -15,11 +15,25 @@ interface DateFieldProps {
   /** YYYY-MM-DD */
   value: string | null;
   onChange: (value: string) => void;
+  minimumDate?: Date;
   maximumDate?: Date;
+  /** Shown while empty; "Select date" by default. */
+  placeholder?: string;
+  /** Where the picker opens while empty; 1 Jan 1990 (a birth date) by default. */
+  initialDate?: Date;
   error?: string | undefined;
 }
 
-export function DateField({ label, value, onChange, maximumDate, error }: DateFieldProps) {
+export function DateField({
+  label,
+  value,
+  onChange,
+  minimumDate,
+  maximumDate,
+  placeholder,
+  initialDate,
+  error,
+}: DateFieldProps) {
   const { t, i18n } = useTranslation();
   const picker = useDateTimePicker();
   return (
@@ -27,14 +41,14 @@ export function DateField({ label, value, onChange, maximumDate, error }: DateFi
       <PressableField
         label={label}
         value={value ? formatDisplayDate(value, i18n.language) : undefined}
-        placeholder={t('birthProfile.selectDate')}
+        placeholder={placeholder ?? t('birthProfile.selectDate')}
         icon="calendar-outline"
         error={error}
         onPress={() =>
           picker.open({
             mode: 'date',
-            value: value ? fromIsoDate(value) : new Date(1990, 0, 1),
-            minimumDate: new Date(1900, 0, 1),
+            value: value ? fromIsoDate(value) : (initialDate ?? new Date(1990, 0, 1)),
+            minimumDate: minimumDate ?? new Date(1900, 0, 1),
             ...(maximumDate ? { maximumDate } : {}),
             onPick: (date) => onChange(toIsoDate(date)),
           })

@@ -62,10 +62,12 @@ interface RequestOptions {
    */
   auth?: boolean | 'optional';
   signal?: AbortSignal;
+  /** Response type to ask for (default JSON). */
+  accept?: string;
 }
 
 async function send(path: string, options: RequestOptions, accessToken?: string) {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = { Accept: options.accept ?? 'application/json' };
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
@@ -185,4 +187,15 @@ export async function apiRequest<T>(
   if (!response.ok) throw await toApiError(response);
   if (schema === null || response.status === 204) return undefined as T;
   return schema.parse(await response.json());
+}
+
+/** Like apiRequest, for an endpoint that answers with text (e.g. an HTML invoice). */
+export async function apiText(path: string, accept: string): Promise<string> {
+  let response = await send(path, { accept }, await validAccessToken());
+  if (response.status === 401) {
+    const tokens = await refreshTokens();
+    response = await send(path, { accept }, tokens.accessToken);
+  }
+  if (!response.ok) throw await toApiError(response);
+  return response.text();
 }

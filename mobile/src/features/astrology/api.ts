@@ -2,15 +2,19 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import { z } from 'zod';
 import {
   dailyHoroscopeSchema,
+  horoscopePeriodStart,
   kundliResponseSchema,
   matchListItemSchema,
   matchReportSchema,
   panchangResponseSchema,
+  transitTableResponseSchema,
   type BirthDetailsRequest,
   type BirthInput,
+  type HoroscopePeriod,
   type KundliResponse,
   type MatchRequest,
   type MatchReport,
+  type ZodiacSign,
 } from '@/features/astrology/types';
 import { apiRequest } from '@/lib/api';
 import { useSignedIn } from '@/stores/session';
@@ -25,12 +29,27 @@ export const astrologyKeys = {
   match: (id: string) => ['matching', id] as const,
   panchang: (date: string, lat: number, long: number, tz: string) =>
     ['panchang', date, lat.toFixed(2), long.toFixed(2), tz] as const,
-  horoscopes: (date: string) => ['horoscopes', date] as const,
+  horoscopes: (period: HoroscopePeriod, date: string) => ['horoscopes', period, date] as const,
+  saturnTable: ['transits', 'saturn'] as const,
 };
 
 const HOUR_MS = 60 * 60 * 1000;
 
 /** Kundli for a saved birth profile. The server caches it; we keep it offline too. */
+/**
+ * Saturn's sign changes and stations (1900–2200). Rebuilt on the server only when the ayanamsa or
+ * range changes, so it is fetched about once a week and kept on the device.
+ */
+export function useSaturnTable() {
+  return useQuery({
+    queryKey: astrologyKeys.saturnTable,
+    queryFn: ({ signal }) =>
+      apiRequest('/transits/saturn', transitTableResponseSchema, { signal, auth: 'optional' }),
+    staleTime: 7 * 24 * HOUR_MS,
+    meta: { persist: true },
+  });
+}
+
 export function useKundli(profileId: string | undefined) {
   return useQuery({
     queryKey: astrologyKeys.kundli(profileId ?? ''),
@@ -218,16 +237,29 @@ export function usePanchang(date: string, place: PanchangPlace | null) {
   return useQuery({ ...panchangQuery(date, place ?? NO_PLACE), enabled: place !== null });
 }
 
-/** All 12 signs for a date (IST). Public endpoint. */
-export function useDailyHoroscopes(date: string) {
+/** All 12 signs for the day, month or year containing `date` (IST). Public endpoint. */
+export function useHoroscopes(period: HoroscopePeriod, date: string) {
+  const start = horoscopePeriodStart(period, date);
   return useQuery({
-    queryKey: astrologyKeys.horoscopes(date),
+    queryKey: astrologyKeys.horoscopes(period, start),
     queryFn: ({ signal }) =>
-      apiRequest(`/horoscopes/daily?date=${date}`, z.array(dailyHoroscopeSchema), {
+      apiRequest(`/horoscopes/${period}?date=${start}`, z.array(dailyHoroscopeSchema), {
         signal,
         auth: false,
       }),
-    staleTime: 5 * 60 * 1000, // the astrologer may publish later in the day
+    staleTime: 5 * 60 * 1000, // the astrologer may publish later
     meta: { persist: true },
   });
+}
+
+/** One sign for the day, month or year containing `date`; shares the cache of {@link useHoroscopes}. */
+export function useHoroscope(period: HoroscopePeriod, date: string, sign: ZodiacSign | null) {
+  const query = useHoroscopes(period, date);
+  const horoscope = sign ? (query.data?.find((h) => h.sign === sign) ?? null) : null;
+  return { ...query, horoscope };
+}
+
+/** All 12 signs for a date (IST). */
+export function useDailyHoroscopes(date: string) {
+  return useHoroscopes('daily', date);
 }

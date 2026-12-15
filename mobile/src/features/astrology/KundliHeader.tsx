@@ -7,13 +7,11 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
+import { NavyTabs, type NavyTab } from '@/components/NavyTabs';
 import { SerifText } from '@/features/home/ui';
 import { colors } from '@/theme';
 
-export interface HeaderTab<T extends string> {
-  value: T;
-  label: string;
-}
+export type HeaderTab<T extends string> = NavyTab<T>;
 
 /** Gold "PDF" pill for the header's action slot; shows a spinner while the PDF is made. */
 export function PdfButton({ onPress, busy = false }: { onPress: () => void; busy?: boolean }) {
@@ -131,35 +129,7 @@ export function KundliHeader<T extends string>({
         </View>
       </View>
 
-      {/* Wraps onto a second row so every tab is always in view. */}
-      <View style={styles.tabs} accessibilityRole="tablist">
-        {tabs.map((tab) => {
-          const selected = tab.value === value;
-          return (
-            <Pressable
-              key={tab.value}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              onPress={() => onChange(tab.value)}
-              style={({ pressed }) => [
-                styles.tab,
-                selected && styles.tabSelected,
-                pressed && !selected && styles.pressed,
-              ]}
-            >
-              {/* One line: Android can measure Devanagari too narrow, wrap it and clip the rest. */}
-              <AppText
-                size={14}
-                weight={selected ? 'bold' : 'medium'}
-                color={selected ? 'ink' : 'ivory'}
-                numberOfLines={1}
-              >
-                {tab.label}
-              </AppText>
-            </Pressable>
-          );
-        })}
-      </View>
+      <NavyTabs tabs={tabs} value={value} onChange={onChange} style={styles.tabs} />
     </View>
   );
 }
@@ -229,14 +199,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tabs: { marginTop: 14, flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 20 },
-  tab: {
-    minHeight: 38,
-    paddingHorizontal: 16,
-    borderRadius: 19,
-    borderWidth: 1,
-    borderColor: 'rgba(248,246,240,0.28)',
-    justifyContent: 'center',
-  },
-  tabSelected: { backgroundColor: colors.gold, borderColor: colors.gold },
+  tabs: { marginTop: 14, paddingHorizontal: 20 },
 });

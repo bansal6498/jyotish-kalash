@@ -126,8 +126,7 @@ async function validAccessToken(): Promise<string> {
   return refreshAccessToken();
 }
 
-/** Calls our API. Adds the access token (refreshing it when needed) and turns error responses into {@link ApiError}. */
-export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function authorizedResponse(path: string, options: RequestOptions): Promise<Response> {
   const auth = options.auth ?? true;
   let response = await send(path, options, auth ? await validAccessToken() : undefined);
 
@@ -138,6 +137,18 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   if (response.status === 401 && auth) session.end();
   if (!response.ok) throw await toApiError(response);
+  return response;
+}
+
+/** Calls our API. Adds the access token (refreshing it when needed) and turns error responses into {@link ApiError}. */
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await authorizedResponse(path, options);
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
+}
+
+/** Like {@link apiRequest} for endpoints that return text, e.g. a printable HTML page. */
+export async function apiText(path: string, options: RequestOptions = {}): Promise<string> {
+  const response = await authorizedResponse(path, options);
+  return response.text();
 }

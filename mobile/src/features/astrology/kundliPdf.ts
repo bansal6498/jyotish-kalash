@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { avakahada, nakshatraLord, signLord } from '@/features/astrology/avakahada';
+import { avakahada, nakshatraLord } from '@/features/astrology/avakahada';
 import { basicBirthRows, birthPanchangRows } from '@/features/astrology/birthRows';
 import {
   CHART_DIAMOND,
@@ -9,7 +9,6 @@ import {
 import {
   currentChain,
   formatDegrees,
-  housesFrom,
   wallDate,
   type BirthInput,
   type ChartResult,
@@ -26,7 +25,7 @@ import { colors } from '@/theme';
 
 // The downloadable Kundli: one HTML document printed to an A4 PDF by expo-print. Sections, in
 // order: birth details with the birth-day Panchang, Avakahada Chakra, D1 and D9 charts, planet
-// positions, Vimshottari dasha, houses.
+// positions, Chandra and Navamsha charts, Vimshottari dasha, Pratyantara dasha.
 
 /** A4 at 72 dpi, the page size handed to expo-print. */
 export const PDF_PAGE = { width: 595, height: 842 } as const;
@@ -70,17 +69,14 @@ function dataTable(
     .join('')}</tbody></table>`;
 }
 
-function chartSvg(chart: ChartResult, varga: Varga, t: TFunction): string {
-  const data = chart.vargas.find((v) => v.varga === varga);
-  if (!data) return '';
-  const retrograde = new Set(chart.planets.filter((p) => p.isRetrograde).map((p) => p.planet));
-  const labels = northIndianLabels({
-    lagna: data.lagna,
-    placements: data.planets,
-    retrograde,
-    markAscendant: true,
-    t,
-  });
+function chartSvgCore(
+  lagna: ZodiacSign,
+  placements: { planet: Planet; sign: ZodiacSign }[],
+  retrograde: Set<Planet>,
+  caption: string,
+  t: TFunction,
+): string {
+  const labels = northIndianLabels({ lagna, placements, retrograde, markAscendant: true, t });
   const fill = (kind: string) =>
     kind === 'sign' ? colors.goldText : kind === 'asc' ? colors.saffron : colors.navy;
   return `<figure class="chart">
@@ -104,8 +100,23 @@ function chartSvg(chart: ChartResult, varga: Varga, t: TFunction): string {
       )
       .join('')}
   </svg>
-  <figcaption>${escape(t(`kundli.chartTypes.${varga}`))}</figcaption>
+  <figcaption>${escape(caption)}</figcaption>
 </figure>`;
+}
+
+function chartSvg(chart: ChartResult, varga: Varga, t: TFunction): string {
+  const data = chart.vargas.find((v) => v.varga === varga);
+  if (!data) return '';
+  const retrograde = new Set(chart.planets.filter((p) => p.isRetrograde).map((p) => p.planet));
+  return chartSvgCore(data.lagna, data.planets, retrograde, t(`kundli.chartTypes.${varga}`), t);
+}
+
+function moonChartSvg(chart: ChartResult, t: TFunction): string {
+  const d1 = chart.vargas.find((v) => v.varga === 'd1');
+  const moonSign = chart.planets.find((p) => p.planet === 'moon')?.sign;
+  if (!d1 || !moonSign) return '';
+  const retrograde = new Set(chart.planets.filter((p) => p.isRetrograde).map((p) => p.planet));
+  return chartSvgCore(moonSign, d1.planets, retrograde, t('kundli.chartTypes.moon'), t);
 }
 
 function section(title: string, body: string, cls = ''): string {
@@ -285,34 +296,41 @@ export function kundliPdfHtml({
     'page',
   );
 
-  // 6. Houses (bhava), from the D1 lagna
-  const d1 = chart.vargas.find((v) => v.varga === 'd1');
-  const houseOf = new Map(chart.planets.map((p) => [p.planet, p.house]));
-  const houseRows = housesFrom(chart.lagna.sign, d1?.planets ?? chart.planets).map((h) => {
-    const lord = signLord(h.sign);
-    return [
-      `<b>${String(h.house)}</b>`,
-      escape(t(`kundliPdf.bhava.${String(h.house) as '1'}`)),
-      escape(sign(h.sign)),
-      escape(planet(lord)),
-      String(houseOf.get(lord) ?? '–'),
-      escape(h.planets.map((p) => planet(p)).join(', ') || '–'),
-    ];
-  });
-  const housesSection = section(
-    t('kundliPdf.houses'),
-    dataTable(
-      [
-        t('kundliPdf.col.bhava'),
-        t('kundliPdf.col.meaning'),
-        t('kundliPdf.col.sign'),
-        t('kundliPdf.col.lord'),
-        t('kundliPdf.col.lordIn'),
-        t('kundliPdf.col.planets'),
-      ],
-      houseRows,
-    ),
+  // 6. Chandra (Moon) and Navamsha charts
+  const chandraSection = section(
+    t('kundliPdf.chandraCharts'),
+    `<div class="charts">${moonChartSvg(chart, t)}${chartSvg(chart, 'd9', t)}</div>`,
+    'page',
   );
+
+  // 7. Pratyantara dasha: sub-sub-periods of the running mahadasha's antardashas
+  const runningMaha = chart.dasha.find(
+    (p) => Date.parse(p.start) <= now.getTime() && now.getTime() < Date.parse(p.end),
+  );
+  const pratyantarBoxes =
+    runningMaha?.subPeriods
+      .filter((antar) => antar.subPeriods.length > 0)
+      .map(
+        (antar) => `<div class="antar">
+  <h4>${escape(t('kundli.pairName', { maha: t(`astro.planetShort.${runningMaha.lord}`), antar: t(`astro.planetShort.${antar.lord}`) }))}</h4>
+  <table>${antar.subPeriods
+    .map(
+      (prat) =>
+        `<tr class="${running.has(prat) ? 'current' : ''}"><td>${escape(
+          planet(prat.lord),
+        )}</td><td>${date(prat.start)}</td><td>${date(prat.end)}</td></tr>`,
+    )
+    .join('')}</table>
+</div>`,
+      )
+      .join('') ?? '';
+  const pratyantarSection = pratyantarBoxes
+    ? section(
+        t('kundliPdf.pratyantarTitle'),
+        `<div class="antars">${pratyantarBoxes}</div>`,
+        'page',
+      )
+    : '';
 
   const notes = [
     chart.timeUnknown ? t('kundli.timeUnknown') : null,
@@ -342,8 +360,9 @@ ${birthSection}
 ${avakahadaSection}
 ${chartsSection}
 ${planetsSection}
+${chandraSection}
 ${dashaSection}
-${housesSection}
+${pratyantarSection}
 <footer>${escape(t('kundliPdf.footer'))} · ${escape(t('common.appName'))}</footer>
 </body>
 </html>`;

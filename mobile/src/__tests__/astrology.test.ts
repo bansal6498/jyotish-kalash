@@ -13,6 +13,7 @@ import {
   currentChain,
   currentChoghadiya,
   formatDegrees,
+  horoscopePeriodStart,
   housesFrom,
   panchangResponseSchema,
   wallDate,
@@ -372,5 +373,13 @@ describe('Panchang at birth', () => {
     expect(tithiAtBirth(birth('23:00:00'), { ...day, tithi: { ...day.tithi, number: 30 } })).toBe(
       1,
     );
+  });
+});
+
+describe('horoscope periods', () => {
+  it('dates monthly horoscopes on the 1st and yearly ones on 1 January', () => {
+    expect(horoscopePeriodStart('daily', '2026-12-08')).toBe('2026-12-08');
+    expect(horoscopePeriodStart('monthly', '2026-12-08')).toBe('2026-12-01');
+    expect(horoscopePeriodStart('yearly', '2026-12-08')).toBe('2026-01-01');
   });
 });

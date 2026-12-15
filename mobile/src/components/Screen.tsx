@@ -41,6 +41,8 @@ interface ScreenProps {
    * With `scroll={false}` the child list must add `useHeaderOverlap()` to its own top padding.
    */
   headerOverlap?: number;
+  /** Indexes of children (with `scroll`) that stick to the top while the rest scrolls, e.g. a picker. */
+  stickyHeaderIndices?: number[];
 }
 
 export function Screen({
@@ -53,6 +55,7 @@ export function Screen({
   edges: edgesProp,
   scrollRef,
   headerOverlap = 0,
+  stickyHeaderIndices,
 }: ScreenProps) {
   // Under the tab bar the bottom inset is already taken care of.
   const inTabs = useInTabs();
@@ -77,6 +80,7 @@ export function Screen({
                 headerOverlap > 0 && { paddingTop: spacing.lg + headerOverlap },
               ]}
               keyboardShouldPersistTaps="handled"
+              stickyHeaderIndices={stickyHeaderIndices}
               refreshControl={
                 onRefresh ? (
                   <RefreshControl

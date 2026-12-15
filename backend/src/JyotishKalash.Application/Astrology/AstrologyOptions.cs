@@ -16,6 +16,15 @@ public sealed class AstrologyOptions
 
     /// <summary>Zone that defines "today" for horoscopes and the default Panchang date.</summary>
     public string HomeTimeZoneId { get; set; } = "Asia/Kolkata";
+
+    /// <summary>Transit tables (Saturn) start here (UTC). Covers the earliest birth date the API accepts.</summary>
+    public DateOnly TransitTableStart { get; set; } = new(1900, 1, 1);
+
+    /// <summary>Transit tables end here (UTC): latest birth date the API accepts + 100 years.</summary>
+    public DateOnly TransitTableEnd { get; set; } = new(2201, 1, 1);
+
+    /// <summary>Build missing or outdated transit tables in the background at startup.</summary>
+    public bool BuildTransitTablesOnStartup { get; set; } = true;
 }
 
 /// <summary>VedAstro is down and nothing is cached. Maps to 503.</summary>

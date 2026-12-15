@@ -13,6 +13,13 @@ function nationalNumber(value: string): string {
 
 const optional = (schema: z.ZodType<string, string>) => z.union([z.literal(''), schema]);
 
+/** Whole rupees (or with paise) between 0 and max. */
+const rupees = (max: number) =>
+  z
+    .string()
+    .trim()
+    .refine((v) => /^\d+(\.\d{1,2})?$/.test(v) && Number(v) <= max, 'validation.rupees');
+
 const httpsUrl = z
   .string()
   .trim()
@@ -47,6 +54,17 @@ export const settingsSchema = z
         .trim()
         .regex(/^\d{1,4}\.\d{1,4}\.\d{1,6}$/, 'validation.version'),
     ),
+    invoiceLegalName: z.string().max(200, 'validation.nameLength200'),
+    invoiceAddress: z.string().max(500, 'validation.messageLength'),
+    gstin: optional(
+      z
+        .string()
+        .trim()
+        .toUpperCase()
+        .regex(/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, 'validation.gstin'),
+    ),
+    shopShippingRupees: rupees(10_000),
+    shopFreeShippingFromRupees: rupees(1_00_00_000),
   })
   .superRefine((values, ctx) => {
     if (!values.maintenanceEnabled) return;
@@ -70,6 +88,11 @@ export const SETTINGS_FIELDS = [
   'maintenanceMessageEn',
   'maintenanceMessageHi',
   'minAppVersion',
+  'invoiceLegalName',
+  'invoiceAddress',
+  'gstin',
+  'shopShippingRupees',
+  'shopFreeShippingFromRupees',
 ] as const satisfies readonly (keyof SettingsValues)[];
 
 export function toFormValues(s: AppSettings): SettingsValues {
@@ -85,6 +108,11 @@ export function toFormValues(s: AppSettings): SettingsValues {
     maintenanceMessageEn: s.maintenanceMessageEn ?? '',
     maintenanceMessageHi: s.maintenanceMessageHi ?? '',
     minAppVersion: s.minAppVersion ?? '',
+    invoiceLegalName: s.invoiceLegalName ?? '',
+    invoiceAddress: s.invoiceAddress ?? '',
+    gstin: s.gstin ?? '',
+    shopShippingRupees: String(s.shopShippingPaise / 100),
+    shopFreeShippingFromRupees: String(s.shopFreeShippingFromPaise / 100),
   };
 }
 
@@ -102,5 +130,10 @@ export function toRequest(v: SettingsValues): AppSettings {
     maintenanceMessageEn: text(v.maintenanceMessageEn),
     maintenanceMessageHi: text(v.maintenanceMessageHi),
     minAppVersion: text(v.minAppVersion),
+    invoiceLegalName: text(v.invoiceLegalName),
+    invoiceAddress: text(v.invoiceAddress),
+    gstin: text(v.gstin)?.toUpperCase() ?? null,
+    shopShippingPaise: Math.round(Number(v.shopShippingRupees) * 100),
+    shopFreeShippingFromPaise: Math.round(Number(v.shopFreeShippingFromRupees) * 100),
   };
 }

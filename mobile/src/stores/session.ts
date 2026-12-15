@@ -3,6 +3,7 @@ import { apiRequest, onSessionEnded } from '@/lib/api';
 import { clearQueryCache } from '@/lib/queryClient';
 import { tokenStore, type AuthTokens } from '@/lib/tokenStore';
 import { firebaseSignOut } from '@/features/auth/phoneAuth';
+import { forgetPushToken, unregisterThisDevice } from '@/features/notifications/device';
 import { usePanchangPlace } from '@/stores/panchangPlace';
 import { usePreferences } from '@/stores/preferences';
 
@@ -20,7 +21,12 @@ interface SessionState {
 
 async function clearLocalSession() {
   usePanchangPlace.getState().setPlace(null); // a location; not kept after logout
-  await Promise.allSettled([tokenStore.clear(), clearQueryCache(), firebaseSignOut()]);
+  await Promise.allSettled([
+    tokenStore.clear(),
+    clearQueryCache(),
+    firebaseSignOut(),
+    forgetPushToken(), // Firebase stops sending to this phone
+  ]);
 }
 
 export const useSession = create<SessionState>()((set) => ({
@@ -52,9 +58,11 @@ export const useSession = create<SessionState>()((set) => ({
   },
 
   signOut: async () => {
+    // Best effort, one after the other: removing this phone's token may refresh the session, which
+    // rotates the refresh token, so read it afterwards. Local logout happens even when offline.
+    await unregisterThisDevice().catch(() => undefined);
     const refreshToken = tokenStore.current()?.tokens.refreshToken;
     if (refreshToken) {
-      // Best effort: revoke on the server; local logout happens even when offline.
       await apiRequest('/auth/logout', null, {
         method: 'POST',
         auth: false,

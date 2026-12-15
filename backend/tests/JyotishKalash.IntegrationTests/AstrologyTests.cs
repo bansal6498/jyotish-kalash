@@ -352,7 +352,7 @@ public sealed class AstrologyTests(ApiFactory factory)
         }
 
         var anonymous = factory.CreateClient();
-        var before = await anonymous.GetFromJsonAsync<List<DailyHoroscopeDto>>($"/api/v1/horoscopes/daily?date={date}&sign=leo", TestClient.Json, _ct);
+        var before = await anonymous.GetFromJsonAsync<List<HoroscopeDto>>($"/api/v1/horoscopes/daily?date={date}&sign=leo", TestClient.Json, _ct);
         Assert.False(Assert.Single(before!).Available);
 
         using (var publish = await admin.PostAsJsonAsync($"/api/v1/admin/horoscopes/{date}/publish", new PublishHoroscopeDayRequest(null), TestClient.Json, _ct))
@@ -360,7 +360,7 @@ public sealed class AstrologyTests(ApiFactory factory)
             publish.EnsureSuccessStatusCode();
         }
 
-        var after = await anonymous.GetFromJsonAsync<List<DailyHoroscopeDto>>($"/api/v1/horoscopes/daily?date={date}", TestClient.Json, _ct);
+        var after = await anonymous.GetFromJsonAsync<List<HoroscopeDto>>($"/api/v1/horoscopes/daily?date={date}", TestClient.Json, _ct);
         Assert.Equal(12, after!.Count);
         Assert.All(after, h => Assert.True(h.Available));
         Assert.Equal("Leo के लिए शुभ दिन।", after[(int)ZodiacSign.Leo].TextHi);
@@ -370,6 +370,138 @@ public sealed class AstrologyTests(ApiFactory factory)
 
         using var unauthorised = await anonymous.GetAsync($"/api/v1/admin/horoscopes/{date}", _ct);
         Assert.Equal(HttpStatusCode.Unauthorized, unauthorised.StatusCode);
+    }
+
+    [Fact]
+    public async Task Generated_horoscope_review_edit_and_publish()
+    {
+        var admin = factory.CreateClient();
+        var login = await admin.LoginAdminAsync(ApiFactory.AstrologerEmail, ApiFactory.AstrologerPassword, _ct);
+        admin.WithToken(login.Tokens.AccessToken);
+        const string date = "2032-02-10";
+
+        AdminHoroscopeDto? generated;
+        using (var regenerate = await admin.PostAsync($"/api/v1/admin/horoscopes/{date}/leo/regenerate", null, _ct))
+        {
+            regenerate.EnsureSuccessStatusCode();
+            generated = await regenerate.Content.ReadFromJsonAsync<AdminHoroscopeDto>(TestClient.Json, _ct);
+        }
+
+        Assert.Equal((HoroscopeSource.Generated, HoroscopeStatus.NeedsReview), (generated!.Source, generated.Status));
+        Assert.Equal(("offline", true), (generated.Generator, generated.IsTemplate));
+        Assert.NotNull(generated.ContentEn);
+        Assert.NotNull(generated.ContentHi);
+
+        var queue = await admin.GetFromJsonAsync<PagedResult<AdminHoroscopeReviewItem>>("/api/v1/admin/horoscopes/review?period=daily", TestClient.Json, _ct);
+        Assert.Contains(queue!.Items, i => i.Date == new DateOnly(2032, 2, 10) && i.Sign == ZodiacSign.Leo);
+
+        var anonymous = factory.CreateClient();
+        var hidden = await anonymous.GetFromJsonAsync<List<HoroscopeDto>>($"/api/v1/horoscopes/daily?date={date}&sign=leo", TestClient.Json, _ct);
+        Assert.False(Assert.Single(hidden!).Available);
+
+        var edited = generated.ContentEn! with { Overview = "Checked by the astrologer. " + generated.ContentEn!.Overview };
+        using (var save = await admin.PutAsJsonAsync($"/api/v1/admin/horoscopes/{date}/leo/content",
+            new SaveHoroscopeContentRequest(edited, generated.ContentHi!, true), TestClient.Json, _ct))
+        {
+            save.EnsureSuccessStatusCode();
+            var saved = await save.Content.ReadFromJsonAsync<AdminHoroscopeDto>(TestClient.Json, _ct);
+            Assert.Equal((HoroscopeSource.Manual, HoroscopeStatus.Published), (saved!.Source, saved.Status));
+        }
+
+        using var publicClient = factory.CreateClient();
+        var shown = await publicClient.GetFromJsonAsync<List<HoroscopeDto>>($"/api/v1/horoscopes/daily?date={date}&sign=leo", TestClient.Json, _ct);
+        var leo = Assert.Single(shown!);
+        Assert.True(leo.Available);
+        Assert.StartsWith("Checked by the astrologer.", leo.ContentEn!.Overview, StringComparison.Ordinal);
+        Assert.NotNull(leo.ContentHi);
+
+        using (var again = await admin.PostAsync($"/api/v1/admin/horoscopes/{date}/leo/regenerate", null, _ct))
+        {
+            var problem = await again.ReadProblemAsync(HttpStatusCode.Conflict, _ct);
+            Assert.Equal("horoscope.published", problem.GetProperty("code").GetString());
+        }
+
+        var versions = await admin.GetFromJsonAsync<List<AdminHoroscopeVersionDto>>($"/api/v1/admin/horoscopes/{date}/leo/versions", TestClient.Json, _ct);
+        Assert.Equal(
+            [(3, HoroscopeVersionAction.Published), (2, HoroscopeVersionAction.Edited), (1, HoroscopeVersionAction.Generated)],
+            versions!.Select(v => (v.Number, v.Action)));
+        Assert.NotNull(versions);
+        Assert.Equal(generated.TextEn, versions[2].TextEn);
+        Assert.True(versions[2].IsTemplate);
+
+        using var unauthorised = await anonymous.PostAsync($"/api/v1/admin/horoscopes/{date}/leo/regenerate", null, _ct);
+        Assert.Equal(HttpStatusCode.Unauthorized, unauthorised.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_save_based_on_an_old_read_does_not_overwrite_a_newer_change()
+    {
+        var id = Guid.CreateVersion7();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var astrologer = db.Astrologers.OrderBy(a => a.CreatedAt).Select(a => a.Id).First();
+            db.Horoscopes.Add(new Horoscope { Id = id, AstrologerId = astrologer, Date = new DateOnly(2033, 3, 3), Sign = ZodiacSign.Leo, TextEn = "v1", TextHi = "v1" });
+            await db.SaveChangesAsync(_ct);
+        }
+
+        using var slowScope = factory.Services.CreateScope();
+        var slow = slowScope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var stale = await slow.Horoscopes.FindAsync([id], _ct);
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            (await db.Horoscopes.FindAsync([id], _ct))!.TextEn = "astrologer edit";
+            await db.SaveChangesAsync(_ct);
+        }
+
+        stale!.TextEn = "late regeneration";
+        await Assert.ThrowsAsync<Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException>(() => slow.SaveChangesAsync(_ct));
+    }
+
+    [Fact]
+    public async Task Regenerate_without_sky_data_is_503()
+    {
+        var admin = factory.CreateClient();
+        var login = await admin.LoginAdminAsync(ApiFactory.AstrologerEmail, ApiFactory.AstrologerPassword, _ct);
+        admin.WithToken(login.Tokens.AccessToken);
+
+        using var response = await admin.PostAsync($"/api/v1/admin/horoscopes/{FakeAstrologyProvider.DownYear}-03-10/leo/regenerate", null, _ct);
+        await response.ReadProblemAsync(HttpStatusCode.ServiceUnavailable, _ct);
+    }
+
+    [Fact]
+    public async Task Monthly_horoscope_write_publish_and_read_publicly()
+    {
+        var admin = factory.CreateClient();
+        var login = await admin.LoginAdminAsync(ApiFactory.AstrologerEmail, ApiFactory.AstrologerPassword, _ct);
+        admin.WithToken(login.Tokens.AccessToken);
+        const string month = "2031-03-01";
+
+        foreach (var sign in Enum.GetValues<ZodiacSign>())
+        {
+            using var put = await admin.PutAsJsonAsync($"/api/v1/admin/horoscopes/{month}/{sign.ToString().ToLowerInvariant()}?period=monthly",
+                new SaveHoroscopeRequest($"Good month for {sign}.", $"{sign} के लिए शुभ महीना।"), TestClient.Json, _ct);
+            put.EnsureSuccessStatusCode();
+        }
+
+        using (var publish = await admin.PostAsJsonAsync($"/api/v1/admin/horoscopes/{month}/publish?period=monthly", new PublishHoroscopeDayRequest(null), TestClient.Json, _ct))
+        {
+            publish.EnsureSuccessStatusCode();
+        }
+
+        var anonymous = factory.CreateClient();
+        var monthly = await anonymous.GetFromJsonAsync<List<HoroscopeDto>>("/api/v1/horoscopes/monthly?date=2031-03-20&sign=leo", TestClient.Json, _ct);
+        var leo = Assert.Single(monthly!);
+        Assert.True(leo.Available);
+        Assert.Equal(new DateOnly(2031, 3, 1), leo.Date);
+
+        var daily = await anonymous.GetFromJsonAsync<List<HoroscopeDto>>($"/api/v1/horoscopes/daily?date={month}&sign=leo", TestClient.Json, _ct);
+        Assert.False(Assert.Single(daily!).Available);
+
+        var yearly = await anonymous.GetFromJsonAsync<List<HoroscopeDto>>("/api/v1/horoscopes/yearly?date=2031-03-20", TestClient.Json, _ct);
+        Assert.All(yearly!, h => Assert.False(h.Available));
     }
 
     [Fact]
@@ -389,5 +521,29 @@ public sealed class AstrologyTests(ApiFactory factory)
         // A user token cannot use the admin endpoint.
         using var forbidden = await client.GetAsync($"/api/v1/admin/users/{userId}/kundli/{profile.Id}", _ct);
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+    }
+
+    [Fact]
+    public async Task Saturn_table_is_503_until_built_then_open_to_guests()
+    {
+        using var client = factory.CreateClient();
+        using (var before = await client.GetAsync("/api/v1/transits/saturn", _ct))
+        {
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, before.StatusCode);
+        }
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            Assert.True(await scope.ServiceProvider.GetRequiredService<TransitService>().EnsureAsync(Planet.Saturn, _ct));
+        }
+
+        using var response = await client.GetAsync("/api/v1/transits/saturn", _ct);
+        response.EnsureSuccessStatusCode();
+        var body = await response.Content.ReadFromJsonAsync<TransitTableResponse>(TestClient.Json, _ct);
+        Assert.Equal(Planet.Saturn, body!.Table.Planet);
+        Assert.Equal(ZodiacSign.Aquarius, body.Table.StartSign);
+        Assert.Equal(new SignIngress(new DateTimeOffset(2025, 3, 29, 16, 17, 0, TimeSpan.Zero), ZodiacSign.Pisces, false), Assert.Single(body.Table.Ingresses));
+        Assert.Equal("Fake", body.Provider);
+        Assert.Equal(86400, response.Headers.CacheControl?.MaxAge?.TotalSeconds);
     }
 }

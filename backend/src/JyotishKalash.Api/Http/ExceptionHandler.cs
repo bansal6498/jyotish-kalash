@@ -41,7 +41,7 @@ public sealed partial class ExceptionHandler(IProblemDetailsService problemDetai
         }
         else
         {
-            LogUnhandled(exception, httpContext.Request.Method, httpContext.Request.Path);
+            LogUnhandled(exception, httpContext.Request.Method, LogPaths.Redact(httpContext.Request.Path));
             problem = new ProblemDetails
             {
                 Status = StatusCodes.Status500InternalServerError,
@@ -60,5 +60,5 @@ public sealed partial class ExceptionHandler(IProblemDetailsService problemDetai
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Unhandled exception for {Method} {Path}")]
-    private partial void LogUnhandled(Exception exception, string method, PathString path);
+    private partial void LogUnhandled(Exception exception, string method, string path);
 }

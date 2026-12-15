@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using JyotishKalash.Api.Auth;
+using JyotishKalash.Api.Cli;
 using JyotishKalash.Api.Http;
 using JyotishKalash.Api.OpenApi;
 using JyotishKalash.Application;
@@ -13,12 +14,24 @@ using Microsoft.Extensions.Options;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+var isCommand = args is [HoroscopeCommands.Name, ..];
+if (isCommand)
+{
+    // Commands print their own output; keep the log to warnings so it stays readable.
+    builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+    {
+        ["Serilog:MinimumLevel:Default"] = "Warning",
+        ["Serilog:MinimumLevel:Override:Microsoft.AspNetCore"] = "Warning",
+        ["Serilog:MinimumLevel:Override:Microsoft.EntityFrameworkCore"] = "Warning",
+    });
+}
 
 // Logging: Serilog, configured from the "Serilog" section. Application Insights sink comes with 1.12.
 builder.Services.AddSerilog((services, logger) => logger
     .ReadFrom.Configuration(builder.Configuration)
     .ReadFrom.Services(services)
-    .Enrich.FromLogContext());
+    .Enrich.FromLogContext()
+    .Enrich.With<JyotishKalash.Api.Http.RequestPathRedactionEnricher>());
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddApplication(builder.Configuration);
@@ -104,9 +117,20 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 
 var app = builder.Build();
 
+// "horoscopes ..." runs a one-off command (backfill, dry-run, sky cache) instead of the web server.
+if (isCommand)
+{
+    await app.Services.InitializeDatabaseAsync();
+    return await HoroscopeCommands.RunAsync(app.Services, args[1..], Console.Out, CancellationToken.None);
+}
+
 app.UseForwardedHeaders();
 app.UseMiddleware<CorrelationIdMiddleware>();
-app.UseSerilogRequestLogging();
+app.UseSerilogRequestLogging(options =>
+{
+    options.MessageTemplate = "HTTP {RequestMethod} {SafePath} responded {StatusCode} in {Elapsed:0.0000} ms";
+    options.EnrichDiagnosticContext = (diagnostics, http) => diagnostics.Set("SafePath", LogPaths.Redact(http.Request.Path));
+});
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -134,3 +158,4 @@ app.MapControllers();
 
 await app.Services.InitializeDatabaseAsync();
 await app.RunAsync();
+return 0;

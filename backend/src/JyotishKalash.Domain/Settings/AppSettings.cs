@@ -29,4 +29,19 @@ public sealed class AppSettings : Entity
 
     /// <summary>Lowest app version allowed to run (e.g. 1.2.0); older versions must update.</summary>
     public string? MinAppVersion { get; set; }
+
+    /// <summary>Seller's legal name printed on payment receipts.</summary>
+    public string? InvoiceLegalName { get; set; }
+
+    /// <summary>Seller's address printed on payment receipts.</summary>
+    public string? InvoiceAddress { get; set; }
+
+    /// <summary>GSTIN printed on payment receipts, if registered.</summary>
+    public string? Gstin { get; set; }
+
+    /// <summary>Shop shipping charge per order. Placeholder until the owner confirms it.</summary>
+    public long ShopShippingPaise { get; set; } = 99_00;
+
+    /// <summary>Orders whose subtotal reaches this ship free. Placeholder until the owner confirms it.</summary>
+    public long ShopFreeShippingFromPaise { get; set; } = 999_00;
 }

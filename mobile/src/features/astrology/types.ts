@@ -421,14 +421,79 @@ export const panchangResponseSchema = z.object({ panchang: panchangSchema });
 
 // ---------- Horoscope ----------
 
+export const HOROSCOPE_PERIODS = ['daily', 'monthly', 'yearly'] as const;
+export type HoroscopePeriod = (typeof HOROSCOPE_PERIODS)[number];
+
+/** First day of the period containing "YYYY-MM-DD": the day, the 1st of the month, or 1 January. */
+export function horoscopePeriodStart(period: HoroscopePeriod, date: string): string {
+  if (period === 'monthly') return `${date.slice(0, 7)}-01`;
+  if (period === 'yearly') return `${date.slice(0, 4)}-01-01`;
+  return date;
+}
+
+/** A date the period's text calls out ("YYYY-MM-DD" and a short note). */
+export const horoscopeKeyDateSchema = z.object({ date: z.string(), note: z.string() });
+export type HoroscopeKeyDate = z.infer<typeof horoscopeKeyDateSchema>;
+
+/**
+ * A horoscope split into sections, in one language. Daily: all but `keyDates` and `quarterHighlights`.
+ * Monthly: daily sections plus key dates. Yearly: no lucky values or rating; four quarter highlights.
+ */
+export const horoscopeContentSchema = z.object({
+  overview: z.string(),
+  love: z.string(),
+  career: z.string(),
+  money: z.string(),
+  health: z.string(),
+  luckyNumber: z.number().int().nullish(),
+  luckyColour: z.string().nullish(),
+  /** 1–5 */
+  rating: z.number().int().min(1).max(5).nullish(),
+  remedy: z.string(),
+  keyDates: z.array(horoscopeKeyDateSchema).nullish(),
+  quarterHighlights: z.array(z.string()).nullish(),
+});
+export type HoroscopeContent = z.infer<typeof horoscopeContentSchema>;
+
+/** Section keys in display order; titles live under `horoscope.section.*`. */
+export const HOROSCOPE_TEXT_SECTIONS = [
+  'overview',
+  'love',
+  'career',
+  'money',
+  'health',
+  'remedy',
+] as const;
+export type HoroscopeTextSection = (typeof HOROSCOPE_TEXT_SECTIONS)[number];
+
+/**
+ * One sign's daily, monthly or yearly horoscope (`date` is the first day of the period). `textEn`/`textHi` always
+ * hold the full text; `contentEn`/`contentHi` hold the same text in sections when the horoscope has them.
+ */
 export const dailyHoroscopeSchema = z.object({
   date: z.string(),
   sign,
   available: z.boolean(),
   textEn: z.string().nullable(),
   textHi: z.string().nullable(),
+  contentEn: horoscopeContentSchema.nullish(),
+  contentHi: horoscopeContentSchema.nullish(),
 });
 export type DailyHoroscope = z.infer<typeof dailyHoroscopeSchema>;
+
+/** The text and sections in the app language, falling back to the other language when one is empty. */
+export function horoscopeFor(horoscope: DailyHoroscope, language: 'en' | 'hi') {
+  const hi = language === 'hi';
+  const text =
+    (hi ? horoscope.textHi : horoscope.textEn) ||
+    (hi ? horoscope.textEn : horoscope.textHi) ||
+    null;
+  const content =
+    (hi ? horoscope.contentHi : horoscope.contentEn) ??
+    (hi ? horoscope.contentEn : horoscope.contentHi) ??
+    null;
+  return { text, content };
+}
 
 // ---------- Chart helpers ----------
 
@@ -476,3 +541,25 @@ export function wallTime(iso: string): string {
 export function wallDate(iso: string): string {
   return iso.slice(0, 10);
 }
+
+/** A planet's sign changes and stations, from GET /transits/{planet}. Times are UTC ISO strings. */
+export const transitTableSchema = z.object({
+  planet,
+  from: z.string(),
+  to: z.string(),
+  startSign: sign,
+  startRetrograde: z.boolean(),
+  /** Each entry into a new sign; retrograde = it came in moving backwards. */
+  ingresses: z.array(z.object({ time: z.string(), sign, retrograde: z.boolean() })),
+  /** Each moment the planet turns retrograde (true) or direct (false). */
+  stations: z.array(z.object({ time: z.string(), retrograde: z.boolean() })),
+});
+export type TransitTable = z.infer<typeof transitTableSchema>;
+
+export const transitTableResponseSchema = z.object({
+  table: transitTableSchema,
+  provider: z.string(),
+  ayanamsa: z.string(),
+  calculatedAt: z.string(),
+});
+export type TransitTableResponse = z.infer<typeof transitTableResponseSchema>;

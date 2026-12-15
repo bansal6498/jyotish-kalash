@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -31,6 +32,8 @@ interface WheelColumnProps<T> {
 
 /** About this many rows are drawn for a looping wheel: room for a long fling either way. */
 const LOOP_ROWS = 200;
+// Web only: quiet time after the last scroll event before the wheel settles on a row.
+const WEB_SETTLE_DELAY_MS = 120;
 
 /**
  * One snapping wheel column, drawn the same on iOS and Android (plain ScrollView, no native
@@ -89,9 +92,27 @@ export function WheelColumn<T extends string | number>({
 
   const rowAt = (y: number) => Math.max(0, Math.min(rows - 1, Math.round(y / WHEEL_ITEM_HEIGHT)));
 
+  // react-native-web's ScrollView fires neither momentum nor drag-end events, so on the web the
+  // wheel settles once scroll events have stopped for a moment.
+  const webSettleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (webSettleTimer.current) clearTimeout(webSettleTimer.current);
+    },
+    [],
+  );
+
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const r = rowAt(e.nativeEvent.contentOffset.y);
+    const y = e.nativeEvent.contentOffset.y;
+    const r = rowAt(y);
     if (r !== live) setLive(r);
+    if (Platform.OS === 'web') {
+      if (webSettleTimer.current) clearTimeout(webSettleTimer.current);
+      webSettleTimer.current = setTimeout(() => {
+        webSettleTimer.current = null;
+        settle(y);
+      }, WEB_SETTLE_DELAY_MS);
+    }
   };
 
   const settle = (y: number) => {

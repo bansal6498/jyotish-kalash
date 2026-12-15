@@ -13,6 +13,13 @@ export interface AppSettings {
   maintenanceMessageEn: string | null;
   maintenanceMessageHi: string | null;
   minAppVersion: string | null;
+  invoiceLegalName: string | null;
+  invoiceAddress: string | null;
+  gstin: string | null;
+  /** Shop shipping charge per order, paise. */
+  shopShippingPaise: number;
+  /** Shop subtotal (paise) from which shipping is free. */
+  shopFreeShippingFromPaise: number;
 }
 
 const settingsKey = ['settings'] as const;

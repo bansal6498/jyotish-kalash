@@ -1,0 +1,87 @@
+{
+  "Status": "Pass",
+  "Input": {
+    "CalculatorName": "PlanetSignBoundaries",
+    "Type": "SingleCall",
+    "Ayanamsa": 1,
+    "Parameters": [
+      {
+        "Name": "startTime",
+        "Type": "Time",
+        "Value": {
+          "StdTime": "00:00 01/01/2024 +00:00",
+          "Location": {
+            "Name": "Greenwich",
+            "Longitude": 0.0,
+            "Latitude": 51.48
+          }
+        }
+      },
+      {
+        "Name": "endTime",
+        "Type": "Time",
+        "Value": {
+          "StdTime": "00:00 01/01/2028 +00:00",
+          "Location": {
+            "Name": "Greenwich",
+            "Longitude": 0.0,
+            "Latitude": 51.48
+          }
+        }
+      },
+      {
+        "Name": "planets",
+        "Type": "List`1",
+        "Value": [
+          {
+            "Name": "Saturn"
+          }
+        ]
+      },
+      {
+        "Name": "precisionHours",
+        "Type": "Double",
+        "Value": "24"
+      }
+    ]
+  },
+  "Payload": {
+    "PlanetSignBoundaries": {
+      "Start": "00:00 01/01/2024 +00:00",
+      "End": "00:00 01/01/2028 +00:00",
+      "Planets": [
+        "Saturn"
+      ],
+      "Transitions": [
+        {
+          "Planet": "Saturn",
+          "Sign": "Aquarius",
+          "Start": "00:00 01/01/2024 +00:00",
+          "End": "16:17 29/03/2025 +00:00",
+          "DurationHours": 10888.2915
+        },
+        {
+          "Planet": "Saturn",
+          "Sign": "Pisces",
+          "Start": "16:17 29/03/2025 +00:00",
+          "End": "23:57 02/06/2027 +00:00",
+          "DurationHours": 19087.6689
+        },
+        {
+          "Planet": "Saturn",
+          "Sign": "Aries",
+          "Start": "23:57 02/06/2027 +00:00",
+          "End": "01:42 20/10/2027 +00:00",
+          "DurationHours": 3337.7542
+        },
+        {
+          "Planet": "Saturn",
+          "Sign": "Pisces",
+          "Start": "01:42 20/10/2027 +00:00",
+          "End": "00:00 01/01/2028 +00:00",
+          "DurationHours": 1750.2854
+        }
+      ]
+    }
+  }
+}

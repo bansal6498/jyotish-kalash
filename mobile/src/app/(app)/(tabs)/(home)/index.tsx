@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavyHeader } from '@/components/NavyHeader';
 import { ProfileAvatar } from '@/features/home/ProfileAvatar';
+import { NotificationBell } from '@/features/notifications/ui';
 import { BookingSection } from '@/features/home/BookingSection';
 import { DailySection } from '@/features/home/DailySection';
 import { HoroscopeSection } from '@/features/home/HoroscopeSection';
@@ -12,6 +13,8 @@ import { ShopSection } from '@/features/home/ShopSection';
 import { TodayHero } from '@/features/home/TodayHero';
 import { ToolsSection } from '@/features/home/ToolsSection';
 import { useMe } from '@/features/me/api';
+import { getDeviceLocation } from '@/features/places/deviceLocation';
+import { usePanchangPlace } from '@/stores/panchangPlace';
 import { colors } from '@/theme';
 
 export default function HomeScreen() {
@@ -23,6 +26,7 @@ export default function HomeScreen() {
   const name = useMe().data?.name?.trim();
   // Height of the fixed header; the content starts under it and scrolls beneath its rounded edge.
   const [headerHeight, setHeaderHeight] = useState(insets.top + 72);
+  useAutoDetectPanchangPlace();
 
   const refresh = async () => {
     setRefreshing(true);
@@ -62,11 +66,39 @@ export default function HomeScreen() {
           title={name || t('home.greetingNoName')}
           titleSize={28}
           back={false}
-          right={<ProfileAvatar name={name} />}
+          right={
+            <View style={styles.headerActions}>
+              <NotificationBell />
+              <ProfileAvatar name={name} />
+            </View>
+          }
         />
       </View>
     </View>
   );
+}
+
+/** Set the panchang place from the device GPS when the user has not picked one yet. */
+function useAutoDetectPanchangPlace() {
+  const place = usePanchangPlace((s) => s.place);
+  useEffect(() => {
+    if (place) return;
+    let cancelled = false;
+    getDeviceLocation()
+      .then((loc) => {
+        if (cancelled || !loc) return;
+        usePanchangPlace.getState().setPlace({
+          placeName: loc.placeName,
+          latitude: loc.latitude,
+          longitude: loc.longitude,
+          timeZoneId: loc.timeZoneId,
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [place]);
 }
 
 const styles = StyleSheet.create({
@@ -74,4 +106,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingBottom: 24 },
   header: { position: 'absolute', top: 0, left: 0, right: 0 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

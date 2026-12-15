@@ -20,6 +20,8 @@ import {
 import { formatLongDate, formatRupees, formatSlotTime } from '@/features/consultations/format';
 import { SlotPicker } from '@/features/consultations/ui';
 import { SectionTitle } from '@/features/home/ui';
+import { usePayment } from '@/features/payments/usePayment';
+import { usePaymentOutcomeToast } from '@/features/payments/ui';
 import { ApiError } from '@/lib/api';
 import { formatDisplayDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
@@ -63,6 +65,8 @@ function BookingForm({ type, header }: { type: ConsultationType; header: ReactNo
   const slots = useSlots(type.id);
   const profiles = useBirthProfiles();
   const create = useCreateBooking();
+  const payment = usePayment('consultation');
+  const showOutcome = usePaymentOutcomeToast();
 
   const [startAt, setStartAt] = useState<string | null>(null);
   const primary = profiles.data?.find((p) => p.isPrimary) ?? profiles.data?.[0];
@@ -84,8 +88,20 @@ function BookingForm({ type, header }: { type: ConsultationType; header: ReactNo
       },
       {
         onSuccess: (booking) => {
-          showToast(booking.status === 'confirmed' ? t('consult.booked') : t('consult.held'));
-          router.replace({ pathname: '/consult/[id]', params: { id: booking.id } });
+          const open = () =>
+            router.replace({ pathname: '/consult/[id]', params: { id: booking.id } });
+          if (booking.status !== 'pendingPayment') {
+            showToast(t('consult.booked'));
+            open();
+            return;
+          }
+          // The slot is held now; pay straight away. Whatever happens, the booking screen
+          // shows where it stands (and offers to pay again while the hold lasts).
+          payment
+            .pay(booking.id)
+            .then((outcome) => showOutcome(outcome))
+            .catch((error: unknown) => showToast(errorMessage(error, t), 'error'))
+            .finally(open);
         },
         onError: (error) => {
           showToast(errorMessage(error, t), 'error');
@@ -100,9 +116,13 @@ function BookingForm({ type, header }: { type: ConsultationType; header: ReactNo
 
   const footer = signedIn ? (
     <Button
-      title={slot ? t('consult.confirmBooking') : t('consult.pickTimeFirst')}
+      title={
+        slot
+          ? t('consult.bookAndPay', { amount: formatRupees(type.pricePaise, i18n.language) })
+          : t('consult.pickTimeFirst')
+      }
       disabled={!slot}
-      loading={create.isPending}
+      loading={create.isPending || payment.paying}
       onPress={submit}
     />
   ) : (
