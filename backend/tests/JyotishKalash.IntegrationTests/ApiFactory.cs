@@ -93,6 +93,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("RateLimiting:AuthRefreshPermitLimit", "10000");
         builder.UseSetting("RateLimiting:GlobalPermitLimit", "100000");
         builder.UseSetting("Astrology:BuildTransitTablesOnStartup", "false");
+        builder.UseSetting("VedAstro:BaseUrl", "http://127.0.0.1:9/api/"); // nothing listens: the readiness check sees an outage
         builder.UseSetting("Horoscopes:AutomationEnabled", "false");
         builder.UseSetting("ContentGeneration:Provider", "offline");
         builder.UseSetting("Storage:ConnectionString", _azurite.GetConnectionString());

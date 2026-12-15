@@ -259,6 +259,7 @@ public sealed partial class PaymentService(
         {
             error = ex.Message.Length > 1000 ? ex.Message[..1000] : ex.Message;
             LogEventFailed(ex, evt.EventType, evt.Id);
+            AppMetrics.WebhookFailures.Add(1, new KeyValuePair<string, object?>("event", evt.EventType));
         }
 
         db.ClearChangeTracker();

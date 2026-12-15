@@ -26,7 +26,8 @@ if (isCommand)
     });
 }
 
-// Logging: Serilog, configured from the "Serilog" section. Application Insights sink comes with 1.12.
+// Logging: Serilog, configured from the "Serilog" section (console / App Service log stream).
+// Requests, dependencies, exceptions and metrics go to Application Insights (Http/Telemetry.cs).
 builder.Services.AddSerilog((services, logger) => logger
     .ReadFrom.Configuration(builder.Configuration)
     .ReadFrom.Services(services)
@@ -34,6 +35,7 @@ builder.Services.AddSerilog((services, logger) => logger
     .Enrich.With<JyotishKalash.Api.Http.RequestPathRedactionEnricher>());
 
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddTelemetry(builder.Configuration);
 builder.Services.AddApplication(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 

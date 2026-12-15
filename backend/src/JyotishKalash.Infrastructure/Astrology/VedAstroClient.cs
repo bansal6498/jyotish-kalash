@@ -61,14 +61,14 @@ public sealed class VedAstroClient(HttpClient http)
         catch (Exception ex) when (ex is HttpRequestException or TimeoutRejectedException or BrokenCircuitException
                                        or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
-            throw new AstrologyProviderException($"VedAstro {method} failed: {ex.GetType().Name}.", ex);
+            throw Failed(method, $"VedAstro {method} failed: {ex.GetType().Name}.", ex);
         }
 
         using (response)
         {
             if (!response.IsSuccessStatusCode)
             {
-                throw new AstrologyProviderException($"VedAstro {method} returned HTTP {(int)response.StatusCode}.");
+                throw Failed(method, $"VedAstro {method} returned HTTP {(int)response.StatusCode}.");
             }
 
             JsonDocument document;
@@ -78,7 +78,7 @@ public sealed class VedAstroClient(HttpClient http)
             }
             catch (JsonException ex)
             {
-                throw new AstrologyProviderException($"VedAstro {method} returned invalid JSON.", ex);
+                throw Failed(method, $"VedAstro {method} returned invalid JSON.", ex);
             }
 
             using (document)
@@ -86,12 +86,19 @@ public sealed class VedAstroClient(HttpClient http)
                 var root = document.RootElement;
                 if (!root.TryGetProperty("Status", out var status) || status.GetString() != "Pass")
                 {
-                    throw new AstrologyProviderException($"VedAstro {method} did not pass.");
+                    throw Failed(method, $"VedAstro {method} did not pass.");
                 }
 
                 var payload = root.GetProperty("Payload");
                 return (payload.ValueKind == JsonValueKind.Object && payload.TryGetProperty(method, out var value) ? value : payload).Clone();
             }
         }
+    }
+
+    /// <summary>Counts the failure (alerted on in Application Insights) and builds the exception to throw.</summary>
+    private static AstrologyProviderException Failed(string method, string message, Exception? inner = null)
+    {
+        Application.Common.AppMetrics.AstrologyFailures.Add(1, new KeyValuePair<string, object?>("method", method));
+        return new AstrologyProviderException(message, inner);
     }
 }

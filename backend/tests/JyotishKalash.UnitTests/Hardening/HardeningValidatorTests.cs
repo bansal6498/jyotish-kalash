@@ -13,7 +13,7 @@ public sealed class HardeningValidatorTests
     [InlineData("2026-12-10", "2026-12-01", false)]
     public void Blocked_periods_query_range_is_bounded(string? from, string? to, bool valid)
     {
-        var query = new BlockedPeriodsQuery { From = from is null ? null : DateOnly.Parse(from), To = to is null ? null : DateOnly.Parse(to) };
+        var query = new BlockedPeriodsQuery { From = from is null ? null : DateOnly.Parse(from, System.Globalization.CultureInfo.InvariantCulture), To = to is null ? null : DateOnly.Parse(to, System.Globalization.CultureInfo.InvariantCulture) };
         Assert.Equal(valid, new BlockedPeriodsQueryValidator().Validate(query).IsValid);
     }
 

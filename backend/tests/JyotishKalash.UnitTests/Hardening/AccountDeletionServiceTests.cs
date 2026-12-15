@@ -17,6 +17,8 @@ namespace JyotishKalash.UnitTests.Hardening;
 
 public sealed class AccountDeletionServiceTests
 {
+    private static readonly JsonSerializerOptions WebJson = new(JsonSerializerDefaults.Web);
+
     private readonly CancellationToken _ct = TestContext.Current.CancellationToken;
     private readonly FakeTimeProvider _clock = TestDb.Clock();
     private readonly AppDbContext _db;
@@ -50,7 +52,7 @@ public sealed class AccountDeletionServiceTests
         UserId = _user.Id,
         Status = status,
         AddressSnapshotJson = JsonSerializer.Serialize(
-            new AddressSnapshot("Ravi", "+919876543210", "12 MG Road", null, "Kanpur", "Uttar Pradesh", "208001", null), new JsonSerializerOptions(JsonSerializerDefaults.Web)),
+            new AddressSnapshot("Ravi", "+919876543210", "12 MG Road", null, "Kanpur", "Uttar Pradesh", "208001", null), WebJson),
         Notes = "Ring the bell",
     };
 
@@ -172,10 +174,10 @@ public sealed class AccountDeletionServiceTests
     public void Anonymised_address_keeps_only_the_state()
     {
         var json = AccountDeletionService.AnonymiseAddress(Order(ShopOrderStatus.Paid).AddressSnapshotJson);
-        var snapshot = JsonSerializer.Deserialize<AddressSnapshot>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+        var snapshot = JsonSerializer.Deserialize<AddressSnapshot>(json, WebJson)!;
 
         Assert.Equal(new AddressSnapshot(string.Empty, string.Empty, string.Empty, null, string.Empty, "Uttar Pradesh", string.Empty, null), snapshot);
-        Assert.Equal(string.Empty, JsonSerializer.Deserialize<AddressSnapshot>(AccountDeletionService.AnonymiseAddress("broken"), new JsonSerializerOptions(JsonSerializerDefaults.Web))!.State);
+        Assert.Equal(string.Empty, JsonSerializer.Deserialize<AddressSnapshot>(AccountDeletionService.AnonymiseAddress("broken"), WebJson)!.State);
     }
 
     private sealed class FakeFirebaseUsers : IFirebaseUserDeleter

@@ -46,6 +46,7 @@ public sealed partial class ExceptionHandler(IProblemDetailsService problemDetai
         else
         {
             LogUnhandled(exception, httpContext.Request.Method, LogPaths.Redact(httpContext.Request.Path));
+            System.Diagnostics.Activity.Current?.AddException(exception); // shows in Application Insights "Failures"
             problem = new ProblemDetails
             {
                 Status = StatusCodes.Status500InternalServerError,

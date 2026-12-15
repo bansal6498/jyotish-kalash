@@ -72,6 +72,7 @@ public static class DependencyInjection
         services.AddHostedService<Horoscopes.HoroscopeGenerationJob>();
 
         services.AddVedAstro(configuration);
+        Health.HealthCheckRegistration.AddApiHealthChecks(services);
         services.AddRazorpay();
         services.AddContentGeneration(configuration);
 
