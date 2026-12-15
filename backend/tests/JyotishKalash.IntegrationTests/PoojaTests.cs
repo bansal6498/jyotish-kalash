@@ -152,6 +152,25 @@ public sealed class PoojaTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Balance_can_also_be_paid_through_the_payments_endpoint_as_the_app_does()
+    {
+        using var owner = await OwnerAsync();
+        var pooja = await PoojaAsync(owner, advance: true);
+        using var client = await UserAsync();
+        var booking = await BookAsync(client, pooja, payAdvance: true);
+
+        Assert.Equal(2040_00, (await PayFirstAsync(client, booking.Id)).AmountPaise);
+        Assert.Equal(3060_00, (await PayFirstAsync(client, booking.Id)).AmountPaise);
+
+        var paid = await MineAsync(client, booking.Id);
+        Assert.Equal(PoojaBookingStatus.FullyPaid, paid!.Status);
+        Assert.Equal(2, paid.Payments.Count);
+
+        var third = await client.PostAsJsonAsync("/api/v1/payments", new CreatePaymentRequest(PaymentPurposeType.Pooja, booking.Id), TestClient.Json, _ct);
+        Assert.Equal(HttpStatusCode.Conflict, third.StatusCode);
+    }
+
+    [Fact]
     public async Task Full_payment_only_by_default()
     {
         using var owner = await OwnerAsync();
