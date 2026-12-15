@@ -230,29 +230,6 @@ namespace JyotishKalash.Infrastructure.Persistence.Migrations
                 name: "IX_Poojas_AstrologerId_IsActive_SortOrder",
                 table: "Poojas",
                 columns: new[] { "AstrologerId", "IsActive", "SortOrder" });
-
-            // Three PLACEHOLDER poojas with one placeholder place each, for the first astrologer, so the screens can be tried.
-            // Names are real pooja names; prices, text and places must be replaced in admin before go-live. Pay in full,
-            // 20% cancellation fee (the confirmed defaults).
-            migrationBuilder.Sql("""
-                DECLARE @astrologer uniqueidentifier = (SELECT TOP 1 Id FROM Astrologers ORDER BY CreatedAt);
-                IF @astrologer IS NOT NULL
-                BEGIN
-                    DECLARE @seed TABLE (Id uniqueidentifier, NameEn nvarchar(200), NameHi nvarchar(200), PricePaise bigint, SortOrder int);
-                    INSERT INTO @seed VALUES
-                        (NEWID(), N'Rudrabhishek', N'रुद्राभिषेक', 210000, 0),
-                        (NEWID(), N'Navgraha Shanti', N'नवग्रह शांति', 310000, 1),
-                        (NEWID(), N'Maha Mrityunjaya Jaap', N'महामृत्युंजय जाप', 510000, 2);
-                    INSERT INTO Poojas (Id, AstrologerId, NameEn, NameHi, DescriptionEn, DescriptionHi, BenefitsEn, BenefitsHi, ImageUrl, DurationEn, DurationHi,
-                        PricePaise, AdvanceEnabled, AdvancePercent, CancellationFeePercent, MaxParticipants, SortOrder, IsActive, CreatedAt, UpdatedAt)
-                    SELECT Id, @astrologer, NameEn, NameHi, N'Placeholder description. Replace it in admin.', N'नमूना विवरण। इसे एडमिन में बदलें।', NULL, NULL, NULL,
-                        NULL, NULL, PricePaise, 0, 50, 20, 5, SortOrder, 1, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET()
-                    FROM @seed;
-                    INSERT INTO PoojaPlaces (Id, PoojaId, NameEn, NameHi, PricePaise, SortOrder, IsActive, CreatedAt, UpdatedAt)
-                    SELECT NEWID(), Id, N'Placeholder place (edit in admin)', N'नमूना स्थान (एडमिन में बदलें)', NULL, 0, 1, SYSDATETIMEOFFSET(), SYSDATETIMEOFFSET()
-                    FROM @seed;
-                END
-                """);
         }
 
         /// <inheritdoc />

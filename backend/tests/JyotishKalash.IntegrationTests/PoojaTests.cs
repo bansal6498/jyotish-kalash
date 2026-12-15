@@ -85,6 +85,17 @@ public sealed class PoojaTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task A_new_database_gets_placeholder_poojas_to_try()
+    {
+        using var anonymous = factory.CreateClient();
+        var list = await anonymous.GetFromJsonAsync<List<PoojaListItemDto>>("/api/v1/poojas", TestClient.Json, _ct);
+        var jaap = Assert.Single(list!, p => p.NameEn == "Maha Mrityunjaya Jaap");
+        Assert.Equal(5100_00, jaap.FromPricePaise);
+        Assert.Equal(1, jaap.PlaceCount);
+        Assert.Contains(list!, p => p.NameEn == "Navgraha Shanti");
+    }
+
+    [Fact]
     public async Task Catalogue_shows_places_with_their_prices()
     {
         using var owner = await OwnerAsync();
