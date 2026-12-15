@@ -13,6 +13,7 @@ using JyotishKalash.Application.Shop;
 using JyotishKalash.Application.Users;
 using JyotishKalash.Domain.Admins;
 using JyotishKalash.Domain.Astrology;
+using JyotishKalash.Domain.Auditing;
 using JyotishKalash.Domain.Common;
 using JyotishKalash.Domain.Consultations;
 using JyotishKalash.Domain.Notifications;
@@ -322,6 +323,48 @@ public sealed class HardeningTests(ApiFactory factory)
         // Nothing was touched.
         using var me = await user.Client.GetAsync("/api/v1/me", _ct);
         Assert.Equal(HttpStatusCode.OK, me.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_owner_can_delete_an_account_on_request_and_the_astrologer_cannot()
+    {
+        using var owner = await OwnerAsync();
+        using var user = await UserAsync();
+        var pooja = await PaidPoojaAsync(owner, user.Client);
+        // Support blocks the account while the request is checked; deletion still works for a blocked user.
+        (await owner.PostAsync($"/api/v1/admin/users/{user.UserId}/block", null, _ct)).EnsureSuccessStatusCode();
+
+        using var astrologer = factory.CreateClient();
+        var login = await astrologer.LoginAdminAsync(ApiFactory.AstrologerEmail, ApiFactory.AstrologerPassword, _ct);
+        astrologer.WithToken(login.Tokens.AccessToken);
+        using var forbidden = await astrologer.DeleteAsync($"/api/v1/admin/users/{user.UserId}", _ct);
+        Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
+
+        using var refused = await owner.DeleteAsync($"/api/v1/admin/users/{user.UserId}", _ct);
+        var problem = await refused.ReadProblemAsync(HttpStatusCode.Conflict, _ct);
+        Assert.Equal(pooja.Id, problem.GetProperty("items")[0].GetProperty("id").GetGuid());
+
+        await InDbAsync(async db =>
+        {
+            var booking = await db.PoojaBookings.SingleAsync(b => b.Id == pooja.Id, _ct);
+            booking.Status = PoojaBookingStatus.Completed;
+            return await db.SaveChangesAsync(_ct);
+        });
+        using var deleted = await owner.DeleteAsync($"/api/v1/admin/users/{user.UserId}", _ct);
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+
+        await InDbAsync(async db =>
+        {
+            var row = await db.Users.IgnoreQueryFilters().SingleAsync(u => u.Id == user.UserId, _ct);
+            Assert.True(row.IsDeleted);
+            Assert.Equal(AccountDeletionService.DeletedMarker, row.PhoneNumber);
+            var audit = await db.AuditLogs.Where(a => a.Action == "account.delete" && a.EntityId == user.UserId.ToString())
+                .SingleAsync(_ct);
+            Assert.Equal(ActorType.Admin, audit.ActorType);
+            return 0;
+        });
+        using var again = await owner.DeleteAsync($"/api/v1/admin/users/{user.UserId}", _ct);
+        Assert.Equal(HttpStatusCode.NotFound, again.StatusCode);
     }
 
     [Fact]

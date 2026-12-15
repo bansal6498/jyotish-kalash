@@ -65,11 +65,30 @@ public sealed partial class AccountDeletionService(
         return [.. consultations, .. orders, .. poojas];
     }
 
+    /// <summary>The user deletes their own account (<c>DELETE /me</c>).</summary>
     /// <exception cref="ConflictException"><c>account.open_items</c>, with the blocking <c>items</c>.</exception>
     public async Task DeleteAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await CurrentUser.GetActiveAsync(db, userId, cancellationToken);
+        await DeleteCoreAsync(user, ActorType.User, userId, cancellationToken);
+    }
 
+    /// <summary>
+    /// The owner deletes an account for a user who asked by email or WhatsApp (the public account-deletion page). Same rules
+    /// as <see cref="DeleteAsync"/>; works for blocked users too. Audited with the owner as actor.
+    /// </summary>
+    /// <exception cref="NotFoundException">No such user, or already deleted.</exception>
+    /// <exception cref="ConflictException"><c>account.open_items</c>, with the blocking <c>items</c>.</exception>
+    public async Task DeleteByAdminAsync(Guid adminId, Guid userId, CancellationToken cancellationToken)
+    {
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken)
+            ?? throw new NotFoundException("User");
+        await DeleteCoreAsync(user, ActorType.Admin, adminId, cancellationToken);
+    }
+
+    private async Task DeleteCoreAsync(User user, ActorType actorType, Guid actorId, CancellationToken cancellationToken)
+    {
+        var userId = user.Id;
         var open = await GetOpenItemsAsync(userId, cancellationToken);
         if (open.Count > 0)
         {
@@ -146,7 +165,7 @@ public sealed partial class AccountDeletionService(
         user.DeletedAt = now;
 
         await refreshTokens.RevokeAllAsync(TokenOwnerType.User, userId, cancellationToken);
-        audit.Record(ActorType.User, userId, "account.delete", "User", userId.ToString(), new
+        audit.Record(actorType, actorId, "account.delete", "User", userId.ToString(), new
         {
             birthProfiles = profiles.Count,
             consultations = consultations.Count,

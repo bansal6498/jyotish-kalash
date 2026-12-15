@@ -1,4 +1,5 @@
-// Adds the security headers to dist/staticwebapp.config.json after `expo export -p web`.
+// Adds the security headers to dist/staticwebapp.config.json after `expo export -p web`, and the API
+// address to the public account-deletion page.
 // The Content-Security-Policy names the API origin of this export (API_URL), so each environment allows only its
 // own API. Scripts come only from this site and from Google reCAPTCHA, which Firebase web phone auth needs.
 // Hosts: https://developers.google.com/recaptcha/docs/faq (CSP section); Firebase Auth calls the googleapis hosts.
@@ -40,4 +41,13 @@ config.globalHeaders = {
   'Cross-Origin-Opener-Policy': 'same-origin',
 };
 fs.writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
+
+// The public account-deletion page reads the support contacts from this export's API.
+const deletionPage = path.resolve('dist', 'account-deletion.html');
+if (fs.existsSync(deletionPage)) {
+  fs.writeFileSync(
+    deletionPage,
+    fs.readFileSync(deletionPage, 'utf8').replace('%API_URL%', apiOrigin),
+  );
+}
 console.log(`Security headers written to ${path.relative(process.cwd(), file)} (API ${apiOrigin})`);

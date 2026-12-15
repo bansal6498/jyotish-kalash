@@ -8,18 +8,22 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string | undefined;
   readonly fieldErrors: Record<string, string[]>;
+  /** The whole problem body, for errors that carry extra fields (e.g. account.open_items). */
+  readonly problem: Record<string, unknown>;
 
   constructor(
     status: number,
     message: string,
     code?: string,
     fieldErrors: Record<string, string[]> = {},
+    problem: Record<string, unknown> = {},
   ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
     this.fieldErrors = fieldErrors;
+    this.problem = problem;
   }
 }
 
@@ -89,7 +93,7 @@ async function toApiError(response: Response): Promise<ApiError> {
       }
     }
   }
-  return new ApiError(response.status, title, code, fieldErrors);
+  return new ApiError(response.status, title, code, fieldErrors, body);
 }
 
 let refreshing: Promise<string> | null = null;

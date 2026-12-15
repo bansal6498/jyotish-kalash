@@ -127,7 +127,18 @@
     "unblockTitle": "Unblock this user?",
     "unblockDescription": "They will be able to sign in and use the app again.",
     "blocked": "User blocked",
-    "unblocked": "User unblocked"
+    "unblocked": "User unblocked",
+    "delete": "Delete account",
+    "deleteTitle": "Delete this account?",
+    "deleteDescription": "Only on the user’s own request. Their personal data is deleted for good and they are signed out everywhere. Payment, order and booking records are kept without personal details. This cannot be undone.",
+    "deleted": "Account deleted",
+    "openItemsTitle": "This account has paid bookings or orders in progress",
+    "openItems": "Finish them, or cancel and refund them, then delete the account.",
+    "openItemType": {
+      "consultation": "Consultation",
+      "shopOrder": "Shop order",
+      "pooja": "Pooja booking"
+    }
   },
   "astrologer": {
     "title": "Astrologer profile",
