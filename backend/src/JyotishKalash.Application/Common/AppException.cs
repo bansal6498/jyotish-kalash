@@ -11,6 +11,9 @@ public class AppException(int statusCode, string code, string title, string? det
     public string Title { get; } = title;
 
     public string? Detail { get; } = detail;
+
+    /// <summary>Extra members written into the problem response (camelCase JSON), e.g. the items that block an action.</summary>
+    public IDictionary<string, object?> Extensions { get; } = new Dictionary<string, object?>(StringComparer.Ordinal);
 }
 
 public sealed class NotFoundException(string entity)

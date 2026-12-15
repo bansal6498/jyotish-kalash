@@ -50,6 +50,7 @@ public static class DependencyInjection
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
         services.AddSingleton<IAdminPasswordHasher, AdminPasswordHasher>();
         services.AddSingleton<IFirebaseTokenVerifier, FirebaseTokenVerifier>();
+        services.AddSingleton<IFirebaseUserDeleter, FirebaseUserDeleter>();
         services.AddSingleton<IFileStorage, BlobFileStorage>();
         services.AddSingleton<IImageProcessor, SkiaImageProcessor>();
 

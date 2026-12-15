@@ -16,6 +16,10 @@ public sealed partial class ExceptionHandler(IProblemDetailsService problemDetai
         {
             problem = new ProblemDetails { Status = app.StatusCode, Title = app.Title, Detail = app.Detail };
             problem.Extensions["code"] = app.Code;
+            foreach (var (key, value) in app.Extensions)
+            {
+                problem.Extensions[key] = value;
+            }
         }
         else if (exception is BadHttpRequestException badRequest)
         {
