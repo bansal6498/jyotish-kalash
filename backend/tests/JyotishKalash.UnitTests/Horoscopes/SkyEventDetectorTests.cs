@@ -215,7 +215,7 @@ public sealed class SkyEventDetectorTests
         var provider = new FakeAstrologyProvider { SkyModel = model };
         var options = Options.Create(new HoroscopeOptions());
         var sky = new SkyDataService(db, provider, clock, options, NullLogger<SkyDataService>.Instance);
-        var panchang = new PanchangService(db, provider, clock, Options.Create(new AstrologyOptions()), NullLogger<PanchangService>.Instance);
+        var panchang = new PanchangService(db, provider, clock, Options.Create(new AstrologyOptions()), new PanchangMissGate(), NullLogger<PanchangService>.Instance);
         return (new FactSheetService(sky, panchang, provider, options, NullLogger<FactSheetService>.Instance), provider);
     }
 

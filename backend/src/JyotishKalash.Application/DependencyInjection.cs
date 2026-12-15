@@ -93,6 +93,7 @@ public static class DependencyInjection
         services.AddScoped<KundliService>();
         services.AddScoped<MatchingService>();
         services.AddScoped<PanchangService>();
+        services.AddSingleton<PanchangMissGate>();
         services.AddScoped<TransitService>();
         services.AddScoped<HoroscopeService>();
         services.AddScoped<SkyDataService>();
