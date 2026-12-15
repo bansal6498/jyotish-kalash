@@ -5,6 +5,7 @@ using JyotishKalash.Application.Payments;
 using JyotishKalash.Application.Poojas;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace JyotishKalash.Api.Controllers;
 
@@ -48,6 +49,7 @@ public sealed class PoojaBookingsController(PoojaService poojas) : ControllerBas
     /// <response code="400">`pooja.place_unknown`, `pooja.too_many_participants`, `pooja.advance_unavailable` or `pooja.preferred_date_invalid`.</response>
     /// <response code="404">Pooja not found.</response>
     [HttpPost]
+    [EnableRateLimiting(RateLimitPolicies.Payments)]
     [ProducesResponseType<PoojaBookingDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]

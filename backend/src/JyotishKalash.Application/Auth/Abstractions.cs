@@ -11,6 +11,13 @@ public interface IFirebaseTokenVerifier
     Task<FirebaseIdentity> VerifyAsync(string idToken, CancellationToken cancellationToken);
 }
 
+/// <summary>Deletes a Firebase Auth user (the phone sign-in record) when its owner deletes their account.</summary>
+public interface IFirebaseUserDeleter
+{
+    /// <summary>Deletes the user; a user that no longer exists counts as deleted.</summary>
+    Task DeleteAsync(string uid, CancellationToken cancellationToken);
+}
+
 public sealed record IssuedAccessToken(string Token, DateTimeOffset ExpiresAt);
 
 /// <summary>Issues our own signed JWT access tokens.</summary>

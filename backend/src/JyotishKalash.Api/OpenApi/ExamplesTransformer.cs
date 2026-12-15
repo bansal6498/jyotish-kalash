@@ -161,6 +161,16 @@ public sealed class ExamplesTransformer : IOpenApiSchemaTransformer
             ["entityTypes"] = new JsonArray("AdminUser", "AppSettings", "Astrologer", "User"),
         },
         [typeof(HealthResponse)] = () => new JsonObject { ["status"] = "ok", ["version"] = "0.1.0", ["time"] = Time },
+        [typeof(ReadinessResponse)] = () => new JsonObject
+        {
+            ["status"] = "degraded",
+            ["version"] = "0.1.0",
+            ["checks"] = new JsonObject
+            {
+                ["database"] = new JsonObject { ["status"] = "healthy", ["durationMs"] = 3.2, ["description"] = null },
+                ["vedastro"] = new JsonObject { ["status"] = "degraded", ["durationMs"] = 5004.1, ["description"] = "VedAstro is not reachable; cached charts still work." },
+            },
+        },
         [typeof(FirebaseLoginRequest)] = () => new JsonObject { ["idToken"] = "eyJhbGciOiJSUzI1NiIsImtpZCI6Ij..." },
         [typeof(RefreshRequest)] = () => new JsonObject { ["refreshToken"] = "kq3Z0d0bB5m9rXc7tV2yH8wP4nL6sJ1fA0eQ9uR3iKo" },
         [typeof(LogoutRequest)] = () => new JsonObject { ["refreshToken"] = "kq3Z0d0bB5m9rXc7tV2yH8wP4nL6sJ1fA0eQ9uR3iKo" },

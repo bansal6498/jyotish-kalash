@@ -6,7 +6,9 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { AppSplash } from '@/components/AppSplash';
 import { ToastHost } from '@/components/Toast';
+import { AppGate } from '@/features/app-config/AppGate';
 import { useNotificationTaps } from '@/features/notifications/useNotificationTaps';
+import { startCrashReporting } from '@/lib/crashReporting';
 import { persistOptions, queryClient } from '@/lib/queryClient';
 import { usePreferences } from '@/stores/preferences';
 import { useSession } from '@/stores/session';
@@ -38,6 +40,7 @@ export default function RootLayout() {
   const ready = status !== 'loading' && preferencesLoaded && fontsLoaded;
 
   useEffect(() => {
+    void startCrashReporting();
     void useSession.getState().bootstrap();
   }, []);
 
@@ -62,6 +65,8 @@ export default function RootLayout() {
         </Stack.Protected>
       </Stack>
       <NotificationTaps />
+      {/* Forced update or maintenance (GET /app-config) covers everything under the splash. */}
+      <AppGate />
       <ToastHost />
       {splashVisible && <AppSplash ready={ready} onFinish={hideSplash} />}
     </PersistQueryClientProvider>

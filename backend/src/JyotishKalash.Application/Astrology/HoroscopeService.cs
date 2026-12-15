@@ -261,6 +261,17 @@ public sealed class SaveHoroscopeRequestValidator : AbstractValidator<SaveHorosc
 /// <param name="PublishAt">Go-live time; null = now. A future time schedules it.</param>
 public sealed record PublishHoroscopeDayRequest(DateTimeOffset? PublishAt);
 
+public sealed class PublishHoroscopeDayRequestValidator : AbstractValidator<PublishHoroscopeDayRequest>
+{
+    public PublishHoroscopeDayRequestValidator(TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        RuleFor(x => x.PublishAt)
+            .Must(at => at is null || (at >= timeProvider.GetUtcNow().AddDays(-7) && at <= timeProvider.GetUtcNow().AddYears(2)))
+            .WithMessage("Pick a publish time within the next two years.");
+    }
+}
+
 public sealed class HoroscopeService(IAppDbContext db, TimeProvider timeProvider, IOptions<AstrologyOptions> options, IAuditLogger audit)
 {
     private static readonly ZodiacSign[] AllSigns = Enum.GetValues<ZodiacSign>();

@@ -1,4 +1,5 @@
 using JyotishKalash.UnitTests.Notifications;
+using System.Diagnostics.Metrics;
 using System.Text;
 using System.Text.Json;
 using JyotishKalash.Application.Astrology;
@@ -344,6 +345,31 @@ public sealed class PaymentServiceTests
 
         Assert.Equal("payment.invalid_signature", ex.Code);
         Assert.Empty(_db.WebhookEvents);
+    }
+
+    [Fact]
+    public async Task A_signed_but_unprocessable_webhook_is_stored_with_its_error_and_counted()
+    {
+        // The body used by the staging alert test in docs/api/monitoring.md.
+        long failures = 0;
+        using var listener = new MeterListener();
+        listener.InstrumentPublished = (instrument, l) =>
+        {
+            if (instrument.Meter.Name == AppMetrics.MeterName && instrument.Name == "jk.webhook.failures")
+            {
+                l.EnableMeasurementEvents(instrument);
+            }
+        };
+        listener.SetMeasurementEventCallback<long>((_, value, _, _) => Interlocked.Add(ref failures, value));
+        listener.Start();
+
+        var body = """{"event":"payment.captured","payload":{}}"""u8.ToArray();
+        await WebhookAsync(body, "evt_unprocessable");
+
+        var stored = await _db.WebhookEvents.AsNoTracking().SingleAsync(_ct);
+        Assert.Null(stored.ProcessedAt);
+        Assert.NotNull(stored.Error);
+        Assert.True(Interlocked.Read(ref failures) >= 1);
     }
 
     [Fact]

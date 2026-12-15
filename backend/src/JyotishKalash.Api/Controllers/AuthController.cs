@@ -32,6 +32,7 @@ public sealed class AuthController(UserAuthService auth) : ControllerBase
     /// <response code="401">Refresh token invalid, expired, revoked or reused.</response>
     /// <response code="403">Account blocked.</response>
     [HttpPost("refresh")]
+    [EnableRateLimiting(RateLimitPolicies.AuthRefresh)]
     [ProducesResponseType<AuthTokens>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, "application/problem+json")]
@@ -42,6 +43,7 @@ public sealed class AuthController(UserAuthService auth) : ControllerBase
     /// <summary>Revoke a refresh token (sign out on this device). Always succeeds.</summary>
     /// <response code="204">Signed out.</response>
     [HttpPost("logout")]
+    [EnableRateLimiting(RateLimitPolicies.AuthRefresh)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     public async Task<IActionResult> Logout(LogoutRequest request, CancellationToken cancellationToken)

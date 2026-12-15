@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { apiRequest, onSessionEnded } from '@/lib/api';
 import { clearQueryCache } from '@/lib/queryClient';
+import { setCrashReportingUser } from '@/lib/crashReporting';
 import { tokenStore, type AuthTokens } from '@/lib/tokenStore';
 import { firebaseSignOut } from '@/features/auth/phoneAuth';
 import { forgetPushToken, unregisterThisDevice } from '@/features/notifications/device';
@@ -17,6 +18,8 @@ interface SessionState {
   signIn: (tokens: AuthTokens, profileComplete: boolean) => Promise<void>;
   setProfileComplete: (profileComplete: boolean) => Promise<void>;
   signOut: () => Promise<void>;
+  /** After DELETE /me: the server has revoked everything, so only local data is cleared. */
+  endDeletedAccount: () => Promise<void>;
 }
 
 async function clearLocalSession() {
@@ -26,6 +29,7 @@ async function clearLocalSession() {
     clearQueryCache(),
     firebaseSignOut(),
     forgetPushToken(), // Firebase stops sending to this phone
+    setCrashReportingUser(null),
   ]);
 }
 
@@ -70,6 +74,12 @@ export const useSession = create<SessionState>()((set) => ({
       }).catch(() => undefined);
     }
     await clearLocalSession();
+    set({ status: 'signedOut', profileComplete: false });
+  },
+
+  endDeletedAccount: async () => {
+    await clearLocalSession();
+    usePreferences.getState().setGuest(false);
     set({ status: 'signedOut', profileComplete: false });
   },
 }));

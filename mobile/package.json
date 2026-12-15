@@ -12,7 +12,7 @@
     "ios": "expo run:ios",
     "web": "APP_PLATFORM=web expo start --web",
     "web:staging": "APP_PLATFORM=web APP_ENV=staging API_URL=https://app-jyotishkalash-stg-347vha.azurewebsites.net expo start --web",
-    "export:web": "APP_PLATFORM=web APP_ENV=staging API_URL=https://app-jyotishkalash-stg-347vha.azurewebsites.net expo export -p web --clear",
+    "export:web": "APP_PLATFORM=web APP_ENV=staging API_URL=https://app-jyotishkalash-stg-347vha.azurewebsites.net expo export -p web --clear && API_URL=https://app-jyotishkalash-stg-347vha.azurewebsites.net node scripts/web-security-headers.mjs",
     "deploy:web:staging": "../infra/scripts/deploy-staging.sh web",
     "lint": "expo lint --max-warnings 0",
     "typecheck": "tsc --noEmit",
@@ -33,6 +33,7 @@
     "@react-native-community/netinfo": "12.0.1",
     "@react-native-firebase/app": "^27.2.0",
     "@react-native-firebase/auth": "^27.2.0",
+    "@react-native-firebase/crashlytics": "^27.2.0",
     "@react-native-firebase/messaging": "^27.2.0",
     "@tanstack/query-async-storage-persister": "^5.108.4",
     "@tanstack/react-query": "^5.108.4",
@@ -87,5 +88,9 @@
     "testMatch": [
       "<rootDir>/src/**/*.test.ts?(x)"
     ]
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7",
+    "websocket-driver": "^0.8.3"
   }
 }

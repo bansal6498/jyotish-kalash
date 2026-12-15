@@ -1,7 +1,7 @@
-import { ArrowLeft, Ban, CheckCircle2, Sparkles, Star } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { ArrowLeft, Ban, CheckCircle2, Sparkles, Star, Trash2 } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -10,7 +10,15 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { UserStatusBadge } from '@/features/users/UserStatusBadge';
-import { useSetUserBlocked, useUser, type UserDetail } from '@/features/users/api';
+import { useAdmin } from '@/features/auth/authContext';
+import {
+  openItemsFrom,
+  useDeleteUser,
+  useSetUserBlocked,
+  useUser,
+  type OpenItem,
+  type UserDetail,
+} from '@/features/users/api';
 import { errorMessage } from '@/lib/errors';
 import { formatDateTime, formatLocalDate, formatPhone } from '@/lib/format';
 
@@ -52,6 +60,25 @@ function UserDetailView({ user }: { user: UserDetail }) {
   const setBlocked = useSetUserBlocked(user.id);
   const blocked = user.status === 'blocked';
 
+  const admin = useAdmin();
+  const navigate = useNavigate();
+  const deleteUser = useDeleteUser(user.id);
+  const [openItems, setOpenItems] = useState<OpenItem[] | null>(null);
+
+  const remove = () => {
+    deleteUser.mutate(undefined, {
+      onSuccess: () => {
+        toast.success(t('users.deleted'));
+        void navigate('/users');
+      },
+      onError: (error) => {
+        const items = openItemsFrom(error);
+        if (items) setOpenItems(items);
+        else toast.error(errorMessage(t, error));
+      },
+    });
+  };
+
   const toggle = () => {
     setBlocked.mutate(!blocked, {
       onSuccess: () => toast.success(blocked ? t('users.unblocked') : t('users.blocked')),
@@ -70,21 +97,58 @@ function UserDetailView({ user }: { user: UserDetail }) {
         }
         description={formatPhone(user.phoneNumber)}
         actions={
-          <ConfirmDialog
-            trigger={
-              <Button variant={blocked ? 'outline' : 'destructive'} disabled={setBlocked.isPending}>
-                {blocked ? <CheckCircle2 /> : <Ban />}
-                {blocked ? t('users.unblock') : t('users.block')}
-              </Button>
-            }
-            title={blocked ? t('users.unblockTitle') : t('users.blockTitle')}
-            description={blocked ? t('users.unblockDescription') : t('users.blockDescription')}
-            confirmLabel={blocked ? t('users.unblock') : t('users.block')}
-            destructive={!blocked}
-            onConfirm={toggle}
-          />
+          <div className="flex flex-wrap gap-2">
+            {admin.role === 'owner' && (
+              <ConfirmDialog
+                trigger={
+                  <Button variant="outline" disabled={deleteUser.isPending}>
+                    <Trash2 />
+                    {t('users.delete')}
+                  </Button>
+                }
+                title={t('users.deleteTitle')}
+                description={t('users.deleteDescription')}
+                confirmLabel={t('users.delete')}
+                destructive
+                onConfirm={remove}
+              />
+            )}
+            <ConfirmDialog
+              trigger={
+                <Button
+                  variant={blocked ? 'outline' : 'destructive'}
+                  disabled={setBlocked.isPending}
+                >
+                  {blocked ? <CheckCircle2 /> : <Ban />}
+                  {blocked ? t('users.unblock') : t('users.block')}
+                </Button>
+              }
+              title={blocked ? t('users.unblockTitle') : t('users.blockTitle')}
+              description={blocked ? t('users.unblockDescription') : t('users.blockDescription')}
+              confirmLabel={blocked ? t('users.unblock') : t('users.block')}
+              destructive={!blocked}
+              onConfirm={toggle}
+            />
+          </div>
         }
       />
+
+      {openItems && (
+        <div
+          role="alert"
+          className="mb-4 rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm"
+        >
+          <p className="font-medium text-destructive">{t('users.openItemsTitle')}</p>
+          <p className="mt-1 text-muted-foreground">{t('users.openItems')}</p>
+          <ul className="mt-2 list-inside list-disc">
+            {openItems.map((item) => (
+              <li key={`${item.type}-${item.id}`}>
+                {t(`users.openItemType.${item.type}`)} {item.number}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-1">

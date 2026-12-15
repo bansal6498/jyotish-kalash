@@ -34,3 +34,21 @@ public sealed class HealthEndpointTests(ApiFactory factory)
         Assert.Equal("abc-123", response.Headers.GetValues("X-Correlation-Id").Single());
     }
 }
+
+public sealed class ReadinessTests(ApiFactory factory)
+{
+    [Fact]
+    public async Task Ready_reports_the_database_and_treats_a_VedAstro_outage_as_degraded()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var client = factory.CreateClient();
+
+        using var response = await client.GetAsync(new Uri("/api/v1/health/ready", UriKind.Relative), ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<ReadinessResponse>(ct);
+        Assert.Equal("degraded", body!.Status);
+        Assert.Equal("healthy", body.Checks["database"].Status);
+        Assert.Equal("degraded", body.Checks["vedastro"].Status);
+    }
+}

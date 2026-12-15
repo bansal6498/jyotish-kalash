@@ -333,6 +333,19 @@ public sealed record BlockedPeriodsQuery
     public DateOnly? To { get; init; }
 }
 
+public sealed class BlockedPeriodsQueryValidator : AbstractValidator<BlockedPeriodsQuery>
+{
+    public const int MaxRangeDays = 366;
+
+    public BlockedPeriodsQueryValidator()
+    {
+        RuleFor(x => x.To).GreaterThanOrEqualTo(x => x.From).When(x => x.From is not null && x.To is not null)
+            .WithMessage("'To' must be on or after 'From'.");
+        RuleFor(x => x).Must(x => x.From is null || x.To is null || x.To.Value.DayNumber - x.From.Value.DayNumber <= MaxRangeDays)
+            .OverridePropertyName("To").WithMessage($"Ask for at most {MaxRangeDays} days at a time.");
+    }
+}
+
 /// <summary>Booking rules.</summary>
 /// <param name="BufferMinutes">Gap between sessions, 0–120.</param>
 /// <param name="MinNoticeHours">Minimum notice, 0–168 hours.</param>

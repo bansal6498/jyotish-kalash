@@ -4,6 +4,7 @@ using JyotishKalash.Application.Common;
 using JyotishKalash.Application.Shop;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace JyotishKalash.Api.Controllers;
 
@@ -93,6 +94,7 @@ public sealed class OrdersController(ShopOrderService orders) : ControllerBase
     /// <response code="404">Address not found (or not mine).</response>
     /// <response code="409">`shop.cart_empty`, `shop.product_unavailable`, `shop.insufficient_stock` or `shop.unavailable`.</response>
     [HttpPost]
+    [EnableRateLimiting(RateLimitPolicies.Payments)]
     [ProducesResponseType<ShopOrderDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]

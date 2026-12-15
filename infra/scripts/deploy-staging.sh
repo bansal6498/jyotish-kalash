@@ -142,7 +142,7 @@ web() {
   api="https://$(out apiHost)"
   say "Exporting web app for $api"
   # EXPO_PUBLIC_FIREBASE_* must be set in the shell or mobile/.env.local (see mobile/WEB.md).
-  (cd "$ROOT/mobile" && npm ci --silent && APP_PLATFORM=web APP_ENV=staging API_URL="$api" npx expo export -p web --clear >/dev/null)
+  (cd "$ROOT/mobile" && npm ci --silent && APP_PLATFORM=web APP_ENV=staging API_URL="$api" npx expo export -p web --clear >/dev/null && API_URL="$api" node scripts/web-security-headers.mjs)
   token="$(az staticwebapp secrets list -n "$(out webName)" -g "$RG" --query properties.apiKey -o tsv)"
   say "Deploying web app to https://$(out webHost)"
   (cd "$ROOT/mobile" && npx -y @azure/static-web-apps-cli@2 deploy ./dist --env production --deployment-token "$token" >/dev/null)

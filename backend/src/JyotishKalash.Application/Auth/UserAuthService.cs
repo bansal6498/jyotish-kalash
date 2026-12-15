@@ -81,5 +81,5 @@ public sealed class UserAuthService(
         return new AuthTokens(access.Token, access.ExpiresAt, refresh.Token, refresh.ExpiresAt);
     }
 
-    internal static ForbiddenException UserBlocked() => new("user.blocked", "This account has been blocked.");
+    public static ForbiddenException UserBlocked() => new("user.blocked", "This account has been blocked.");
 }

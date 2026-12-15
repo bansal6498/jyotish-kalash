@@ -80,6 +80,7 @@ public static class DependencyInjection
         services.AddScoped<UserAuthService>();
         services.AddScoped<AdminAuthService>();
         services.AddScoped<MeService>();
+        services.AddScoped<AccountDeletionService>();
         services.AddScoped<BirthProfileService>();
         services.AddScoped<AddressService>();
         services.AddScoped<PlaceSearchService>();
@@ -92,6 +93,7 @@ public static class DependencyInjection
         services.AddScoped<KundliService>();
         services.AddScoped<MatchingService>();
         services.AddScoped<PanchangService>();
+        services.AddSingleton<PanchangMissGate>();
         services.AddScoped<TransitService>();
         services.AddScoped<HoroscopeService>();
         services.AddScoped<SkyDataService>();
