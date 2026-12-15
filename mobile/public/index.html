@@ -33,7 +33,23 @@
       body {
         height: 100%;
       }
+      /*
+        Pin the page to the screen. On iOS (above all as a home-screen app) the document itself can
+        still scroll under overflow:hidden, after the keyboard closes or on a rubber-band swipe:
+        the whole app then slides up, the header goes under the status bar and the ivory body shows
+        below the tab bar. A fixed body cannot scroll; the app scrolls inside its ScrollViews.
+      */
+      html {
+        overflow: hidden;
+        background-color: #10152b;
+      }
       body {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
         overflow: hidden;
         margin: 0;
         background-color: #f8f6f0;
@@ -100,5 +116,18 @@
   <body>
     <noscript>You need to enable JavaScript to run Jyotish Kalash.</noscript>
     <div id="root"></div>
+    <script>
+      // iOS can leave the page scrolled after the keyboard closes; put it back.
+      (function () {
+        var reset = function () {
+          if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+        };
+        window.addEventListener('focusout', function () {
+          setTimeout(reset, 50);
+        });
+        window.addEventListener('resize', reset);
+        window.addEventListener('orientationchange', reset);
+      })();
+    </script>
   </body>
 </html>
