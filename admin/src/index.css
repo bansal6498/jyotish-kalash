@@ -128,3 +128,10 @@
     @apply font-sans;
   }
 }
+
+/* Printing a packing slip: only the slip is printed. */
+@media print {
+  body:has(> .packing-slip) > *:not(.packing-slip) {
+    display: none !important;
+  }
+}

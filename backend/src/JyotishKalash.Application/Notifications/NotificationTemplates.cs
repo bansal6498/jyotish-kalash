@@ -10,6 +10,8 @@ public static class DeepLinks
 
     public static string Payment(Guid paymentId) => $"/payments/{paymentId}";
 
+    public static string ShopOrder(Guid orderId) => $"/shop/orders/{orderId}";
+
     public const string Inbox = "/notifications";
 
     public static IReadOnlyDictionary<string, string> To(string path) => new Dictionary<string, string> { ["path"] = path };
@@ -139,6 +141,47 @@ public static class NotificationTemplates
             $"Your payment of {Rupees(amountPaise)} for {description} did not go through. Tap to try again.",
             $"{description} के {Rupees(amountPaise)} के भुगतान में समस्या आई। दोबारा कोशिश करने के लिए टैप करें।"),
         DeepLinks.To(retryPath));
+
+    // Shop orders use the Payment toggle ("Payments and orders").
+    public static NotifyTemplate OrderPaid(Guid orderId, string number, long totalPaise) => new(
+        NotificationType.OrderPaid,
+        NotificationCategory.Payment,
+        new NotificationContent(
+            "Order placed",
+            "ऑर्डर हो गया",
+            $"We received {Rupees(totalPaise)} for order {number}. We will let you know when it ships.",
+            $"ऑर्डर {number} के लिए {Rupees(totalPaise)} मिल गए। भेजे जाने पर हम आपको बताएँगे।"),
+        DeepLinks.To(DeepLinks.ShopOrder(orderId)));
+
+    public static NotifyTemplate OrderShipped(Guid orderId, string number, string courier, string tracking) => new(
+        NotificationType.OrderShipped,
+        NotificationCategory.Payment,
+        new NotificationContent(
+            "Order shipped",
+            "ऑर्डर भेज दिया गया",
+            $"Order {number} is on its way with {courier}. Tracking number: {tracking}.",
+            $"ऑर्डर {number} {courier} से भेज दिया गया है। ट्रैकिंग नंबर: {tracking}।"),
+        DeepLinks.To(DeepLinks.ShopOrder(orderId)));
+
+    public static NotifyTemplate OrderDelivered(Guid orderId, string number) => new(
+        NotificationType.OrderDelivered,
+        NotificationCategory.Payment,
+        new NotificationContent(
+            "Order delivered",
+            "ऑर्डर पहुँच गया",
+            $"Order {number} has been delivered. We hope it brings you blessings.",
+            $"ऑर्डर {number} आप तक पहुँच गया है। आपको शुभ फल मिले।"),
+        DeepLinks.To(DeepLinks.ShopOrder(orderId)));
+
+    public static NotifyTemplate OrderCancelled(Guid orderId, string number, bool refunded) => new(
+        NotificationType.OrderCancelled,
+        NotificationCategory.Payment,
+        new NotificationContent(
+            "Order cancelled",
+            "ऑर्डर रद्द हो गया",
+            refunded ? $"Order {number} was cancelled. Your payment is being refunded in full." : $"Order {number} was cancelled.",
+            refunded ? $"ऑर्डर {number} रद्द हो गया। आपका पूरा भुगतान वापस किया जा रहा है।" : $"ऑर्डर {number} रद्द हो गया।"),
+        DeepLinks.To(DeepLinks.ShopOrder(orderId)));
 
     public static NotifyTemplate Announcement(Guid announcementId, NotificationCategory category, NotificationContent content) => new(
         NotificationType.Announcement,

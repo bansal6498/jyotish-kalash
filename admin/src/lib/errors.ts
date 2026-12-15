@@ -29,6 +29,14 @@ const KNOWN_CODES = {
   'payment.refund_too_large': 'errors.paymentRefundTooLarge',
   'payment.busy': 'errors.paymentBusy',
   'payment.refund_failed': 'errors.paymentRefundFailed',
+  'shop.slug_taken': 'errors.shopSlugTaken',
+  'shop.sku_taken': 'errors.shopSkuTaken',
+  'shop.category_unknown': 'errors.shopCategoryUnknown',
+  'shop.stock_negative': 'errors.shopStockNegative',
+  'shop.changed': 'errors.shopChanged',
+  'shop.invalid_status_change': 'errors.shopInvalidStatus',
+  'shop.not_cancellable': 'errors.shopNotCancellable',
+  'shop.reorder_mismatch': 'errors.shopReorder',
   validation_failed: 'errors.validation',
 } as const;
 

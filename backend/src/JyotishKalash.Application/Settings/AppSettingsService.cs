@@ -22,6 +22,8 @@ namespace JyotishKalash.Application.Settings;
 /// <param name="InvoiceLegalName">Seller's legal name on payment receipts.</param>
 /// <param name="InvoiceAddress">Seller's address on payment receipts.</param>
 /// <param name="Gstin">GSTIN on payment receipts (15 characters), if registered.</param>
+/// <param name="ShopShippingPaise">Shop shipping charge per order in paise. Omit to keep the current value.</param>
+/// <param name="ShopFreeShippingFromPaise">Shop subtotal (paise) from which shipping is free. Omit to keep the current value.</param>
 public sealed record AppSettingsDto(
     string? SupportPhone,
     string? SupportEmail,
@@ -36,7 +38,9 @@ public sealed record AppSettingsDto(
     string? MinAppVersion,
     string? InvoiceLegalName = null,
     string? InvoiceAddress = null,
-    string? Gstin = null);
+    string? Gstin = null,
+    long? ShopShippingPaise = null,
+    long? ShopFreeShippingFromPaise = null);
 
 /// <summary>Public configuration for the mobile app (<c>GET /app-config</c>, no token needed).</summary>
 /// <param name="Support">How users reach support.</param>
@@ -85,6 +89,8 @@ public sealed partial class AppSettingsDtoValidator : AbstractValidator<AppSetti
         RuleFor(x => x.InvoiceAddress).MaximumLength(500);
         RuleFor(x => x.Gstin).Must(g => string.IsNullOrWhiteSpace(g) || Gstin().IsMatch(g.Trim().ToUpperInvariant()))
             .WithMessage("Enter a 15-character GSTIN like 09ABCDE1234F1Z5.");
+        RuleFor(x => x.ShopShippingPaise).InclusiveBetween(0, 10_000_00).When(x => x.ShopShippingPaise is not null);
+        RuleFor(x => x.ShopFreeShippingFromPaise).InclusiveBetween(0, 10_00_000_00).When(x => x.ShopFreeShippingFromPaise is not null);
     }
 
     /// <summary>Indian mobile, or a landline with STD code (10 digits after 0/+91).</summary>
@@ -143,6 +149,8 @@ public sealed partial class AppSettingsService(IAppDbContext db, IAuditLogger au
         settings.InvoiceLegalName = Clean(request.InvoiceLegalName);
         settings.InvoiceAddress = Clean(request.InvoiceAddress);
         settings.Gstin = Clean(request.Gstin)?.ToUpperInvariant();
+        settings.ShopShippingPaise = request.ShopShippingPaise ?? settings.ShopShippingPaise;
+        settings.ShopFreeShippingFromPaise = request.ShopFreeShippingFromPaise ?? settings.ShopFreeShippingFromPaise;
         var after = ToDto(settings);
 
         // Support contacts are the business's, not personal data, so the before/after values are kept.
@@ -177,7 +185,7 @@ public sealed partial class AppSettingsService(IAppDbContext db, IAuditLogger au
     private static AppSettingsDto ToDto(AppSettings s) => new(
         s.SupportPhone, s.SupportEmail, s.SupportWhatsApp, s.PlayStoreUrl, s.WebsiteUrl, s.PrivacyPolicyUrl, s.TermsUrl,
         s.MaintenanceEnabled, s.MaintenanceMessageEn, s.MaintenanceMessageHi, s.MinAppVersion,
-        s.InvoiceLegalName, s.InvoiceAddress, s.Gstin);
+        s.InvoiceLegalName, s.InvoiceAddress, s.Gstin, s.ShopShippingPaise, s.ShopFreeShippingFromPaise);
 
     [GeneratedRegex(@"[^\d]")]
     private static partial Regex NonDigits();

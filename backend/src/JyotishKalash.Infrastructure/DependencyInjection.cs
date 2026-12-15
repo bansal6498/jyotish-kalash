@@ -65,6 +65,7 @@ public static class DependencyInjection
 
         services.AddScoped<IScheduleLock, SqlScheduleLock>();
         services.AddHostedService<HoldExpiryService>();
+        services.AddHostedService<Shop.ShopOrderExpiryService>();
         services.AddHostedService<TransitTableWarmup>();
         services.AddHostedService<Horoscopes.HoroscopeGenerationJob>();
 

@@ -38,4 +38,10 @@ public sealed class AppSettings : Entity
 
     /// <summary>GSTIN printed on payment receipts, if registered.</summary>
     public string? Gstin { get; set; }
+
+    /// <summary>Shop shipping charge per order. Placeholder until the owner confirms it.</summary>
+    public long ShopShippingPaise { get; set; } = 99_00;
+
+    /// <summary>Orders whose subtotal reaches this ship free. Placeholder until the owner confirms it.</summary>
+    public long ShopFreeShippingFromPaise { get; set; } = 999_00;
 }

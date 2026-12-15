@@ -119,6 +119,15 @@ function Detail({ detail }: { detail: PaymentDetail }) {
           }
         />
       )}
+      {payment.purposeType === 'shopOrder' && (
+        <Button
+          title={t('payments.openOrder')}
+          variant="secondary"
+          onPress={() =>
+            router.navigate({ pathname: '/shop/orders/[id]', params: { id: payment.purposeId } })
+          }
+        />
+      )}
     </View>
   );
 }

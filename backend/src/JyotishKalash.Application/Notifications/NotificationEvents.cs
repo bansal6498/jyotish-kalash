@@ -4,6 +4,7 @@ using JyotishKalash.Application.Consultations;
 using JyotishKalash.Domain.Admins;
 using JyotishKalash.Domain.Consultations;
 using JyotishKalash.Domain.Payments;
+using JyotishKalash.Domain.Shop;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -32,6 +33,15 @@ public interface INotificationEvents
 
     /// <summary>An attempt to pay failed and the purpose can still be paid for.</summary>
     Task PaymentFailedAsync(Guid paymentId, CancellationToken cancellationToken);
+
+    /// <summary>A shop order was paid. Tells the buyer.</summary>
+    Task ShopOrderPaidAsync(Guid orderId, CancellationToken cancellationToken);
+
+    /// <summary>A shop order was shipped or delivered.</summary>
+    Task ShopOrderProgressedAsync(Guid orderId, CancellationToken cancellationToken);
+
+    /// <summary>A shop order was cancelled (by the buyer, the admin, or because it sold out).</summary>
+    Task ShopOrderCancelledAsync(Guid orderId, bool byAdmin, CancellationToken cancellationToken);
 }
 
 /// <inheritdoc />
@@ -114,7 +124,17 @@ public sealed partial class NotificationEvents(
         }
 
         string retryPath;
-        if (payment.PurposeType == PaymentPurposeType.Consultation)
+        if (payment.PurposeType == PaymentPurposeType.ShopOrder)
+        {
+            var order = await db.ShopOrders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == payment.PurposeId, cancellationToken);
+            if (order is null || order.Status != ShopOrderStatus.PendingPayment || order.ExpiresAt <= scheduler.Now)
+            {
+                return;
+            }
+
+            retryPath = DeepLinks.ShopOrder(order.Id);
+        }
+        else if (payment.PurposeType == PaymentPurposeType.Consultation)
         {
             // The retry link is the booking, which offers "Pay" while its hold lasts. Past that there is nothing to retry.
             var booking = await db.ConsultationBookings.AsNoTracking().FirstOrDefaultAsync(b => b.Id == payment.PurposeId, cancellationToken);
@@ -133,6 +153,46 @@ public sealed partial class NotificationEvents(
         // One push per payment, however many attempts fail while the user is still in checkout.
         await notifications.NotifyAsync(
             new NotifyRequest(payment.UserId, NotificationTemplates.PaymentFailed(retryPath, payment.Description, payment.AmountPaise), $"payment-failed:{payment.Id:N}"),
+            cancellationToken);
+    });
+
+    public Task ShopOrderPaidAsync(Guid orderId, CancellationToken cancellationToken) => RunAsync(nameof(ShopOrderPaidAsync), async () =>
+    {
+        var order = await db.ShopOrders.AsNoTracking().FirstAsync(o => o.Id == orderId, cancellationToken);
+        await notifications.NotifyAsync(
+            new NotifyRequest(order.UserId, NotificationTemplates.OrderPaid(order.Id, order.OrderNumber, order.TotalPaise), $"order-paid:{order.Id:N}"),
+            cancellationToken);
+        await EmailAdminsAboutOrderAsync(order, cancellationToken);
+    });
+
+    public Task ShopOrderProgressedAsync(Guid orderId, CancellationToken cancellationToken) => RunAsync(nameof(ShopOrderProgressedAsync), async () =>
+    {
+        var order = await db.ShopOrders.AsNoTracking().FirstAsync(o => o.Id == orderId, cancellationToken);
+        var request = order.Status switch
+        {
+            ShopOrderStatus.Shipped => new NotifyRequest(order.UserId,
+                NotificationTemplates.OrderShipped(order.Id, order.OrderNumber, order.Courier ?? string.Empty, order.TrackingNumber ?? string.Empty),
+                $"order-shipped:{order.Id:N}:{order.TrackingNumber}"),
+            ShopOrderStatus.Delivered => new NotifyRequest(order.UserId, NotificationTemplates.OrderDelivered(order.Id, order.OrderNumber), $"order-delivered:{order.Id:N}"),
+            _ => null,
+        };
+        if (request is not null)
+        {
+            await notifications.NotifyAsync(request, cancellationToken);
+        }
+    });
+
+    public Task ShopOrderCancelledAsync(Guid orderId, bool byAdmin, CancellationToken cancellationToken) => RunAsync(nameof(ShopOrderCancelledAsync), async () =>
+    {
+        var order = await db.ShopOrders.AsNoTracking().FirstAsync(o => o.Id == orderId, cancellationToken);
+        if (order.Status is not (ShopOrderStatus.Cancelled or ShopOrderStatus.Refunded) || (!byAdmin && order.Status == ShopOrderStatus.Cancelled))
+        {
+            // The buyer cancelling an unpaid order needs no message.
+            return;
+        }
+
+        await notifications.NotifyAsync(
+            new NotifyRequest(order.UserId, NotificationTemplates.OrderCancelled(order.Id, order.OrderNumber, order.Status == ShopOrderStatus.Refunded), $"order-cancelled:{order.Id:N}"),
             cancellationToken);
     });
 
@@ -189,6 +249,63 @@ public sealed partial class NotificationEvents(
             cancellationToken);
     }
 
+    /// <summary>Tells the owner and the astrologer that an order is paid and waits to be packed. Name and city only; no phone or street.</summary>
+    private async Task EmailAdminsAboutOrderAsync(ShopOrder order, CancellationToken cancellationToken)
+    {
+        var recipients = await db.AdminUsers.AsNoTracking()
+            .Where(a => a.IsActive && (a.Role == AdminRole.Owner || (a.Role == AdminRole.Astrologer && a.AstrologerId == order.AstrologerId)))
+            .Select(a => a.Email)
+            .ToListAsync(cancellationToken);
+        if (recipients.Count == 0)
+        {
+            return;
+        }
+
+        if (!email.IsConfigured)
+        {
+            LogEmailNotConfigured(order.OrderNumber);
+            return;
+        }
+
+        var items = await db.ShopOrderItems.AsNoTracking()
+            .Where(i => i.OrderId == order.Id)
+            .OrderBy(i => i.NameEnSnapshot)
+            .Select(i => new { i.NameEnSnapshot, i.SkuSnapshot, i.Quantity })
+            .ToListAsync(cancellationToken);
+        var address = Shop.ShopOrderService.ReadAddress(order.AddressSnapshotJson);
+        var buyer = address is null ? "A user" : address.Name.Trim();
+
+        var lines = new List<string>
+        {
+            $"{buyer} placed an order. Please pack and ship it.",
+            string.Empty,
+            $"Order: {order.OrderNumber}",
+            $"Paid: {NotificationTemplates.Rupees(order.TotalPaise)}",
+        };
+        if (address is not null)
+        {
+            lines.Add($"Ship to: {address.City}, {address.State}");
+        }
+
+        lines.Add(string.Empty);
+        lines.AddRange(items.Select(i => $"- {i.NameEnSnapshot} ({i.SkuSnapshot}) × {i.Quantity}"));
+        if (!string.IsNullOrWhiteSpace(order.Notes))
+        {
+            lines.Add(string.Empty);
+            lines.Add($"Note: {NotificationTemplates.Truncate(order.Notes.Trim(), 300)}");
+        }
+
+        if (Uri.TryCreate(options.Value.AdminBaseUrl, UriKind.Absolute, out var adminUrl))
+        {
+            lines.Add(string.Empty);
+            lines.Add($"Open in admin: {new Uri(adminUrl, "shop")}");
+        }
+
+        await email.SendAsync(
+            new EmailMessage(recipients, $"New order {order.OrderNumber} · {NotificationTemplates.Rupees(order.TotalPaise)}", string.Join('\n', lines)),
+            cancellationToken);
+    }
+
     private async Task<(ConsultationBooking Booking, ConsultationType Type, JyotishKalash.Domain.Users.User? User)> LoadAsync(Guid bookingId, CancellationToken cancellationToken)
     {
         var booking = await db.ConsultationBookings.AsNoTracking().FirstAsync(b => b.Id == bookingId, cancellationToken);
@@ -218,6 +335,6 @@ public sealed partial class NotificationEvents(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Notification event {Event} failed")]
     private partial void LogEventFailed(Exception exception, string @event);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "SMTP is not set up; no alert email for booking {BookingNumber}")]
-    private partial void LogEmailNotConfigured(string bookingNumber);
+    [LoggerMessage(Level = LogLevel.Information, Message = "SMTP is not set up; no alert email for {Reference}")]
+    private partial void LogEmailNotConfigured(string reference);
 }
