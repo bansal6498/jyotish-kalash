@@ -75,6 +75,23 @@
         keeps that text readable on the ivory screens too.
       */
       @media (display-mode: standalone) {
+        /*
+          iOS can size the page shorter than the screen in a home-screen app (100% stops short of the
+          home indicator, leaving a strip below the tab bar). vh is the full screen there, so use it.
+        */
+        html,
+        body {
+          height: 100vh;
+        }
+        body {
+          bottom: auto;
+        }
+        @supports (height: 100lvh) {
+          html,
+          body {
+            height: 100lvh;
+          }
+        }
         body::before {
           content: '';
           position: fixed;
