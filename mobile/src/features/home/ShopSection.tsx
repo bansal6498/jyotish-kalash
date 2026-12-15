@@ -10,6 +10,7 @@ type TileKey = 'gems' | 'rudraksha' | 'yantra' | 'pujaItems' | 'poojaBook' | 're
 
 // `ready: false` = the service is not open yet; the tile shows a "Soon" tag and does nothing.
 // `category`: the shop category slug the tile opens (as seeded; an unknown one shows all).
+// `href`: a screen the tile opens instead of the shop (pooja booking).
 const TILES: {
   key: TileKey;
   bg: string;
@@ -17,6 +18,8 @@ const TILES: {
   icon: string;
   ready: boolean;
   category?: string;
+  /** Opens this screen instead of the shop. */
+  href?: '/pooja';
 }[] = [
   {
     key: 'gems',
@@ -55,7 +58,8 @@ const TILES: {
     bg: '#FBE8E3',
     fg: '#B4533F',
     icon: 'M16 4c4 5 6 8 6 12a6 6 0 0 1-12 0c0-4 2-7 6-12zM9 28h14',
-    ready: false,
+    ready: true,
+    href: '/pooja',
   },
   {
     key: 'remedies',
@@ -76,7 +80,9 @@ function Tile({ tile }: { tile: (typeof TILES)[number] }) {
       accessibilityState={{ disabled: !tile.ready }}
       disabled={!tile.ready}
       onPress={() =>
-        router.navigate({ pathname: '/shop', params: { category: tile.category ?? '' } })
+        tile.href
+          ? router.navigate(tile.href)
+          : router.navigate({ pathname: '/shop', params: { category: tile.category ?? '' } })
       }
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
     >

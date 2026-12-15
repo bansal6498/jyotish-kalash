@@ -8,6 +8,7 @@ const ID = '[0-9a-fA-F-]{32,36}';
 const CONSULTATION = new RegExp(`^/consultations/(${ID})$`);
 const PAYMENT = new RegExp(`^/payments/(${ID})$`);
 const SHOP_ORDER = new RegExp(`^/shop/orders/(${ID})$`);
+const POOJA_BOOKING = new RegExp(`^/pooja/bookings/(${ID})$`);
 
 /** The screen for a notification path, or null when the path is not one the app opens. */
 export function notificationTarget(path: string | null | undefined): Href | null {
@@ -18,6 +19,8 @@ export function notificationTarget(path: string | null | undefined): Href | null
   if (payment?.[1]) return { pathname: '/payments/[id]', params: { id: payment[1] } };
   const order = SHOP_ORDER.exec(path);
   if (order?.[1]) return { pathname: '/shop/orders/[id]', params: { id: order[1] } };
+  const pooja = POOJA_BOOKING.exec(path);
+  if (pooja?.[1]) return { pathname: '/pooja/bookings/[id]', params: { id: pooja[1] } };
   if (path === '/notifications') return '/notifications';
   return null;
 }

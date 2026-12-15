@@ -128,6 +128,15 @@ function Detail({ detail }: { detail: PaymentDetail }) {
           }
         />
       )}
+      {payment.purposeType === 'pooja' && (
+        <Button
+          title={t('payments.openPooja')}
+          variant="secondary"
+          onPress={() =>
+            router.navigate({ pathname: '/pooja/bookings/[id]', params: { id: payment.purposeId } })
+          }
+        />
+      )}
     </View>
   );
 }
