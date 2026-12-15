@@ -52,8 +52,11 @@ Do this once after the alerts are deployed, and record the result in `docs/build
 2. **Webhook failure.** Sign a well-formed but unprocessable event with the staging webhook secret, then post it.
    For example, a `payment.captured` with `"payload": {}`:
    `sig=$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$secret" | cut -d' ' -f2)`, then
-   `curl -X POST https://<apiHost>/api/v1/webhooks/razorpay -H "X-Razorpay-Signature: $sig" -H 'Content-Type: application/json' -d "$body"`.
-   Expect the webhooks email within 15 minutes. The event is stored with its error and can be ignored.
+   `curl -X POST https://<apiHost>/api/v1/webhooks/razorpay -H "X-Razorpay-Signature: $sig" -H 'x-razorpay-event-id: evt_alert_test_1' -H 'Content-Type: application/json' -d "$body"`.
+   Expect the webhooks email within 15 minutes. The event is stored with its error. Reconciliation retries it, up to 10
+   attempts, so the alert may fire again for a while. Afterwards, mark it handled:
+   `UPDATE WebhookEvents SET Attempts = 10 WHERE EventId = 'evt_alert_test_1'`. Unit test for this body:
+   `A_signed_but_unprocessable_webhook_is_stored_with_its_error_and_counted`.
 3. **API down.** `az webapp stop -g <rg> -n <app>`; within 30 minutes expect the API-down email; then `az webapp start`.
 
 Live view during load or tests: Application Insights → Live metrics.

@@ -54,10 +54,10 @@ Local runs: Apple M1, 8 GB, API in Release on the same machine as SQL Server (Do
 users, 4 m 30 s. VedAstro is the real API. Local numbers prove the code path (caching, no N+1, limits); they are not a
 promise for the B1 staging plan, which has one core.
 
-| Date       | Commit               | Requests | Failed            | p95 horoscope | p95 Panchang | p95 Kundli | p95 products | p95 product | p95 slots | Result |
-| ---------- | -------------------- | -------- | ----------------- | ------------- | ------------ | ---------- | ------------ | ----------- | --------- | ------ |
-| 2026-12-15 | `58819a9`            | 14,523   | 13.3 % (Panchang) | 10 ms         | 9.9 s        | 19 ms      | 13 ms        | 12 ms       | 16 ms     | Fail   |
-| 2026-12-15 | `58819a9` + gate fix | 15,531   | 0 %               | 9 ms          | 4 ms         | 18 ms      | 12 ms        | 12 ms       | 16 ms     | Pass   |
+| Date       | Commit    | Requests | Failed            | p95 horoscope | p95 Panchang | p95 Kundli | p95 products | p95 product | p95 slots | Result |
+| ---------- | --------- | -------- | ----------------- | ------------- | ------------ | ---------- | ------------ | ----------- | --------- | ------ |
+| 2026-12-15 | `58819a9` | 14,523   | 13.3 % (Panchang) | 10 ms         | 9.9 s        | 19 ms      | 13 ms        | 12 ms       | 16 ms     | Fail   |
+| 2026-12-15 | `e96e613` | 15,531   | 0 %               | 9 ms          | 4 ms         | 18 ms      | 12 ms        | 12 ms       | 16 ms     | Pass   |
 
 **Run 1: cold Panchang stampede (fixed).** Only the Kundli had been warmed. At ramp-up, dozens of users missed the cache
 for the same place and day at once, and each request called VedAstro. A cold Panchang takes 7–26 s at VedAstro (several

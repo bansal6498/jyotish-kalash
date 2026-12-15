@@ -73,6 +73,7 @@ builder.Services.AddOpenApi(options =>
     options.AddDocumentTransformer<BearerSecurityTransformer>();
     options.AddOperationTransformer<BearerSecurityTransformer>();
     options.AddSchemaTransformer<ExamplesTransformer>();
+    options.AddOperationTransformer<ProblemExamplesTransformer>();
     options.AddDocumentTransformer((document, _, _) =>
     {
         document.Info.Title = "Jyotish Kalash API";
