@@ -8,6 +8,7 @@ using JyotishKalash.Application.Consultations;
 using JyotishKalash.Application.Horoscopes;
 using JyotishKalash.Application.Notifications;
 using JyotishKalash.Application.Payments;
+using JyotishKalash.Application.Poojas;
 using JyotishKalash.Application.Shop;
 using JyotishKalash.Application.Places;
 using JyotishKalash.Application.Settings;
@@ -50,6 +51,12 @@ public static class DependencyInjection
         services.AddOptions<ShopOptions>()
             .Bind(configuration.GetSection(ShopOptions.SectionName))
             .Validate(o => o.OrderExpiryMinutes is >= 5 and <= 240 && o.ExpirySweepSeconds is >= 10 and <= 600, "Shop expiry settings out of range.")
+            .ValidateOnStart();
+
+        services.AddOptions<PoojaOptions>()
+            .Bind(configuration.GetSection(PoojaOptions.SectionName))
+            .Validate(o => o.UnpaidExpiryHours is >= 1 and <= 168 && o.ExpirySweepSeconds is >= 10 and <= 3600, "Pooja expiry settings out of range.")
+            .Validate(o => o.MinDaysAhead is >= 0 and <= 30 && o.BalanceReminderDaysBefore is >= 0 and <= 14 && o.ReminderFromHour is >= 0 and <= 23, "Pooja schedule settings out of range.")
             .ValidateOnStart();
 
         services.AddOptions<NotificationOptions>()
@@ -99,6 +106,9 @@ public static class DependencyInjection
         services.AddScoped<ShopService>();
         services.AddScoped<ShopOrderService>();
         services.AddScoped<AdminShopService>();
+        services.AddScoped<IPaymentPurposeHandler, PoojaBookingPaymentHandler>();
+        services.AddScoped<PoojaService>();
+        services.AddScoped<AdminPoojaService>();
         services.AddScoped<RefundService>();
         services.AddScoped<PaymentService>();
         services.AddScoped<AdminPaymentService>();

@@ -25,6 +25,14 @@ internal sealed class RecordingEvents : INotificationEvents
 
     public Task ShopOrderCancelledAsync(Guid orderId, bool byAdmin, CancellationToken cancellationToken) => Record(byAdmin ? "order-cancelled-by-admin" : "order-cancelled", orderId);
 
+    public Task PoojaPaidAsync(Guid bookingId, Guid paymentId, bool firstPayment, CancellationToken cancellationToken) => Record(firstPayment ? "pooja-booked" : "pooja-paid", bookingId);
+
+    public Task PoojaScheduledAsync(Guid bookingId, CancellationToken cancellationToken) => Record("pooja-scheduled", bookingId);
+
+    public Task PoojaCompletedAsync(Guid bookingId, CancellationToken cancellationToken) => Record("pooja-completed", bookingId);
+
+    public Task PoojaCancelledAsync(Guid bookingId, bool byAdmin, CancellationToken cancellationToken) => Record(byAdmin ? "pooja-cancelled-by-admin" : "pooja-cancelled", bookingId);
+
     private Task Record(string name, Guid id)
     {
         Calls.Add($"{name}:{id}");

@@ -42,6 +42,44 @@ public sealed partial class RefundService(IAppDbContext db, IRazorpayClient razo
         return count;
     }
 
+    /// <summary>
+    /// Refunds <paramref name="amountPaise"/> of a purpose paid in parts (e.g. a pooja cancelled with a fee kept), taking it
+    /// from the newest paid payments first. Returns the amount asked of Razorpay (less than asked only if less is left).
+    /// Never throws for Razorpay errors; failed submissions are retried by the reconcile job.
+    /// </summary>
+    public async Task<long> RefundPurposeAmountAsync(
+        PaymentPurposeType purposeType, Guid purposeId, long amountPaise, string reason, ActorType actor, Guid? actorId, CancellationToken cancellationToken)
+    {
+        if (amountPaise <= 0)
+        {
+            return 0;
+        }
+
+        var payments = await db.Payments.AsNoTracking()
+            .Where(p => p.PurposeType == purposeType && p.PurposeId == purposeId
+                && (p.Status == PaymentStatus.Captured || p.Status == PaymentStatus.PartiallyRefunded)
+                && p.RefundRequestedPaise < p.AmountPaise)
+            .OrderByDescending(p => p.CapturedAt)
+            .Select(p => new { p.Id, Left = p.AmountPaise - p.RefundRequestedPaise })
+            .ToListAsync(cancellationToken);
+        var left = amountPaise;
+        foreach (var payment in payments)
+        {
+            if (left <= 0)
+            {
+                break;
+            }
+
+            var part = Math.Min(left, payment.Left);
+            if (await StartAsync(payment.Id, part, reason, null, actor, actorId, manual: false, cancellationToken) is not null)
+            {
+                left -= part;
+            }
+        }
+
+        return amountPaise - left;
+    }
+
     /// <summary>Automatic full refund of what is left. Returns null when nothing is left to refund.</summary>
     public Task<Refund?> RefundRemainingAsync(Guid paymentId, string reason, ActorType actor, Guid? actorId, CancellationToken cancellationToken) =>
         StartAsync(paymentId, null, reason, null, actor, actorId, manual: false, cancellationToken);

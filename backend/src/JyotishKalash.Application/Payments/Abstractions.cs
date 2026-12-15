@@ -91,6 +91,12 @@ public interface IPaymentPurposeHandler
 {
     PaymentPurposeType PurposeType { get; }
 
+    /// <summary>
+    /// True when one purpose is paid in several parts (a pooja advance, then the balance). Each part is then quoted
+    /// separately and another paid payment does not block a new one; the handler itself must refuse an overpayment.
+    /// </summary>
+    bool AllowsSeveralPayments => false;
+
     /// <summary>The server price for <paramref name="purposeId"/>, or a 404/409 if the user cannot pay for it now.</summary>
     Task<PaymentQuote> QuoteAsync(Guid userId, Guid purposeId, CancellationToken cancellationToken);
 

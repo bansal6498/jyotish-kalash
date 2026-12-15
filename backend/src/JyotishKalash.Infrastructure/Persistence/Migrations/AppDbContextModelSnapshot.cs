@@ -1450,6 +1450,310 @@ namespace JyotishKalash.Infrastructure.Persistence.Migrations
                     b.ToTable("Places");
                 });
 
+            modelBuilder.Entity("JyotishKalash.Domain.Poojas.Pooja", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("AdvanceEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("AdvancePercent")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("AstrologerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("BenefitsEn")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("BenefitsHi")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<int>("CancellationFeePercent")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("DescriptionEn")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("DescriptionHi")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("DurationEn")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("DurationHi")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MaxParticipants")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameHi")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<long>("PricePaise")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AstrologerId", "IsActive", "SortOrder");
+
+                    b.ToTable("Poojas");
+                });
+
+            modelBuilder.Entity("JyotishKalash.Domain.Poojas.PoojaBooking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AdminNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<long>("AdvancePaise")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("AstrologerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("BookingNumber")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(12)");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<long>("CancellationFeePaise")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("CancellationFeePercentSnapshot")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CompletionOverrideReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("FullyPaidAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("MuhuratText")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("PaidPaise")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ParticipantsJson")
+                        .IsRequired()
+                        .HasMaxLength(16000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("PayAdvance")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("PlaceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PlaceNameEnSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("PlaceNameHiSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateOnly?>("PoojaDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("PoojaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PoojaNameEnSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("PoojaNameHiSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateOnly?>("PreferredDate")
+                        .HasColumnType("date");
+
+                    b.Property<long>("PriceSnapshotPaise")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("RebookedFromId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SankalpText")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTimeOffset?>("ScheduledAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingNumber")
+                        .IsUnique();
+
+                    b.HasIndex("PlaceId");
+
+                    b.HasIndex("PoojaId");
+
+                    b.HasIndex("RebookedFromId");
+
+                    b.HasIndex("Status", "ExpiresAt");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.HasIndex("AstrologerId", "Status", "PoojaDate");
+
+                    b.ToTable("PoojaBookings");
+                });
+
+            modelBuilder.Entity("JyotishKalash.Domain.Poojas.PoojaBookingPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("AmountPaise")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.HasIndex("PaymentId")
+                        .IsUnique();
+
+                    b.ToTable("PoojaBookingPayments");
+                });
+
+            modelBuilder.Entity("JyotishKalash.Domain.Poojas.PoojaPlace", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("NameHi")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid>("PoojaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long?>("PricePaise")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PoojaId", "SortOrder");
+
+                    b.ToTable("PoojaPlaces");
+                });
+
             modelBuilder.Entity("JyotishKalash.Domain.Settings.AppSettings", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2258,6 +2562,71 @@ namespace JyotishKalash.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("JyotishKalash.Domain.Poojas.Pooja", b =>
+                {
+                    b.HasOne("JyotishKalash.Domain.Astrologers.Astrologer", null)
+                        .WithMany()
+                        .HasForeignKey("AstrologerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("JyotishKalash.Domain.Poojas.PoojaBooking", b =>
+                {
+                    b.HasOne("JyotishKalash.Domain.Astrologers.Astrologer", null)
+                        .WithMany()
+                        .HasForeignKey("AstrologerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("JyotishKalash.Domain.Poojas.PoojaPlace", null)
+                        .WithMany()
+                        .HasForeignKey("PlaceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("JyotishKalash.Domain.Poojas.Pooja", null)
+                        .WithMany()
+                        .HasForeignKey("PoojaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("JyotishKalash.Domain.Poojas.PoojaBooking", null)
+                        .WithMany()
+                        .HasForeignKey("RebookedFromId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("JyotishKalash.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("JyotishKalash.Domain.Poojas.PoojaBookingPayment", b =>
+                {
+                    b.HasOne("JyotishKalash.Domain.Poojas.PoojaBooking", null)
+                        .WithMany("Payments")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("JyotishKalash.Domain.Payments.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("JyotishKalash.Domain.Poojas.PoojaPlace", b =>
+                {
+                    b.HasOne("JyotishKalash.Domain.Poojas.Pooja", null)
+                        .WithMany("Places")
+                        .HasForeignKey("PoojaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("JyotishKalash.Domain.Shop.ShopCartItem", b =>
                 {
                     b.HasOne("JyotishKalash.Domain.Shop.ShopProduct", null)
@@ -2357,6 +2726,16 @@ namespace JyotishKalash.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("JyotishKalash.Domain.Payments.Payment", b =>
                 {
                     b.Navigation("Refunds");
+                });
+
+            modelBuilder.Entity("JyotishKalash.Domain.Poojas.Pooja", b =>
+                {
+                    b.Navigation("Places");
+                });
+
+            modelBuilder.Entity("JyotishKalash.Domain.Poojas.PoojaBooking", b =>
+                {
+                    b.Navigation("Payments");
                 });
 
             modelBuilder.Entity("JyotishKalash.Domain.Shop.ShopOrder", b =>

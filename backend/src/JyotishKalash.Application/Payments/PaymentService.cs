@@ -46,18 +46,21 @@ public sealed partial class PaymentService(
         EnsureConfigured();
 
         var user = await CurrentUser.GetActiveAsync(db, userId, cancellationToken);
-        var quote = await Handler(request.PurposeType).QuoteAsync(userId, request.PurposeId, cancellationToken);
+        var handler = Handler(request.PurposeType);
+        var quote = await handler.QuoteAsync(userId, request.PurposeId, cancellationToken);
 
         var existing = await db.Payments
             .Where(p => p.PurposeType == request.PurposeType && p.PurposeId == request.PurposeId)
             .OrderByDescending(p => p.CreatedAt)
             .ToListAsync(cancellationToken);
-        if (existing.Any(p => p.IsPaid))
+        if (!handler.AllowsSeveralPayments && existing.Any(p => p.IsPaid))
         {
             throw new ConflictException("payment.already_paid", "This has already been paid.");
         }
 
-        if (existing.Any(p => p.Status == PaymentStatus.Authorized))
+        // A part payment that is captured but not yet applied would still be quoted again; wait for it to settle.
+        if (existing.Any(p => p.Status == PaymentStatus.Authorized
+            || (handler.AllowsSeveralPayments && p.Status == PaymentStatus.Captured && p.FulfilledAt == null)))
         {
             throw new ConflictException("payment.in_progress", "A payment for this is being processed. Check again in a minute.");
         }
@@ -467,12 +470,13 @@ public sealed partial class PaymentService(
             await db.SaveChangesAsync(cancellationToken);
         }
 
-        var paidElsewhere = await db.Payments.AsNoTracking().AnyAsync(p => p.PurposeType == payment.PurposeType && p.PurposeId == payment.PurposeId
+        var handler = Handler(payment.PurposeType);
+        var paidElsewhere = !handler.AllowsSeveralPayments && await db.Payments.AsNoTracking().AnyAsync(p => p.PurposeType == payment.PurposeType && p.PurposeId == payment.PurposeId
             && p.Id != payment.Id && p.FulfilledAt != null && p.RefundRequestedPaise == 0
             && (p.Status == PaymentStatus.Captured || p.Status == PaymentStatus.PartiallyRefunded), cancellationToken);
         var outcome = paidElsewhere
             ? CaptureOutcome.Refund("Already paid by another payment.")
-            : await Handler(payment.PurposeType).OnCapturedAsync(payment, cancellationToken);
+            : await handler.OnCapturedAsync(payment, cancellationToken);
 
         // The handler may have cleared the change tracker (schedule lock); read the payment again.
         db.ClearChangeTracker();

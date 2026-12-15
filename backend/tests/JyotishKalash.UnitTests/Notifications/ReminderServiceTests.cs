@@ -1,4 +1,5 @@
 using JyotishKalash.Application.Notifications;
+using JyotishKalash.Application.Poojas;
 using JyotishKalash.Domain.Consultations;
 using JyotishKalash.Domain.Notifications;
 
@@ -6,7 +7,7 @@ namespace JyotishKalash.UnitTests.Notifications;
 
 public sealed class ReminderServiceTests : NotificationTestBase
 {
-    private ReminderService Reminders() => new(Db, Notifications(), Scheduler());
+    private ReminderService Reminders() => new(Db, Notifications(), Scheduler(), Microsoft.Extensions.Options.Options.Create(new PoojaOptions()));
 
     [Fact]
     public async Task The_24_hour_reminder_is_sent_once_however_often_the_sweep_runs()

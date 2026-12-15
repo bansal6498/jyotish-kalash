@@ -12,6 +12,8 @@ public static class DeepLinks
 
     public static string ShopOrder(Guid orderId) => $"/shop/orders/{orderId}";
 
+    public static string PoojaBooking(Guid bookingId) => $"/pooja/bookings/{bookingId}";
+
     public const string Inbox = "/notifications";
 
     public static IReadOnlyDictionary<string, string> To(string path) => new Dictionary<string, string> { ["path"] = path };
@@ -182,6 +184,84 @@ public static class NotificationTemplates
             refunded ? $"Order {number} was cancelled. Your payment is being refunded in full." : $"Order {number} was cancelled.",
             refunded ? $"ऑर्डर {number} रद्द हो गया। आपका पूरा भुगतान वापस किया जा रहा है।" : $"ऑर्डर {number} रद्द हो गया।"),
         DeepLinks.To(DeepLinks.ShopOrder(orderId)));
+
+    // Poojas use the Consultation toggle ("Bookings"): the date and certificate matter as much as a consultation's.
+    public static NotifyTemplate PoojaBooked(Guid bookingId, string number, string poojaEn, string poojaHi, long paidPaise, long balancePaise) => new(
+        NotificationType.PoojaBooked,
+        NotificationCategory.Consultation,
+        new NotificationContent(
+            "Pooja booked",
+            "पूजा बुक हो गई",
+            balancePaise > 0
+                ? $"We received {Rupees(paidPaise)} for {poojaEn} ({number}). {Rupees(balancePaise)} is due before the pooja. We will tell you the muhurat date soon."
+                : $"We received {Rupees(paidPaise)} for {poojaEn} ({number}). We will tell you the muhurat date soon.",
+            balancePaise > 0
+                ? $"{poojaHi} ({number}) के लिए {Rupees(paidPaise)} मिल गए। पूजा से पहले {Rupees(balancePaise)} बाकी हैं। मुहूर्त की तिथि हम जल्द बताएँगे।"
+                : $"{poojaHi} ({number}) के लिए {Rupees(paidPaise)} मिल गए। मुहूर्त की तिथि हम जल्द बताएँगे।"),
+        DeepLinks.To(DeepLinks.PoojaBooking(bookingId)));
+
+    public static NotifyTemplate PoojaPaid(Guid bookingId, string number, string poojaEn, string poojaHi, long paidPaise) => new(
+        NotificationType.PoojaPaid,
+        NotificationCategory.Consultation,
+        new NotificationContent(
+            "Pooja fully paid",
+            "पूजा का पूरा भुगतान हो गया",
+            $"We received the balance of {Rupees(paidPaise)} for {poojaEn} ({number}). Nothing more is due.",
+            $"{poojaHi} ({number}) की बाकी राशि {Rupees(paidPaise)} मिल गई। अब कुछ बाकी नहीं है।"),
+        DeepLinks.To(DeepLinks.PoojaBooking(bookingId)));
+
+    public static NotifyTemplate PoojaScheduled(Guid bookingId, string poojaEn, string poojaHi, DateOnly date, string? muhurat) => new(
+        NotificationType.PoojaScheduled,
+        NotificationCategory.Consultation,
+        new NotificationContent(
+            "Pooja date fixed",
+            "पूजा की तिथि तय हो गई",
+            muhurat is null
+                ? $"{poojaEn} will be performed on {DateEn(date)}, as per the muhurat."
+                : $"{poojaEn} will be performed on {DateEn(date)}, muhurat {muhurat}.",
+            muhurat is null
+                ? $"{poojaHi} मुहूर्त के अनुसार {DateHi(date)} को संपन्न होगी।"
+                : $"{poojaHi} {DateHi(date)} को संपन्न होगी, मुहूर्त {muhurat}।"),
+        DeepLinks.To(DeepLinks.PoojaBooking(bookingId)));
+
+    public static NotifyTemplate PoojaBalanceDue(Guid bookingId, string poojaEn, string poojaHi, DateOnly date, long balancePaise) => new(
+        NotificationType.PoojaBalanceDue,
+        NotificationCategory.Consultation,
+        new NotificationContent(
+            "Balance due for your pooja",
+            "पूजा की बाकी राशि देय है",
+            $"{Rupees(balancePaise)} is due for {poojaEn} on {DateEn(date)}. Tap to pay.",
+            $"{DateHi(date)} की {poojaHi} के लिए {Rupees(balancePaise)} बाकी हैं। भुगतान के लिए टैप करें।"),
+        DeepLinks.To(DeepLinks.PoojaBooking(bookingId)));
+
+    public static NotifyTemplate PoojaCompleted(Guid bookingId, string poojaEn, string poojaHi) => new(
+        NotificationType.PoojaCompleted,
+        NotificationCategory.Consultation,
+        new NotificationContent(
+            "Pooja completed",
+            "पूजा संपन्न हुई",
+            $"{poojaEn} has been performed. Your certificate is ready to download.",
+            $"{poojaHi} संपन्न हो गई है। आपका प्रमाण पत्र डाउनलोड के लिए तैयार है।"),
+        DeepLinks.To(DeepLinks.PoojaBooking(bookingId)));
+
+    public static NotifyTemplate PoojaCancelled(Guid bookingId, string number, bool byAdmin, long refundPaise, long feePaise) => new(
+        NotificationType.PoojaCancelled,
+        NotificationCategory.Consultation,
+        new NotificationContent(
+            "Pooja cancelled",
+            "पूजा रद्द हो गई",
+            (byAdmin ? $"Pooja booking {number} was cancelled by our team." : $"Pooja booking {number} was cancelled.")
+                + (refundPaise > 0 ? $" {Rupees(refundPaise)} is being refunded" + (feePaise > 0 ? $" ({Rupees(feePaise)} cancellation fee kept)." : ".") : string.Empty),
+            (byAdmin ? $"पूजा बुकिंग {number} हमारी टीम ने रद्द कर दी।" : $"पूजा बुकिंग {number} रद्द हो गई।")
+                + (refundPaise > 0 ? $" {Rupees(refundPaise)} वापस किए जा रहे हैं" + (feePaise > 0 ? $" ({Rupees(feePaise)} रद्दीकरण शुल्क काटा गया)।" : "।") : string.Empty)),
+        DeepLinks.To(DeepLinks.PoojaBooking(bookingId)));
+
+    /// <summary>"Tue 15 Dec 2026".</summary>
+    public static string DateEn(DateOnly date) => date.ToString("ddd d MMM yyyy", CultureInfo.InvariantCulture);
+
+    /// <summary>"मंगलवार, 15 दिसंबर 2026".</summary>
+    public static string DateHi(DateOnly date) =>
+        string.Create(CultureInfo.InvariantCulture, $"{HiDays[(int)date.DayOfWeek]}, {date.Day} {HiMonths[date.Month - 1]} {date.Year}");
 
     public static NotifyTemplate Announcement(Guid announcementId, NotificationCategory category, NotificationContent content) => new(
         NotificationType.Announcement,

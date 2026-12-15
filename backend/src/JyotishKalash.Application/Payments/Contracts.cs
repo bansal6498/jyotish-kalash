@@ -6,7 +6,7 @@ namespace JyotishKalash.Application.Payments;
 // ---------- App ----------
 
 /// <summary>Start paying for something. The server works out the amount.</summary>
-/// <param name="PurposeType">consultation (shopOrder and pooja come later).</param>
+/// <param name="PurposeType">consultation, shopOrder or pooja.</param>
 /// <param name="PurposeId">The booking (or order) id.</param>
 public sealed record CreatePaymentRequest(PaymentPurposeType PurposeType, Guid PurposeId);
 

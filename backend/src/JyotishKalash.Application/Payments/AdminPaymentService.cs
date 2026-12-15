@@ -149,6 +149,16 @@ public sealed class AdminPaymentService(IAppDbContext db, RefundService refunds,
             ? []
             : await db.ConsultationBookings.AsNoTracking().Where(b => consultationIds.Contains(b.Id))
                 .ToDictionaryAsync(b => b.Id, b => b.BookingNumber, cancellationToken);
+        var poojaIds = payments.Where(p => p.PurposeType == PaymentPurposeType.Pooja).Select(p => p.PurposeId).Distinct().ToList();
+        if (poojaIds.Count > 0)
+        {
+            var poojaBookings = await db.PoojaBookings.AsNoTracking().Where(b => poojaIds.Contains(b.Id)).Select(b => new { b.Id, b.BookingNumber }).ToListAsync(cancellationToken);
+            foreach (var b in poojaBookings)
+            {
+                references[b.Id] = b.BookingNumber;
+            }
+        }
+
         if (orderIds.Count > 0)
         {
             var orders = await db.ShopOrders.AsNoTracking().Where(o => orderIds.Contains(o.Id)).Select(o => new { o.Id, o.OrderNumber }).ToListAsync(cancellationToken);

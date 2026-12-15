@@ -257,6 +257,10 @@ public sealed class ExamplesTransformer : IOpenApiSchemaTransformer
         {
             schema.Examples = [shop!];
         }
+        else if (PoojaExamples.TryGet(context.JsonTypeInfo.Type, out var pooja))
+        {
+            schema.Examples = [pooja!];
+        }
 
         return Task.CompletedTask;
     }

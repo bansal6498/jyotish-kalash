@@ -4,6 +4,7 @@ using JyotishKalash.Application.Consultations;
 using JyotishKalash.Domain.Admins;
 using JyotishKalash.Domain.Consultations;
 using JyotishKalash.Domain.Payments;
+using JyotishKalash.Domain.Poojas;
 using JyotishKalash.Domain.Shop;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -42,6 +43,18 @@ public interface INotificationEvents
 
     /// <summary>A shop order was cancelled (by the buyer, the admin, or because it sold out).</summary>
     Task ShopOrderCancelledAsync(Guid orderId, bool byAdmin, CancellationToken cancellationToken);
+
+    /// <summary>A pooja payment was applied. The first one tells the user and emails the admins (to fix the muhurat); a balance tells the user.</summary>
+    Task PoojaPaidAsync(Guid bookingId, Guid paymentId, bool firstPayment, CancellationToken cancellationToken);
+
+    /// <summary>The astrologer set or moved the pooja date.</summary>
+    Task PoojaScheduledAsync(Guid bookingId, CancellationToken cancellationToken);
+
+    /// <summary>The pooja was performed; the certificate can be downloaded.</summary>
+    Task PoojaCompletedAsync(Guid bookingId, CancellationToken cancellationToken);
+
+    /// <summary>A pooja booking was cancelled by the user or the admin.</summary>
+    Task PoojaCancelledAsync(Guid bookingId, bool byAdmin, CancellationToken cancellationToken);
 }
 
 /// <inheritdoc />
@@ -145,6 +158,18 @@ public sealed partial class NotificationEvents(
 
             retryPath = DeepLinks.Consultation(booking.Id);
         }
+        else if (payment.PurposeType == PaymentPurposeType.Pooja)
+        {
+            var booking = await db.PoojaBookings.AsNoTracking().FirstOrDefaultAsync(b => b.Id == payment.PurposeId, cancellationToken);
+            var payable = booking is not null && ((booking.Status == PoojaBookingStatus.PendingPayment && booking.ExpiresAt > scheduler.Now)
+                || (booking.Status is PoojaBookingStatus.AdvancePaid or PoojaBookingStatus.Scheduled && booking.BalancePaise > 0));
+            if (!payable)
+            {
+                return;
+            }
+
+            retryPath = DeepLinks.PoojaBooking(booking!.Id);
+        }
         else
         {
             retryPath = DeepLinks.Payment(payment.Id);
@@ -195,6 +220,111 @@ public sealed partial class NotificationEvents(
             new NotifyRequest(order.UserId, NotificationTemplates.OrderCancelled(order.Id, order.OrderNumber, order.Status == ShopOrderStatus.Refunded), $"order-cancelled:{order.Id:N}"),
             cancellationToken);
     });
+
+    public Task PoojaPaidAsync(Guid bookingId, Guid paymentId, bool firstPayment, CancellationToken cancellationToken) => RunAsync(nameof(PoojaPaidAsync), async () =>
+    {
+        var booking = await db.PoojaBookings.AsNoTracking().FirstAsync(b => b.Id == bookingId, cancellationToken);
+        var amount = await db.PoojaBookingPayments.AsNoTracking().Where(l => l.PaymentId == paymentId).Select(l => l.AmountPaise).FirstOrDefaultAsync(cancellationToken);
+        var template = firstPayment
+            ? NotificationTemplates.PoojaBooked(booking.Id, booking.BookingNumber, booking.PoojaNameEnSnapshot, booking.PoojaNameHiSnapshot, amount, booking.BalancePaise)
+            : NotificationTemplates.PoojaPaid(booking.Id, booking.BookingNumber, booking.PoojaNameEnSnapshot, booking.PoojaNameHiSnapshot, amount);
+        await notifications.NotifyAsync(new NotifyRequest(booking.UserId, template, $"pooja-paid:{paymentId:N}"), cancellationToken);
+        if (firstPayment)
+        {
+            await EmailAdminsAboutPoojaAsync(booking, amount, cancellationToken);
+        }
+    });
+
+    public Task PoojaScheduledAsync(Guid bookingId, CancellationToken cancellationToken) => RunAsync(nameof(PoojaScheduledAsync), async () =>
+    {
+        var booking = await db.PoojaBookings.AsNoTracking().FirstAsync(b => b.Id == bookingId, cancellationToken);
+        if (booking.PoojaDate is not { } date || booking.Status != PoojaBookingStatus.Scheduled)
+        {
+            return;
+        }
+
+        // Date and muhurat are part of the key, so a moved date is announced again and the same date never twice.
+        var fingerprint = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{date:yyyy-MM-dd}|{booking.MuhuratText}")))[..12];
+        await notifications.NotifyAsync(
+            new NotifyRequest(booking.UserId,
+                NotificationTemplates.PoojaScheduled(booking.Id, booking.PoojaNameEnSnapshot, booking.PoojaNameHiSnapshot, date, booking.MuhuratText),
+                $"pooja-scheduled:{booking.Id:N}:{fingerprint}"),
+            cancellationToken);
+    });
+
+    public Task PoojaCompletedAsync(Guid bookingId, CancellationToken cancellationToken) => RunAsync(nameof(PoojaCompletedAsync), async () =>
+    {
+        var booking = await db.PoojaBookings.AsNoTracking().FirstAsync(b => b.Id == bookingId, cancellationToken);
+        if (booking.Status != PoojaBookingStatus.Completed)
+        {
+            return;
+        }
+
+        await notifications.NotifyAsync(
+            new NotifyRequest(booking.UserId, NotificationTemplates.PoojaCompleted(booking.Id, booking.PoojaNameEnSnapshot, booking.PoojaNameHiSnapshot),
+                $"pooja-completed:{booking.Id:N}"),
+            cancellationToken);
+    });
+
+    public Task PoojaCancelledAsync(Guid bookingId, bool byAdmin, CancellationToken cancellationToken) => RunAsync(nameof(PoojaCancelledAsync), async () =>
+    {
+        var booking = await db.PoojaBookings.AsNoTracking().FirstAsync(b => b.Id == bookingId, cancellationToken);
+        if (booking.Status is not (PoojaBookingStatus.Cancelled or PoojaBookingStatus.Refunded) || (!byAdmin && booking.PaidPaise == 0))
+        {
+            // The user cancelling an unpaid booking needs no message.
+            return;
+        }
+
+        var refund = booking.PaidPaise - booking.CancellationFeePaise;
+        await notifications.NotifyAsync(
+            new NotifyRequest(booking.UserId, NotificationTemplates.PoojaCancelled(booking.Id, booking.BookingNumber, byAdmin, refund, booking.CancellationFeePaise),
+                $"pooja-cancelled:{booking.Id:N}"),
+            cancellationToken);
+    });
+
+    /// <summary>Tells the owner and the astrologer about a new paid pooja booking so the muhurat date gets fixed. Names only; no phone or birth details.</summary>
+    private async Task EmailAdminsAboutPoojaAsync(PoojaBooking booking, long paidPaise, CancellationToken cancellationToken)
+    {
+        var recipients = await db.AdminUsers.AsNoTracking()
+            .Where(a => a.IsActive && (a.Role == AdminRole.Owner || (a.Role == AdminRole.Astrologer && a.AstrologerId == booking.AstrologerId)))
+            .Select(a => a.Email)
+            .ToListAsync(cancellationToken);
+        if (recipients.Count == 0)
+        {
+            return;
+        }
+
+        if (!email.IsConfigured)
+        {
+            LogEmailNotConfigured(booking.BookingNumber);
+            return;
+        }
+
+        var userName = await db.Users.IgnoreQueryFilters().AsNoTracking().Where(u => u.Id == booking.UserId).Select(u => u.Name).FirstOrDefaultAsync(cancellationToken);
+        var lines = new List<string>
+        {
+            $"{(string.IsNullOrWhiteSpace(userName) ? "A user" : userName.Trim())} booked a pooja. Please fix the muhurat date.",
+            string.Empty,
+            $"Booking: {booking.BookingNumber}",
+            $"Pooja: {booking.PoojaNameEnSnapshot}",
+            $"Place: {booking.PlaceNameEnSnapshot}",
+            $"Paid: {NotificationTemplates.Rupees(paidPaise)} of {NotificationTemplates.Rupees(booking.PriceSnapshotPaise)}",
+        };
+        if (booking.PreferredDate is { } preferred)
+        {
+            lines.Add($"Preferred date: {NotificationTemplates.DateEn(preferred)}");
+        }
+
+        if (Uri.TryCreate(options.Value.AdminBaseUrl, UriKind.Absolute, out var adminUrl))
+        {
+            lines.Add(string.Empty);
+            lines.Add($"Open in admin: {new Uri(adminUrl, $"pooja/bookings/{booking.Id}")}");
+        }
+
+        await email.SendAsync(
+            new EmailMessage(recipients, $"New pooja booking {booking.BookingNumber} · {booking.PoojaNameEnSnapshot}", string.Join('\n', lines)),
+            cancellationToken);
+    }
 
     private Task<NotifyOutcome> SendMeetLinkAsync(ConsultationBooking booking, DateTimeOffset startIst, CancellationToken cancellationToken)
     {

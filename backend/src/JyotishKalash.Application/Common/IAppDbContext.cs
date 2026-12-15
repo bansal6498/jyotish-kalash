@@ -8,6 +8,7 @@ using JyotishKalash.Domain.Notifications;
 using JyotishKalash.Domain.Payments;
 using JyotishKalash.Domain.Places;
 using JyotishKalash.Domain.Settings;
+using JyotishKalash.Domain.Poojas;
 using JyotishKalash.Domain.Shop;
 using JyotishKalash.Domain.Users;
 using Microsoft.EntityFrameworkCore;
@@ -86,6 +87,14 @@ public interface IAppDbContext
     DbSet<ShopOrder> ShopOrders { get; }
 
     DbSet<ShopOrderItem> ShopOrderItems { get; }
+
+    DbSet<Pooja> Poojas { get; }
+
+    DbSet<PoojaPlace> PoojaPlaces { get; }
+
+    DbSet<PoojaBooking> PoojaBookings { get; }
+
+    DbSet<PoojaBookingPayment> PoojaBookingPayments { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 

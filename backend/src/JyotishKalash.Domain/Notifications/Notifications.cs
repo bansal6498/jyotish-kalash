@@ -24,6 +24,12 @@ public enum NotificationType
     OrderShipped,
     OrderDelivered,
     OrderCancelled,
+    PoojaBooked,
+    PoojaPaid,
+    PoojaScheduled,
+    PoojaBalanceDue,
+    PoojaCompleted,
+    PoojaCancelled,
 }
 
 /// <summary>

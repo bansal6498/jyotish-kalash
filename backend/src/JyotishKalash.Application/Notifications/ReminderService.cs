@@ -1,7 +1,10 @@
 using JyotishKalash.Application.Common;
 using JyotishKalash.Application.Consultations;
+using JyotishKalash.Application.Poojas;
 using JyotishKalash.Domain.Consultations;
+using JyotishKalash.Domain.Poojas;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace JyotishKalash.Application.Notifications;
 
@@ -9,8 +12,9 @@ namespace JyotishKalash.Application.Notifications;
 /// Sends the 24 hour and 15 minute reminders. Each reminder is stored under a key made of the booking and its start time,
 /// and the unique (UserId, DedupeKey) index lets only one send win. So running the sweep twice, restarting the API or
 /// running two API instances never sends a reminder twice, and a rescheduled booking gets reminders for its new time.
+/// It also sends the pooja balance reminder, from a few days before the pooja date (after the morning hour, IST).
 /// </summary>
-public sealed class ReminderService(IAppDbContext db, INotificationService notifications, ConsultationScheduler scheduler)
+public sealed class ReminderService(IAppDbContext db, INotificationService notifications, ConsultationScheduler scheduler, IOptions<PoojaOptions> poojaOptions)
 {
     /// <summary>A 24 hour reminder is skipped once it would arrive later than this after its time (e.g. after an outage).</summary>
     private static readonly TimeSpan Early = TimeSpan.FromHours(24);
@@ -20,7 +24,50 @@ public sealed class ReminderService(IAppDbContext db, INotificationService notif
     private static readonly TimeSpan Soon = TimeSpan.FromMinutes(15);
 
     /// <summary>Sends every reminder that is due now. Returns how many were sent.</summary>
-    public async Task<int> SendDueAsync(CancellationToken cancellationToken)
+    public async Task<int> SendDueAsync(CancellationToken cancellationToken) =>
+        await SendConsultationRemindersAsync(cancellationToken) + await SendPoojaBalanceRemindersAsync(cancellationToken);
+
+    /// <summary>
+    /// "Balance due" for scheduled poojas with an unpaid balance, once per booking and date (a moved date reminds again).
+    /// Not sent before <see cref="PoojaOptions.ReminderFromHour"/> IST.
+    /// </summary>
+    public async Task<int> SendPoojaBalanceRemindersAsync(CancellationToken cancellationToken)
+    {
+        var settings = poojaOptions.Value;
+        if (scheduler.InZone(scheduler.Now).Hour < settings.ReminderFromHour)
+        {
+            return 0;
+        }
+
+        var today = scheduler.Today;
+        var last = today.AddDays(settings.BalanceReminderDaysBefore);
+        var bookings = await db.PoojaBookings.AsNoTracking()
+            .Where(b => b.Status == PoojaBookingStatus.Scheduled && b.PoojaDate != null && b.PoojaDate >= today && b.PoojaDate <= last
+                && b.PaidPaise < b.PriceSnapshotPaise)
+            .OrderBy(b => b.PoojaDate)
+            .Take(500)
+            .ToListAsync(cancellationToken);
+        var sent = 0;
+        foreach (var booking in bookings)
+        {
+            var date = booking.PoojaDate!.Value;
+            if (!PoojaRules.BalanceReminderDue(date, today, settings.BalanceReminderDaysBefore))
+            {
+                continue;
+            }
+
+            var result = await notifications.NotifyAsync(
+                new NotifyRequest(booking.UserId,
+                    NotificationTemplates.PoojaBalanceDue(booking.Id, booking.PoojaNameEnSnapshot, booking.PoojaNameHiSnapshot, date, booking.BalancePaise),
+                    $"pooja-balance:{booking.Id:N}:{date:yyyyMMdd}"),
+                cancellationToken);
+            sent += result.Stored ? 1 : 0;
+        }
+
+        return sent;
+    }
+
+    private async Task<int> SendConsultationRemindersAsync(CancellationToken cancellationToken)
     {
         var now = scheduler.Now;
         var bookings = await db.ConsultationBookings.AsNoTracking()
