@@ -176,7 +176,7 @@ function BookingDetail({ detail }: { detail: AdminBooking }) {
         <Row label={t('pooja.bookings.paid')}>{formatRupees(b.paidPaise, locale)}</Row>
         <Row label={t('pooja.bookings.bookedAt')}>{formatDateTime(b.createdAt)}</Row>
         {b.cancelReason && <Row label={t('pooja.detail.cancelReason')}>{b.cancelReason}</Row>}
-        {b.cancellationFeePaise > 0 && (
+        {(b.status === 'cancelled' || b.status === 'refunded') && b.cancellationFeePaise > 0 && (
           <Row label={t('pooja.detail.feeKept')}>
             {formatRupees(b.cancellationFeePaise, locale)}
           </Row>
