@@ -5,6 +5,8 @@ import { ApiError, NetworkError } from '@/lib/api';
 // API problem codes with their own message (API titles are English-only, so they are not shown directly).
 const KNOWN_CODES = {
   'auth.invalid_credentials': 'errors.invalidCredentials',
+  'auth.account_locked': 'errors.accountLocked',
+  'auth.admin_inactive': 'errors.adminInactive',
   'admin.email_taken': 'errors.emailTaken',
   'admin.cannot_deactivate_self': 'errors.cannotDeactivateSelf',
   'upload.too_large': 'errors.uploadTooLarge',

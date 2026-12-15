@@ -273,6 +273,8 @@
     "tooManyRequests": "Too many attempts. Wait a minute and try again.",
     "validation": "Some fields need attention.",
     "invalidCredentials": "Email or password is incorrect.",
+    "accountLocked": "Too many wrong passwords. Sign-in is locked for 15 minutes.",
+    "adminInactive": "This admin account is no longer active.",
     "emailTaken": "An admin with this email already exists.",
     "cannotDeactivateSelf": "You can't deactivate your own account.",
     "uploadTooLarge": "The image is larger than 5 MB.",
