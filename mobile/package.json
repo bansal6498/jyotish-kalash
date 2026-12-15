@@ -87,5 +87,9 @@
     "testMatch": [
       "<rootDir>/src/**/*.test.ts?(x)"
     ]
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7",
+    "websocket-driver": "^0.8.3"
   }
 }
