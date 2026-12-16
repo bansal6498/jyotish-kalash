@@ -144,6 +144,9 @@ public sealed class AdminShopService(
         db.ShopProductImages.RemoveRange(product.Images);
         product.Images.Clear();
         Apply(product, request);
+        // Image ids are generated up front, so EF would treat them as existing rows (UPDATE hits 0 rows and
+        // surfaces as a concurrency conflict). Mark them as new explicitly.
+        db.ShopProductImages.AddRange(product.Images);
         audit.Record(ActorType.Admin, adminId, "shop_product.update", nameof(ShopProduct), product.Id.ToString(), request);
         await SaveOrConflictAsync(cancellationToken);
         return ToDto(product);
