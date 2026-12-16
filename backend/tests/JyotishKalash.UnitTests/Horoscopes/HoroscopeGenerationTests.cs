@@ -58,7 +58,7 @@ public sealed class HoroscopeGenerationTests
     {
         var o = Options.Create(options ?? new HoroscopeOptions());
         var sky = new SkyDataService(_db, _provider, _clock, o, NullLogger<SkyDataService>.Instance);
-        var panchang = new PanchangService(_db, _provider, _clock, Options.Create(new AstrologyOptions()), NullLogger<PanchangService>.Instance);
+        var panchang = new PanchangService(_db, _provider, _clock, Options.Create(new AstrologyOptions()), new PanchangMissGate(), NullLogger<PanchangService>.Instance);
         var facts = new FactSheetService(sky, panchang, _provider, o, NullLogger<FactSheetService>.Instance);
         var writer = new HoroscopeWriter(generator, o, NullLogger<HoroscopeWriter>.Instance);
         return new HoroscopeGenerationService(_db, facts, writer, _clock, o, NullLogger<HoroscopeGenerationService>.Instance);

@@ -35,8 +35,21 @@ internal sealed class FakeAstrologyProvider : IAstrologyProvider
     public Task<ProviderResult<MatchResult>> GetMatchAsync(BirthInput boy, BirthInput girl, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
 
-    public Task<ProviderResult<PanchangResult>> GetPanchangAsync(DateOnly localDate, PlaceInput place, CancellationToken cancellationToken) =>
-        throw new AstrologyProviderException("No Panchang in the fake.");
+    public int PanchangCalls { get; private set; }
+
+    /// <summary>Panchang to return; without it (or while <see cref="Down"/>) the call fails like an outage.</summary>
+    public Func<DateOnly, PlaceInput, CancellationToken, Task<PanchangResult>>? Panchang { get; set; }
+
+    public async Task<ProviderResult<PanchangResult>> GetPanchangAsync(DateOnly localDate, PlaceInput place, CancellationToken cancellationToken)
+    {
+        PanchangCalls++;
+        if (Down || Panchang is null)
+        {
+            throw new AstrologyProviderException("No Panchang in the fake.");
+        }
+
+        return new ProviderResult<PanchangResult>(await Panchang(localDate, place, cancellationToken), "{}", Settings);
+    }
 
     public int TransitCalls { get; private set; }
 

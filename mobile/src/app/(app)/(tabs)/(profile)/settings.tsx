@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { router } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Header } from '@/components/Header';
@@ -73,6 +74,13 @@ export default function SettingsScreen() {
               title={t('settings.logout')}
               destructive
               onPress={confirmLogout}
+            />
+            <ListItem
+              icon="trash-outline"
+              title={t('settings.deleteAccount')}
+              subtitle={t('settings.deleteAccountHint')}
+              destructive
+              onPress={() => router.push('/delete-account')}
             />
           </View>
         </>

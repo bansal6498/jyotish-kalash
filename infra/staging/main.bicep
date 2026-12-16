@@ -34,6 +34,9 @@ param firebaseProjectId string
 @description('Owner admin seeded on first start. The password is the Key Vault secret AdminPassword.')
 param adminEmail string
 
+@description('Where monitoring alerts are emailed. Defaults to the owner admin.')
+param alertEmail string = adminEmail
+
 param adminName string = 'Owner'
 
 @description('Object id of the person running the deployment; gets Key Vault Secrets Officer to set secrets.')
@@ -113,6 +116,135 @@ resource insights 'Microsoft.Insights/components@2020-02-02' = {
     WorkspaceResourceId: logs.id
   }
 }
+
+// ---------- Alerts ----------
+// Emails go to alertEmail. Log alerts are scoped to Application Insights and query its tables (requests,
+// customMetrics). jk.* counters come from AppMetrics in the API.
+
+resource alertsGroup 'Microsoft.Insights/actionGroups@2023-01-01' = {
+  name: 'ag-jk-${env}'
+  location: 'global'
+  tags: tags
+  properties: {
+    groupShortName: 'jk-${env}'
+    enabled: true
+    emailReceivers: [{ name: 'owner', emailAddress: alertEmail, useCommonAlertSchema: true }]
+  }
+}
+
+// API down: a standard availability test on the readiness check (503 when the database is unreachable).
+// Billed per run, so 3 locations every 15 minutes; App Service's own health check restarts a dead instance sooner.
+var availabilityLocations = ['apac-sg-sin-azr', 'apac-hk-hkn-azr', 'apac-jp-kaw-edge']
+
+resource apiReadyTest 'Microsoft.Insights/webtests@2022-06-15' = {
+  name: 'webtest-jk-api-ready-${env}'
+  location: location
+  tags: union(tags, { 'hidden-link:${insights.id}': 'Resource' })
+  kind: 'standard'
+  properties: {
+    SyntheticMonitorId: 'webtest-jk-api-ready-${env}'
+    Name: 'API ready (${env})'
+    Enabled: true
+    Frequency: 900
+    Timeout: 30
+    Kind: 'standard'
+    RetryEnabled: true
+    Locations: [for id in availabilityLocations: { Id: id }]
+    Request: {
+      RequestUrl: 'https://${app.properties.defaultHostName}/api/v1/health/ready'
+      HttpVerb: 'GET'
+      ParseDependentRequests: false
+      FollowRedirects: false
+    }
+    ValidationRules: { ExpectedHttpStatusCode: 200, SSLCheck: true, SSLCertRemainingLifetimeCheck: 7 }
+  }
+}
+
+resource apiDownAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+  name: 'alert-jk-api-down-${env}'
+  location: 'global'
+  tags: tags
+  properties: {
+    description: 'The API readiness check fails from 2 of 3 locations.'
+    severity: 0
+    enabled: true
+    scopes: [apiReadyTest.id, insights.id]
+    evaluationFrequency: 'PT5M'
+    windowSize: 'PT15M'
+    criteria: {
+      'odata.type': 'Microsoft.Azure.Monitor.WebtestLocationAvailabilityCriteria'
+      webTestId: apiReadyTest.id
+      componentId: insights.id
+      failedLocationCount: 2
+    }
+    actions: [{ actionGroupId: alertsGroup.id }]
+  }
+}
+
+var logAlerts = [
+  {
+    name: 'errors'
+    description: 'More than 10 server errors (5xx) in 5 minutes.'
+    severity: 1
+    frequency: 'PT5M'
+    window: 'PT5M'
+    query: 'requests | where toint(resultCode) >= 500 | summarize errors = count()'
+    column: 'errors'
+    threshold: 10
+  }
+  {
+    name: 'vedastro'
+    description: 'More than 5 failed VedAstro calls in 15 minutes (timeouts, errors, bad responses).'
+    severity: 2
+    frequency: 'PT15M'
+    window: 'PT15M'
+    query: 'customMetrics | where name == "jk.astrology.failures" | summarize failures = sum(valueSum)'
+    column: 'failures'
+    threshold: 5
+  }
+  {
+    name: 'webhooks'
+    description: 'A Razorpay webhook could not be processed (payment state may be out of date).'
+    severity: 1
+    frequency: 'PT15M'
+    window: 'PT15M'
+    query: 'customMetrics | where name == "jk.webhook.failures" | summarize failures = sum(valueSum)'
+    column: 'failures'
+    threshold: 0
+  }
+]
+
+resource logAlertRules 'Microsoft.Insights/scheduledQueryRules@2023-12-01' = [
+  for a in logAlerts: {
+    name: 'alert-jk-${a.name}-${env}'
+    location: location
+    tags: tags
+    kind: 'LogAlert'
+    properties: {
+      displayName: 'Jyotish Kalash ${env}: ${a.name}'
+      description: a.description
+      severity: a.severity
+      enabled: true
+      scopes: [insights.id]
+      evaluationFrequency: a.frequency
+      windowSize: a.window
+      criteria: {
+        allOf: [
+          {
+            query: a.query
+            timeAggregation: 'Total'
+            metricMeasureColumn: a.column
+            operator: 'GreaterThan'
+            threshold: a.threshold
+            failingPeriods: { numberOfEvaluationPeriods: 1, minFailingPeriodsToAlert: 1 }
+          }
+        ]
+      }
+      autoMitigate: true
+      actions: { actionGroups: [alertsGroup.id] }
+    }
+  }
+]
 
 // ---------- Key Vault ----------
 
@@ -287,8 +419,9 @@ resource app 'Microsoft.Web/sites@2025-03-01' = {
         { name: 'ASPNETCORE_ENVIRONMENT', value: 'Staging' }
         // Startup runs seeding before the app listens; allow up to 10 minutes (default 230 s).
         { name: 'WEBSITES_CONTAINER_START_TIME_LIMIT', value: '600' }
+        // Telemetry comes from the OpenTelemetry distro in the app (Api/Http/Telemetry.cs). The App Service agent
+        // (ApplicationInsightsAgent_EXTENSION_VERSION) is not enabled: running both duplicates telemetry.
         { name: 'APPLICATIONINSIGHTS_CONNECTION_STRING', value: insights.properties.ConnectionString }
-        { name: 'ApplicationInsightsAgent_EXTENSION_VERSION', value: '~3' }
         { name: 'ConnectionStrings__Default', value: '${kv}SqlConnectionString)' }
         { name: 'Database__MigrateOnStartup', value: 'false' } // the deploy script runs migrations
         { name: 'Jwt__SigningKey', value: '${kv}JwtSigningKey)' }

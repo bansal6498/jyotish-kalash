@@ -654,6 +654,15 @@ export function zonedTimeToUtc(date: string, time: string | null, timeZone: stri
   return new Date(utc);
 }
 
+const HALF_DAY_MS = 43_200_000;
+
+/**
+ * How an ingress instant reads as a calendar day, the way almanacs count: a sign holds a day when
+ * Saturn is in it at local noon. 'start' = the first such day (an evening ingress starts the next
+ * day), 'end' = the last such day (a 5 am exit ends the day before). Ranges show start..end.
+ */
+export type ShaniDayEdge = 'start' | 'end';
+
 /** An instant as a local date (and time) for display, IST by default. `monthOnly` gives "Mar 2025". */
 export function formatShaniDate(
   value: Date,
@@ -662,9 +671,14 @@ export function formatShaniDate(
     timeZone = DEFAULT_SHANI_OPTIONS.displayTimeZone,
     withTime = false,
     monthOnly = false,
-  }: { timeZone?: string; withTime?: boolean; monthOnly?: boolean } = {},
+    edge,
+  }: { timeZone?: string; withTime?: boolean; monthOnly?: boolean; edge?: ShaniDayEdge } = {},
 ): string {
-  return value.toLocaleString(language === 'hi' ? 'hi-IN' : 'en-IN', {
+  const shown =
+    edge && !withTime
+      ? new Date(value.getTime() + (edge === 'start' ? 1 : -1) * HALF_DAY_MS)
+      : value;
+  return shown.toLocaleString(language === 'hi' ? 'hi-IN' : 'en-IN', {
     timeZone,
     ...(monthOnly ? {} : { day: 'numeric' }),
     month: 'short',

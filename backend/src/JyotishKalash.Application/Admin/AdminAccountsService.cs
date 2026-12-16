@@ -128,13 +128,14 @@ public sealed class AdminAccountsService(IAppDbContext db, IAdminPasswordHasher 
         return ToDto(admin);
     }
 
-    /// <summary>Sets a new password and signs the admin out everywhere.</summary>
+    /// <summary>Sets a new password, lifts any sign-in lock and signs the admin out everywhere.</summary>
     public async Task ResetPasswordAsync(Guid ownerId, Guid id, ResetAdminPasswordRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         var admin = await FindAsync(id, cancellationToken);
         admin.PasswordHash = passwordHasher.Hash(admin, request.Password);
+        admin.ClearFailedLogins(); // a new password also lifts a sign-in lock
         await refreshTokens.RevokeAllAsync(TokenOwnerType.Admin, admin.Id, cancellationToken);
         audit.Record(ActorType.Admin, ownerId, "admin.reset_password", nameof(AdminUser), admin.Id.ToString());
         await db.SaveChangesAsync(cancellationToken);

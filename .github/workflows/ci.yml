@@ -75,3 +75,30 @@ jobs:
       - run: npm run typecheck
       - run: npm run format:check
       - run: npm test -- --ci
+
+  security-scan:
+    name: Dependency vulnerability scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: NuGet (fails on High or Critical)
+        working-directory: backend
+        run: |
+          dotnet restore
+          dotnet list package --vulnerable --include-transitive | tee nuget-vulnerable.txt
+          if grep -qE '\b(High|Critical)\b' nuget-vulnerable.txt; then
+            echo "::error::High or critical NuGet vulnerabilities found"
+            exit 1
+          fi
+      - name: Admin npm (production dependencies, fails on High or Critical)
+        working-directory: admin
+        run: npm audit --omit=dev --audit-level=high
+      - name: Mobile npm (production dependencies, fails on High or Critical)
+        working-directory: mobile
+        run: npm audit --omit=dev --audit-level=high

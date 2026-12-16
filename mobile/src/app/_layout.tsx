@@ -3,10 +3,14 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Platform } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppSplash } from '@/components/AppSplash';
 import { ToastHost } from '@/components/Toast';
+import { AppGate } from '@/features/app-config/AppGate';
 import { useNotificationTaps } from '@/features/notifications/useNotificationTaps';
+import { startCrashReporting } from '@/lib/crashReporting';
 import { persistOptions, queryClient } from '@/lib/queryClient';
 import { usePreferences } from '@/stores/preferences';
 import { useSession } from '@/stores/session';
@@ -29,6 +33,15 @@ function NotificationTaps() {
   return null;
 }
 
+/**
+ * Expo Router's own provider reports zero insets on the web (it avoids measuring during hydration).
+ * An installed iOS web app draws under the status bar and home indicator, so the screens need the real
+ * env(safe-area-inset-*) values; this provider measures them. Native already has the real provider.
+ */
+function WebSafeArea({ children }: { children: ReactNode }) {
+  return Platform.OS === 'web' ? <SafeAreaProvider>{children}</SafeAreaProvider> : <>{children}</>;
+}
+
 export default function RootLayout() {
   const status = useSession((s) => s.status);
   const guest = usePreferences((s) => s.guest);
@@ -38,6 +51,7 @@ export default function RootLayout() {
   const ready = status !== 'loading' && preferencesLoaded && fontsLoaded;
 
   useEffect(() => {
+    void startCrashReporting();
     void useSession.getState().bootstrap();
   }, []);
 
@@ -49,21 +63,28 @@ export default function RootLayout() {
 
   return (
     <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
-      <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
-      >
-        {/* Language → phone → OTP (or skip). */}
-        <Stack.Protected guard={!inApp}>
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
-        {/* Tabs and the signed-in stack screens. */}
-        <Stack.Protected guard={inApp}>
-          <Stack.Screen name="(app)" />
-        </Stack.Protected>
-      </Stack>
-      <NotificationTaps />
-      <ToastHost />
-      {splashVisible && <AppSplash ready={ready} onFinish={hideSplash} />}
+      <WebSafeArea>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        >
+          {/* Language → phone → OTP (or skip). */}
+          <Stack.Protected guard={!inApp}>
+            <Stack.Screen name="(auth)" />
+          </Stack.Protected>
+          {/* Tabs and the signed-in stack screens. */}
+          <Stack.Protected guard={inApp}>
+            <Stack.Screen name="(app)" />
+          </Stack.Protected>
+        </Stack>
+        <NotificationTaps />
+        {/* Forced update or maintenance (GET /app-config) covers everything under the splash. */}
+        <AppGate />
+        <ToastHost />
+        {splashVisible && <AppSplash ready={ready} onFinish={hideSplash} />}
+      </WebSafeArea>
     </PersistQueryClientProvider>
   );
 }

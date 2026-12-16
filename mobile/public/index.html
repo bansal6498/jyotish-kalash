@@ -15,6 +15,7 @@
     <title>%WEB_TITLE%</title>
     <meta name="description" content="Kundli, matching, Panchang and consultations" />
     <meta name="theme-color" content="#10152B" />
+    <meta name="color-scheme" content="dark" />
 
     <!-- PWA manifest (Android / desktop install) -->
     <link rel="manifest" href="/manifest.json" />
@@ -33,7 +34,24 @@
       body {
         height: 100%;
       }
+      /*
+        Pin the page to the screen. On iOS (above all as a home-screen app) the document itself can
+        still scroll under overflow:hidden, after the keyboard closes or on a rubber-band swipe:
+        the whole app then slides up, the header goes under the status bar and the ivory body shows
+        below the tab bar. A fixed body cannot scroll; the app scrolls inside its ScrollViews.
+      */
+      html {
+        color-scheme: dark;
+        overflow: hidden;
+        background-color: #10152b;
+      }
       body {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
         overflow: hidden;
         margin: 0;
         background-color: #f8f6f0;
@@ -59,6 +77,23 @@
         keeps that text readable on the ivory screens too.
       */
       @media (display-mode: standalone) {
+        /*
+          iOS can size the page shorter than the screen in a home-screen app (100% stops short of the
+          home indicator, leaving a strip below the tab bar). vh is the full screen there, so use it.
+        */
+        html,
+        body {
+          height: 100vh;
+        }
+        body {
+          bottom: auto;
+        }
+        @supports (height: 100lvh) {
+          html,
+          body {
+            height: 100lvh;
+          }
+        }
         body::before {
           content: '';
           position: fixed;

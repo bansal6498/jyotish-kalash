@@ -20,6 +20,8 @@ const partySchema = z
     birthDate: z.string().nullable(),
     birthTime: z.string().nullable(),
     timeUnknown: z.boolean(),
+    /** Also save these details as a birth profile (typed-in details only). */
+    save: z.boolean(),
     place: placeSchema.nullable(),
   })
   .superRefine((v, ctx) => {
@@ -79,6 +81,7 @@ function emptyParty(profile: BirthProfile | undefined): PartyValues {
     birthDate: null,
     birthTime: null,
     timeUnknown: false,
+    save: true,
     place: null,
   };
 }
@@ -116,6 +119,7 @@ export function partyFromInput(
     birthDate: input.birthDate,
     birthTime: input.birthTime,
     timeUnknown,
+    save: false,
     place: { placeName, latitude, longitude, timeZoneId },
   };
 }

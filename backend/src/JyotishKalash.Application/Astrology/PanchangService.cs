@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using FluentValidation;
 using JyotishKalash.Application.Common;
 using JyotishKalash.Domain.Astrology;
@@ -52,6 +53,7 @@ public sealed partial class PanchangService(
     IAstrologyProvider provider,
     TimeProvider timeProvider,
     IOptions<AstrologyOptions> options,
+    PanchangMissGate misses,
     ILogger<PanchangService> logger)
 {
     public async Task<PanchangResponse> GetAsync(PanchangQuery query, CancellationToken cancellationToken)
@@ -62,13 +64,50 @@ public sealed partial class PanchangService(
         var zone = TimeZoneInfo.FindSystemTimeZoneById(place.TimeZoneId);
         var date = query.Date ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), zone).DateTime);
 
+        var (fresh, cached) = await FindCachedAsync(date, place, cancellationToken);
+        if (fresh)
+        {
+            return ToResponse(cached!);
+        }
+
+        // Cache miss: only one request per place and day (per instance) asks the provider; the others wait, then read the
+        // row it saved. Without this, the first burst of a new day sends every request to VedAstro at once, the calls
+        // queue behind its rate limit and time out, and the circuit breaker opens for every place (found by the load test).
+        var key = FormattableString.Invariant($"{provider.Name}|{date:yyyy-MM-dd}|{place.Key}");
+        var gate = misses.GateFor(key);
+        await gate.WaitAsync(cancellationToken);
+        try
+        {
+            (fresh, cached) = await FindCachedAsync(date, place, cancellationToken);
+            if (fresh)
+            {
+                return ToResponse(cached!);
+            }
+
+            return await CalculateAsync(key, date, place, cached, cancellationToken);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    private async Task<(bool Fresh, PanchangCache? Row)> FindCachedAsync(DateOnly date, PlaceInput place, CancellationToken cancellationToken)
+    {
         var cached = await db.PanchangCache.AsNoTracking()
             .FirstOrDefaultAsync(p => p.DateLocal == date && p.PlaceKey == place.Key && p.Provider == provider.Name, cancellationToken);
-        var settingsJson = AstroJson.Serialize(provider.Settings);
         // Rows cached before Choghadiya was added are recalculated (and kept as a fallback if the provider is down).
-        if (cached is not null && cached.SettingsJson == settingsJson && HasChoghadiya(cached))
+        var fresh = cached is not null && cached.SettingsJson == AstroJson.Serialize(provider.Settings) && HasChoghadiya(cached);
+        return (fresh, cached);
+    }
+
+    private async Task<PanchangResponse> CalculateAsync(
+        string key, DateOnly date, PlaceInput place, PanchangCache? cached, CancellationToken cancellationToken)
+    {
+        var now = timeProvider.GetUtcNow();
+        if (misses.FailedRecently(key, now))
         {
-            return ToResponse(cached);
+            return cached is not null ? ToResponse(cached) : throw new AstrologyUnavailableException();
         }
 
         ProviderResult<PanchangResult> result;
@@ -79,8 +118,11 @@ public sealed partial class PanchangService(
         catch (AstrologyProviderException ex)
         {
             LogProviderFailed(ex, provider.Name);
+            misses.RecordFailure(key, now);
             return cached is not null ? ToResponse(cached) : throw new AstrologyUnavailableException();
         }
+
+        misses.ClearFailure(key);
 
         var row = await db.PanchangCache.FirstOrDefaultAsync(p => p.DateLocal == date && p.PlaceKey == place.Key && p.Provider == provider.Name, cancellationToken);
         if (row is null)
@@ -120,4 +162,36 @@ public sealed partial class PanchangService(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Astrology provider {Provider} failed to calculate a Panchang")]
     private partial void LogProviderFailed(Exception exception, string provider);
+}
+
+/// <summary>
+/// Shared state for Panchang cache misses (singleton, per instance): lock stripes so one request per place and day asks the
+/// provider, and a short memory of provider failures so the waiting requests fail fast instead of retrying one by one.
+/// </summary>
+public sealed class PanchangMissGate
+{
+    /// <summary>How long a provider failure is remembered for one place and day.</summary>
+    public static readonly TimeSpan FailureMemory = TimeSpan.FromSeconds(30);
+
+    // A fixed set of stripes, so nothing grows with the number of places; two keys may share one, which only queues them.
+    private readonly SemaphoreSlim[] gates = Enumerable.Range(0, 64).Select(_ => new SemaphoreSlim(1, 1)).ToArray();
+    private readonly ConcurrentDictionary<string, DateTimeOffset> failures = new(StringComparer.Ordinal);
+
+    internal SemaphoreSlim GateFor(string key) =>
+        gates[(int)((uint)StringComparer.Ordinal.GetHashCode(key) % (uint)gates.Length)];
+
+    internal bool FailedRecently(string key, DateTimeOffset now) =>
+        failures.TryGetValue(key, out var at) && now - at < FailureMemory;
+
+    internal void RecordFailure(string key, DateTimeOffset now)
+    {
+        foreach (var old in failures.Where(f => now - f.Value >= FailureMemory).Select(f => f.Key).ToList())
+        {
+            failures.TryRemove(old, out _);
+        }
+
+        failures[key] = now;
+    }
+
+    internal void ClearFailure(string key) => failures.TryRemove(key, out _);
 }

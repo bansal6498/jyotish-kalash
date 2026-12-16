@@ -43,6 +43,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public FakePushSender Push { get; } = new();
 
+    public FakeFirebaseUserDeleter FirebaseUsers { get; } = new();
+
     public FakeEmailSender Email { get; } = new();
 
     public async ValueTask InitializeAsync()
@@ -88,7 +90,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Seed:Admins:1:Password", AstrologerPassword);
         builder.UseSetting("RateLimiting:AuthPermitLimit", "10000");
         builder.UseSetting("RateLimiting:AstrologyPermitLimit", "10000");
+        builder.UseSetting("RateLimiting:AuthRefreshPermitLimit", "10000");
+        builder.UseSetting("RateLimiting:GlobalPermitLimit", "100000");
         builder.UseSetting("Astrology:BuildTransitTablesOnStartup", "false");
+        builder.UseSetting("VedAstro:BaseUrl", "http://127.0.0.1:9/api/"); // nothing listens: the readiness check sees an outage
         builder.UseSetting("Horoscopes:AutomationEnabled", "false");
         builder.UseSetting("ContentGeneration:Provider", "offline");
         builder.UseSetting("Storage:ConnectionString", _azurite.GetConnectionString());
@@ -104,6 +109,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             services.RemoveAll<IFirebaseTokenVerifier>();
             services.AddSingleton<IFirebaseTokenVerifier, FakeFirebaseVerifier>();
+            services.RemoveAll<IFirebaseUserDeleter>();
+            services.AddSingleton<IFirebaseUserDeleter>(FirebaseUsers);
             services.RemoveAll<IAstrologyProvider>();
             services.AddSingleton<IAstrologyProvider>(Astrology);
             services.RemoveAll<IRazorpayClient>();
@@ -113,6 +120,20 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.RemoveAll<IEmailSender>();
             services.AddSingleton<IEmailSender>(Email);
         });
+    }
+}
+
+/// <summary>Records which Firebase users were deleted.</summary>
+public sealed class FakeFirebaseUserDeleter : IFirebaseUserDeleter
+{
+    private readonly System.Collections.Concurrent.ConcurrentBag<string> _deleted = [];
+
+    public IReadOnlyCollection<string> Deleted => _deleted;
+
+    public Task DeleteAsync(string uid, CancellationToken cancellationToken)
+    {
+        _deleted.Add(uid);
+        return Task.CompletedTask;
     }
 }
 

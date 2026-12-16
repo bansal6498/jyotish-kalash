@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/api';
+import { ApiError, apiRequest } from '@/lib/api';
 import { queryString, type PagedResult } from '@/lib/paged';
 
 export type UserStatus = 'active' | 'blocked';
@@ -90,6 +90,37 @@ export function useSetUserBlocked(id: string) {
       apiRequest<undefined>(`/admin/users/${id}/${blocked ? 'block' : 'unblock'}`, {
         method: 'POST',
       }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: userKeys.all }),
+  });
+}
+
+/** A paid booking or order still in progress; the API refuses deletion while any exist. */
+export interface OpenItem {
+  type: 'consultation' | 'shopOrder' | 'pooja';
+  id: string;
+  number: string;
+}
+
+/** The blocking items from a 409 `account.open_items`, or null for any other error. */
+export function openItemsFrom(error: unknown): OpenItem[] | null {
+  if (!(error instanceof ApiError) || error.code !== 'account.open_items') return null;
+  const items = error.problem.items;
+  if (!Array.isArray(items)) return [];
+  return items.filter(
+    (i): i is OpenItem =>
+      typeof i === 'object' &&
+      i !== null &&
+      typeof (i as OpenItem).id === 'string' &&
+      typeof (i as OpenItem).number === 'string' &&
+      ['consultation', 'shopOrder', 'pooja'].includes((i as OpenItem).type),
+  );
+}
+
+/** Owner only: deletes the account on the user's request (DELETE /admin/users/{id}). */
+export function useDeleteUser(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiRequest<undefined>(`/admin/users/${id}`, { method: 'DELETE' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: userKeys.all }),
   });
 }

@@ -2,6 +2,7 @@ using JyotishKalash.Api.Auth;
 using JyotishKalash.Api.Http;
 using JyotishKalash.Application.Admin;
 using JyotishKalash.Application.Common;
+using JyotishKalash.Application.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,7 +13,10 @@ namespace JyotishKalash.Api.Controllers;
 [Route($"{ApiRoutes.V1}/admin/users")]
 [Authorize(Policy = AuthPolicies.AdminAny)]
 [Produces("application/json")]
-public sealed class AdminUsersController(AdminUsersService users, Application.Astrology.KundliService kundli) : ControllerBase
+public sealed class AdminUsersController(
+    AdminUsersService users,
+    AccountDeletionService deletion,
+    Application.Astrology.KundliService kundli) : ControllerBase
 {
     /// <summary>List users, newest first. Search matches phone digits or name.</summary>
     /// <response code="200">One page of users.</response>
@@ -54,6 +58,26 @@ public sealed class AdminUsersController(AdminUsersService users, Application.As
     public async Task<IActionResult> Unblock(Guid id, CancellationToken cancellationToken)
     {
         await users.UnblockAsync(User.GetSubjectId(), id, cancellationToken);
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Owner only: delete a user's account on their request (email or WhatsApp, see the public account-deletion page).
+    /// Same rules as <c>DELETE /me</c>: personal data deleted or removed from kept records, sessions revoked. Audited.
+    /// </summary>
+    /// <response code="204">Deleted.</response>
+    /// <response code="403">Not the owner.</response>
+    /// <response code="404">User not found or already deleted.</response>
+    /// <response code="409"><c>account.open_items</c>: paid bookings or orders still in progress, listed in <c>items</c>.</response>
+    [HttpDelete("{id:guid}")]
+    [Authorize(Policy = AuthPolicies.OwnerOnly)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        await deletion.DeleteByAdminAsync(User.GetSubjectId(), id, cancellationToken);
         return NoContent();
     }
 
