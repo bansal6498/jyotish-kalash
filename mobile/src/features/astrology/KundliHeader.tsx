@@ -7,11 +7,8 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
-import { NavyTabs, type NavyTab } from '@/components/NavyTabs';
 import { SerifText } from '@/features/home/ui';
 import { colors } from '@/theme';
-
-export type HeaderTab<T extends string> = NavyTab<T>;
 
 /** Gold "PDF" pill for the header's action slot; shows a spinner while the PDF is made. */
 export function PdfButton({ onPress, busy = false }: { onPress: () => void; busy?: boolean }) {
@@ -40,24 +37,18 @@ export function PdfButton({ onPress, busy = false }: { onPress: () => void; busy
 
 /**
  * Inner-page header of the Kundli section: back button, serif title, an optional action, the
- * person's profile strip and the section tabs. Draws under the status bar (Screen `edges={[]}`).
+ * person's profile strip. Draws under the status bar (Screen `edges={[]}`).
  */
-export function KundliHeader<T extends string>({
+export function KundliHeader({
   title,
   name,
   birthLine,
   right,
-  tabs,
-  value,
-  onChange,
 }: {
   title: string;
   name: string;
   birthLine?: string | undefined;
   right?: ReactNode;
-  tabs: readonly HeaderTab<T>[];
-  value: T;
-  onChange: (value: T) => void;
 }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -128,15 +119,6 @@ export function KundliHeader<T extends string>({
           )}
         </View>
       </View>
-
-      <NavyTabs
-        tabs={tabs}
-        value={value}
-        onChange={onChange}
-        scrollable
-        contentInset={20}
-        style={styles.tabs}
-      />
     </View>
   );
 }
@@ -206,5 +188,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tabs: { marginTop: 14 },
 });

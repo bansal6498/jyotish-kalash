@@ -6,6 +6,7 @@ import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
 import { BirthDetailsTable } from '@/features/astrology/BirthDetailsTable';
 import { BirthPanchangTable } from '@/features/astrology/BirthPanchang';
+import { ChipTabs, type ChipTab } from '@/components/ChipTabs';
 import { KUNDLI_HEADER_RADIUS, KundliHeader, PdfButton } from '@/features/astrology/KundliHeader';
 import {
   ChartsSection,
@@ -79,30 +80,32 @@ export function KundliPage({
   const birthLine = useBirthLine(birth);
   const pdf = useKundliPdf(kundli, birth);
 
+  const tabs: ChipTab<KundliSection>[] = [
+    { value: 'charts', label: t('kundli.tabChart') },
+    { value: 'planets', label: t('kundli.tabPlanets') },
+    { value: 'dasha', label: t('kundli.tabDasha') },
+    { value: 'dosha', label: t('kundli.tabDosha') },
+    { value: 'transits', label: t('kundli.tabTransits') },
+    { value: 'numerology', label: t('kundli.tabNumerology') },
+    ...(birth ? [{ value: 'birth' as const, label: t('kundli.tabBirth') }] : []),
+  ];
+
   const header = (
     <KundliHeader
       title={t('kundli.title')}
       name={kundli?.name ?? name}
       birthLine={birthLine}
       right={<PdfButton onPress={() => void pdf.download()} busy={pdf.busy} />}
-      tabs={[
-        { value: 'charts', label: t('kundli.tabChart') },
-        { value: 'planets', label: t('kundli.tabPlanets') },
-        { value: 'dasha', label: t('kundli.tabDasha') },
-        { value: 'dosha', label: t('kundli.tabDosha') },
-        { value: 'transits', label: t('kundli.tabTransits') },
-        { value: 'numerology', label: t('kundli.tabNumerology') },
-        ...(birth ? [{ value: 'birth' as const, label: t('kundli.tabBirth') }] : []),
-      ]}
-      value={section}
-      onChange={setSection}
     />
   );
 
   if (!kundli) {
     return (
       <Screen header={header} scroll={false} edges={[]}>
-        {placeholder}
+        <View style={styles.body}>
+          <ChipTabs tabs={tabs} value={section} onChange={setSection} />
+          {placeholder}
+        </View>
       </Screen>
     );
   }
@@ -118,6 +121,7 @@ export function KundliPage({
       {...(onRefresh ? { onRefresh, refreshing: refreshing ?? false } : {})}
     >
       <View style={styles.body}>
+        <ChipTabs tabs={tabs} value={section} onChange={setSection} />
         {kundli.isStale && (
           <Card tone="muted">
             <AppText variant="caption">{t('kundli.stale')}</AppText>
