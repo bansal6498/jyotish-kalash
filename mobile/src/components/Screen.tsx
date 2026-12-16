@@ -6,6 +6,9 @@ import {
   ScrollView,
   StyleSheet,
   View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
@@ -41,8 +44,15 @@ interface ScreenProps {
    * With `scroll={false}` the child list must add `useHeaderOverlap()` to its own top padding.
    */
   headerOverlap?: number;
-  /** Indexes of children (with `scroll`) that stick to the top while the rest scrolls, e.g. a picker. */
+  /**
+   * Indexes of children (with `scroll`) that stick to the top while the rest scrolls, e.g. a picker.
+   */
   stickyHeaderIndices?: number[];
+  onScroll?: (e: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  /** Layout of the content ScrollView itself (its visible height). */
+  onScrollLayout?: (e: LayoutChangeEvent) => void;
+  /** Drawn over the top of the content (under the header's curve), e.g. pinned tabs. */
+  overlay?: ReactNode;
 }
 
 export function Screen({
@@ -56,6 +66,9 @@ export function Screen({
   scrollRef,
   headerOverlap = 0,
   stickyHeaderIndices,
+  onScroll,
+  onScrollLayout,
+  overlay,
 }: ScreenProps) {
   // Under the tab bar the bottom inset is already taken care of.
   const inTabs = useInTabs();
@@ -81,6 +94,9 @@ export function Screen({
               ]}
               keyboardShouldPersistTaps="handled"
               stickyHeaderIndices={stickyHeaderIndices}
+              onScroll={onScroll}
+              onLayout={onScrollLayout}
+              scrollEventThrottle={16}
               refreshControl={
                 onRefresh ? (
                   <RefreshControl
@@ -97,6 +113,7 @@ export function Screen({
           ) : (
             <View style={styles.flex}>{children}</View>
           )}
+          {overlay != null && <View style={styles.overlay}>{overlay}</View>}
           {footer !== undefined && <View style={styles.footer}>{footer}</View>}
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -108,6 +125,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   overHeader: { zIndex: 1 },
+  overlay: { position: 'absolute', top: 0, left: 0, right: 0 },
   content: { padding: spacing.lg, gap: spacing.lg, flexGrow: 1 },
   footer: {
     padding: spacing.lg,

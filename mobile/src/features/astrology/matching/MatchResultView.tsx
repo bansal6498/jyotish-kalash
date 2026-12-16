@@ -1,9 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
+import { PinnedChipTabs, StickyChipTabs, useStickyTabs } from '@/components/ChipTabs';
+import { NAVY_HEADER_RADIUS } from '@/components/NavyHeader';
+import { Screen } from '@/components/Screen';
 import { MatchCharts } from '@/features/astrology/matching/MatchCharts';
 import { MatchBirthDetails } from '@/features/astrology/BirthDetailsTable';
 import { ExpertCta } from '@/features/astrology/KundliSections';
@@ -29,51 +32,89 @@ import { Gradient, SerifText } from '@/features/home/ui';
 import { formatShortDate } from '@/lib/dates';
 import { colors, type StatusTone } from '@/theme';
 
-/** Everything on the match result screen under the header. */
-export function MatchResultView({ report }: { report: MatchReport }) {
+/**
+ * The match result screen: hero, tab chips (which stick under the header while the page scrolls),
+ * then the chosen page. Renders the Screen itself so the chips can be one of its direct children.
+ */
+export function MatchResultView({ report, header }: { report: MatchReport; header: ReactNode }) {
   const { t } = useTranslation();
   const { result } = report;
+  const [index, setIndex] = useState(0);
+  const page = useRef<ScrollViewInstance>(null);
+  const sticky = useStickyTabs(page);
+
+  const pages: PagerPage[] = [
+    {
+      key: 'kootas',
+      label: t('matching.kootaTable'),
+      content: (
+        <View style={styles.stack}>
+          <KootaList result={result} />
+          <DoshaCard result={result} />
+          <ManglikCard result={result} />
+        </View>
+      ),
+    },
+    // Matches cached on the device before birth details were part of the report lack them.
+    ...(report.boy && report.girl
+      ? [
+          {
+            key: 'chart',
+            label: t('matching.chart'),
+            content: <MatchCharts boy={report.boy} girl={report.girl} />,
+          },
+          {
+            key: 'birth',
+            label: t('matching.birthDetails'),
+            content: <MatchBirthDetails boy={report.boy} girl={report.girl} result={result} />,
+          },
+        ]
+      : []),
+  ];
+  const tabbed = pages.length > 1;
+  const current = pages[index] ?? pages[0]!;
+  const change = (next: number) => {
+    setIndex(next);
+    sticky.settle();
+  };
+  const chips = pages.map((p) => ({ value: p.key, label: p.label }));
+  const pick = (key: string) => change(pages.findIndex((p) => p.key === key));
 
   return (
-    <View style={styles.page}>
+    <Screen
+      header={header}
+      edges={[]}
+      headerOverlap={NAVY_HEADER_RADIUS}
+      scrollRef={page}
+      onScroll={sticky.onScroll}
+      onScrollLayout={sticky.onViewport}
+      overlay={
+        tabbed ? (
+          <PinnedChipTabs
+            sticky={sticky}
+            inset={16}
+            fill
+            tabs={chips}
+            value={current.key}
+            onChange={pick}
+          />
+        ) : null
+      }
+    >
       <MatchHero report={report} />
-
-      <MatchPager
-        accessibilityLabel={t('matching.detailsTabs')}
-        pages={[
-          {
-            key: 'kootas',
-            label: t('matching.kootaTable'),
-            content: (
-              <View style={styles.stack}>
-                <KootaList result={result} />
-                <DoshaCard result={result} />
-                <ManglikCard result={result} />
-              </View>
-            ),
-          },
-          // Matches cached on the device before birth details were part of the report lack them.
-          ...(report.boy && report.girl
-            ? [
-                {
-                  key: 'chart',
-                  label: t('matching.chart'),
-                  content: <MatchCharts boy={report.boy} girl={report.girl} />,
-                },
-                {
-                  key: 'birth',
-                  label: t('matching.birthDetails'),
-                  content: (
-                    <MatchBirthDetails boy={report.boy} girl={report.girl} result={result} />
-                  ),
-                },
-              ]
-            : []),
-        ]}
-      />
-
+      {tabbed && (
+        <StickyChipTabs
+          sticky={sticky}
+          inset={16}
+          fill
+          tabs={chips}
+          value={current.key}
+          onChange={pick}
+        />
+      )}
+      <MatchPages pages={pages} index={index} onChange={change} minHeight={sticky.minHeight} />
       <ExpertCta message={t('matching.consult')} />
-    </View>
+    </Screen>
   );
 }
 
@@ -378,61 +419,32 @@ interface PagerPage {
   content: ReactNode;
 }
 
-/** Tab chips over pages that also swipe sideways; the pager takes the height of the page shown. */
-function MatchPager({
+/** Pages that also swipe sideways; the pager takes the height of the page shown. */
+function MatchPages({
   pages,
-  accessibilityLabel,
+  index,
+  onChange,
+  minHeight,
 }: {
   pages: PagerPage[];
-  accessibilityLabel: string;
+  index: number;
+  onChange: (next: number) => void;
+  /** Keeps a short page from clamping the scroll (see useStickyTabs). */
+  minHeight: number;
 }) {
   const scroller = useRef<ScrollViewInstance>(null);
   const [width, setWidth] = useState(0);
-  const [index, setIndex] = useState(0);
   const [heights, setHeights] = useState<Record<string, number>>({});
   const current = pages[index] ?? pages[0];
 
-  const show = (next: number) => {
-    setIndex(next);
-    scroller.current?.scrollTo({ x: next * width, animated: true });
-  };
+  // Follow the chips: jump to the chosen page (a swipe already is there). Jump, don't glide: a
+  // glide passes over the pages in between and its scroll end could pick one of them.
+  useEffect(() => {
+    if (width > 0) scroller.current?.scrollTo({ x: index * width, animated: false });
+  }, [index, width]);
 
   return (
-    <View style={styles.stack} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-      {pages.length > 1 && (
-        <View
-          style={styles.tabs}
-          accessibilityRole="tablist"
-          accessibilityLabel={accessibilityLabel}
-        >
-          {pages.map((page, i) => {
-            const selected = i === index;
-            return (
-              <Pressable
-                key={page.key}
-                accessibilityRole="tab"
-                accessibilityState={{ selected }}
-                onPress={() => show(i)}
-                style={({ pressed }) => [
-                  styles.tab,
-                  selected && styles.tabSelected,
-                  pressed && !selected && styles.pressed,
-                ]}
-              >
-                <AppText
-                  size={14}
-                  weight={selected ? 'bold' : 'medium'}
-                  color={selected ? 'ink' : 'inkMuted'}
-                  align="center"
-                  numberOfLines={1}
-                >
-                  {page.label}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </View>
-      )}
+    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       {width > 0 && (
         <ScrollView
           ref={scroller}
@@ -440,8 +452,12 @@ function MatchPager({
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           scrollEnabled={pages.length > 1}
-          style={{ height: current ? heights[current.key] : undefined }}
-          onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
+          directionalLockEnabled
+          style={{ height: current ? pagerHeight(heights, current.key) : undefined, minHeight }}
+          onMomentumScrollEnd={(e) => {
+            const next = Math.round(e.nativeEvent.contentOffset.x / width);
+            if (next !== index && pages[next]) onChange(next);
+          }}
         >
           {pages.map((page) => (
             <View key={page.key} style={{ width }}>
@@ -461,8 +477,13 @@ function MatchPager({
   );
 }
 
+/** The shown page's height; until it's measured, the last known one (undefined: natural). */
+function pagerHeight(heights: Record<string, number>, key: string): number | undefined {
+  const known = Object.values(heights);
+  return heights[key] ?? (known.length > 0 ? Math.max(...known) : undefined);
+}
+
 const styles = StyleSheet.create({
-  page: { gap: 22, paddingBottom: 8 },
   stack: { gap: 14 },
   flex: { flex: 1, minWidth: 0 },
   pressed: { opacity: 0.7 },
@@ -566,19 +587,4 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.rowDivider,
   },
-
-  tabs: { flexDirection: 'row', gap: 8 },
-  tab: {
-    flex: 1,
-    minWidth: 0,
-    alignItems: 'center',
-    minHeight: 42,
-    paddingHorizontal: 6,
-    borderRadius: 21,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.surface,
-    justifyContent: 'center',
-  },
-  tabSelected: { backgroundColor: colors.gold, borderColor: colors.gold },
 });
