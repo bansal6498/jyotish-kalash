@@ -8,8 +8,8 @@ import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
 import { TextField } from '@/components/TextField';
 import { SectionTitle } from '@/features/home/ui';
-import { useCart, useProducts, useShopCategories, type ProductListItem } from '@/features/shop/api';
-import { ProductCard } from '@/features/shop/ui';
+import { useProducts, useShopCategories, type ProductListItem } from '@/features/shop/api';
+import { CartHeaderButton, ProductCard } from '@/features/shop/ui';
 import { errorMessage } from '@/lib/errors';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useSignedIn } from '@/stores/session';
@@ -21,7 +21,6 @@ const ALL = '';
 export default function ShopScreen() {
   const { t, i18n } = useTranslation();
   const signedIn = useSignedIn();
-  const cart = useCart();
   const categories = useShopCategories();
   // The category lives in the URL, so Home's tiles can open one.
   const params = useLocalSearchParams<{ category?: string }>();
@@ -36,7 +35,6 @@ export default function ShopScreen() {
   const products = useProducts({ category: category || undefined, q: q || undefined });
   const [width, setWidth] = useState(0);
   const tile = width > 0 ? Math.floor((width - GAP) / 2) : 0;
-  const cartCount = cart.data?.items.reduce((sum, line) => sum + line.quantity, 0) ?? 0;
 
   const open = (p: ProductListItem) =>
     router.push({ pathname: '/shop/product/[id]', params: { id: p.id } });
@@ -54,24 +52,7 @@ export default function ShopScreen() {
               label={t('shop.orders.title')}
               onPress={() => router.push('/shop/orders')}
             />
-            <View>
-              <NavyIconButton
-                icon="bag-handle-outline"
-                label={
-                  cartCount > 0
-                    ? t('shop.cart.titleCount', { count: cartCount })
-                    : t('shop.cart.title')
-                }
-                onPress={() => router.push('/shop/cart')}
-              />
-              {cartCount > 0 && (
-                <View style={styles.badge} pointerEvents="none">
-                  <AppText size={11} weight="bold" color="night">
-                    {String(cartCount)}
-                  </AppText>
-                </View>
-              )}
-            </View>
+            <CartHeaderButton />
           </View>
         ) : undefined
       }
@@ -184,18 +165,6 @@ export default function ShopScreen() {
 const styles = StyleSheet.create({
   body: { gap: 14 },
   headerButtons: { flexDirection: 'row', gap: 8 },
-  badge: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    minWidth: 18,
-    height: 18,
-    paddingHorizontal: 4,
-    borderRadius: 9,
-    backgroundColor: colors.gold,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   chipScroller: { flexGrow: 0 },
   chips: { gap: 8, paddingRight: 8, alignItems: 'center' },
   chip: {
