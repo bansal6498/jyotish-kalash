@@ -38,9 +38,16 @@ import {
   type PartyValues,
 } from '@/features/astrology/matchingSchema';
 import type { MatchRequest } from '@/features/astrology/types';
-import type { BirthProfile } from '@/features/birth-profiles/api';
+import {
+  MAX_BIRTH_PROFILES,
+  useSaveBirthProfile,
+  type BirthProfile,
+} from '@/features/birth-profiles/api';
+import { findSameBirth } from '@/features/birth-profiles/sameBirth';
+import { useSignedIn } from '@/stores/session';
 import { SerifText } from '@/features/home/ui';
 import { formatDisplayTime, formatShortDate } from '@/lib/dates';
+import { ApiError } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { colors } from '@/theme';
 
@@ -84,6 +91,8 @@ export function MatchForm({
 }: MatchFormProps) {
   const { t } = useTranslation();
   const online = useIsOnline();
+  const signedIn = useSignedIn();
+  const saveProfile = useSaveBirthProfile(undefined);
   const { control, handleSubmit, setValue, formState } = useForm<MatchFormValues>({
     resolver: zodResolver(matchFormSchema),
     defaultValues,
@@ -95,9 +104,38 @@ export function MatchForm({
   const filled = partyFilled(values.boy) + partyFilled(values.girl);
   const submitting = formState.isSubmitting;
 
+  /** Saves each typed-in side whose switch is on as a birth profile, skipping ones already saved. */
+  const saveNewProfiles = async (form: MatchFormValues) => {
+    let known = [...profiles];
+    for (const [who, gender] of [
+      ['boy', 'male'],
+      ['girl', 'female'],
+    ] as const) {
+      const party = form[who];
+      if (party.mode !== 'new' || !party.save || known.length >= MAX_BIRTH_PROFILES) continue;
+      const request = toParty(party, gender);
+      if (!('details' in request)) continue;
+      const { details } = request;
+      if (findSameBirth(known, details)) continue;
+      try {
+        const created = await saveProfile.mutateAsync({
+          ...details,
+          isPrimary: known.length === 0,
+        });
+        known = [...known, created];
+      } catch (error) {
+        if (!(error instanceof ApiError && error.code === 'birth_profile.duplicate'))
+          showToast(errorMessage(error, t), 'error');
+      }
+    }
+  };
+
   const submit = handleSubmit(async (form) => {
     try {
+      // Profiles are saved alongside the calculation; a failed save never blocks the match.
+      const saving = signedIn ? saveNewProfiles(form) : Promise.resolve();
       await onSubmit({ boy: toParty(form.boy, 'male'), girl: toParty(form.girl, 'female') });
+      await saving;
     } catch (error) {
       showToast(errorMessage(error, t), 'error');
     }
@@ -241,6 +279,8 @@ function PartyCard({
   const done = partyFilled(party) === 4;
   const timeUnknown = party.timeUnknown;
   const picked = party.mode === 'saved' ? saved.find((p) => p.id === party.profileId) : undefined;
+  const signedIn = useSignedIn();
+  const atLimit = profiles.length >= MAX_BIRTH_PROFILES;
 
   return (
     <View style={styles.card}>
@@ -444,6 +484,25 @@ function PartyCard({
               />
             )}
           />
+
+          {signedIn &&
+            (atLimit ? (
+              <AppText variant="caption" color="inkMuted">
+                {t('kundli.saveLimit', { max: MAX_BIRTH_PROFILES })}
+              </AppText>
+            ) : (
+              <Controller
+                control={control}
+                name={`${who}.save`}
+                render={({ field }) => (
+                  <ToggleRow
+                    label={t('matching.saveProfile')}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+            ))}
         </>
       )}
     </View>

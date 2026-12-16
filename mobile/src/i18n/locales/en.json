@@ -791,6 +791,7 @@
     "source": "Birth details of the {{who}}",
     "useSaved": "Saved profile",
     "enterNew": "Enter details",
+    "saveProfile": "Save to my profiles",
     "chooseProfile": "Choose a profile",
     "profile": "Profile",
     "name": "Name",
