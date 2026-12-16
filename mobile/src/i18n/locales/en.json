@@ -780,6 +780,13 @@
     "chandraCharts": "Chandra and Navamsha charts",
     "pratyantarTitle": "Pratyantara dasha"
   },
+  "matchPdf": {
+    "reportTitle": "Kundli Matching Report",
+    "footer": "Ashtakoota Guna Milan · 36 points · Lahiri ayanamsa · North Indian charts",
+    "shareTitle": "Share match report",
+    "readyTitle": "Match report ready",
+    "notReady": "The match is still loading."
+  },
   "matching": {
     "title": "Kundli Matching",
     "newMatch": "New match",

@@ -59,14 +59,14 @@ export function MatchResultView({ report, header }: { report: MatchReport; heade
     ...(report.boy && report.girl
       ? [
           {
-            key: 'birth',
-            label: t('matching.birthDetails'),
-            content: <MatchBirthDetails boy={report.boy} girl={report.girl} result={result} />,
-          },
-          {
             key: 'chart',
             label: t('matching.chart'),
             content: <MatchCharts boy={report.boy} girl={report.girl} />,
+          },
+          {
+            key: 'birth',
+            label: t('matching.birthDetails'),
+            content: <MatchBirthDetails boy={report.boy} girl={report.girl} result={result} />,
           },
         ]
       : []),
