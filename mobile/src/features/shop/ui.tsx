@@ -1,8 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import { AppText } from '@/components/AppText';
+import { NavyIconButton } from '@/components/NavyHeader';
 import { formatDateTime, formatRupees } from '@/features/consultations/format';
+import { useCart } from '@/features/shop/api';
 import {
   JOURNEY,
   discountPercent,
@@ -14,6 +17,44 @@ import {
   type ShopOrderStatus,
 } from '@/features/shop/schemas';
 import { colors } from '@/theme';
+
+/** Navy-header cart button with an item-count badge; opens the cart. */
+export function CartHeaderButton() {
+  const { t } = useTranslation();
+  const cart = useCart();
+  const count = cart.data?.items.reduce((sum, line) => sum + line.quantity, 0) ?? 0;
+  return (
+    <View>
+      <NavyIconButton
+        icon="bag-handle-outline"
+        label={count > 0 ? t('shop.cart.titleCount', { count }) : t('shop.cart.title')}
+        onPress={() => router.push('/shop/cart')}
+      />
+      {count > 0 && (
+        <View style={cartStyles.badge} pointerEvents="none">
+          <AppText size={11} weight="bold" color="night">
+            {String(count)}
+          </AppText>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const cartStyles = StyleSheet.create({
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    backgroundColor: colors.gold,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
 
 const STATUS_TONES: Record<ShopOrderStatus, { bg: string; fg: string }> = {
   pendingPayment: { bg: colors.warningSoft, fg: colors.warning },

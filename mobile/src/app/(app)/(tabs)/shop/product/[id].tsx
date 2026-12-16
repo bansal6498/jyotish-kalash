@@ -25,7 +25,7 @@ import {
   useProduct,
   type Product,
 } from '@/features/shop/api';
-import { PriceTag, ProductImage, QuantityStepper } from '@/features/shop/ui';
+import { CartHeaderButton, PriceTag, ProductImage, QuantityStepper } from '@/features/shop/ui';
 import { errorMessage } from '@/lib/errors';
 import { usePreferences } from '@/stores/preferences';
 import { useSignedIn } from '@/stores/session';
@@ -35,7 +35,13 @@ export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
   const query = useProduct(id);
-  const header = <NavyHeader title={t('shop.productTitle')} />;
+  const signedIn = useSignedIn();
+  const header = (
+    <NavyHeader
+      title={t('shop.productTitle')}
+      right={signedIn ? <CartHeaderButton /> : undefined}
+    />
+  );
 
   if (query.data === undefined) {
     return (
