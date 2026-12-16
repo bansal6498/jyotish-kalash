@@ -40,15 +40,15 @@ export function pdfFileName(name: string): string {
   return `Kundli${slug ? `-${slug}` : ''}.pdf`;
 }
 
-const escape = (value: string) =>
+export const escape = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-interface Row {
+export interface Row {
   label: string;
   value: string;
 }
 
-function detailTable(title: string, rows: readonly Row[]): string {
+export function detailTable(title: string, rows: readonly Row[]): string {
   return `<div class="block">
   <h3>${escape(title)}</h3>
   <table class="detail">${rows
@@ -57,7 +57,7 @@ function detailTable(title: string, rows: readonly Row[]): string {
 </div>`;
 }
 
-function dataTable(
+export function dataTable(
   head: readonly string[],
   rows: readonly (readonly string[])[],
   cls = '',
@@ -69,7 +69,7 @@ function dataTable(
     .join('')}</tbody></table>`;
 }
 
-function chartSvgCore(
+export function chartSvgCore(
   lagna: ZodiacSign,
   placements: { planet: Planet; sign: ZodiacSign }[],
   retrograde: Set<Planet>,
@@ -119,7 +119,7 @@ function moonChartSvg(chart: ChartResult, t: TFunction): string {
   return chartSvgCore(moonSign, d1.planets, retrograde, t('kundli.chartTypes.moon'), t);
 }
 
-function section(title: string, body: string, cls = ''): string {
+export function section(title: string, body: string, cls = ''): string {
   return `<section class="${cls}"><h2>${escape(title)}</h2>${body}</section>`;
 }
 
@@ -368,7 +368,7 @@ ${pratyantarSection}
 </html>`;
 }
 
-const STYLES = `
+export const STYLES = `
 @page { size: A4; margin: 14mm 12mm; }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

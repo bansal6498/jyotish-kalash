@@ -56,16 +56,16 @@ export function MatchResultView({ report }: { report: MatchReport }) {
           ...(report.boy && report.girl
             ? [
                 {
+                  key: 'chart',
+                  label: t('matching.chart'),
+                  content: <MatchCharts boy={report.boy} girl={report.girl} />,
+                },
+                {
                   key: 'birth',
                   label: t('matching.birthDetails'),
                   content: (
                     <MatchBirthDetails boy={report.boy} girl={report.girl} result={result} />
                   ),
-                },
-                {
-                  key: 'chart',
-                  label: t('matching.chart'),
-                  content: <MatchCharts boy={report.boy} girl={report.girl} />,
                 },
               ]
             : []),
@@ -420,7 +420,7 @@ function MatchPager({
                 ]}
               >
                 <AppText
-                  size={14.5}
+                  size={14}
                   weight={selected ? 'bold' : 'medium'}
                   color={selected ? 'ink' : 'inkMuted'}
                   align="center"
@@ -573,7 +573,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     alignItems: 'center',
     minHeight: 42,
-    paddingHorizontal: 18,
+    paddingHorizontal: 6,
     borderRadius: 21,
     borderWidth: 1,
     borderColor: colors.borderStrong,

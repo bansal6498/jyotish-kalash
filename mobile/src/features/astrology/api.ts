@@ -97,8 +97,8 @@ export function useLastKundliPreview() {
 }
 
 /** Chart of one side of a match, calculated from the birth details the match was made with. */
-export function useBirthChart(birth: BirthInput) {
-  return useQuery({
+export function birthChartQuery(birth: BirthInput) {
+  return queryOptions({
     queryKey: ['birth-chart', birth] as const,
     queryFn: ({ signal }) =>
       apiRequest('/kundli/preview', kundliResponseSchema, {
@@ -121,6 +121,11 @@ export function useBirthChart(birth: BirthInput) {
     staleTime: Infinity,
     meta: { persist: true },
   });
+}
+
+/** Chart of one side of a match (see birthChartQuery). */
+export function useBirthChart(birth: BirthInput) {
+  return useQuery(birthChartQuery(birth));
 }
 
 const MATCH_HISTORY_SIZE = 50; // the API keeps the last 50

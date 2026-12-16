@@ -5,7 +5,9 @@ import { NAVY_HEADER_RADIUS, NavyHeader, NavyIconButton } from '@/components/Nav
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
 import { MATCH_PREVIEW_ID, useLastMatchPreview, useMatch } from '@/features/astrology/api';
+import { PdfButton } from '@/features/astrology/KundliHeader';
 import { MatchResultView } from '@/features/astrology/matching/MatchResultView';
+import { useMatchPdf } from '@/features/astrology/matching/useMatchPdf';
 import { useConfirmDeleteMatch } from '@/features/astrology/useConfirmDeleteMatch';
 import { errorMessage } from '@/lib/errors';
 
@@ -18,7 +20,13 @@ export default function MatchResultScreen() {
 function PreviewMatch() {
   const { t } = useTranslation();
   const preview = useLastMatchPreview().data;
-  const header = <NavyHeader title={t('matching.resultTitle')} />;
+  const pdf = useMatchPdf(preview ?? undefined);
+  const header = (
+    <NavyHeader
+      title={t('matching.resultTitle')}
+      right={<PdfButton onPress={() => void pdf.download()} busy={pdf.busy} />}
+    />
+  );
   if (!preview) {
     return (
       <Screen header={header} scroll={false} edges={[]}>
@@ -37,11 +45,13 @@ function SavedMatch({ id }: { id: string }) {
   const { t } = useTranslation();
   const query = useMatch(id);
   const remove = useConfirmDeleteMatch();
+  const pdf = useMatchPdf(query.data);
   const header = (
     <NavyHeader
       title={t('matching.resultTitle')}
       right={
         <View style={styles.actions}>
+          <PdfButton onPress={() => void pdf.download()} busy={pdf.busy} />
           <NavyIconButton
             icon="create-outline"
             label={t('matching.edit')}
