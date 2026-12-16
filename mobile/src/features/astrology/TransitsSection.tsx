@@ -11,6 +11,7 @@ import { SectionHead, Tag } from '@/features/astrology/KundliSections';
 import {
   dhaiyaTypeKey,
   formatShaniDate,
+  type ShaniDayEdge,
   getShaniStatus,
   getShaniTimeline,
   sadeSatiPhaseKey,
@@ -108,7 +109,7 @@ function ShaniAnalysis({
   }
   const { status, timeline } = shani;
   const lang = i18n.language;
-  const day = (d: Date | null) => (d ? formatShaniDate(d, lang) : '');
+  const day = (d: Date | null, edge: ShaniDayEdge) => (d ? formatShaniDate(d, lang, { edge }) : '');
   const cycle =
     timeline?.sadeSati.find((c) => c.status === 'current') ??
     timeline?.sadeSati.find((c) => c.status === 'upcoming');
@@ -162,16 +163,19 @@ function sadeSatiLine(
   status: ShaniStatus,
   timeline: ShaniTimeline | null,
   t: TFunction,
-  day: (d: Date | null) => string,
+  day: (d: Date | null, edge: ShaniDayEdge) => string,
 ): string {
   const s = status.sadeSati;
   if (s.phase !== null) {
-    return t('shani.phaseUntil', { phase: t(sadeSatiPhaseKey[s.phase]), end: day(s.phaseEnd) });
+    return t('shani.phaseUntil', {
+      phase: t(sadeSatiPhaseKey[s.phase]),
+      end: day(s.phaseEnd, 'end'),
+    });
   }
-  if (s.paused) return t('shani.resumes', { end: day(s.cycleEnd) });
+  if (s.paused) return t('shani.resumes', { end: day(s.cycleEnd, 'end') });
   const next = timeline?.sadeSati.find((c) => c.status === 'upcoming');
   return next
-    ? t('shani.nextFrom', { start: day(next.start), end: day(next.end) })
+    ? t('shani.nextFrom', { start: day(next.start, 'start'), end: day(next.end, 'end') })
     : t('shani.noneAhead');
 }
 
@@ -179,15 +183,15 @@ function dhaiyaLine(
   status: ShaniStatus,
   timeline: ShaniTimeline | null,
   t: TFunction,
-  day: (d: Date | null) => string,
+  day: (d: Date | null, edge: ShaniDayEdge) => string,
 ): string {
   const d = status.dhaiya;
   if (d.type !== null && (d.active || d.paused)) {
-    return t('shani.phaseUntil', { phase: t(dhaiyaTypeKey[d.type]), end: day(d.end) });
+    return t('shani.phaseUntil', { phase: t(dhaiyaTypeKey[d.type]), end: day(d.end, 'end') });
   }
   const next = timeline?.dhaiya.find((p) => p.status === 'upcoming');
   return next
-    ? t('shani.nextTyped', { type: t(dhaiyaTypeKey[next.type]), start: day(next.start) })
+    ? t('shani.nextTyped', { type: t(dhaiyaTypeKey[next.type]), start: day(next.start, 'start') })
     : t('shani.noneAhead');
 }
 
@@ -261,7 +265,7 @@ function CyclePhases({
                 </AppText>
               </View>
               <AppText size={12.5} color="inkMuted" style={styles.span}>
-                {`${formatShaniDate(p.start, i18n.language)}\n${formatShaniDate(p.end, i18n.language)}`}
+                {`${formatShaniDate(p.start, i18n.language, { edge: 'start' })}\n${formatShaniDate(p.end, i18n.language, { edge: 'end' })}`}
               </AppText>
             </View>
           );
@@ -348,7 +352,7 @@ function LifetimeTimeline({ timeline }: { timeline: ShaniTimeline }) {
                         {t(sadeSatiPhaseKey[p.phase])}
                       </AppText>
                       <AppText size={12.5} color="inkMuted">
-                        {`${formatShaniDate(p.start, i18n.language)} – ${formatShaniDate(p.end, i18n.language)}`}
+                        {`${formatShaniDate(p.start, i18n.language, { edge: 'start' })} – ${formatShaniDate(p.end, i18n.language, { edge: 'end' })}`}
                       </AppText>
                     </View>
                   ))}
