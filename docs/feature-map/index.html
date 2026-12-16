@@ -7,28 +7,28 @@
     <link rel="icon" href="assets/logo-emblem-gold.png" />
     <style>
       @font-face {
-        font-family: 'Tiro';
-        src: url('assets/TiroDevanagariHindi_400Regular.ttf') format('truetype');
+        font-family: "Tiro";
+        src: url("assets/TiroDevanagariHindi_400Regular.ttf") format("truetype");
         font-weight: 400;
       }
       @font-face {
-        font-family: 'Noto';
-        src: url('assets/NotoSans_400Regular.ttf') format('truetype');
+        font-family: "Noto";
+        src: url("assets/NotoSans_400Regular.ttf") format("truetype");
         font-weight: 400;
       }
       @font-face {
-        font-family: 'Noto';
-        src: url('assets/NotoSans_500Medium.ttf') format('truetype');
+        font-family: "Noto";
+        src: url("assets/NotoSans_500Medium.ttf") format("truetype");
         font-weight: 500;
       }
       @font-face {
-        font-family: 'Noto';
-        src: url('assets/NotoSans_600SemiBold.ttf') format('truetype');
+        font-family: "Noto";
+        src: url("assets/NotoSans_600SemiBold.ttf") format("truetype");
         font-weight: 600;
       }
       @font-face {
-        font-family: 'Noto';
-        src: url('assets/NotoSans_700Bold.ttf') format('truetype');
+        font-family: "Noto";
+        src: url("assets/NotoSans_700Bold.ttf") format("truetype");
         font-weight: 700;
       }
 
@@ -56,8 +56,9 @@
         --verify: #b0443a;
         --verify-bg: #fbe8e5;
 
-        --serif: 'Tiro', 'Tiro Devanagari Hindi', Georgia, serif;
-        --sans: 'Noto', 'Noto Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --serif: "Tiro", "Tiro Devanagari Hindi", Georgia, serif;
+        --sans:
+          "Noto", "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
       }
 
       * {
@@ -92,25 +93,61 @@
         overflow: hidden;
         color: var(--ivory);
         background:
-          radial-gradient(ellipse 60% 80% at 50% 0%, rgba(104, 84, 165, 0.35), transparent 70%),
+          radial-gradient(
+            ellipse 60% 80% at 50% 0%,
+            rgba(104, 84, 165, 0.35),
+            transparent 70%
+          ),
           linear-gradient(180deg, var(--night) 0%, var(--night-bar) 100%);
         border-radius: 0 0 36px 36px;
         padding: 44px 0 40px;
       }
       .hero::before {
         /* faint stars */
-        content: '';
+        content: "";
         position: absolute;
         inset: 0;
         background-image:
-          radial-gradient(1px 1px at 12% 22%, rgba(255, 255, 255, 0.55), transparent),
-          radial-gradient(1px 1px at 28% 70%, rgba(255, 255, 255, 0.4), transparent),
-          radial-gradient(1.4px 1.4px at 44% 14%, rgba(214, 174, 104, 0.8), transparent),
-          radial-gradient(1px 1px at 63% 62%, rgba(255, 255, 255, 0.45), transparent),
-          radial-gradient(1.2px 1.2px at 78% 28%, rgba(255, 255, 255, 0.5), transparent),
-          radial-gradient(1px 1px at 88% 78%, rgba(214, 174, 104, 0.7), transparent),
-          radial-gradient(1px 1px at 6% 84%, rgba(255, 255, 255, 0.35), transparent),
-          radial-gradient(1.2px 1.2px at 94% 12%, rgba(255, 255, 255, 0.5), transparent);
+          radial-gradient(
+            1px 1px at 12% 22%,
+            rgba(255, 255, 255, 0.55),
+            transparent
+          ),
+          radial-gradient(
+            1px 1px at 28% 70%,
+            rgba(255, 255, 255, 0.4),
+            transparent
+          ),
+          radial-gradient(
+            1.4px 1.4px at 44% 14%,
+            rgba(214, 174, 104, 0.8),
+            transparent
+          ),
+          radial-gradient(
+            1px 1px at 63% 62%,
+            rgba(255, 255, 255, 0.45),
+            transparent
+          ),
+          radial-gradient(
+            1.2px 1.2px at 78% 28%,
+            rgba(255, 255, 255, 0.5),
+            transparent
+          ),
+          radial-gradient(
+            1px 1px at 88% 78%,
+            rgba(214, 174, 104, 0.7),
+            transparent
+          ),
+          radial-gradient(
+            1px 1px at 6% 84%,
+            rgba(255, 255, 255, 0.35),
+            transparent
+          ),
+          radial-gradient(
+            1.2px 1.2px at 94% 12%,
+            rgba(255, 255, 255, 0.5),
+            transparent
+          );
         pointer-events: none;
       }
       .mandala {
@@ -216,7 +253,11 @@
         color: var(--lavender);
       }
       .stat.total {
-        background: linear-gradient(160deg, rgba(214, 174, 104, 0.2), rgba(214, 174, 104, 0.06));
+        background: linear-gradient(
+          160deg,
+          rgba(214, 174, 104, 0.2),
+          rgba(214, 174, 104, 0.06)
+        );
       }
       .dot {
         display: inline-block;
@@ -414,7 +455,7 @@
         cursor: pointer;
         user-select: none;
       }
-      .chip[aria-pressed='false'] {
+      .chip[aria-pressed="false"] {
         opacity: 0.45;
       }
       .chip .n {
@@ -468,7 +509,11 @@
         padding: 18px 20px 16px;
         color: var(--ivory);
         background:
-          radial-gradient(circle at 100% 0%, rgba(214, 174, 104, 0.18), transparent 45%),
+          radial-gradient(
+            circle at 100% 0%,
+            rgba(214, 174, 104, 0.18),
+            transparent 45%
+          ),
           linear-gradient(160deg, var(--night-raised), var(--night) 75%);
         cursor: pointer;
       }
@@ -572,7 +617,7 @@
         padding-left: 24px;
       }
       .tree li::before {
-        content: '';
+        content: "";
         position: absolute;
         left: 0;
         top: 0;
@@ -583,7 +628,7 @@
         border-bottom-left-radius: 9px;
       }
       .tree li:not(:last-child)::after {
-        content: '';
+        content: "";
         position: absolute;
         left: 0;
         top: 20px;
@@ -990,7 +1035,10 @@
       <div class="wrap">
         <div class="hero-inner">
           <div class="emblem">
-            <img src="assets/logo-emblem-gold.png" alt="Jyotish Kalash emblem" />
+            <img
+              src="assets/logo-emblem-gold.png"
+              alt="Jyotish Kalash emblem"
+            />
           </div>
           <div>
             <div class="eyebrow">Complete Feature Map</div>
@@ -1012,7 +1060,8 @@
         <div>
           <h2>Ecosystem overview</h2>
           <p>
-            Main features branching from the app. Each bar shows how much of that area is complete.
+            Main features branching from the app. Each bar shows how much of
+            that area is complete.
           </p>
         </div>
       </div>
@@ -1031,7 +1080,8 @@
         <div>
           <h2>Feature tree</h2>
           <p>
-            Every main feature, its sub-features and nested functionality, each with its own status.
+            Every main feature, its sub-features and nested functionality, each
+            with its own status.
           </p>
         </div>
       </div>
@@ -1049,12 +1099,23 @@
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" />
           </svg>
-          <input id="q" type="search" placeholder="Search features…" aria-label="Search features" />
+          <input
+            id="q"
+            type="search"
+            placeholder="Search features…"
+            aria-label="Search features"
+          />
         </label>
         <span id="filters" style="display: contents"></span>
-        <button class="btn ghost" id="toggleAll" type="button">Collapse all</button>
-        <a class="btn" href="exports/jyotish-kalash-feature-map.pdf" download>PDF</a>
-        <a class="btn" href="exports/jyotish-kalash-feature-map.png" download>PNG</a>
+        <button class="btn ghost" id="toggleAll" type="button">
+          Collapse all
+        </button>
+        <a class="btn" href="exports/jyotish-kalash-feature-map.pdf" download
+          >PDF</a
+        >
+        <a class="btn" href="exports/jyotish-kalash-feature-map.png" download
+          >PNG</a
+        >
       </div>
 
       <div class="cards" id="cards"></div>
@@ -1065,25 +1126,27 @@
           <h4>How this map was made</h4>
           <ul>
             <li>
-              Read from the project itself: <code>CLAUDE.md</code>, the build plan and progress log
-              in <code>docs/build/</code>, API notes in <code>docs/api/</code>, and the code on the
-              <code>develop</code> branch (app screens, admin pages and API endpoints).
+              Read from the project itself: <code>CLAUDE.md</code>, the build
+              plan and progress log in <code>docs/build/</code>, API notes in
+              <code>docs/api/</code>, and the code on the
+              <code>develop</code> branch (app screens, admin pages and API
+              endpoints).
             </li>
             <li>
-              <b>Completed</b> means built, merged and working; a screen without working
-              functionality is not counted as completed.
+              <b>Completed</b> means built, merged and working; a screen without
+              working functionality is not counted as completed.
             </li>
             <li>
-              <b>In progress</b> covers work that is partly built, or built but not yet switched on
-              or deployed.
+              <b>In progress</b> covers work that is partly built, or built but
+              not yet switched on or deployed.
             </li>
             <li>
-              <b>Coming soon</b> items are planned in sub-phases 1.7 – 1.12 or in project notes, and
-              not built.
+              <b>Coming soon</b> items are planned in sub-phases 1.7 – 1.12 or
+              in project notes, and not built.
             </li>
             <li>
-              <b>To be verified</b> items are built but have not yet been checked on a device or in
-              the target language.
+              <b>To be verified</b> items are built but have not yet been
+              checked on a device or in the target language.
             </li>
           </ul>
         </div>
@@ -1104,25 +1167,37 @@
     <script src="features.js"></script>
     <script>
       (function () {
-        'use strict';
+        "use strict";
         const D = window.FEATURE_MAP;
         const params = new URLSearchParams(location.search);
-        if (params.get('mode') === 'poster') document.documentElement.classList.add('poster');
+        if (params.get("mode") === "poster")
+          document.documentElement.classList.add("poster");
 
         const STATUS = {
-          done: { label: 'Completed', note: 'Fully built, merged and working.' },
-          wip: {
-            label: 'In progress',
-            note: 'Partly built, or built but not yet live or switched on.',
+          done: {
+            label: "Completed",
+            note: "Fully built, merged and working.",
           },
-          soon: { label: 'Coming soon', note: 'Planned in the build plan, not built yet.' },
+          wip: {
+            label: "In progress",
+            note: "Partly built, or built but not yet live or switched on.",
+          },
+          soon: {
+            label: "Coming soon",
+            note: "Planned in the build plan, not built yet.",
+          },
           verify: {
-            label: 'To be verified',
-            note: 'Built; not yet checked on a device or in the target language.',
+            label: "To be verified",
+            note: "Built; not yet checked on a device or in the target language.",
           },
         };
-        const ORDER = ['done', 'wip', 'soon', 'verify'];
-        const BAR = { done: '#2e7d5b', wip: '#d9952f', soon: '#8b84d6', verify: '#e0786b' };
+        const ORDER = ["done", "wip", "soon", "verify"];
+        const BAR = {
+          done: "#2e7d5b",
+          wip: "#d9952f",
+          soon: "#8b84d6",
+          verify: "#e0786b",
+        };
 
         const GLYPH = {
           done: '<path d="M5 12.5l4.2 4.2L19 7" />',
@@ -1133,7 +1208,8 @@
         };
         const glyph = (s) =>
           `<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPH[s]}</svg>`;
-        const pill = (s) => `<span class="pill s-${s}">${glyph(s)}${STATUS[s].label}</span>`;
+        const pill = (s) =>
+          `<span class="pill s-${s}">${glyph(s)}${STATUS[s].label}</span>`;
 
         const ICON = {
           user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/>',
@@ -1153,7 +1229,8 @@
           gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>',
           shield:
             '<path d="M12 3 20 6v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
-          cloud: '<path d="M7 18.5a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.2a4.7 4.7 0 0 1-.4 9.3z"/>',
+          cloud:
+            '<path d="M7 18.5a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.2a4.7 4.7 0 0 1-.4 9.3z"/>',
         };
         const icon = (k, size) =>
           `<svg viewBox="0 0 24 24" width="${size || 26}" height="${size || 26}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
@@ -1161,7 +1238,8 @@
         const esc = (s) =>
           String(s).replace(
             /[&<>"]/g,
-            (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+            (c) =>
+              ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
           );
 
         // ---- counting: every node is one functionality ----
@@ -1177,18 +1255,21 @@
         const all = { total: 0, done: 0, wip: 0, soon: 0, verify: 0 };
         D.branches.forEach((b) => {
           b.t = tally(b.items);
-          ORDER.concat('total').forEach((k) => (all[k] += b.t[k]));
+          ORDER.concat("total").forEach((k) => (all[k] += b.t[k]));
         });
         window.FEATURE_TOTALS = all;
         const pct = (n, d) => Math.round((n / d) * 100);
-        const fmtDate = new Date(D.generated + 'T00:00:00').toLocaleDateString('en-GB', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        });
+        const fmtDate = new Date(D.generated + "T00:00:00").toLocaleDateString(
+          "en-GB",
+          {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          },
+        );
 
         // ---- hero ----
-        document.getElementById('meta').innerHTML =
+        document.getElementById("meta").innerHTML =
           `Generated <b>${fmtDate}</b> · ${D.branches.length} main features · ${all.total} functionalities · Source: ${esc(D.basis)}`;
         const stats = [
           `<div class="stat total"><div class="k">Total functionalities</div><div class="v">${all.total}</div><div class="p">across ${D.branches.length} main features</div></div>`,
@@ -1198,13 +1279,15 @@
               `<div class="stat"><div class="k"><span class="dot s-${s}"></span>${STATUS[s].label}</div><div class="v">${all[s]}</div><div class="p">${pct(all[s], all.total)}% of all</div></div>`,
           ),
         );
-        document.getElementById('stats').innerHTML = stats.join('');
-        document.getElementById('progress').innerHTML = ORDER.map(
-          (s) => `<span class="bar s-${s}" style="width:${(all[s] / all.total) * 100}%"></span>`,
-        ).join('');
-        document.getElementById('legend').innerHTML = ORDER.map(
-          (s) => `<div class="legend-item">${pill(s)}<p>${STATUS[s].note}</p></div>`,
-        ).join('');
+        document.getElementById("stats").innerHTML = stats.join("");
+        document.getElementById("progress").innerHTML = ORDER.map(
+          (s) =>
+            `<span class="bar s-${s}" style="width:${(all[s] / all.total) * 100}%"></span>`,
+        ).join("");
+        document.getElementById("legend").innerHTML = ORDER.map(
+          (s) =>
+            `<div class="legend-item">${pill(s)}<p>${STATUS[s].note}</p></div>`,
+        ).join("");
 
         // mandala petals
         const petals = [];
@@ -1219,11 +1302,11 @@
             cy = 100 + 51 * Math.sin(a + Math.PI / 12);
           petals.push(`<circle cx="${cx}" cy="${cy}" r="9"/>`);
         }
-        document.getElementById('petals').innerHTML = petals.join('');
+        document.getElementById("petals").innerHTML = petals.join("");
 
         // ---- radial overview ----
         (function radial() {
-          const svg = document.getElementById('radial');
+          const svg = document.getElementById("radial");
           const W = 1400,
             H = 900,
             cx = W / 2,
@@ -1233,8 +1316,8 @@
           const bw = 242,
             bh = 78;
           const n = D.branches.length;
-          let lines = '',
-            nodes = '';
+          let lines = "",
+            nodes = "";
           D.branches.forEach((b, i) => {
             const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
             const x = cx + rx * Math.cos(a),
@@ -1248,7 +1331,7 @@
             lines += `<circle cx="${sx}" cy="${sy}" r="3.2" fill="#d6ae68"/>`;
             const t = b.t;
             let off = 0,
-              segs = '';
+              segs = "";
             ORDER.forEach((s) => {
               const w = ((bw - 76) * t[s]) / t.total;
               if (w > 0)
@@ -1261,7 +1344,7 @@
               <circle cx="34" cy="${bh / 2}" r="21" fill="rgba(214,174,104,.14)" stroke="#d6ae68" stroke-opacity=".6"/>
               <g transform="translate(22,${bh / 2 - 12})" color="#d6ae68">${icon(b.icon, 24)}</g>
               <text x="64" y="30" font-family="Noto, sans-serif" font-size="14" font-weight="600" fill="#f8f6f0">${esc(b.name)}</text>
-              <text x="64" y="47" font-family="Noto, sans-serif" font-size="12" fill="#c9c6e3">${t.done}/${t.total} completed · ${String(i + 1).padStart(2, '0')}</text>
+              <text x="64" y="47" font-family="Noto, sans-serif" font-size="12" fill="#c9c6e3">${t.done}/${t.total} completed · ${String(i + 1).padStart(2, "0")}</text>
               <clipPath id="cl${i}"><rect x="64" y="56" width="${bw - 76}" height="6" rx="3"/></clipPath>
               <rect x="64" y="56" width="${bw - 76}" height="6" rx="3" fill="#25265e"/>
               <g clip-path="url(#cl${i})">${segs}</g>
@@ -1277,11 +1360,11 @@
             <text x="${cx}" y="${cy + 38}" text-anchor="middle" font-family="Tiro, serif" font-size="16" fill="#f8f6f0">Complete Astrology Ecosystem</text>
             <text x="${cx}" y="${cy + 68}" text-anchor="middle" font-family="Noto, sans-serif" font-size="13" fill="#c9c6e3">${all.done} of ${all.total} complete · ${pct(all.done, all.total)}%</text>`;
           svg.innerHTML = lines + hub + nodes;
-          svg.querySelectorAll('.ov-node').forEach((g) => {
+          svg.querySelectorAll(".ov-node").forEach((g) => {
             const go = () => jump(g.dataset.id);
-            g.addEventListener('click', go);
-            g.addEventListener('keydown', (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
+            g.addEventListener("click", go);
+            g.addEventListener("keydown", (e) => {
+              if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 go();
               }
@@ -1289,55 +1372,57 @@
           });
 
           // mobile grid
-          document.getElementById('ovgrid').innerHTML = D.branches
+          document.getElementById("ovgrid").innerHTML = D.branches
             .map((b) => {
               const segs = ORDER.map(
                 (s) =>
                   `<span style="width:${(b.t[s] / b.t.total) * 100}%;background:${BAR[s]}"></span>`,
-              ).join('');
+              ).join("");
               return `<a class="ov-tile" href="#b-${b.id}"><span style="color:#7a5a22">${icon(b.icon, 22)}</span><span class="t">${esc(b.name)}</span><span class="c">${b.t.done}/${b.t.total} completed</span><span class="mini">${segs}</span></a>`;
             })
-            .join('');
+            .join("");
         })();
 
         function jump(id) {
-          const el = document.getElementById('b-' + id);
+          const el = document.getElementById("b-" + id);
           if (!el) return;
-          el.classList.remove('collapsed', 'hidden');
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          el.classList.remove("collapsed", "hidden");
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
         }
 
         // ---- feature tree cards ----
         function renderNodes(nodes) {
           return nodes
             .map((n) => {
-              const kids = n.c && n.c.length ? `<ul>${renderNodes(n.c)}</ul>` : '';
+              const kids =
+                n.c && n.c.length ? `<ul>${renderNodes(n.c)}</ul>` : "";
               const caret = kids
                 ? `<button class="caret" type="button" aria-label="Show or hide sub-features" aria-expanded="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>`
-                : '';
-              const desc = n.d ? `<div class="desc">${esc(n.d)}</div>` : '';
+                : "";
+              const desc = n.d ? `<div class="desc">${esc(n.d)}</div>` : "";
               return `<li data-s="${n.s}"><div class="row"><div class="txt"><div class="name">${caret}<span class="label">${esc(n.n)}</span></div>${desc}</div>${pill(n.s)}</div>${kids}</li>`;
             })
-            .join('');
+            .join("");
         }
-        const cards = document.getElementById('cards');
+        const cards = document.getElementById("cards");
         cards.innerHTML = D.branches
           .map((b, i) => {
             const t = b.t;
             const bar = ORDER.map(
-              (s) => `<span style="width:${(t[s] / t.total) * 100}%;background:${BAR[s]}"></span>`,
-            ).join('');
+              (s) =>
+                `<span style="width:${(t[s] / t.total) * 100}%;background:${BAR[s]}"></span>`,
+            ).join("");
             const tl = ORDER.filter((s) => t[s])
               .map(
                 (s) =>
                   `<span><i class="dot s-${s}"></i>${t[s]} ${STATUS[s].label.toLowerCase()}</span>`,
               )
-              .join('');
+              .join("");
             return `<section class="card" id="b-${b.id}">
               <div class="card-head" role="button" tabindex="0" aria-expanded="true">
                 <div class="medal">${icon(b.icon)}</div>
                 <div class="card-title">
-                  <div class="no">MAIN FEATURE ${String(i + 1).padStart(2, '0')}</div>
+                  <div class="no">MAIN FEATURE ${String(i + 1).padStart(2, "0")}</div>
                   <h3>${esc(b.name)}<small>${esc(b.hi)}</small></h3>
                   <div class="src">${esc(b.src)}</div>
                 </div>
@@ -1350,40 +1435,46 @@
               </div>
             </section>`;
           })
-          .join('');
+          .join("");
 
-        cards.addEventListener('click', (e) => {
-          const caret = e.target.closest('.caret');
+        cards.addEventListener("click", (e) => {
+          const caret = e.target.closest(".caret");
           if (caret) {
-            const li = caret.closest('li');
-            li.classList.toggle('closed');
-            caret.setAttribute('aria-expanded', String(!li.classList.contains('closed')));
+            const li = caret.closest("li");
+            li.classList.toggle("closed");
+            caret.setAttribute(
+              "aria-expanded",
+              String(!li.classList.contains("closed")),
+            );
             return;
           }
-          const head = e.target.closest('.card-head');
+          const head = e.target.closest(".card-head");
           if (head) toggleCard(head);
         });
-        cards.addEventListener('keydown', (e) => {
-          const head = e.target.closest('.card-head');
-          if (head && (e.key === 'Enter' || e.key === ' ')) {
+        cards.addEventListener("keydown", (e) => {
+          const head = e.target.closest(".card-head");
+          if (head && (e.key === "Enter" || e.key === " ")) {
             e.preventDefault();
             toggleCard(head);
           }
         });
         function toggleCard(head) {
-          const card = head.closest('.card');
-          card.classList.toggle('collapsed');
-          head.setAttribute('aria-expanded', String(!card.classList.contains('collapsed')));
+          const card = head.closest(".card");
+          card.classList.toggle("collapsed");
+          head.setAttribute(
+            "aria-expanded",
+            String(!card.classList.contains("collapsed")),
+          );
         }
 
         // ---- filters + search ----
         const active = new Set(ORDER);
-        document.getElementById('filters').innerHTML = ORDER.map(
+        document.getElementById("filters").innerHTML = ORDER.map(
           (s) =>
             `<button class="chip" type="button" data-s="${s}" aria-pressed="true"><span class="dot s-${s}"></span>${STATUS[s].label} <span class="n">${all[s]}</span></button>`,
-        ).join('');
-        document.getElementById('filters').addEventListener('click', (e) => {
-          const chip = e.target.closest('.chip');
+        ).join("");
+        document.getElementById("filters").addEventListener("click", (e) => {
+          const chip = e.target.closest(".chip");
           if (!chip) return;
           const s = chip.dataset.s;
           if (active.has(s) && active.size === ORDER.length) {
@@ -1395,83 +1486,101 @@
             if (!active.size) ORDER.forEach((x) => active.add(x));
           } else active.add(s);
           document
-            .querySelectorAll('#filters .chip')
-            .forEach((c) => c.setAttribute('aria-pressed', String(active.has(c.dataset.s))));
+            .querySelectorAll("#filters .chip")
+            .forEach((c) =>
+              c.setAttribute("aria-pressed", String(active.has(c.dataset.s))),
+            );
           apply();
         });
-        const q = document.getElementById('q');
-        q.addEventListener('input', apply);
+        const q = document.getElementById("q");
+        q.addEventListener("input", apply);
 
         function apply() {
           const term = q.value.trim().toLowerCase();
           let anyCard = false;
-          document.querySelectorAll('.card').forEach((card) => {
+          document.querySelectorAll(".card").forEach((card) => {
             const branchHit =
-              term && card.querySelector('h3').textContent.toLowerCase().includes(term);
+              term &&
+              card.querySelector("h3").textContent.toLowerCase().includes(term);
             const visit = (li) => {
-              const label = li.querySelector(':scope > .row .label');
-              const desc = li.querySelector(':scope > .row .desc');
-              const raw = label.dataset.raw || (label.dataset.raw = label.textContent);
-              const text = (raw + ' ' + (desc ? desc.textContent : '')).toLowerCase();
+              const label = li.querySelector(":scope > .row .label");
+              const desc = li.querySelector(":scope > .row .desc");
+              const raw =
+                label.dataset.raw || (label.dataset.raw = label.textContent);
+              const text = (
+                raw +
+                " " +
+                (desc ? desc.textContent : "")
+              ).toLowerCase();
               const selfHit =
-                active.has(li.dataset.s) && (!term || branchHit || text.includes(term));
+                active.has(li.dataset.s) &&
+                (!term || branchHit || text.includes(term));
               let kidHit = false;
-              li.querySelectorAll(':scope > ul > li').forEach((k) => {
+              li.querySelectorAll(":scope > ul > li").forEach((k) => {
                 if (visit(k)) kidHit = true;
               });
               const show = selfHit || kidHit;
-              li.classList.toggle('hide', !show);
-              li.classList.toggle('dim', show && !selfHit);
-              if (kidHit && term) li.classList.remove('closed');
+              li.classList.toggle("hide", !show);
+              li.classList.toggle("dim", show && !selfHit);
+              if (kidHit && term) li.classList.remove("closed");
               label.innerHTML =
                 term && !branchHit && raw.toLowerCase().includes(term)
                   ? esc(raw).replace(
-                      new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'),
+                      new RegExp(
+                        term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+                        "ig",
+                      ),
                       (m) => `<mark>${m}</mark>`,
                     )
                   : esc(raw);
               return show;
             };
             let has = false;
-            card.querySelectorAll('.tree > li').forEach((li) => {
+            card.querySelectorAll(".tree > li").forEach((li) => {
               if (visit(li)) has = true;
             });
-            card.classList.toggle('hidden', !has);
+            card.classList.toggle("hidden", !has);
             if (has) anyCard = true;
             markLast(card);
           });
-          document.getElementById('empty').style.display = anyCard ? 'none' : 'block';
+          document.getElementById("empty").style.display = anyCard
+            ? "none"
+            : "block";
         }
         // keep the connector spine ending at the last visible row
         function markLast(card) {
-          card.querySelectorAll('ul').forEach((ul) => {
-            const vis = [...ul.children].filter((li) => !li.classList.contains('hide'));
-            [...ul.children].forEach((li) => li.classList.remove('vis-last'));
-            if (vis.length) vis[vis.length - 1].classList.add('vis-last');
+          card.querySelectorAll("ul").forEach((ul) => {
+            const vis = [...ul.children].filter(
+              (li) => !li.classList.contains("hide"),
+            );
+            [...ul.children].forEach((li) => li.classList.remove("vis-last"));
+            if (vis.length) vis[vis.length - 1].classList.add("vis-last");
           });
         }
-        document.querySelectorAll('.card').forEach(markLast);
+        document.querySelectorAll(".card").forEach(markLast);
 
-        const toggleAll = document.getElementById('toggleAll');
-        toggleAll.addEventListener('click', () => {
-          const collapse = toggleAll.textContent === 'Collapse all';
+        const toggleAll = document.getElementById("toggleAll");
+        toggleAll.addEventListener("click", () => {
+          const collapse = toggleAll.textContent === "Collapse all";
           document
-            .querySelectorAll('.card')
-            .forEach((c) => c.classList.toggle('collapsed', collapse));
-          toggleAll.textContent = collapse ? 'Expand all' : 'Collapse all';
+            .querySelectorAll(".card")
+            .forEach((c) => c.classList.toggle("collapsed", collapse));
+          toggleAll.textContent = collapse ? "Expand all" : "Collapse all";
         });
-        window.addEventListener('beforeprint', () => {
-          document.querySelectorAll('.card').forEach((c) => c.classList.remove('collapsed'));
+        window.addEventListener("beforeprint", () => {
+          document
+            .querySelectorAll(".card")
+            .forEach((c) => c.classList.remove("collapsed"));
         });
 
         // ---- footer ----
-        document.getElementById('oos').innerHTML = D.outOfScope
+        document.getElementById("oos").innerHTML = D.outOfScope
           .map((x) => `<li>${esc(x)}</li>`)
-          .join('');
-        document.getElementById('foot').textContent =
+          .join("");
+        document.getElementById("foot").textContent =
           `Complete Feature Map · generated ${fmtDate} · ${all.total} functionalities: ${all.done} completed, ${all.wip} in progress, ${all.soon} coming soon, ${all.verify} to be verified`;
 
-        document.documentElement.dataset.ready = '1';
+        document.documentElement.dataset.ready = "1";
       })();
     </script>
   </body>
