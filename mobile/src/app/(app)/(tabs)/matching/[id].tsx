@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-import { NAVY_HEADER_RADIUS, NavyHeader, NavyIconButton } from '@/components/NavyHeader';
+import { NavyHeader, NavyIconButton } from '@/components/NavyHeader';
 import { Screen } from '@/components/Screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
 import { MATCH_PREVIEW_ID, useLastMatchPreview, useMatch } from '@/features/astrology/api';
@@ -26,11 +26,7 @@ function PreviewMatch() {
       </Screen>
     );
   }
-  return (
-    <Screen header={header} edges={[]} headerOverlap={NAVY_HEADER_RADIUS}>
-      <MatchResultView report={preview} />
-    </Screen>
-  );
+  return <MatchResultView header={header} report={preview} />;
 }
 
 function SavedMatch({ id }: { id: string }) {
@@ -71,11 +67,7 @@ function SavedMatch({ id }: { id: string }) {
     );
   }
 
-  return (
-    <Screen header={header} edges={[]} headerOverlap={NAVY_HEADER_RADIUS}>
-      <MatchResultView report={query.data} />
-    </Screen>
-  );
+  return <MatchResultView header={header} report={query.data} />;
 }
 
 const styles = StyleSheet.create({

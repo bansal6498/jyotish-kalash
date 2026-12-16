@@ -6,7 +6,13 @@ import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
 import { BirthDetailsTable } from '@/features/astrology/BirthDetailsTable';
 import { BirthPanchangTable } from '@/features/astrology/BirthPanchang';
-import { ChipTabs, type ChipTab } from '@/components/ChipTabs';
+import {
+  ChipTabs,
+  PinnedChipTabs,
+  StickyChipTabs,
+  useStickyTabs,
+  type ChipTab,
+} from '@/components/ChipTabs';
 import { KUNDLI_HEADER_RADIUS, KundliHeader, PdfButton } from '@/features/astrology/KundliHeader';
 import {
   ChartsSection,
@@ -77,12 +83,13 @@ export function KundliPage({
   const [picked, setPicked] = useState<KundliSection>(initialSection);
   const scroller = useRef<ScrollViewInstance>(null);
   const pager = useRef<ScrollViewInstance>(null);
+  const sticky = useStickyTabs(scroller);
   const [width, setWidth] = useState(0);
   const [heights, setHeights] = useState<Record<string, number>>({});
   const setSection = (next: KundliSection, fromSwipe = false) => {
     setPicked(next);
-    // Each section starts at its top.
-    scroller.current?.scrollTo({ y: 0, animated: false });
+    // Keep the tabs stuck if they are, with the section starting just under them.
+    sticky.settle();
     if (!fromSwipe) {
       const i = sectionOrder(birth).indexOf(next);
       // Jump, don't glide: a glide passes over (and could settle on) the sections in between.
@@ -175,11 +182,29 @@ export function KundliPage({
       header={header}
       edges={[]}
       headerOverlap={KUNDLI_HEADER_RADIUS}
+      // The section tabs stay in view while the section scrolls.
+      overlay={
+        <PinnedChipTabs
+          sticky={sticky}
+          inset={20}
+          tabs={tabs}
+          value={section}
+          onChange={setSection}
+        />
+      }
       scrollRef={scroller}
+      onScroll={sticky.onScroll}
+      onScrollLayout={sticky.onViewport}
       {...(onRefresh ? { onRefresh, refreshing: refreshing ?? false } : {})}
     >
+      <StickyChipTabs
+        sticky={sticky}
+        inset={20}
+        tabs={tabs}
+        value={section}
+        onChange={setSection}
+      />
       <View style={styles.body}>
-        <ChipTabs tabs={tabs} value={section} onChange={setSection} />
         {kundli.isStale && (
           <Card tone="muted">
             <AppText variant="caption">{t('kundli.stale')}</AppText>
@@ -198,7 +223,7 @@ export function KundliPage({
               pagingEnabled
               showsHorizontalScrollIndicator={false}
               directionalLockEnabled
-              style={{ height: heights[section] }}
+              style={{ height: pagerHeight(heights, section), minHeight: sticky.minHeight }}
               onMomentumScrollEnd={(e) => {
                 const next = order[Math.round(e.nativeEvent.contentOffset.x / width)];
                 if (next && next !== section) setSection(next, true);
@@ -227,8 +252,14 @@ export function KundliPage({
   );
 }
 
+/** The shown section's height; until it's measured, the last known one (undefined: natural). */
+function pagerHeight(heights: Record<string, number>, key: string): number | undefined {
+  const known = Object.values(heights);
+  return heights[key] ?? (known.length > 0 ? Math.max(...known) : undefined);
+}
+
 const styles = StyleSheet.create({
   // Screen pads 16; the Kundli pages use 20 at the sides and a little more at the top.
-  body: { marginHorizontal: 4, paddingTop: 6, paddingBottom: 8, gap: 16 },
+  body: { marginHorizontal: 4, paddingBottom: 8, gap: 16 },
   birth: { gap: 12 },
 });
