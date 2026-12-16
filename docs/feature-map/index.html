@@ -1,0 +1,1587 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jyotish Kalash — Complete Feature Map</title>
+    <link rel="icon" href="assets/logo-emblem-gold.png" />
+    <style>
+      @font-face {
+        font-family: "Tiro";
+        src: url("assets/TiroDevanagariHindi_400Regular.ttf") format("truetype");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "Noto";
+        src: url("assets/NotoSans_400Regular.ttf") format("truetype");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "Noto";
+        src: url("assets/NotoSans_500Medium.ttf") format("truetype");
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: "Noto";
+        src: url("assets/NotoSans_600SemiBold.ttf") format("truetype");
+        font-weight: 600;
+      }
+      @font-face {
+        font-family: "Noto";
+        src: url("assets/NotoSans_700Bold.ttf") format("truetype");
+        font-weight: 700;
+      }
+
+      :root {
+        --night: #10152b;
+        --night-bar: #181c3a;
+        --night-raised: #25265e;
+        --gold: #d6ae68;
+        --gold-deep: #7a5a22;
+        --gold-wash: #f3ede0;
+        --ivory: #f8f6f0;
+        --cream: #fbf8f1;
+        --lavender: #c9c6e3;
+        --ink: #10152b;
+        --ink-muted: #5e5b78;
+        --hairline: #ece6d8;
+        --line: #d9c9a4;
+
+        --done: #2e7d5b;
+        --done-bg: #e5f2eb;
+        --wip: #a8650f;
+        --wip-bg: #fbefd9;
+        --soon: #4f4a9c;
+        --soon-bg: #ebe9f7;
+        --verify: #b0443a;
+        --verify-bg: #fbe8e5;
+
+        --serif: "Tiro", "Tiro Devanagari Hindi", Georgia, serif;
+        --sans:
+          "Noto", "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--ivory);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 15px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 0 28px;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        color: var(--ivory);
+        background:
+          radial-gradient(
+            ellipse 60% 80% at 50% 0%,
+            rgba(104, 84, 165, 0.35),
+            transparent 70%
+          ),
+          linear-gradient(180deg, var(--night) 0%, var(--night-bar) 100%);
+        border-radius: 0 0 36px 36px;
+        padding: 44px 0 40px;
+      }
+      .hero::before {
+        /* faint stars */
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          radial-gradient(
+            1px 1px at 12% 22%,
+            rgba(255, 255, 255, 0.55),
+            transparent
+          ),
+          radial-gradient(
+            1px 1px at 28% 70%,
+            rgba(255, 255, 255, 0.4),
+            transparent
+          ),
+          radial-gradient(
+            1.4px 1.4px at 44% 14%,
+            rgba(214, 174, 104, 0.8),
+            transparent
+          ),
+          radial-gradient(
+            1px 1px at 63% 62%,
+            rgba(255, 255, 255, 0.45),
+            transparent
+          ),
+          radial-gradient(
+            1.2px 1.2px at 78% 28%,
+            rgba(255, 255, 255, 0.5),
+            transparent
+          ),
+          radial-gradient(
+            1px 1px at 88% 78%,
+            rgba(214, 174, 104, 0.7),
+            transparent
+          ),
+          radial-gradient(
+            1px 1px at 6% 84%,
+            rgba(255, 255, 255, 0.35),
+            transparent
+          ),
+          radial-gradient(
+            1.2px 1.2px at 94% 12%,
+            rgba(255, 255, 255, 0.5),
+            transparent
+          );
+        pointer-events: none;
+      }
+      .mandala {
+        position: absolute;
+        right: -160px;
+        top: -170px;
+        width: 620px;
+        height: 620px;
+        opacity: 0.22;
+        pointer-events: none;
+      }
+      .hero-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+      }
+      .emblem {
+        flex: none;
+        width: 108px;
+        height: 108px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(
+          circle,
+          rgba(214, 174, 104, 0.18),
+          rgba(214, 174, 104, 0.04) 70%
+        );
+        border: 1.5px solid rgba(214, 174, 104, 0.45);
+        box-shadow: 0 0 0 8px rgba(214, 174, 104, 0.07);
+      }
+      .emblem img {
+        width: 78px;
+        height: 78px;
+        object-fit: contain;
+      }
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2.4px;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+      h1 {
+        margin: 4px 0 0;
+        font-family: var(--serif);
+        font-weight: 400;
+        font-size: 54px;
+        line-height: 1.1;
+        letter-spacing: 6px;
+        color: var(--gold);
+      }
+      .subtitle {
+        margin-top: 4px;
+        font-family: var(--serif);
+        font-size: 24px;
+        color: var(--ivory);
+      }
+      .meta {
+        margin-top: 10px;
+        font-size: 13.5px;
+        color: var(--lavender);
+      }
+      .meta b {
+        color: var(--ivory);
+        font-weight: 600;
+      }
+
+      /* ---------- Stats ---------- */
+      .stats {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 14px;
+        margin-top: 32px;
+      }
+      .stat {
+        border-radius: 20px;
+        padding: 16px 18px 14px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(214, 174, 104, 0.28);
+      }
+      .stat .k {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: var(--lavender);
+      }
+      .stat .v {
+        margin-top: 2px;
+        font-family: var(--serif);
+        font-size: 44px;
+        line-height: 1.15;
+        color: var(--gold);
+      }
+      .stat .p {
+        font-size: 13px;
+        color: var(--lavender);
+      }
+      .stat.total {
+        background: linear-gradient(
+          160deg,
+          rgba(214, 174, 104, 0.2),
+          rgba(214, 174, 104, 0.06)
+        );
+      }
+      .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex: none;
+      }
+      .progress {
+        position: relative;
+        display: flex;
+        height: 10px;
+        margin-top: 18px;
+        border-radius: 99px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .progress span {
+        display: block;
+        height: 100%;
+      }
+
+      /* ---------- Legend ---------- */
+      .legend {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 26px 0 0;
+      }
+      .legend-item {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 14px 16px;
+        background: #fff;
+        border: 1px solid var(--hairline);
+        border-radius: 18px;
+      }
+      .legend-item p {
+        margin: 2px 0 0;
+        font-size: 13px;
+        color: var(--ink-muted);
+        line-height: 1.45;
+      }
+
+      /* ---------- Pills / glyphs ---------- */
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 26px;
+        padding: 0 11px 0 8px;
+        border-radius: 99px;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        flex: none;
+      }
+      .glyph {
+        width: 15px;
+        height: 15px;
+        flex: none;
+      }
+      .s-done {
+        --c: var(--done);
+        --bg: var(--done-bg);
+      }
+      .s-wip {
+        --c: var(--wip);
+        --bg: var(--wip-bg);
+      }
+      .s-soon {
+        --c: var(--soon);
+        --bg: var(--soon-bg);
+      }
+      .s-verify {
+        --c: var(--verify);
+        --bg: var(--verify-bg);
+      }
+      .pill {
+        color: var(--c);
+        background: var(--bg);
+      }
+      .dot.s-done,
+      .bar.s-done {
+        background: var(--done);
+      }
+      .dot.s-wip,
+      .bar.s-wip {
+        background: #d9952f;
+      }
+      .dot.s-soon,
+      .bar.s-soon {
+        background: #8b84d6;
+      }
+      .dot.s-verify,
+      .bar.s-verify {
+        background: #e0786b;
+      }
+
+      /* ---------- Section titles ---------- */
+      .section-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 44px 0 16px;
+      }
+      h2 {
+        margin: 0;
+        font-family: var(--serif);
+        font-weight: 400;
+        font-size: 30px;
+        line-height: 1.2;
+      }
+      .section-head p {
+        margin: 2px 0 0;
+        color: var(--ink-muted);
+        font-size: 14px;
+      }
+
+      /* ---------- Overview (radial) ---------- */
+      .overview {
+        background: linear-gradient(180deg, #fff, var(--cream));
+        border: 1px solid var(--hairline);
+        border-radius: 28px;
+        padding: 12px;
+      }
+      .overview > svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .ov-node {
+        cursor: pointer;
+      }
+      .ov-node:hover .ov-box,
+      .ov-node:focus .ov-box {
+        stroke: var(--gold);
+        stroke-width: 2.5;
+      }
+      .ov-node:focus {
+        outline: none;
+      }
+      .ov-grid {
+        display: none;
+      }
+
+      /* ---------- Toolbar ---------- */
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 0;
+        background: rgba(248, 246, 240, 0.94);
+        backdrop-filter: blur(6px);
+        border-bottom: 1px solid var(--hairline);
+      }
+      .search {
+        flex: 1 1 240px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 42px;
+        padding: 0 14px;
+        background: #fff;
+        border: 1px solid var(--hairline);
+        border-radius: 99px;
+      }
+      .search input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        font-size: 14.5px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 42px;
+        padding: 0 14px;
+        border-radius: 99px;
+        border: 1px solid var(--hairline);
+        background: #fff;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        user-select: none;
+      }
+      .chip[aria-pressed="false"] {
+        opacity: 0.45;
+      }
+      .chip .n {
+        color: var(--ink-muted);
+        font-weight: 500;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 42px;
+        padding: 0 16px;
+        border-radius: 99px;
+        border: 0;
+        background: var(--night);
+        color: var(--gold);
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .btn.ghost {
+        background: var(--gold-wash);
+        color: var(--gold-deep);
+      }
+
+      /* ---------- Branch cards ---------- */
+      .cards {
+        columns: 2 520px;
+        column-gap: 22px;
+        margin-top: 18px;
+      }
+      .card {
+        break-inside: avoid;
+        margin: 0 0 22px;
+        background: #fff;
+        border: 1px solid var(--hairline);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 24px rgba(16, 21, 43, 0.06);
+        scroll-margin-top: 80px;
+      }
+      .card.hidden {
+        display: none;
+      }
+      .card-head {
+        position: relative;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        padding: 18px 20px 16px;
+        color: var(--ivory);
+        background:
+          radial-gradient(
+            circle at 100% 0%,
+            rgba(214, 174, 104, 0.18),
+            transparent 45%
+          ),
+          linear-gradient(160deg, var(--night-raised), var(--night) 75%);
+        cursor: pointer;
+      }
+      .medal {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(214, 174, 104, 0.55);
+        background: rgba(214, 174, 104, 0.12);
+        color: var(--gold);
+      }
+      .medal svg {
+        width: 26px;
+        height: 26px;
+      }
+      .card-title {
+        flex: 1;
+        min-width: 0;
+      }
+      .card-title .no {
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 1.6px;
+        color: var(--gold);
+      }
+      .card-title h3 {
+        margin: 0;
+        font-family: var(--serif);
+        font-weight: 400;
+        font-size: 23px;
+        line-height: 1.25;
+      }
+      .card-title h3 small {
+        margin-left: 8px;
+        font-size: 16px;
+        color: var(--lavender);
+      }
+      .card-title .src {
+        font-size: 12.5px;
+        color: var(--lavender);
+      }
+      .card-count {
+        flex: none;
+        text-align: right;
+      }
+      .card-count .big {
+        font-family: var(--serif);
+        font-size: 28px;
+        line-height: 1;
+        color: var(--gold);
+      }
+      .card-count .lbl {
+        font-size: 11.5px;
+        color: var(--lavender);
+        white-space: nowrap;
+      }
+      .card-bar {
+        display: flex;
+        height: 6px;
+        background: var(--night);
+      }
+      .card-bar span {
+        display: block;
+        height: 100%;
+      }
+      .card-body {
+        padding: 12px 18px 16px 18px;
+      }
+      .card.collapsed .card-body {
+        display: none;
+      }
+      .tally {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        padding: 2px 0 10px 2px;
+        font-size: 12.5px;
+        color: var(--ink-muted);
+      }
+      .tally span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* ---------- Tree with connectors ---------- */
+      .tree,
+      .tree ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .tree ul {
+        margin-left: 9px;
+      }
+      .tree li {
+        position: relative;
+        padding-left: 24px;
+      }
+      .tree li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 18px;
+        height: 22px;
+        border-left: 1.5px solid var(--line);
+        border-bottom: 1.5px solid var(--line);
+        border-bottom-left-radius: 9px;
+      }
+      .tree li:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 20px;
+        bottom: 0;
+        border-left: 1.5px solid var(--line);
+      }
+      .tree li.vis-last::after {
+        display: none;
+      }
+      .tree ul li::before,
+      .tree ul li::after {
+        border-color: #e6dcc4;
+      }
+      .row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 9px 4px 9px 0;
+      }
+      .tree > li > .row {
+        border-bottom: 1px dashed transparent;
+      }
+      .row .txt {
+        flex: 1;
+        min-width: 0;
+      }
+      .row .name {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      .tree ul .row .name {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .tree ul ul .row .name {
+        font-size: 13.5px;
+      }
+      .row .desc {
+        margin-top: 1px;
+        font-size: 12.8px;
+        line-height: 1.4;
+        color: var(--ink-muted);
+      }
+      .row .pill {
+        margin-top: -1px;
+      }
+      .tree ul .row {
+        padding: 6px 4px 6px 0;
+      }
+      .caret {
+        display: inline-grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        margin: 0 4px 0 -2px;
+        border: 0;
+        padding: 0;
+        border-radius: 6px;
+        background: var(--gold-wash);
+        color: var(--gold-deep);
+        cursor: pointer;
+        vertical-align: -3px;
+        transition: transform 0.15s;
+      }
+      li.closed > .row .caret {
+        transform: rotate(-90deg);
+      }
+      li.closed > ul {
+        display: none;
+      }
+      li.hide {
+        display: none;
+      }
+      li.dim > .row {
+        opacity: 0.42;
+      }
+      mark {
+        background: #f6e2b3;
+        color: inherit;
+        border-radius: 3px;
+        padding: 0 1px;
+      }
+      .empty {
+        display: none;
+        margin: 30px 0;
+        text-align: center;
+        color: var(--ink-muted);
+      }
+
+      /* ---------- Footer ---------- */
+      .notes {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 22px;
+        margin: 22px 0 0;
+      }
+      .note {
+        padding: 20px 22px;
+        background: #fff;
+        border: 1px solid var(--hairline);
+        border-radius: 22px;
+        font-size: 13.5px;
+        color: var(--ink-muted);
+      }
+      .note h4 {
+        margin: 0 0 8px;
+        font-family: var(--serif);
+        font-weight: 400;
+        font-size: 19px;
+        color: var(--ink);
+      }
+      .note ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .note li {
+        margin: 3px 0;
+      }
+      footer {
+        margin: 34px 0 0;
+        padding: 22px 0 34px;
+        text-align: center;
+        font-size: 12.5px;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--hairline);
+      }
+      footer .brand {
+        font-family: var(--serif);
+        font-size: 16px;
+        letter-spacing: 3px;
+        color: var(--gold-deep);
+      }
+
+      /* ---------- Responsive ---------- */
+      @media screen and (max-width: 1100px) {
+        .stats {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .stat.total {
+          grid-column: span 3;
+        }
+        .legend {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media screen and (max-width: 760px) {
+        .wrap {
+          padding: 0 16px;
+        }
+        .hero {
+          padding: 30px 0 26px;
+          border-radius: 0 0 26px 26px;
+        }
+        .hero-inner {
+          flex-direction: column;
+          text-align: center;
+          gap: 14px;
+        }
+        .emblem {
+          width: 84px;
+          height: 84px;
+        }
+        .emblem img {
+          width: 60px;
+          height: 60px;
+        }
+        h1 {
+          font-size: 34px;
+          letter-spacing: 3px;
+        }
+        .subtitle {
+          font-size: 19px;
+        }
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 10px;
+        }
+        .stat.total {
+          grid-column: span 2;
+        }
+        .stat .v {
+          font-size: 36px;
+        }
+        .legend {
+          grid-template-columns: 1fr;
+        }
+        .overview > svg {
+          display: none;
+        }
+        .overview {
+          padding: 14px;
+        }
+        .toolbar {
+          position: static;
+        }
+        .ov-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+        }
+        .ov-tile {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          padding: 12px;
+          border-radius: 16px;
+          background: #fff;
+          border: 1px solid var(--hairline);
+          text-decoration: none;
+          color: var(--ink);
+        }
+        .ov-tile .t {
+          font-weight: 600;
+          font-size: 13.5px;
+          line-height: 1.3;
+        }
+        .ov-tile .c {
+          font-size: 12px;
+          color: var(--ink-muted);
+        }
+        .ov-tile .mini {
+          display: flex;
+          height: 5px;
+          border-radius: 9px;
+          overflow: hidden;
+          background: var(--hairline);
+        }
+        .cards {
+          columns: 1;
+        }
+        .card-head {
+          padding: 16px;
+        }
+        .card-title h3 {
+          font-size: 20px;
+        }
+        .card-title h3 small {
+          display: block;
+          margin: 0;
+          font-size: 14px;
+        }
+        .card-body {
+          padding: 10px 12px 14px;
+        }
+        .row {
+          flex-wrap: wrap;
+        }
+        .row .pill {
+          height: 22px;
+          font-size: 10.5px;
+        }
+        .notes {
+          grid-template-columns: 1fr;
+        }
+        .section-head {
+          display: block;
+        }
+        .chip,
+        .btn {
+          height: 38px;
+          padding: 0 12px;
+        }
+      }
+
+      /* ---------- Poster export (?mode=poster) ---------- */
+      html.poster body {
+        width: 2400px;
+      }
+      html.poster .wrap {
+        max-width: none;
+        padding: 0 56px;
+      }
+      html.poster .toolbar,
+      html.poster .caret,
+      html.poster .screen-only {
+        display: none !important;
+      }
+      html.poster .cards {
+        columns: 4;
+        column-gap: 26px;
+      }
+      html.poster .overview {
+        padding: 10px 140px;
+      }
+
+      /* ---------- Print / PDF ---------- */
+      @page {
+        size: A4 landscape;
+        margin: 12mm 12mm 14mm;
+      }
+      @media print {
+        body {
+          background: #fff;
+          font-size: 14px;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .wrap {
+          max-width: none;
+          padding: 0;
+        }
+        .toolbar,
+        .caret,
+        .screen-only {
+          display: none !important;
+        }
+        .hero {
+          border-radius: 26px;
+          padding: 26px 0 24px;
+        }
+        .hero .wrap {
+          padding: 0 28px;
+        }
+        h1 {
+          font-size: 44px;
+        }
+        .stats {
+          margin-top: 20px;
+        }
+        .stat .v {
+          font-size: 36px;
+        }
+        .legend {
+          margin-top: 14px;
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .legend-item {
+          padding: 10px 14px;
+        }
+        .mandala {
+          display: none;
+        }
+        .page-break {
+          break-before: page;
+        }
+        .overview {
+          padding: 0 60px;
+          border: 0;
+          background: none;
+        }
+        .section-head {
+          margin: 0 0 8px;
+        }
+        .tree-head {
+          display: none;
+        }
+        .cards {
+          columns: auto;
+          margin-top: 0;
+        }
+        .card {
+          break-before: page;
+          break-inside: auto;
+          box-shadow: none;
+          margin: 0;
+        }
+        .card:first-child {
+          break-before: auto;
+        }
+        .card-body {
+          padding: 10px 22px 12px;
+        }
+        .card .tree {
+          columns: 2;
+          column-gap: 36px;
+        }
+        .tree > li {
+          break-inside: avoid;
+        }
+        .tree li {
+          break-inside: avoid;
+        }
+        .row {
+          padding: 6px 4px 6px 0;
+        }
+        .tree ul .row {
+          padding: 4px 4px 4px 0;
+        }
+        .card-head {
+          break-after: avoid;
+        }
+        .notes {
+          break-before: page;
+          break-inside: avoid;
+        }
+        li.closed > ul {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <svg class="mandala" viewBox="0 0 200 200" aria-hidden="true">
+        <g fill="none" stroke="#d6ae68" stroke-width="0.6">
+          <circle cx="100" cy="100" r="96" />
+          <circle cx="100" cy="100" r="84" />
+          <circle cx="100" cy="100" r="62" />
+          <circle cx="100" cy="100" r="40" />
+          <g id="petals"></g>
+        </g>
+      </svg>
+      <div class="wrap">
+        <div class="hero-inner">
+          <div class="emblem">
+            <img
+              src="assets/logo-emblem-gold.png"
+              alt="Jyotish Kalash emblem"
+            />
+          </div>
+          <div>
+            <div class="eyebrow">Complete Feature Map</div>
+            <h1>JYOTISH KALASH</h1>
+            <div class="subtitle">Complete Astrology Ecosystem</div>
+            <div class="meta" id="meta"></div>
+          </div>
+        </div>
+        <div class="stats" id="stats"></div>
+        <div class="progress" id="progress" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <div class="legend" id="legend"></div>
+
+      <div class="page-break"></div>
+      <div class="section-head">
+        <div>
+          <h2>Ecosystem overview</h2>
+          <p>
+            Main features branching from the app. Each bar shows how much of
+            that area is complete.
+          </p>
+        </div>
+      </div>
+      <div class="overview">
+        <svg
+          id="radial"
+          viewBox="0 0 1400 900"
+          role="img"
+          aria-label="Main features around Jyotish Kalash"
+        ></svg>
+        <div class="ov-grid" id="ovgrid"></div>
+      </div>
+
+      <div class="page-break"></div>
+      <div class="section-head tree-head">
+        <div>
+          <h2>Feature tree</h2>
+          <p>
+            Every main feature, its sub-features and nested functionality, each
+            with its own status.
+          </p>
+        </div>
+      </div>
+
+      <div class="toolbar" role="search">
+        <label class="search">
+          <svg
+            class="glyph"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#5e5b78"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            id="q"
+            type="search"
+            placeholder="Search features…"
+            aria-label="Search features"
+          />
+        </label>
+        <span id="filters" style="display: contents"></span>
+        <button class="btn ghost" id="toggleAll" type="button">
+          Collapse all
+        </button>
+        <a class="btn" href="exports/jyotish-kalash-feature-map.pdf" download
+          >PDF</a
+        >
+        <a class="btn" href="exports/jyotish-kalash-feature-map.png" download
+          >PNG</a
+        >
+      </div>
+
+      <div class="cards" id="cards"></div>
+      <p class="empty" id="empty">No feature matches this search and filter.</p>
+
+      <div class="notes">
+        <div class="note">
+          <h4>How this map was made</h4>
+          <ul>
+            <li>
+              Read from the project itself: <code>CLAUDE.md</code>, the build
+              plan and progress log in <code>docs/build/</code>, API notes in
+              <code>docs/api/</code>, and the code on the
+              <code>develop</code> branch (app screens, admin pages and API
+              endpoints).
+            </li>
+            <li>
+              <b>Completed</b> means built, merged and working; a screen without
+              working functionality is not counted as completed.
+            </li>
+            <li>
+              <b>In progress</b> covers work that is partly built, or built but
+              not yet switched on or deployed.
+            </li>
+            <li>
+              <b>Coming soon</b> items are planned in sub-phases 1.7 – 1.12 or
+              in project notes, and not built.
+            </li>
+            <li>
+              <b>To be verified</b> items are built but have not yet been
+              checked on a device or in the target language.
+            </li>
+          </ul>
+        </div>
+        <div class="note">
+          <h4>Outside Phase 1</h4>
+          <p style="margin: 0 0 6px">
+            Named in the project brief as not part of Phase 1, and not counted:
+          </p>
+          <ul id="oos"></ul>
+        </div>
+      </div>
+    </main>
+    <footer class="wrap">
+      <div class="brand">JYOTISH KALASH</div>
+      <div id="foot"></div>
+    </footer>
+
+    <script src="features.js"></script>
+    <script>
+      (function () {
+        "use strict";
+        const D = window.FEATURE_MAP;
+        const params = new URLSearchParams(location.search);
+        if (params.get("mode") === "poster")
+          document.documentElement.classList.add("poster");
+
+        const STATUS = {
+          done: {
+            label: "Completed",
+            note: "Fully built, merged and working.",
+          },
+          wip: {
+            label: "In progress",
+            note: "Partly built, or built but not yet live or switched on.",
+          },
+          soon: {
+            label: "Coming soon",
+            note: "Planned in the build plan, not built yet.",
+          },
+          verify: {
+            label: "To be verified",
+            note: "Built; not yet checked on a device or in the target language.",
+          },
+        };
+        const ORDER = ["done", "wip", "soon", "verify"];
+        const BAR = {
+          done: "#2e7d5b",
+          wip: "#d9952f",
+          soon: "#8b84d6",
+          verify: "#e0786b",
+        };
+
+        const GLYPH = {
+          done: '<path d="M5 12.5l4.2 4.2L19 7" />',
+          wip: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+          soon: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+          verify:
+            '<circle cx="12" cy="12" r="8"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/>',
+        };
+        const glyph = (s) =>
+          `<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPH[s]}</svg>`;
+        const pill = (s) =>
+          `<span class="pill s-${s}">${glyph(s)}${STATUS[s].label}</span>`;
+
+        const ICON = {
+          user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/>',
+          home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+          chart:
+            '<rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="m3 3 18 18M21 3 3 21M12 3l9 9-9 9-9-9z"/>',
+          rings:
+            '<circle cx="9" cy="14" r="5.5"/><circle cx="15" cy="14" r="5.5"/><path d="m10 4 2 2.5L14 4"/>',
+          sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+          star: '<path d="m12 3 2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/>',
+          chat: '<path d="M4 5h16v11H9.5L5 20v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+          bag: '<path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
+          flame:
+            '<path d="M12 3c3.2 4 5 6.6 5 10a5 5 0 0 1-10 0c0-3.4 1.8-6 5-10z"/><path d="M12 13c1.2 1.4 1.8 2.3 1.8 3.3a1.8 1.8 0 0 1-3.6 0c0-1 .6-1.9 1.8-3.3zM6 21.5h12"/>',
+          card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10.5h18M7 15h4"/>',
+          bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.8 2H4.2z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+          gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>',
+          shield:
+            '<path d="M12 3 20 6v6c0 4.8-3.4 8-8 9-4.6-1-8-4.2-8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+          cloud:
+            '<path d="M7 18.5a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.2a4.7 4.7 0 0 1-.4 9.3z"/>',
+        };
+        const icon = (k, size) =>
+          `<svg viewBox="0 0 24 24" width="${size || 26}" height="${size || 26}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+
+        const esc = (s) =>
+          String(s).replace(
+            /[&<>"]/g,
+            (c) =>
+              ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+          );
+
+        // ---- counting: every node is one functionality ----
+        function tally(nodes, acc) {
+          acc = acc || { total: 0, done: 0, wip: 0, soon: 0, verify: 0 };
+          for (const n of nodes) {
+            acc.total++;
+            acc[n.s]++;
+            if (n.c) tally(n.c, acc);
+          }
+          return acc;
+        }
+        const all = { total: 0, done: 0, wip: 0, soon: 0, verify: 0 };
+        D.branches.forEach((b) => {
+          b.t = tally(b.items);
+          ORDER.concat("total").forEach((k) => (all[k] += b.t[k]));
+        });
+        window.FEATURE_TOTALS = all;
+        const pct = (n, d) => Math.round((n / d) * 100);
+        const fmtDate = new Date(D.generated + "T00:00:00").toLocaleDateString(
+          "en-GB",
+          {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          },
+        );
+
+        // ---- hero ----
+        document.getElementById("meta").innerHTML =
+          `Generated <b>${fmtDate}</b> · ${D.branches.length} main features · ${all.total} functionalities · Source: ${esc(D.basis)}`;
+        const stats = [
+          `<div class="stat total"><div class="k">Total functionalities</div><div class="v">${all.total}</div><div class="p">across ${D.branches.length} main features</div></div>`,
+        ].concat(
+          ORDER.map(
+            (s) =>
+              `<div class="stat"><div class="k"><span class="dot s-${s}"></span>${STATUS[s].label}</div><div class="v">${all[s]}</div><div class="p">${pct(all[s], all.total)}% of all</div></div>`,
+          ),
+        );
+        document.getElementById("stats").innerHTML = stats.join("");
+        document.getElementById("progress").innerHTML = ORDER.map(
+          (s) =>
+            `<span class="bar s-${s}" style="width:${(all[s] / all.total) * 100}%"></span>`,
+        ).join("");
+        document.getElementById("legend").innerHTML = ORDER.map(
+          (s) =>
+            `<div class="legend-item">${pill(s)}<p>${STATUS[s].note}</p></div>`,
+        ).join("");
+
+        // mandala petals
+        const petals = [];
+        for (let i = 0; i < 12; i++) {
+          const a = (i * Math.PI) / 6;
+          const x1 = 100 + 62 * Math.cos(a),
+            y1 = 100 + 62 * Math.sin(a);
+          const x2 = 100 + 84 * Math.cos(a),
+            y2 = 100 + 84 * Math.sin(a);
+          petals.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`);
+          const cx = 100 + 51 * Math.cos(a + Math.PI / 12),
+            cy = 100 + 51 * Math.sin(a + Math.PI / 12);
+          petals.push(`<circle cx="${cx}" cy="${cy}" r="9"/>`);
+        }
+        document.getElementById("petals").innerHTML = petals.join("");
+
+        // ---- radial overview ----
+        (function radial() {
+          const svg = document.getElementById("radial");
+          const W = 1400,
+            H = 900,
+            cx = W / 2,
+            cy = H / 2,
+            rx = 572,
+            ry = 336;
+          const bw = 242,
+            bh = 78;
+          const n = D.branches.length;
+          let lines = "",
+            nodes = "";
+          D.branches.forEach((b, i) => {
+            const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+            const x = cx + rx * Math.cos(a),
+              y = cy + ry * Math.sin(a);
+            // connector: gentle curve from the hub edge to the node
+            const sx = cx + 150 * Math.cos(a),
+              sy = cy + 150 * Math.sin(a);
+            const mx = cx + rx * 0.55 * Math.cos(a),
+              my = cy + ry * 0.75 * Math.sin(a);
+            lines += `<path d="M${sx},${sy} Q${mx},${my} ${x},${y}" fill="none" stroke="#d6ae68" stroke-width="1.6" stroke-opacity=".75"/>`;
+            lines += `<circle cx="${sx}" cy="${sy}" r="3.2" fill="#d6ae68"/>`;
+            const t = b.t;
+            let off = 0,
+              segs = "";
+            ORDER.forEach((s) => {
+              const w = ((bw - 76) * t[s]) / t.total;
+              if (w > 0)
+                segs += `<rect x="${64 + off}" y="56" width="${w}" height="6" fill="${BAR[s]}"/>`;
+              off += w;
+            });
+            nodes += `<g class="ov-node" tabindex="0" role="link" data-id="${b.id}" transform="translate(${x - bw / 2},${y - bh / 2})">
+              <title>${esc(b.name)}: ${t.done} of ${t.total} completed</title>
+              <rect class="ov-box" width="${bw}" height="${bh}" rx="20" fill="#10152b" stroke="#d6ae68" stroke-opacity=".55" stroke-width="1.4"/>
+              <circle cx="34" cy="${bh / 2}" r="21" fill="rgba(214,174,104,.14)" stroke="#d6ae68" stroke-opacity=".6"/>
+              <g transform="translate(22,${bh / 2 - 12})" color="#d6ae68">${icon(b.icon, 24)}</g>
+              <text x="64" y="30" font-family="Noto, sans-serif" font-size="14" font-weight="600" fill="#f8f6f0">${esc(b.name)}</text>
+              <text x="64" y="47" font-family="Noto, sans-serif" font-size="12" fill="#c9c6e3">${t.done}/${t.total} completed · ${String(i + 1).padStart(2, "0")}</text>
+              <clipPath id="cl${i}"><rect x="64" y="56" width="${bw - 76}" height="6" rx="3"/></clipPath>
+              <rect x="64" y="56" width="${bw - 76}" height="6" rx="3" fill="#25265e"/>
+              <g clip-path="url(#cl${i})">${segs}</g>
+            </g>`;
+          });
+          const hub = `
+            <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#e8dcc0" stroke-dasharray="3 7"/>
+            <circle cx="${cx}" cy="${cy}" r="172" fill="none" stroke="#d6ae68" stroke-opacity=".25"/>
+            <circle cx="${cx}" cy="${cy}" r="150" fill="#1d2150" stroke="#d6ae68" stroke-width="2"/>
+            <circle cx="${cx}" cy="${cy}" r="140" fill="none" stroke="#d6ae68" stroke-opacity=".35"/>
+            <image href="assets/logo-emblem-gold.png" x="${cx - 34}" y="${cy - 96}" width="68" height="68"/>
+            <text x="${cx}" y="${cy + 10}" text-anchor="middle" font-family="Tiro, serif" font-size="24" letter-spacing="2" fill="#d6ae68">JYOTISH KALASH</text>
+            <text x="${cx}" y="${cy + 38}" text-anchor="middle" font-family="Tiro, serif" font-size="16" fill="#f8f6f0">Complete Astrology Ecosystem</text>
+            <text x="${cx}" y="${cy + 68}" text-anchor="middle" font-family="Noto, sans-serif" font-size="13" fill="#c9c6e3">${all.done} of ${all.total} complete · ${pct(all.done, all.total)}%</text>`;
+          svg.innerHTML = lines + hub + nodes;
+          svg.querySelectorAll(".ov-node").forEach((g) => {
+            const go = () => jump(g.dataset.id);
+            g.addEventListener("click", go);
+            g.addEventListener("keydown", (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                go();
+              }
+            });
+          });
+
+          // mobile grid
+          document.getElementById("ovgrid").innerHTML = D.branches
+            .map((b) => {
+              const segs = ORDER.map(
+                (s) =>
+                  `<span style="width:${(b.t[s] / b.t.total) * 100}%;background:${BAR[s]}"></span>`,
+              ).join("");
+              return `<a class="ov-tile" href="#b-${b.id}"><span style="color:#7a5a22">${icon(b.icon, 22)}</span><span class="t">${esc(b.name)}</span><span class="c">${b.t.done}/${b.t.total} completed</span><span class="mini">${segs}</span></a>`;
+            })
+            .join("");
+        })();
+
+        function jump(id) {
+          const el = document.getElementById("b-" + id);
+          if (!el) return;
+          el.classList.remove("collapsed", "hidden");
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        // ---- feature tree cards ----
+        function renderNodes(nodes) {
+          return nodes
+            .map((n) => {
+              const kids =
+                n.c && n.c.length ? `<ul>${renderNodes(n.c)}</ul>` : "";
+              const caret = kids
+                ? `<button class="caret" type="button" aria-label="Show or hide sub-features" aria-expanded="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>`
+                : "";
+              const desc = n.d ? `<div class="desc">${esc(n.d)}</div>` : "";
+              return `<li data-s="${n.s}"><div class="row"><div class="txt"><div class="name">${caret}<span class="label">${esc(n.n)}</span></div>${desc}</div>${pill(n.s)}</div>${kids}</li>`;
+            })
+            .join("");
+        }
+        const cards = document.getElementById("cards");
+        cards.innerHTML = D.branches
+          .map((b, i) => {
+            const t = b.t;
+            const bar = ORDER.map(
+              (s) =>
+                `<span style="width:${(t[s] / t.total) * 100}%;background:${BAR[s]}"></span>`,
+            ).join("");
+            const tl = ORDER.filter((s) => t[s])
+              .map(
+                (s) =>
+                  `<span><i class="dot s-${s}"></i>${t[s]} ${STATUS[s].label.toLowerCase()}</span>`,
+              )
+              .join("");
+            return `<section class="card" id="b-${b.id}">
+              <div class="card-head" role="button" tabindex="0" aria-expanded="true">
+                <div class="medal">${icon(b.icon)}</div>
+                <div class="card-title">
+                  <div class="no">MAIN FEATURE ${String(i + 1).padStart(2, "0")}</div>
+                  <h3>${esc(b.name)}<small>${esc(b.hi)}</small></h3>
+                  <div class="src">${esc(b.src)}</div>
+                </div>
+                <div class="card-count"><div class="big">${t.done}/${t.total}</div><div class="lbl">completed</div></div>
+              </div>
+              <div class="card-bar">${bar}</div>
+              <div class="card-body">
+                <div class="tally">${tl}</div>
+                <ul class="tree">${renderNodes(b.items)}</ul>
+              </div>
+            </section>`;
+          })
+          .join("");
+
+        cards.addEventListener("click", (e) => {
+          const caret = e.target.closest(".caret");
+          if (caret) {
+            const li = caret.closest("li");
+            li.classList.toggle("closed");
+            caret.setAttribute(
+              "aria-expanded",
+              String(!li.classList.contains("closed")),
+            );
+            return;
+          }
+          const head = e.target.closest(".card-head");
+          if (head) toggleCard(head);
+        });
+        cards.addEventListener("keydown", (e) => {
+          const head = e.target.closest(".card-head");
+          if (head && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            toggleCard(head);
+          }
+        });
+        function toggleCard(head) {
+          const card = head.closest(".card");
+          card.classList.toggle("collapsed");
+          head.setAttribute(
+            "aria-expanded",
+            String(!card.classList.contains("collapsed")),
+          );
+        }
+
+        // ---- filters + search ----
+        const active = new Set(ORDER);
+        document.getElementById("filters").innerHTML = ORDER.map(
+          (s) =>
+            `<button class="chip" type="button" data-s="${s}" aria-pressed="true"><span class="dot s-${s}"></span>${STATUS[s].label} <span class="n">${all[s]}</span></button>`,
+        ).join("");
+        document.getElementById("filters").addEventListener("click", (e) => {
+          const chip = e.target.closest(".chip");
+          if (!chip) return;
+          const s = chip.dataset.s;
+          if (active.has(s) && active.size === ORDER.length) {
+            // first click isolates one status
+            active.clear();
+            active.add(s);
+          } else if (active.has(s)) {
+            active.delete(s);
+            if (!active.size) ORDER.forEach((x) => active.add(x));
+          } else active.add(s);
+          document
+            .querySelectorAll("#filters .chip")
+            .forEach((c) =>
+              c.setAttribute("aria-pressed", String(active.has(c.dataset.s))),
+            );
+          apply();
+        });
+        const q = document.getElementById("q");
+        q.addEventListener("input", apply);
+
+        function apply() {
+          const term = q.value.trim().toLowerCase();
+          let anyCard = false;
+          document.querySelectorAll(".card").forEach((card) => {
+            const branchHit =
+              term &&
+              card.querySelector("h3").textContent.toLowerCase().includes(term);
+            const visit = (li) => {
+              const label = li.querySelector(":scope > .row .label");
+              const desc = li.querySelector(":scope > .row .desc");
+              const raw =
+                label.dataset.raw || (label.dataset.raw = label.textContent);
+              const text = (
+                raw +
+                " " +
+                (desc ? desc.textContent : "")
+              ).toLowerCase();
+              const selfHit =
+                active.has(li.dataset.s) &&
+                (!term || branchHit || text.includes(term));
+              let kidHit = false;
+              li.querySelectorAll(":scope > ul > li").forEach((k) => {
+                if (visit(k)) kidHit = true;
+              });
+              const show = selfHit || kidHit;
+              li.classList.toggle("hide", !show);
+              li.classList.toggle("dim", show && !selfHit);
+              if (kidHit && term) li.classList.remove("closed");
+              label.innerHTML =
+                term && !branchHit && raw.toLowerCase().includes(term)
+                  ? esc(raw).replace(
+                      new RegExp(
+                        term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+                        "ig",
+                      ),
+                      (m) => `<mark>${m}</mark>`,
+                    )
+                  : esc(raw);
+              return show;
+            };
+            let has = false;
+            card.querySelectorAll(".tree > li").forEach((li) => {
+              if (visit(li)) has = true;
+            });
+            card.classList.toggle("hidden", !has);
+            if (has) anyCard = true;
+            markLast(card);
+          });
+          document.getElementById("empty").style.display = anyCard
+            ? "none"
+            : "block";
+        }
+        // keep the connector spine ending at the last visible row
+        function markLast(card) {
+          card.querySelectorAll("ul").forEach((ul) => {
+            const vis = [...ul.children].filter(
+              (li) => !li.classList.contains("hide"),
+            );
+            [...ul.children].forEach((li) => li.classList.remove("vis-last"));
+            if (vis.length) vis[vis.length - 1].classList.add("vis-last");
+          });
+        }
+        document.querySelectorAll(".card").forEach(markLast);
+
+        const toggleAll = document.getElementById("toggleAll");
+        toggleAll.addEventListener("click", () => {
+          const collapse = toggleAll.textContent === "Collapse all";
+          document
+            .querySelectorAll(".card")
+            .forEach((c) => c.classList.toggle("collapsed", collapse));
+          toggleAll.textContent = collapse ? "Expand all" : "Collapse all";
+        });
+        window.addEventListener("beforeprint", () => {
+          document
+            .querySelectorAll(".card")
+            .forEach((c) => c.classList.remove("collapsed"));
+        });
+
+        // ---- footer ----
+        document.getElementById("oos").innerHTML = D.outOfScope
+          .map((x) => `<li>${esc(x)}</li>`)
+          .join("");
+        document.getElementById("foot").textContent =
+          `Complete Feature Map · generated ${fmtDate} · ${all.total} functionalities: ${all.done} completed, ${all.wip} in progress, ${all.soon} coming soon, ${all.verify} to be verified`;
+
+        document.documentElement.dataset.ready = "1";
+      })();
+    </script>
+  </body>
+</html>
