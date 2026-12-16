@@ -129,7 +129,14 @@ export function KundliHeader<T extends string>({
         </View>
       </View>
 
-      <NavyTabs tabs={tabs} value={value} onChange={onChange} style={styles.tabs} />
+      <NavyTabs
+        tabs={tabs}
+        value={value}
+        onChange={onChange}
+        scrollable
+        contentInset={20}
+        style={styles.tabs}
+      />
     </View>
   );
 }
@@ -199,5 +206,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tabs: { marginTop: 14, paddingHorizontal: 20 },
+  tabs: { marginTop: 14 },
 });
