@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useState, type ComponentProps } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { useFieldError } from '@/components/formErrors';
@@ -180,26 +181,34 @@ export default function KundliFormScreen() {
               <AppText variant="caption" weight="bold" color="gold" style={styles.eyebrow}>
                 {t('kundliForm.quickPick').toUpperCase()}
               </AppText>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.quickRow}
-              >
+              <View style={styles.quickLine}>
                 <QuickAvatar
                   label={t('kundliForm.new')}
                   selected={false}
                   onPress={() => pickProfile(null)}
                   isNew
                 />
-                {saved.map((p) => (
-                  <QuickAvatar
-                    key={p.id}
-                    label={p.name.trim().split(/\s+/)[0] ?? p.name}
-                    selected={selectedId === p.id}
-                    onPress={() => pickProfile(p)}
-                  />
-                ))}
-              </ScrollView>
+                <View style={styles.quickDivider} />
+                <View style={styles.quickScrollWrap}>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={styles.quickScroll}
+                    contentContainerStyle={styles.quickRow}
+                  >
+                    {saved.map((p) => (
+                      <QuickAvatar
+                        key={p.id}
+                        label={p.name.trim().split(/\s+/)[0] ?? p.name}
+                        selected={selectedId === p.id}
+                        onPress={() => pickProfile(p)}
+                      />
+                    ))}
+                  </ScrollView>
+                  <EdgeFade side="left" />
+                  <EdgeFade side="right" />
+                </View>
+              </View>
             </View>
           )}
         </NavyHeader>
@@ -487,6 +496,24 @@ function QuickAvatar({
   );
 }
 
+/** Soft navy fade so scrolling avatars dissolve at the edge instead of being cut off. */
+function EdgeFade({ side }: { side: 'left' | 'right' }) {
+  const id = `fade-${side}`;
+  return (
+    <View pointerEvents="none" style={[styles.fade, side === 'left' ? { left: 0 } : { right: 0 }]}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor={colors.night} stopOpacity={side === 'left' ? 1 : 0} />
+            <Stop offset="1" stopColor={colors.night} stopOpacity={side === 'left' ? 0 : 1} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   pressed: { opacity: 0.75 },
@@ -503,7 +530,17 @@ const styles = StyleSheet.create({
   },
   quick: { gap: 8 },
   eyebrow: { letterSpacing: 1 },
-  quickRow: { gap: 14, paddingRight: 8 },
+  quickLine: { flexDirection: 'row', gap: 14 },
+  quickScroll: { flex: 1 },
+  quickDivider: {
+    width: StyleSheet.hairlineWidth,
+    alignSelf: 'stretch',
+    marginBottom: 22,
+    backgroundColor: 'rgba(201,198,227,0.3)',
+  },
+  quickScrollWrap: { flex: 1 },
+  fade: { position: 'absolute', top: 0, bottom: 0, width: 16 },
+  quickRow: { gap: 14, paddingHorizontal: 8 },
   quickItem: { alignItems: 'center', gap: 4, width: 68 },
   avatar: {
     width: 48,
