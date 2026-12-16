@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
+import { MatchCharts } from '@/features/astrology/matching/MatchCharts';
 import { MatchBirthDetails } from '@/features/astrology/BirthDetailsTable';
 import { ExpertCta } from '@/features/astrology/KundliSections';
 import { kootaValueLabel } from '@/features/astrology/labels';
@@ -60,6 +61,11 @@ export function MatchResultView({ report }: { report: MatchReport }) {
                   content: (
                     <MatchBirthDetails boy={report.boy} girl={report.girl} result={result} />
                   ),
+                },
+                {
+                  key: 'chart',
+                  label: t('matching.chart'),
+                  content: <MatchCharts boy={report.boy} girl={report.girl} />,
                 },
               ]
             : []),

@@ -96,6 +96,33 @@ export function useLastKundliPreview() {
   });
 }
 
+/** Chart of one side of a match, calculated from the birth details the match was made with. */
+export function useBirthChart(birth: BirthInput) {
+  return useQuery({
+    queryKey: ['birth-chart', birth] as const,
+    queryFn: ({ signal }) =>
+      apiRequest('/kundli/preview', kundliResponseSchema, {
+        method: 'POST',
+        body: {
+          name: birth.name,
+          gender: birth.gender,
+          birthDate: birth.birthDate,
+          birthTime: birth.birthTime,
+          timeUnknown: birth.birthTime === null,
+          placeName: birth.placeName,
+          latitude: birth.latitude,
+          longitude: birth.longitude,
+          timeZoneId: birth.timeZoneId,
+        } satisfies BirthDetailsRequest,
+        auth: 'optional',
+        signal,
+      }),
+    // A chart only changes with its birth details, which are the key.
+    staleTime: Infinity,
+    meta: { persist: true },
+  });
+}
+
 const MATCH_HISTORY_SIZE = 50; // the API keeps the last 50
 
 export function useMatchHistory() {
