@@ -24,7 +24,7 @@ export default function ProfileTab() {
   return (
     <Screen
       edges={['top']}
-      header={<Header title={t('nav.profile')} back={false} />}
+      header={<Header title={t('nav.profile')} back />}
       refreshing={me.isRefetching}
       onRefresh={() => void me.refetch()}
     >

@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useCanGoBack, useFocusEffect } from 'expo-router';
+import { useCanGoBack, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
 import { SerifText } from '@/features/home/ui';
+import { goBack } from '@/lib/navHistory';
 import { colors } from '@/theme';
 
 /** Radius of the header's rounded bottom; pass it as Screen `headerOverlap` for a seamless scroll. */
@@ -57,6 +58,7 @@ export function NavyHeader({
   titleSize = 24,
   subtitle,
   back,
+  onBack,
   right,
   children,
 }: {
@@ -67,6 +69,8 @@ export function NavyHeader({
   subtitle?: string | undefined;
   /** Show a back button (default: when there is somewhere to go back to). */
   back?: boolean;
+  /** Override what Back does (default: router.back()). */
+  onBack?: () => void;
   right?: ReactNode;
   /** Extra content under the title (e.g. key facts). */
   children?: ReactNode;
@@ -96,11 +100,7 @@ export function NavyHeader({
       </View>
       <View style={styles.row}>
         {showBack && (
-          <NavyIconButton
-            icon="arrow-back"
-            label={t('common.back')}
-            onPress={() => router.back()}
-          />
+          <NavyIconButton icon="arrow-back" label={t('common.back')} onPress={onBack ?? goBack} />
         )}
         <View style={styles.flex}>
           {eyebrow !== undefined && (

@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useCanGoBack } from 'expo-router';
+import { useCanGoBack } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { goBack } from '@/lib/navHistory';
 import { colors, spacing, touchTarget } from '@/theme';
 
 interface HeaderProps {
@@ -24,7 +25,7 @@ export function Header({ title, back, right }: HeaderProps) {
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
           hitSlop={8}
-          onPress={() => router.back()}
+          onPress={goBack}
           style={styles.iconButton}
         >
           <Ionicons name="arrow-back" size={24} color={colors.text} />

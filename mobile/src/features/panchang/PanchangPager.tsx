@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -39,6 +39,7 @@ import { Gradient, SerifText } from '@/features/home/ui';
 import { PlaceField } from '@/features/places/PlaceField';
 import { addDays, formatShortDate, fromIsoDate, toIsoDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
+import { goBack } from '@/lib/navHistory';
 import { useNow } from '@/lib/useNow';
 import { colors } from '@/theme';
 
@@ -695,7 +696,7 @@ export function PanchangPager({ initial }: { initial: PanchangTab }) {
         <HeroSky />
 
         <View style={styles.header}>
-          <RoundButton icon="arrow-back" label={t('common.back')} onPress={() => router.back()} />
+          <RoundButton icon="arrow-back" label={t('common.back')} onPress={goBack} />
           <TabSwitch active={page} onPick={goTo} />
           <TodayPill isToday={date === today} onPress={() => setDate(today)} />
         </View>

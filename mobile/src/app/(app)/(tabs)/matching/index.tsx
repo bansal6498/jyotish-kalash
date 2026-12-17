@@ -42,9 +42,7 @@ export default function MatchHistoryScreen() {
       headerOverlap={NAVY_HEADER_RADIUS}
       scroll={false}
       edges={[]}
-      header={
-        <NavyHeader title={t('matching.title')} subtitle={t('matching.subtitle')} back={false} />
-      }
+      header={<NavyHeader title={t('matching.title')} subtitle={t('matching.subtitle')} back />}
     >
       {!signedIn ? (
         // Guests have no saved matches.
