@@ -10,7 +10,8 @@ namespace JyotishKalash.Application.Users;
 /// <param name="Gender"><c>male</c>, <c>female</c> or <c>other</c>.</param>
 /// <param name="PreferredLanguage"><c>en</c> or <c>hi</c>.</param>
 /// <param name="ProfileComplete">True once the user has a name and a primary birth profile.</param>
-public sealed record MeDto(Guid Id, string PhoneNumber, string? Name, string? Email, Gender? Gender, PreferredLanguage PreferredLanguage, bool ProfileComplete);
+/// <param name="PhotoUrl">Profile picture URL; null when none (the app shows the name's initial).</param>
+public sealed record MeDto(Guid Id, string PhoneNumber, string? Name, string? Email, Gender? Gender, PreferredLanguage PreferredLanguage, bool ProfileComplete, string? PhotoUrl);
 
 /// <summary>Replaces the editable profile fields.</summary>
 /// <param name="Name">Full name, 2–100 characters.</param>

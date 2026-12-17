@@ -160,6 +160,7 @@ public sealed partial class AccountDeletionService(
         user.Name = null;
         user.Email = null;
         user.Gender = null;
+        user.PhotoUrl = null;
         user.LastLoginAt = null;
         user.IsDeleted = true;
         user.DeletedAt = now;

@@ -23,7 +23,8 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const { t } = useTranslation();
-  const name = useMe().data?.name?.trim();
+  const me = useMe().data;
+  const name = me?.name?.trim();
   // Height of the fixed header; the content starts under it and scrolls beneath its rounded edge.
   const [headerHeight, setHeaderHeight] = useState(insets.top + 72);
   useAutoDetectPanchangPlace();
@@ -71,7 +72,7 @@ export default function HomeScreen() {
           right={
             <View style={styles.headerActions}>
               <NotificationBell />
-              <ProfileAvatar name={name} />
+              <ProfileAvatar name={name} photoUrl={me?.photoUrl} />
             </View>
           }
         />
