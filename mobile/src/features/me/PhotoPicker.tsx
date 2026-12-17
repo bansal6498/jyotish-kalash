@@ -5,6 +5,7 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { showToast } from '@/components/Toast';
 import { useRemovePhoto, useSetPhoto } from '@/features/me/api';
+import { errorMessage } from '@/lib/errors';
 import { colors } from '@/theme';
 
 const SIZE = 96;
@@ -38,8 +39,8 @@ export function PhotoPicker({
     if (!asset) return;
     try {
       await setPhoto.mutateAsync({ uri: asset.uri, mimeType: asset.mimeType });
-    } catch {
-      showToast(t('profile.photoError'), 'error');
+    } catch (error) {
+      showToast(`${t('profile.photoError')}: ${errorMessage(error, t)}`, 'error');
     }
   };
 

@@ -66,10 +66,14 @@ export function useSetPhoto() {
   return useMutation({
     mutationFn: (image: { uri: string; mimeType?: string | null }) => {
       const form = new FormData();
-      const type = image.mimeType ?? 'image/jpeg';
+      // The server only accepts JPEG/PNG/WebP (it re-encodes anyway); the picker may report HEIC.
+      const type =
+        image.mimeType === 'image/png' || image.mimeType === 'image/webp'
+          ? image.mimeType
+          : 'image/jpeg';
       form.append('file', {
         uri: image.uri,
-        name: `profile.${type === 'image/png' ? 'png' : 'jpg'}`,
+        name: `profile.${type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg'}`,
         type,
       } as unknown as Blob);
       return apiRequest('/me/photo', meSchema, { method: 'PUT', body: form });
