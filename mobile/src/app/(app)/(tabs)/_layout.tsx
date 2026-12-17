@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLanguage } from '@/components/useLanguage';
+import { useNavTrail } from '@/lib/navHistory';
 import { colors, fontFamily } from '@/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -33,23 +34,54 @@ function useActiveTab(): string | undefined {
   return current ? (PARENT_TAB[current] ?? current) : undefined;
 }
 
-const TAB_BAR_HEIGHT = 66;
+// Docked footer: the Home header's shape flipped (full width, rounded top corners) with a gold-lit active tab.
+const TAB_BAR_CONTENT = 85;
+const DOCK_RADIUS = 32;
+const GLOW = colors.gold; // app gold, lights the active tab
+const GLOW_INK = colors.night; // navy icon on the lit circle
 
 export default function TabsLayout() {
+  useNavTrail();
   const { t } = useTranslation();
   const language = useLanguage();
   const insets = useSafeAreaInsets();
   return (
     <Tabs
+      screenListeners={({ navigation, route }) => ({
+        // The tab bar re-applies the params Profile/Home left on the tab (screen: 'orders'), which
+        // reopens that screen. Clear its stack and open the first screen ourselves instead.
+        tabPress: (e) => {
+          if (navigation.isFocused()) return;
+          e.preventDefault();
+          const stackKey = navigation
+            .getState()
+            .routes.find((r: { key: string }) => r.key === route.key)?.state?.key;
+          if (stackKey) navigation.dispatch({ type: 'POP_TO_TOP', target: stackKey });
+          navigation.navigate(route.name, { screen: 'index' });
+        },
+      })}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.gold,
+        tabBarActiveTintColor: GLOW,
         tabBarInactiveTintColor: colors.lavenderMuted,
+        tabBarBackground: () => <DockBackground />,
+        // Size the icon slot to the 36pt circle (the default slot is smaller, so the circle overflowed it) and set the circle-to-name gap.
+        tabBarIconStyle: { width: 36, height: 36, marginBottom: 8 },
         tabBarStyle: {
-          backgroundColor: colors.nightBar,
-          borderTopColor: 'rgba(214,174,104,0.22)',
-          // Room for a two-line label (default is 49 + inset).
-          height: TAB_BAR_HEIGHT + insets.bottom,
+          position: 'relative',
+          backgroundColor: 'transparent',
+          borderTopWidth: 0,
+          // Content height plus the safe-area inset so the bar runs under the home indicator.
+          height: TAB_BAR_CONTENT + insets.bottom,
+          paddingBottom: insets.bottom + 3, // plus the item's 5pt = 8pt below the label
+          paddingTop: 9, // plus the tab item's own 5pt = 14pt above the circle
+          borderTopLeftRadius: DOCK_RADIUS,
+          borderTopRightRadius: DOCK_RADIUS,
+          shadowColor: '#000',
+          shadowOpacity: 0.3,
+          shadowRadius: 14,
+          shadowOffset: { width: 0, height: -4 },
+          elevation: 12,
         },
       }}
     >
@@ -78,6 +110,11 @@ export default function TabsLayout() {
   );
 }
 
+/** Solid navy surface with rounded top corners, the same navy as the Home header. */
+function DockBackground() {
+  return <View style={styles.dock} pointerEvents="none" />;
+}
+
 function TabLabel({
   name,
   title,
@@ -92,10 +129,10 @@ function TabLabel({
     <Text
       numberOfLines={2}
       style={{
-        color: focused ? colors.gold : colors.lavenderMuted,
+        color: focused ? GLOW : colors.lavenderMuted,
         fontFamily: fontFamily(language, focused ? 'bold' : 'medium'),
-        fontSize: 11,
-        lineHeight: language === 'hi' ? 16 : 13, // Devanagari needs taller lines
+        fontSize: 15,
+        lineHeight: language === 'hi' ? 22 : 18, // Devanagari needs taller lines
         textAlign: 'center',
       }}
     >
@@ -111,18 +148,36 @@ function TabIcon({ name, icon }: { name: string; icon: IconName }) {
   const focused = useActiveTab() === name;
   return (
     <View style={[styles.iconPill, focused && styles.iconPillActive]}>
-      <Ionicons name={icon} size={20} color={focused ? colors.gold : colors.lavenderMuted} />
+      <Ionicons name={icon} size={20} color={focused ? GLOW_INK : colors.lavenderMuted} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  dock: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderTopLeftRadius: DOCK_RADIUS,
+    borderTopRightRadius: DOCK_RADIUS,
+    backgroundColor: colors.night,
+    overflow: 'hidden',
+  },
   iconPill: {
-    width: 44,
-    height: 28,
-    borderRadius: 14,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconPillActive: { backgroundColor: 'rgba(214,174,104,0.16)' },
+  iconPillActive: {
+    backgroundColor: GLOW,
+    shadowColor: GLOW,
+    shadowOpacity: 0.55,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 6,
+  },
 });

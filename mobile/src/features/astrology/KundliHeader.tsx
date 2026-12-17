@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router, useCanGoBack, useFocusEffect } from 'expo-router';
+import { useCanGoBack, useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
 import { SerifText } from '@/features/home/ui';
+import { goBack } from '@/lib/navHistory';
 import { colors } from '@/theme';
 
 /** Gold "PDF" pill for the header's action slot; shows a spinner while the PDF is made. */
@@ -82,7 +83,7 @@ export function KundliHeader({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('common.back')}
-            onPress={() => router.back()}
+            onPress={goBack}
             hitSlop={4}
             style={({ pressed }) => [styles.back, pressed && styles.pressed]}
           >
