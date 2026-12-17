@@ -5,9 +5,8 @@ import { useCallback, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, G } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
-import { SerifText } from '@/features/home/ui';
+import { HeroBackdrop, SerifText } from '@/features/home/ui';
 import { goBack } from '@/lib/navHistory';
 import { colors } from '@/theme';
 
@@ -89,15 +88,7 @@ export function NavyHeader({
 
   return (
     <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Svg width={300} height={220} viewBox="0 0 300 220" style={styles.rings}>
-          <G fill="none" stroke={colors.gold} strokeOpacity={0.13}>
-            <Circle cx={260} cy={50} r={60} />
-            <Circle cx={260} cy={50} r={90} />
-            <Circle cx={260} cy={50} r={120} strokeDasharray="2 6" />
-          </G>
-        </Svg>
-      </View>
+      <HeroBackdrop />
       <View style={styles.row}>
         {showBack && (
           <NavyIconButton icon="arrow-back" label={t('common.back')} onPress={onBack ?? goBack} />
@@ -140,7 +131,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     gap: 14,
   },
-  rings: { position: 'absolute', top: 0, right: 0 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1, minWidth: 0 },
   eyebrow: { letterSpacing: 0.4 },

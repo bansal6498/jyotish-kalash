@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Gradient, HERO_GRADIENT } from '@/features/home/ui';
 import { useLanguage } from '@/components/useLanguage';
 import { useNavTrail } from '@/lib/navHistory';
 import { colors, fontFamily } from '@/theme';
@@ -110,9 +111,16 @@ export default function TabsLayout() {
   );
 }
 
-/** Solid navy surface with rounded top corners, the same navy as the Home header. */
+// Straight top-to-bottom (no diagonal, so no light corner) and a deeper indigo than the header's start.
+const DOCK_GRADIENT = [colors.night, HERO_GRADIENT[1], '#22235A'] as const;
+
+/** Rounded-top dock in the headers' navy-to-indigo gradient, mirrored so the indigo sits at the screen edge. */
 function DockBackground() {
-  return <View style={styles.dock} pointerEvents="none" />;
+  return (
+    <View style={styles.dock} pointerEvents="none">
+      <Gradient colors={DOCK_GRADIENT} angle={180} />
+    </View>
+  );
 }
 
 function TabLabel({

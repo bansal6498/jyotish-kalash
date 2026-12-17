@@ -28,7 +28,7 @@ import {
   type MatchReport,
   type MatchResult,
 } from '@/features/astrology/types';
-import { Gradient, SerifText } from '@/features/home/ui';
+import { Gradient, HERO_GRADIENT, HERO_GRADIENT_ANGLE, SerifText } from '@/features/home/ui';
 import { formatShortDate } from '@/lib/dates';
 import { colors, type StatusTone } from '@/theme';
 
@@ -129,16 +129,12 @@ function MatchHero({ report }: { report: MatchReport }) {
 
   return (
     <View style={styles.hero}>
-      <Gradient colors={[colors.indigo, colors.navy]} angle={160} />
+      <Gradient colors={HERO_GRADIENT} angle={HERO_GRADIENT_ANGLE} />
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Svg width={260} height={200} viewBox="0 0 260 200" style={styles.heroRings}>
           <G fill="none" stroke={colors.gold} strokeOpacity={0.12}>
             <Circle cx={220} cy={40} r={56} />
             <Circle cx={220} cy={40} r={88} strokeDasharray="2 6" />
-          </G>
-          <G fill={colors.ivory} fillOpacity={0.5}>
-            <Circle cx={40} cy={30} r={1.2} />
-            <Circle cx={140} cy={14} r={1} />
           </G>
         </Svg>
       </View>

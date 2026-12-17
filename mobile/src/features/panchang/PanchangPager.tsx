@@ -15,7 +15,6 @@ import {
   type LayoutChangeEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, G } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
 import { useDateTimePicker } from '@/components/DateTimePickerSheet';
 import { usePanchang } from '@/features/astrology/api';
@@ -33,7 +32,7 @@ import {
   type TimeWindow,
 } from '@/features/astrology/types';
 import { useEffectivePanchangPlace } from '@/features/astrology/usePanchangPlace';
-import { Gradient, SerifText } from '@/features/home/ui';
+import { Gradient, HeroBackdrop, SerifText } from '@/features/home/ui';
 import { addDays, formatShortDate, fromIsoDate, toIsoDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { goBack } from '@/lib/navHistory';
@@ -62,27 +61,6 @@ const TONE_ON_NAVY: Record<ChoghadiyaQuality, string> = {
 };
 
 // ---------- Small pieces ----------
-
-/** Faint gold rings and a few stars, as behind the Home hero. */
-function HeroSky() {
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Svg width={320} height={260} viewBox="0 0 320 260" style={styles.rings}>
-        <G fill="none" stroke={colors.gold} strokeOpacity={0.14}>
-          <Circle cx={280} cy={60} r={70} />
-          <Circle cx={280} cy={60} r={105} />
-          <Circle cx={280} cy={60} r={140} strokeDasharray="2 6" />
-        </G>
-        <G fill={colors.ivory}>
-          <Circle cx={40} cy={30} r={1.4} opacity={0.6} />
-          <Circle cx={150} cy={18} r={1.1} opacity={0.5} />
-          <Circle cx={205} cy={120} r={1.3} opacity={0.45} />
-          <Circle cx={95} cy={150} r={1} opacity={0.4} />
-        </G>
-      </Svg>
-    </View>
-  );
-}
 
 function RoundButton({
   icon,
@@ -689,8 +667,7 @@ export function PanchangPager({ initial }: { initial: PanchangTab }) {
   return (
     <View style={styles.screen}>
       <View style={[styles.hero, { paddingTop: insets.top + 10 }]}>
-        <Gradient colors={['#2B2A6B', '#1B1D45', colors.night]} angle={165} />
-        <HeroSky />
+        <HeroBackdrop />
 
         <View style={styles.header}>
           <RoundButton icon="arrow-back" label={t('common.back')} onPress={goBack} />
@@ -836,7 +813,6 @@ const styles = StyleSheet.create({
     gap: 14,
     zIndex: 1,
   },
-  rings: { position: 'absolute', top: 0, right: 0 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   round: {
     width: 40,

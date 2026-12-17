@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Circle, G, Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { usePanchang } from '@/features/astrology/api';
@@ -17,7 +18,7 @@ import {
 } from '@/features/astrology/types';
 import { useEffectivePanchangPlace } from '@/features/astrology/usePanchangPlace';
 import { moonLitPath } from '@/features/home/moonPhase';
-import { SerifText } from '@/features/home/ui';
+import { HeroBackdrop, SerifText } from '@/features/home/ui';
 import { toIsoDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { useNow } from '@/lib/useNow';
@@ -77,24 +78,6 @@ function ChoghadiyaCard({ now, next }: { now: ChoghadiyaPeriod; next: Choghadiya
       </View>
       <Ionicons name="chevron-forward" size={16} color={colors.lavenderMuted} />
     </Pressable>
-  );
-}
-
-/**
- * Gold orbit rings behind the hero. The rings sit exactly where NavyHeader draws
- * its own, so at rest the two line up into one set across the header's edge.
- */
-function Backdrop() {
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <Svg width={300} height={220} viewBox="0 0 300 220" style={styles.backdrop}>
-        <G fill="none" stroke={colors.gold} strokeOpacity={0.13}>
-          <Circle cx={260} cy={50} r={60} />
-          <Circle cx={260} cy={50} r={90} />
-          <Circle cx={260} cy={50} r={120} strokeDasharray="2 6" />
-        </G>
-      </Svg>
-    </View>
   );
 }
 
@@ -197,8 +180,8 @@ function Chips({ panchang }: { panchang: Panchang }) {
   );
 }
 
-/** Navy top of Home, starting under the fixed header: today's date with tithi and Moon, Panchang highlights. */
-export function TodayHero({ topInset }: { topInset: number }) {
+/** Navy top of Home, one block with the greeting row on top: today's date with tithi and Moon, Panchang highlights. */
+export function TodayHero({ topInset, greeting }: { topInset: number; greeting?: ReactNode }) {
   const { t } = useTranslation();
   const { place } = useEffectivePanchangPlace();
   const now = useNow();
@@ -216,7 +199,8 @@ export function TodayHero({ topInset }: { topInset: number }) {
 
   return (
     <View style={[styles.hero, { paddingTop: topInset }]}>
-      <Backdrop />
+      <HeroBackdrop />
+      {greeting}
       <OfflineBanner />
       <DateBlock panchang={p} now={today} />
 
@@ -275,7 +259,6 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
     overflow: 'hidden',
   },
-  backdrop: { position: 'absolute', top: 0, right: 0 },
   flex: { flex: 1, minWidth: 0 },
   dateRow: {
     marginTop: 6,
