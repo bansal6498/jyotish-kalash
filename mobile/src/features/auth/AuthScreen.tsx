@@ -4,10 +4,10 @@ import { useCallback, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, G, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
 import { OfflineBanner } from '@/components/OfflineBanner';
-import { SerifText } from '@/features/home/ui';
+import { HeroBackdrop, SerifText } from '@/features/home/ui';
 import { colors, spacing } from '@/theme';
 
 const EMBLEM = require('../../../assets/brand/logo-emblem-gold.png');
@@ -103,25 +103,7 @@ function AuthHero({
   const glow = emblemSize + GLOW_PAD;
   return (
     <View style={[styles.hero, { paddingTop: insets.top + 12 }]}>
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Svg width={300} height={220} viewBox="0 0 300 220" style={styles.rings}>
-          <G fill="none" stroke={colors.gold} strokeOpacity={0.13}>
-            <Circle cx={260} cy={50} r={60} />
-            <Circle cx={260} cy={50} r={90} />
-            <Circle cx={260} cy={50} r={120} strokeDasharray="2 6" />
-          </G>
-        </Svg>
-        <Svg width={390} height={340} viewBox="0 0 390 340" style={styles.stars}>
-          <G fill={colors.ivory} fillOpacity={0.7}>
-            <Circle cx={30} cy={70} r={1} />
-            <Circle cx={92} cy={150} r={1.2} />
-            <Circle cx={330} cy={230} r={0.9} />
-            <Circle cx={48} cy={262} r={1} />
-            <Circle cx={300} cy={130} r={1} />
-            <Circle cx={360} cy={300} r={1.1} />
-          </G>
-        </Svg>
-      </View>
+      <HeroBackdrop />
 
       <View style={styles.topRow}>
         <View>{left}</View>
@@ -177,8 +159,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     alignItems: 'center',
   },
-  rings: { position: 'absolute', top: 0, right: 0 },
-  stars: { position: 'absolute', top: 0, left: 0 },
   topRow: {
     alignSelf: 'stretch',
     flexDirection: 'row',

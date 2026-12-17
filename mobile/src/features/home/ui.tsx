@@ -10,7 +10,7 @@ import {
   type TextProps,
   type ViewStyle,
 } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, G, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
 import { colors, maxFontSizeMultiplier, serifFamily, type ColorName } from '@/theme';
 
@@ -123,5 +123,35 @@ export function Gradient({ colors: stops, angle = 135, style }: GradientProps) {
         </Svg>
       )}
     </View>
+  );
+}
+
+/** Navy hero gradient shared by every page header (Panchang is the reference). */
+export const HERO_GRADIENT = ['#2B2A6B', '#1B1D45', colors.night] as const;
+export const HERO_GRADIENT_ANGLE = 165;
+
+/**
+ * Backdrop for navy page headers: the shared gradient plus faint gold orbit rings. Place it first
+ * inside a header View that has overflow: 'hidden' and a rounded bottom.
+ */
+export function HeroBackdrop() {
+  return (
+    <>
+      <Gradient colors={HERO_GRADIENT} angle={HERO_GRADIENT_ANGLE} />
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Svg
+          width={320}
+          height={260}
+          viewBox="0 0 320 260"
+          style={{ position: 'absolute', top: 0, right: 0 }}
+        >
+          <G fill="none" stroke={colors.gold} strokeOpacity={0.14}>
+            <Circle cx={280} cy={60} r={70} />
+            <Circle cx={280} cy={60} r={105} />
+            <Circle cx={280} cy={60} r={140} strokeDasharray="2 6" />
+          </G>
+        </Svg>
+      </View>
+    </>
   );
 }

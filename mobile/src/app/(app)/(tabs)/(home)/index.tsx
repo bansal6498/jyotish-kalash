@@ -1,9 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavyHeader } from '@/components/NavyHeader';
+import { AppText } from '@/components/AppText';
+import { HERO_GRADIENT, SerifText } from '@/features/home/ui';
 import { ProfileAvatar } from '@/features/home/ProfileAvatar';
 import { NotificationBell } from '@/features/notifications/ui';
 import { BookingSection } from '@/features/home/BookingSection';
@@ -25,8 +28,12 @@ export default function HomeScreen() {
   const { t } = useTranslation();
   const me = useMe().data;
   const name = me?.name?.trim();
-  // Height of the fixed header; the content starts under it and scrolls beneath its rounded edge.
-  const [headerHeight, setHeaderHeight] = useState(insets.top + 72);
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle('light');
+      return () => setStatusBarStyle('dark');
+    }, []),
+  );
   useAutoDetectPanchangPlace();
 
   const refresh = async () => {
@@ -48,13 +55,39 @@ export default function HomeScreen() {
             refreshing={refreshing}
             onRefresh={() => void refresh()}
             colors={[colors.goldDeep]}
-            progressViewOffset={headerHeight}
+            progressViewOffset={insets.top + 72}
           />
         }
       >
-        {/* Navy that continues above the hero so pull-to-refresh / iOS bounce never shows ivory. */}
+        {/* Same indigo as the hero's top, so pull-to-refresh / iOS bounce never shows ivory. */}
         <View pointerEvents="none" style={styles.overscroll} />
-        <TodayHero topInset={headerHeight} />
+        <TodayHero
+          topInset={insets.top + 10}
+          greeting={
+            <View style={styles.greeting}>
+              <View style={styles.greetingText}>
+                {name ? (
+                  <AppText variant="caption" color="gold" numberOfLines={1}>
+                    {t('home.greetingNoName')}
+                  </AppText>
+                ) : null}
+                <SerifText
+                  size={28}
+                  color="ivory"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  accessibilityRole="header"
+                >
+                  {name || t('home.greetingNoName')}
+                </SerifText>
+              </View>
+              <View style={styles.headerActions}>
+                <NotificationBell />
+                <ProfileAvatar name={name} photoUrl={me?.photoUrl} />
+              </View>
+            </View>
+          }
+        />
         {/* What the app sells first (consultations, shop), then free tools that bring people back. */}
         <BookingSection />
         <ShopSection />
@@ -62,21 +95,6 @@ export default function HomeScreen() {
         <HoroscopeSection />
         <DailySection />
       </ScrollView>
-      {/* Fixed, same navy header as the other tabs: only the content below it scrolls. */}
-      <View style={styles.header} onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>
-        <NavyHeader
-          eyebrow={name ? t('home.greetingNoName') : undefined}
-          title={name || t('home.greetingNoName')}
-          titleSize={28}
-          back={false}
-          right={
-            <View style={styles.headerActions}>
-              <NotificationBell />
-              <ProfileAvatar name={name} photoUrl={me?.photoUrl} />
-            </View>
-          }
-        />
-      </View>
     </View>
   );
 }
@@ -114,8 +132,9 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 1200,
-    backgroundColor: colors.night,
+    backgroundColor: HERO_GRADIENT[0],
   },
-  header: { position: 'absolute', top: 0, left: 0, right: 0 },
+  greeting: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 20 },
+  greetingText: { flex: 1, minWidth: 0 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

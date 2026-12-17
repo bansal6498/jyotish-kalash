@@ -5,9 +5,8 @@ import { useCallback, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, G } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
-import { SerifText } from '@/features/home/ui';
+import { HeroBackdrop, SerifText } from '@/features/home/ui';
 import { goBack } from '@/lib/navHistory';
 import { colors } from '@/theme';
 
@@ -65,18 +64,7 @@ export function KundliHeader({
 
   return (
     <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
-      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Svg width={300} height={260} viewBox="0 0 300 260" style={styles.rings}>
-          <G fill="none" stroke={colors.gold} strokeOpacity={0.14}>
-            <Circle cx={238} cy={70} r={60} />
-            <Circle cx={238} cy={70} r={92} />
-          </G>
-          <G fill={colors.ivory} fillOpacity={0.6}>
-            <Circle cx={98} cy={22} r={1.2} />
-            <Circle cx={168} cy={120} r={1} />
-          </G>
-        </Svg>
-      </View>
+      <HeroBackdrop />
 
       <View style={styles.titleRow}>
         {canGoBack && (
@@ -129,13 +117,12 @@ export const KUNDLI_HEADER_RADIUS = 34;
 
 const styles = StyleSheet.create({
   header: {
-    backgroundColor: colors.navy,
+    backgroundColor: colors.night,
     paddingBottom: 20,
     borderBottomLeftRadius: KUNDLI_HEADER_RADIUS,
     borderBottomRightRadius: KUNDLI_HEADER_RADIUS,
     overflow: 'hidden',
   },
-  rings: { position: 'absolute', top: 0, right: 0 },
   flex: { flex: 1, minWidth: 0 },
   titleRow: {
     flexDirection: 'row',
