@@ -144,6 +144,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-localization',
     '@react-native-community/datetimepicker',
     [
+      'expo-image-picker',
+      { photosPermission: 'Jyotish Kalash uses your photos so you can set a profile picture.' },
+    ],
+    [
       'expo-splash-screen',
       // Same emblem, size and colour as the first frame of src/components/AppSplash.tsx.
       { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: BRAND_NIGHT },

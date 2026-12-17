@@ -59,6 +59,7 @@ const REQUEST_TIMEOUT_MS = 20_000;
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  /** JSON-encoded, except FormData which is sent as multipart. */
   body?: unknown;
   /**
    * Send the access token (default true). 'optional': send it when logged in, else call without
@@ -72,7 +73,9 @@ interface RequestOptions {
 
 async function send(path: string, options: RequestOptions, accessToken?: string) {
   const headers: Record<string, string> = { Accept: options.accept ?? 'application/json' };
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  const isForm = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  // FormData: leave Content-Type unset so fetch adds the multipart boundary.
+  if (options.body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
   // AbortSignal.timeout/any are not available in every React Native runtime; combine by hand.
@@ -85,7 +88,12 @@ async function send(path: string, options: RequestOptions, accessToken?: string)
     return await fetch(`${env.apiUrl}${API_PREFIX}${path}`, {
       method: options.method ?? 'GET',
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body:
+        options.body === undefined
+          ? undefined
+          : isForm
+            ? (options.body as FormData)
+            : JSON.stringify(options.body),
       signal: controller.signal,
     });
   } catch (error) {

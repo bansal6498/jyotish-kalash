@@ -13,6 +13,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Name).HasMaxLength(100);
         builder.Property(u => u.Email).HasMaxLength(256);
         builder.Property(u => u.PreferredLanguage).HasMaxLength(2);
+        builder.Property(u => u.PhotoUrl).HasMaxLength(500);
 
         // One live account per phone; soft-deleted rows keep their (later anonymised) number out of the way.
         builder.HasIndex(u => u.PhoneNumber).IsUnique().HasFilter("[IsDeleted] = 0");

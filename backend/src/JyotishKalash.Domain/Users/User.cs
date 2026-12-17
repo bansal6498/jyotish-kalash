@@ -23,6 +23,9 @@ public sealed class User : Entity, ISoftDeletable
 
     public Gender? Gender { get; set; }
 
+    /// <summary>Public URL of the profile picture; null shows the name's initial.</summary>
+    public string? PhotoUrl { get; set; }
+
     public PreferredLanguage PreferredLanguage { get; set; } = PreferredLanguage.En;
 
     public UserStatus Status { get; set; } = UserStatus.Active;

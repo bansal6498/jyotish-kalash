@@ -17,6 +17,7 @@ export const meSchema = z.object({
   gender: z.enum(GENDERS).nullable(),
   preferredLanguage: z.enum(LANGUAGES),
   profileComplete: z.boolean(),
+  photoUrl: z.string().nullable().optional(),
 });
 export type Me = z.infer<typeof meSchema>;
 
@@ -57,6 +58,32 @@ export function useMe() {
 
 export function updateMe(request: UpdateMeRequest): Promise<Me> {
   return apiRequest('/me', meSchema, { method: 'PUT', body: request });
+}
+
+/** Uploads a picked image (local file uri) as my profile picture. */
+export function useSetPhoto() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (image: { uri: string; mimeType?: string | null }) => {
+      const form = new FormData();
+      const type = image.mimeType ?? 'image/jpeg';
+      form.append('file', {
+        uri: image.uri,
+        name: `profile.${type === 'image/png' ? 'png' : 'jpg'}`,
+        type,
+      } as unknown as Blob);
+      return apiRequest('/me/photo', meSchema, { method: 'PUT', body: form });
+    },
+    onSuccess: (me) => queryClient.setQueryData(meKeys.me, me),
+  });
+}
+
+export function useRemovePhoto() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiRequest('/me/photo', meSchema, { method: 'DELETE' }),
+    onSuccess: (me) => queryClient.setQueryData(meKeys.me, me),
+  });
 }
 
 export function useUpdateMe() {

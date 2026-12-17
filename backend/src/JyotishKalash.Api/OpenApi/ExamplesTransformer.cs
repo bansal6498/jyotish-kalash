@@ -188,6 +188,7 @@ public sealed class ExamplesTransformer : IOpenApiSchemaTransformer
             ["gender"] = "female",
             ["preferredLanguage"] = "hi",
             ["profileComplete"] = true,
+            ["photoUrl"] = null,
         },
         [typeof(UpdateMeRequest)] = () => new JsonObject
         {
