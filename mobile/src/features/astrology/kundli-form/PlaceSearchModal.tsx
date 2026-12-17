@@ -45,10 +45,12 @@ interface PlaceSearchModalProps {
   visible: boolean;
   onClose: () => void;
   onSelect: (place: SelectedPlace) => void;
+  /** Screen title; defaults to the birth place label. */
+  title?: string;
 }
 
 /** Full-screen birth place search (GET /places/search), with popular cities as shortcuts. */
-export function PlaceSearchModal({ visible, onClose, onSelect }: PlaceSearchModalProps) {
+export function PlaceSearchModal({ visible, onClose, onSelect, title }: PlaceSearchModalProps) {
   const { t } = useTranslation();
   const language = useLanguage();
   const insets = useSafeAreaInsets();
@@ -95,7 +97,7 @@ export function PlaceSearchModal({ visible, onClose, onSelect }: PlaceSearchModa
               <Ionicons name="chevron-back" size={20} color={colors.gold} />
             </Pressable>
             <SerifText size={26} color="ivory" accessibilityRole="header" style={styles.flex}>
-              {t('kundliForm.place')}
+              {title ?? t('kundliForm.place')}
             </SerifText>
           </View>
           <View style={styles.searchBox}>
@@ -106,7 +108,7 @@ export function PlaceSearchModal({ visible, onClose, onSelect }: PlaceSearchModa
               onChangeText={setText}
               placeholder={t('kundliForm.placeSearch.placeholder')}
               placeholderTextColor={colors.textMuted}
-              accessibilityLabel={t('kundliForm.place')}
+              accessibilityLabel={title ?? t('kundliForm.place')}
               autoCorrect={false}
               autoComplete="off"
               returnKeyType="search"

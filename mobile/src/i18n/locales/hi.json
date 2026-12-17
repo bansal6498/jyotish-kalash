@@ -294,7 +294,7 @@
     "poojaBook": "पूजा बुक करें",
     "soon": "जल्द",
     "toolsTitle": "मुफ़्त ज्योतिष",
-    "toolMatching": "मिलान",
+    "toolMatching": "कुंडली मिलान",
     "toolHoroscope": "राशिफल",
     "dailyTitle": "आज का मार्गदर्शन"
   },
@@ -1113,14 +1113,14 @@
     "title": "अंक ज्योतिष",
     "sub": "जन्म तिथि से आपका मूलांक और भाग्यांक",
     "mulank": {
-      "hindi": "मूलांक",
-      "english": "Mulank · Root number",
+      "name": "मूलांक",
+      "meaning": "मूल संख्या",
       "basis": "जन्म के दिन से",
       "description": "आपके मूल स्वभाव और रोज़मर्रा के जीवन के प्रति आपके दृष्टिकोण को दर्शाता है।"
     },
     "bhagyank": {
-      "hindi": "भाग्यांक",
-      "english": "Bhagyank · Destiny number",
+      "name": "भाग्यांक",
+      "meaning": "भाग्य संख्या",
       "basis": "पूरी जन्म तिथि से",
       "description": "आपके जीवन की दिशा, भाग्य और जीवन के लक्ष्य को दर्शाता है।"
     },
@@ -1169,16 +1169,13 @@
     },
     "relations": {
       "friendly": {
-        "hindi": "मित्र अंक",
-        "english": "Friendly numbers"
+        "name": "मित्र अंक"
       },
       "enemy": {
-        "hindi": "शत्रु अंक",
-        "english": "Enemy numbers"
+        "name": "शत्रु अंक"
       },
       "neutral": {
-        "hindi": "सम अंक",
-        "english": "Neutral numbers"
+        "name": "सम अंक"
       },
       "none": "कोई नहीं",
       "a11y": "{{name}}: {{numbers}}"

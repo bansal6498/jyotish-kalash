@@ -294,7 +294,7 @@
     "poojaBook": "Book a Pooja",
     "soon": "Soon",
     "toolsTitle": "Free Astrology",
-    "toolMatching": "Matching",
+    "toolMatching": "Kundli Matching",
     "toolHoroscope": "Horoscope",
     "dailyTitle": "Today's Guidance"
   },
@@ -689,7 +689,7 @@
     "dosha": "Dosha",
     "noDosha": "No dosha",
     "anshikDosha": "Anshik",
-    "talk": "Talk to an astrologer",
+    "talk": "Talk to an Astrologer",
     "groupBasic": "Basic Details",
     "groupChart": "Kundli Details",
     "downloadPdf": "Download PDF",
@@ -1111,16 +1111,16 @@
   },
   "numerology": {
     "title": "Numerology",
-    "sub": "Your Root and Destiny Numbers From Your Date of Birth",
+    "sub": "Your Moolank and Bhagyank From Your Date of Birth",
     "mulank": {
-      "hindi": "मूलांक",
-      "english": "Mulank · Root number",
+      "name": "Moolank",
+      "meaning": "Root number",
       "basis": "From the day of birth",
       "description": "Shows your basic nature and how you approach everyday life."
     },
     "bhagyank": {
-      "hindi": "भाग्यांक",
-      "english": "Bhagyank · Destiny number",
+      "name": "Bhagyank",
+      "meaning": "Destiny number",
       "basis": "From the full date of birth",
       "description": "Shows the direction of your life, your fortune and what you are here to achieve."
     },
@@ -1169,16 +1169,13 @@
     },
     "relations": {
       "friendly": {
-        "hindi": "मित्र अंक",
-        "english": "Friendly numbers"
+        "name": "Friendly Numbers"
       },
       "enemy": {
-        "hindi": "शत्रु अंक",
-        "english": "Enemy numbers"
+        "name": "Enemy Numbers"
       },
       "neutral": {
-        "hindi": "सम अंक",
-        "english": "Neutral numbers"
+        "name": "Neutral Numbers"
       },
       "none": "None",
       "a11y": "{{name}}: {{numbers}}"
