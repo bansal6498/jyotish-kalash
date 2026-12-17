@@ -1,6 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
-import { Image, StyleSheet, View } from 'react-native';
+import { Alert, Image, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { showToast } from '@/components/Toast';
@@ -23,18 +23,7 @@ export function PhotoPicker({
   const removePhoto = useRemovePhoto();
   const busy = setPhoto.isPending || removePhoto.isPending;
 
-  const pick = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      showToast(t('profile.photoPermission'), 'error');
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
+  const upload = async (result: ImagePicker.ImagePickerResult) => {
     const asset = result.canceled ? undefined : result.assets[0];
     if (!asset) return;
     try {
@@ -43,6 +32,39 @@ export function PhotoPicker({
       showToast(`${t('profile.photoError')}: ${errorMessage(error, t)}`, 'error');
     }
   };
+
+  const options: ImagePicker.ImagePickerOptions = {
+    mediaTypes: ['images'],
+    allowsEditing: true,
+    aspect: [1, 1],
+    quality: 0.8,
+  };
+
+  const fromCamera = async () => {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) {
+      showToast(t('profile.photoCameraPermission'), 'error');
+      return;
+    }
+    await upload(await ImagePicker.launchCameraAsync(options));
+  };
+
+  const fromGallery = async () => {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      showToast(t('profile.photoPermission'), 'error');
+      return;
+    }
+    await upload(await ImagePicker.launchImageLibraryAsync(options));
+  };
+
+  /** Camera or gallery. */
+  const pick = () =>
+    Alert.alert(photoUrl ? t('profile.photoChange') : t('profile.photoAdd'), undefined, [
+      { text: t('profile.photoCamera'), onPress: () => void fromCamera() },
+      { text: t('profile.photoGallery'), onPress: () => void fromGallery() },
+      { text: t('profile.photoCancel'), style: 'cancel' },
+    ]);
 
   const remove = async () => {
     try {
@@ -69,7 +91,7 @@ export function PhotoPicker({
           title={photoUrl ? t('profile.photoChange') : t('profile.photoAdd')}
           variant="secondary"
           loading={busy}
-          onPress={() => void pick()}
+          onPress={pick}
         />
         {photoUrl ? (
           <Button
