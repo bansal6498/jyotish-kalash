@@ -37,7 +37,7 @@ import {
   type BirthProfile,
 } from '@/features/birth-profiles/api';
 import { findSameBirth } from '@/features/birth-profiles/sameBirth';
-import { SerifText } from '@/features/home/ui';
+import { Gradient, SerifText } from '@/features/home/ui';
 import { GENDERS, type Gender } from '@/features/me/api';
 import { ApiError } from '@/lib/api';
 import { formatDisplayTime, formatShortDate } from '@/lib/dates';
@@ -179,6 +179,8 @@ export default function KundliFormScreen() {
         </View>
       }
     >
+      <MatchingCard />
+
       {signedIn && (
         <View style={styles.saved}>
           <View style={styles.savedHead}>
@@ -457,6 +459,40 @@ export default function KundliFormScreen() {
   );
 }
 
+/** Entry to Kundli Matching, so the tool is reachable from here and not only from the tab bar. */
+function MatchingCard() {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.matchCard}>
+      <Gradient colors={['#3A2B5E', colors.nightBar]} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${t('kundliForm.matchCardTitle')}. ${t('kundliForm.matchCardCta')}`}
+        onPress={() => router.push('/matching')}
+        style={({ pressed }) => [styles.matchMain, pressed && styles.pressed]}
+      >
+        <View style={styles.matchIcon}>
+          <Ionicons name="heart" size={22} color="#E59AB5" />
+        </View>
+        <View style={styles.flex}>
+          <AppText variant="caption" weight="bold" style={styles.matchEyebrow}>
+            {t('kundliForm.matchCardEyebrow').toUpperCase()}
+          </AppText>
+          <SerifText size={18} color="ivory">
+            {t('kundliForm.matchCardTitle')}
+          </SerifText>
+          <AppText variant="caption" color="lavender">
+            {t('kundliForm.matchCardBody')}
+          </AppText>
+        </View>
+        <View style={styles.matchGo}>
+          <Ionicons name="arrow-forward" size={18} color={colors.night} />
+        </View>
+      </Pressable>
+    </View>
+  );
+}
+
 /** Round initial (or "+") in the quick-pick row. */
 function QuickAvatar({
   label,
@@ -518,6 +554,30 @@ function EdgeFade({ side }: { side: 'left' | 'right' }) {
 }
 
 const styles = StyleSheet.create({
+  matchCard: {
+    borderRadius: 24,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(214,174,104,0.28)',
+  },
+  matchMain: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  matchIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(229,154,181,0.16)',
+  },
+  matchEyebrow: { letterSpacing: 1, color: '#F0B4C9' },
+  matchGo: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.gold,
+  },
   flex: { flex: 1, minWidth: 0 },
   pressed: { opacity: 0.75 },
   savedPill: {

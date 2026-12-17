@@ -1,8 +1,9 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
-import { NAVY_HEADER_RADIUS, NavyHeader, NavyIconButton } from '@/components/NavyHeader';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { AppText } from '@/components/AppText';
 import { ResourceList } from '@/components/ResourceList';
 import { Screen } from '@/components/Screen';
@@ -42,12 +43,7 @@ export default function MatchHistoryScreen() {
       scroll={false}
       edges={[]}
       header={
-        <NavyHeader
-          title={t('matching.title')}
-          subtitle={t('matching.subtitle')}
-          back={false}
-          right={<NavyIconButton icon="add" label={t('matching.newMatch')} onPress={add} />}
-        />
+        <NavyHeader title={t('matching.title')} subtitle={t('matching.subtitle')} back={false} />
       }
     >
       {!signedIn ? (
@@ -60,14 +56,26 @@ export default function MatchHistoryScreen() {
           gap={14}
           contentContainerStyle={styles.list}
           header={
-            <View style={styles.listHead}>
-              <SerifText size={22} accessibilityRole="header" style={styles.flex}>
-                {t('matching.savedTitle')}
-              </SerifText>
-              <View style={styles.count}>
-                <AppText size={13} weight="bold" color="goldDeep">
-                  {String(count)}
+            <View>
+              <Pressable
+                accessibilityRole="button"
+                onPress={add}
+                style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
+              >
+                <Ionicons name="add" size={20} color={colors.night} />
+                <AppText size={15} weight="bold" color="night">
+                  {t('matching.newMatch')}
                 </AppText>
+              </Pressable>
+              <View style={styles.listHead}>
+                <SerifText size={22} accessibilityRole="header" style={styles.flex}>
+                  {t('matching.savedTitle')}
+                </SerifText>
+                <View style={styles.count}>
+                  <AppText size={13} weight="bold" color="goldDeep">
+                    {String(count)}
+                  </AppText>
+                </View>
               </View>
             </View>
           }
@@ -93,6 +101,18 @@ const styles = StyleSheet.create({
   list: { padding: 20, paddingBottom: 28 },
   listHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
   flex: { flex: 1 },
+  pressed: { opacity: 0.75 },
+  addButton: {
+    minHeight: 50,
+    borderRadius: 16,
+    backgroundColor: colors.gold,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginBottom: 20,
+    boxShadow: '0 10px 22px rgba(214,174,104,0.35)',
+  },
   count: {
     minWidth: 30,
     height: 26,

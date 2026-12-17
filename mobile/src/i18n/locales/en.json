@@ -974,6 +974,10 @@
     }
   },
   "kundliForm": {
+    "matchCardEyebrow": "KUNDLI MATCHING",
+    "matchCardTitle": "Check your match",
+    "matchCardBody": "36-point Ashtakoota Guna Milan for two Kundlis.",
+    "matchCardCta": "Match now",
     "subtitle": "Enter birth details to see your Kundli",
     "savedCount": "Saved · {{count}}",
     "quickPick": "Quick pick",

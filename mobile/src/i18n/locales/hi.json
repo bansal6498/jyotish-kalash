@@ -974,6 +974,10 @@
     }
   },
   "kundliForm": {
+    "matchCardEyebrow": "कुंडली मिलान",
+    "matchCardTitle": "अपना मिलान देखें",
+    "matchCardBody": "दो कुंडलियों का 36 गुण अष्टकूट मिलान।",
+    "matchCardCta": "मिलान करें",
     "subtitle": "अपनी कुंडली देखने के लिए जन्म विवरण भरें",
     "savedCount": "सहेजी गई · {{count}}",
     "quickPick": "झटपट चुनें",
