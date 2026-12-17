@@ -51,6 +51,8 @@ export default function HomeScreen() {
           />
         }
       >
+        {/* Navy that continues above the hero so pull-to-refresh / iOS bounce never shows ivory. */}
+        <View pointerEvents="none" style={styles.overscroll} />
         <TodayHero topInset={headerHeight} />
         {/* What the app sells first (consultations, shop), then free tools that bring people back. */}
         <BookingSection />
@@ -105,6 +107,14 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.ivory },
   flex: { flex: 1 },
   content: { paddingBottom: 24 },
+  overscroll: {
+    position: 'absolute',
+    top: -1200,
+    left: 0,
+    right: 0,
+    height: 1200,
+    backgroundColor: colors.night,
+  },
   header: { position: 'absolute', top: 0, left: 0, right: 0 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

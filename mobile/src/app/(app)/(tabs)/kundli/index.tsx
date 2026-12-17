@@ -20,7 +20,6 @@ import {
   NameInput,
   PickerBox,
   PlaceBox,
-  Toggle,
   ToggleRow,
 } from '@/features/astrology/kundli-form/parts';
 import { PlaceSearchModal } from '@/features/astrology/kundli-form/PlaceSearchModal';
@@ -152,66 +151,10 @@ export default function KundliFormScreen() {
     <Screen
       headerOverlap={NAVY_HEADER_RADIUS}
       edges={[]}
+      contentStyle={styles.screenContent}
+      footerStyle={styles.screenFooter}
       header={
-        <NavyHeader
-          title={t('kundli.title')}
-          subtitle={t('kundliForm.subtitle')}
-          back={false}
-          right={
-            signedIn ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('kundli.savedTitle')}
-                onPress={() => router.push('/kundli/saved')}
-                hitSlop={6}
-                style={({ pressed }) => [styles.savedPill, pressed && styles.pressed]}
-              >
-                <Ionicons name="albums-outline" size={15} color={colors.gold} />
-                <AppText variant="caption" weight="bold" color="gold">
-                  {saved.length > 0
-                    ? t('kundliForm.savedCount', { count: saved.length })
-                    : t('kundli.savedShort')}
-                </AppText>
-              </Pressable>
-            ) : undefined
-          }
-        >
-          {signedIn && saved.length > 0 && (
-            <View style={styles.quick}>
-              <AppText variant="caption" weight="bold" color="gold" style={styles.eyebrow}>
-                {t('kundliForm.quickPick').toUpperCase()}
-              </AppText>
-              <View style={styles.quickLine}>
-                <QuickAvatar
-                  label={t('kundliForm.new')}
-                  selected={false}
-                  onPress={() => pickProfile(null)}
-                  isNew
-                />
-                <View style={styles.quickDivider} />
-                <View style={styles.quickScrollWrap}>
-                  <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    style={styles.quickScroll}
-                    contentContainerStyle={styles.quickRow}
-                  >
-                    {saved.map((p) => (
-                      <QuickAvatar
-                        key={p.id}
-                        label={p.name.trim().split(/\s+/)[0] ?? p.name}
-                        selected={selectedId === p.id}
-                        onPress={() => pickProfile(p)}
-                      />
-                    ))}
-                  </ScrollView>
-                  <EdgeFade side="left" />
-                  <EdgeFade side="right" />
-                </View>
-              </View>
-            </View>
-          )}
-        </NavyHeader>
+        <NavyHeader title={t('kundli.title')} subtitle={t('kundliForm.subtitle')} back={false} />
       }
       footer={
         <View style={styles.footer}>
@@ -236,6 +179,65 @@ export default function KundliFormScreen() {
         </View>
       }
     >
+      {signedIn && (
+        <View style={styles.saved}>
+          <View style={styles.savedHead}>
+            <AppText
+              variant="caption"
+              weight="bold"
+              color="goldDeep"
+              style={[styles.eyebrow, styles.flex]}
+            >
+              {saved.length > 0 ? t('kundliForm.quickPick').toUpperCase() : ''}
+            </AppText>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('kundli.savedTitle')}
+              onPress={() => router.push('/kundli/saved')}
+              hitSlop={6}
+              style={({ pressed }) => [styles.savedPill, pressed && styles.pressed]}
+            >
+              <Ionicons name="albums-outline" size={15} color={colors.goldDeep} />
+              <AppText variant="caption" weight="bold" color="goldDeep">
+                {saved.length > 0
+                  ? t('kundliForm.savedCount', { count: saved.length })
+                  : t('kundli.savedShort')}
+              </AppText>
+            </Pressable>
+          </View>
+          {saved.length > 0 && (
+            <View style={styles.quickLine}>
+              <QuickAvatar
+                label={t('kundliForm.new')}
+                selected={false}
+                onPress={() => pickProfile(null)}
+                isNew
+              />
+              <View style={styles.quickDivider} />
+              <View style={styles.quickScrollWrap}>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  style={styles.quickScroll}
+                  contentContainerStyle={styles.quickRow}
+                >
+                  {saved.map((p) => (
+                    <QuickAvatar
+                      key={p.id}
+                      label={p.name.trim().split(/\s+/)[0] ?? p.name}
+                      selected={selectedId === p.id}
+                      onPress={() => pickProfile(p)}
+                    />
+                  ))}
+                </ScrollView>
+                <EdgeFade side="left" />
+                <EdgeFade side="right" />
+              </View>
+            </View>
+          )}
+        </View>
+      )}
+
       <View style={styles.progressRow}>
         <View
           style={styles.track}
@@ -258,6 +260,7 @@ export default function KundliFormScreen() {
             <View style={styles.field}>
               <FieldLabel>{t('kundliForm.fullName')}</FieldLabel>
               <NameInput
+                compact
                 label={t('kundliForm.fullName')}
                 value={field.value}
                 onChangeText={field.onChange}
@@ -312,6 +315,7 @@ export default function KundliFormScreen() {
         <View style={styles.field}>
           <FieldLabel>{t('kundliForm.place')}</FieldLabel>
           <PlaceBox
+            compact
             label={t('kundliForm.place')}
             place={place}
             onPress={() => setSheet('place')}
@@ -326,6 +330,7 @@ export default function KundliFormScreen() {
             <View style={styles.col}>
               <FieldLabel>{t('kundliForm.date')}</FieldLabel>
               <PickerBox
+                compact
                 icon="calendar-outline"
                 accessibilityLabel={t('kundliForm.date')}
                 value={
@@ -340,6 +345,7 @@ export default function KundliFormScreen() {
             <View style={styles.col}>
               <FieldLabel>{t('kundliForm.time')}</FieldLabel>
               <PickerBox
+                compact
                 icon="time-outline"
                 accessibilityLabel={t('kundliForm.time')}
                 value={
@@ -363,47 +369,44 @@ export default function KundliFormScreen() {
           </AppText>
         </View>
 
-        {/* Birth time not known */}
-        <Controller
-          control={control}
-          name="timeUnknown"
-          render={({ field }) => (
-            <ToggleRow
-              label={t('kundliForm.timeUnknown')}
-              value={field.value}
-              onChange={(value) => {
-                field.onChange(value);
-                if (value) setValue('birthTime', null, { shouldValidate: true });
-              }}
-            />
-          )}
-        />
-
-        {/* Save */}
-        {signedIn ? (
+        {/* Birth time not known + Save, side by side */}
+        <View style={styles.toggles}>
           <Controller
             control={control}
-            name="save"
-            render={({ field }) => {
-              const label = atLimit
-                ? t('kundli.saveLimit', { max: MAX_BIRTH_PROFILES })
-                : t('kundliForm.save');
-              return (
-                <View style={styles.saveRow}>
-                  <AppText weight="bold" color="ink" style={styles.flex}>
-                    {label}
-                  </AppText>
-                  <Toggle
-                    label={label}
-                    value={field.value && !atLimit}
-                    onChange={field.onChange}
-                    disabled={atLimit}
-                  />
-                </View>
-              );
-            }}
+            name="timeUnknown"
+            render={({ field }) => (
+              <ToggleRow
+                compact
+                label={t('kundliForm.timeUnknown')}
+                value={field.value}
+                onChange={(value) => {
+                  field.onChange(value);
+                  if (value) setValue('birthTime', null, { shouldValidate: true });
+                }}
+              />
+            )}
           />
-        ) : (
+          {signedIn && (
+            <Controller
+              control={control}
+              name="save"
+              render={({ field }) => (
+                <ToggleRow
+                  compact
+                  label={
+                    atLimit
+                      ? t('kundli.saveLimit', { max: MAX_BIRTH_PROFILES })
+                      : t('kundliForm.save')
+                  }
+                  value={field.value && !atLimit}
+                  onChange={field.onChange}
+                  disabled={atLimit}
+                />
+              )}
+            />
+          )}
+        </View>
+        {!signedIn && (
           <AppText variant="caption" color="inkMuted">
             {t('guest.kundliNotSaved')}
           </AppText>
@@ -454,7 +457,7 @@ export default function KundliFormScreen() {
   );
 }
 
-/** Round initial (or "+") in the header's quick-pick row. */
+/** Round initial (or "+") in the quick-pick row. */
 function QuickAvatar({
   label,
   selected,
@@ -476,9 +479,9 @@ function QuickAvatar({
     >
       <View style={[styles.avatar, isNew && styles.avatarNew, selected && styles.avatarSelected]}>
         {isNew ? (
-          <Ionicons name="add" size={22} color={colors.gold} />
+          <Ionicons name="add" size={20} color={colors.goldDeep} />
         ) : (
-          <SerifText size={19} color={selected ? 'gold' : 'ivory'}>
+          <SerifText size={16} color={selected ? 'gold' : 'ivory'}>
             {label.charAt(0).toUpperCase()}
           </SerifText>
         )}
@@ -486,7 +489,7 @@ function QuickAvatar({
       <AppText
         variant="caption"
         weight={selected ? 'bold' : 'regular'}
-        color={selected ? 'gold' : isNew ? 'ivory' : 'lavender'}
+        color={selected ? 'ink' : 'inkMuted'}
         numberOfLines={1}
         style={styles.quickLabel}
       >
@@ -496,7 +499,7 @@ function QuickAvatar({
   );
 }
 
-/** Soft navy fade so scrolling avatars dissolve at the edge instead of being cut off. */
+/** Soft ivory fade so scrolling avatars dissolve at the edge instead of being cut off. */
 function EdgeFade({ side }: { side: 'left' | 'right' }) {
   const id = `fade-${side}`;
   return (
@@ -504,8 +507,8 @@ function EdgeFade({ side }: { side: 'left' | 'right' }) {
       <Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-            <Stop offset="0" stopColor={colors.night} stopOpacity={side === 'left' ? 1 : 0} />
-            <Stop offset="1" stopColor={colors.night} stopOpacity={side === 'left' ? 0 : 1} />
+            <Stop offset="0" stopColor={colors.ivory} stopOpacity={side === 'left' ? 1 : 0} />
+            <Stop offset="1" stopColor={colors.ivory} stopOpacity={side === 'left' ? 0 : 1} />
           </LinearGradient>
         </Defs>
         <Rect width="100%" height="100%" fill={`url(#${id})`} />
@@ -522,30 +525,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 19,
     borderWidth: 1,
-    borderColor: 'rgba(214,174,104,0.55)',
-    backgroundColor: 'rgba(214,174,104,0.1)',
+    borderColor: colors.goldDeep,
+    backgroundColor: colors.surface,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  quick: { gap: 8 },
+  saved: { gap: 4 },
+  savedHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4 },
   eyebrow: { letterSpacing: 1 },
   quickLine: { flexDirection: 'row', gap: 14 },
   quickScroll: { flex: 1 },
   quickDivider: {
     width: StyleSheet.hairlineWidth,
     alignSelf: 'stretch',
-    marginBottom: 22,
-    backgroundColor: 'rgba(201,198,227,0.3)',
+    marginBottom: 16,
+    backgroundColor: colors.borderStrong,
   },
   quickScrollWrap: { flex: 1 },
   fade: { position: 'absolute', top: 0, bottom: 0, width: 16 },
-  quickRow: { gap: 14, paddingHorizontal: 8 },
-  quickItem: { alignItems: 'center', gap: 4, width: 68 },
+  quickRow: { gap: 8, paddingHorizontal: 8 },
+  quickItem: { alignItems: 'center', gap: 2, width: 60 },
   avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     borderWidth: 1,
     borderColor: 'rgba(201,198,227,0.35)',
     backgroundColor: colors.nightRaised,
@@ -563,25 +567,25 @@ const styles = StyleSheet.create({
     backgroundColor: colors.night,
     boxShadow: '0 0 12px rgba(214,174,104,0.35)',
   },
-  quickLabel: { maxWidth: 68 },
+  quickLabel: { maxWidth: 60, fontSize: 11 },
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
   track: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '#ECE5D6', overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3, backgroundColor: '#E8A852' },
   card: {
-    gap: 18,
-    padding: 16,
-    borderRadius: 22,
+    gap: 10,
+    padding: 12,
+    borderRadius: 20,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairline,
     boxShadow: '0 10px 30px rgba(16,21,43,0.06)',
   },
-  field: { gap: 8 },
+  field: { gap: 4 },
   segment: { flexDirection: 'row', gap: 8 },
   genderPill: {
     flex: 1,
-    height: 48,
-    borderRadius: 14,
+    height: 40,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.borderStrong,
     backgroundColor: colors.surface,
@@ -593,12 +597,14 @@ const styles = StyleSheet.create({
   },
   genderSelected: { backgroundColor: colors.night, borderColor: colors.night },
   twoCol: { flexDirection: 'row', gap: 10 },
-  col: { flex: 1, gap: 8, minWidth: 0 },
-  saveRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 2 },
+  col: { flex: 1, gap: 4, minWidth: 0 },
+  toggles: { flexDirection: 'row', gap: 8 },
+  screenContent: { padding: 12, gap: 8, paddingTop: 8 + NAVY_HEADER_RADIUS },
+  screenFooter: { paddingHorizontal: 16, paddingVertical: 8 },
   privacy: { flexDirection: 'row', gap: 8, paddingHorizontal: 6 },
   footer: { gap: 8 },
   cta: {
-    height: 56,
+    height: 50,
     borderRadius: 16,
     backgroundColor: colors.gold,
     flexDirection: 'row',
