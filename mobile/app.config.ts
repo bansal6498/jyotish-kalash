@@ -145,7 +145,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     '@react-native-community/datetimepicker',
     [
       'expo-image-picker',
-      { photosPermission: 'Jyotish Kalash uses your photos so you can set a profile picture.' },
+      {
+        photosPermission: 'Jyotish Kalash uses your photos so you can set a profile picture.',
+        cameraPermission: 'Jyotish Kalash uses the camera so you can take a profile picture.',
+      },
     ],
     [
       'expo-splash-screen',

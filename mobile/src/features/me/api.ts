@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { File } from 'expo-file-system';
 import { useEffect } from 'react';
 import { z } from 'zod';
 import { LANGUAGES } from '@/i18n';
@@ -64,14 +65,11 @@ export function updateMe(request: UpdateMeRequest): Promise<Me> {
 export function useSetPhoto() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (image: { uri: string; mimeType?: string | null }) => {
+    mutationFn: (image: { uri: string }) => {
+      // Expo's fetch cannot send React Native's { uri, name, type } form parts; a File is a real
+      // Blob. The picker saves a JPEG/PNG, so the file's extension gives the right content type.
       const form = new FormData();
-      const type = image.mimeType ?? 'image/jpeg';
-      form.append('file', {
-        uri: image.uri,
-        name: `profile.${type === 'image/png' ? 'png' : 'jpg'}`,
-        type,
-      } as unknown as Blob);
+      form.append('file', new File(image.uri));
       return apiRequest('/me/photo', meSchema, { method: 'PUT', body: form });
     },
     onSuccess: (me) => queryClient.setQueryData(meKeys.me, me),
