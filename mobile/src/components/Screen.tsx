@@ -9,6 +9,8 @@ import {
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  type StyleProp,
+  type ViewStyle,
   type ScrollViewInstance,
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
@@ -53,6 +55,10 @@ interface ScreenProps {
   onScrollLayout?: (e: LayoutChangeEvent) => void;
   /** Drawn over the top of the content (under the header's curve), e.g. pinned tabs. */
   overlay?: ReactNode;
+  /** Extra style for the scroll content (e.g. tighter padding and gap for a one-screen form). */
+  contentStyle?: StyleProp<ViewStyle>;
+  /** Extra style for the sticky footer. */
+  footerStyle?: StyleProp<ViewStyle>;
 }
 
 export function Screen({
@@ -69,6 +75,8 @@ export function Screen({
   onScroll,
   onScrollLayout,
   overlay,
+  contentStyle,
+  footerStyle,
 }: ScreenProps) {
   // Under the tab bar the bottom inset is already taken care of.
   const inTabs = useInTabs();
@@ -91,6 +99,7 @@ export function Screen({
               contentContainerStyle={[
                 styles.content,
                 headerOverlap > 0 && { paddingTop: spacing.lg + headerOverlap },
+                contentStyle,
               ]}
               keyboardShouldPersistTaps="handled"
               stickyHeaderIndices={stickyHeaderIndices}
@@ -114,7 +123,7 @@ export function Screen({
             <View style={styles.flex}>{children}</View>
           )}
           {overlay != null && <View style={styles.overlay}>{overlay}</View>}
-          {footer !== undefined && <View style={styles.footer}>{footer}</View>}
+          {footer !== undefined && <View style={[styles.footer, footerStyle]}>{footer}</View>}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </HeaderOverlapContext.Provider>

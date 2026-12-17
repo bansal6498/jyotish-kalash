@@ -30,11 +30,13 @@ export function Toggle({
   onChange,
   disabled,
   label,
+  compact,
 }: {
   value: boolean;
   onChange: (value: boolean) => void;
   disabled?: boolean;
   label: string;
+  compact?: boolean;
 }) {
   const [anim] = useState(() => new Animated.Value(value ? 1 : 0));
   useEffect(() => {
@@ -58,6 +60,7 @@ export function Toggle({
       <Animated.View
         style={[
           styles.track,
+          compact && styles.trackCompact,
           {
             backgroundColor: anim.interpolate({
               inputRange: [0, 1],
@@ -69,13 +72,19 @@ export function Toggle({
         <Animated.View
           style={[
             styles.knob,
+            compact && styles.knobCompact,
             {
               backgroundColor: anim.interpolate({
                 inputRange: [0, 1],
                 outputRange: ['#FFFFFF', colors.gold],
               }),
               transform: [
-                { translateX: anim.interpolate({ inputRange: [0, 1], outputRange: [0, 22] }) },
+                {
+                  translateX: anim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0, compact ? 16 : 22],
+                  }),
+                },
               ],
             },
           ]}
@@ -95,6 +104,7 @@ export function PickerBox({
   disabled,
   error,
   accessibilityLabel,
+  compact,
 }: {
   icon: ComponentProps<typeof Ionicons>['name'];
   value: string | undefined;
@@ -104,6 +114,7 @@ export function PickerBox({
   disabled?: boolean;
   error?: boolean;
   accessibilityLabel: string;
+  compact?: boolean;
 }) {
   const filled = value !== undefined;
   return (
@@ -116,15 +127,21 @@ export function PickerBox({
       onPress={onPress}
       style={({ pressed }) => [
         styles.box,
+        compact && styles.boxCompact,
         highlight && !filled && styles.boxHighlight,
         error && styles.boxError,
         disabled && styles.boxDisabled,
         pressed && styles.pressed,
       ]}
     >
-      <Ionicons name={icon} size={19} color={disabled ? colors.lavenderMuted : colors.goldDeep} />
+      <Ionicons
+        name={icon}
+        size={compact ? 17 : 19}
+        color={disabled ? colors.lavenderMuted : colors.goldDeep}
+      />
       <AppText
         weight="bold"
+        size={compact ? 14 : undefined}
         color={disabled ? 'lavenderMuted' : filled ? 'ink' : 'goldDeep'}
         numberOfLines={1}
         style={styles.flex}
@@ -143,6 +160,7 @@ export function NameInput({
   onBlur,
   placeholder,
   error,
+  compact,
 }: {
   label: string;
   value: string;
@@ -150,10 +168,11 @@ export function NameInput({
   onBlur?: () => void;
   placeholder: string;
   error?: boolean;
+  compact?: boolean;
 }) {
   const language = useLanguage();
   return (
-    <View style={[styles.inputBox, error && styles.boxError]}>
+    <View style={[styles.inputBox, compact && styles.inputBoxCompact, error && styles.boxError]}>
       <TextInput
         accessibilityLabel={label}
         value={value}
@@ -178,11 +197,13 @@ export function PlaceBox({
   place,
   onPress,
   error,
+  compact,
 }: {
   label: string;
   place: { placeName?: string | undefined } | null;
   onPress: () => void;
   error?: boolean;
+  compact?: boolean;
 }) {
   const { t } = useTranslation();
   const [title, ...rest] = (place?.placeName ?? '').split(',').map((s) => s.trim());
@@ -194,12 +215,17 @@ export function PlaceBox({
       onPress={onPress}
       style={({ pressed }) => [
         styles.placeBox,
+        compact && styles.placeBoxCompact,
         error && styles.boxError,
         pressed && styles.pressed,
       ]}
     >
-      <View style={styles.placeIcon}>
-        <Ionicons name={place ? 'location-outline' : 'search'} size={18} color={colors.goldDeep} />
+      <View style={[styles.placeIcon, compact && styles.placeIconCompact]}>
+        <Ionicons
+          name={place ? 'location-outline' : 'search'}
+          size={compact ? 16 : 18}
+          color={colors.goldDeep}
+        />
       </View>
       {place ? (
         <>
@@ -231,17 +257,27 @@ export function ToggleRow({
   label,
   value,
   onChange,
+  disabled,
+  compact,
 }: {
   label: string;
   value: boolean;
   onChange: (value: boolean) => void;
+  disabled?: boolean;
+  compact?: boolean;
 }) {
   return (
-    <View style={styles.toggleRow}>
-      <AppText weight="bold" color="ink" style={styles.flex}>
+    <View style={[styles.toggleRow, compact && styles.toggleRowCompact]}>
+      <AppText weight="bold" color="ink" size={compact ? 12 : undefined} style={styles.flex}>
         {label}
       </AppText>
-      <Toggle label={label} value={value} onChange={onChange} />
+      <Toggle
+        label={label}
+        value={value}
+        onChange={onChange}
+        {...(disabled !== undefined && { disabled })}
+        {...(compact !== undefined && { compact })}
+      />
     </View>
   );
 }
@@ -296,6 +332,19 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     boxShadow: '0 1px 3px rgba(0,0,0,0.25)',
   },
+  trackCompact: { width: 42, height: 24, borderRadius: 12, padding: 3 },
+  knobCompact: { width: 18, height: 18, borderRadius: 9 },
+  inputBoxCompact: { height: 40, paddingHorizontal: 12, borderRadius: 12 },
+  placeBoxCompact: {
+    minHeight: 44,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    gap: 8,
+    borderRadius: 12,
+  },
+  placeIconCompact: { width: 30, height: 30, borderRadius: 8 },
+  toggleRowCompact: { flex: 1, minHeight: 44, paddingHorizontal: 10, gap: 8, borderRadius: 12 },
+  boxCompact: { height: 40, paddingHorizontal: 10, gap: 6, borderRadius: 12 },
   dim: { opacity: 0.5 },
   box: {
     flexDirection: 'row',
