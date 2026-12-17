@@ -38,7 +38,7 @@ export function PhotoPicker({
     const asset = result.canceled ? undefined : result.assets[0];
     if (!asset) return;
     try {
-      await setPhoto.mutateAsync({ uri: asset.uri, mimeType: asset.mimeType });
+      await setPhoto.mutateAsync({ uri: asset.uri });
     } catch (error) {
       showToast(`${t('profile.photoError')}: ${errorMessage(error, t)}`, 'error');
     }
