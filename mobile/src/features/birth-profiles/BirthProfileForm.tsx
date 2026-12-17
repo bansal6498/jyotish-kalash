@@ -4,7 +4,6 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { CheckboxRow } from '@/components/CheckboxRow';
 import { ChipGroup } from '@/components/ChipGroup';
-import { DateField, TimeField } from '@/components/DateTimeFields';
 import { FormFooter } from '@/components/FormFooter';
 import { applyServerFieldErrors, useFieldError } from '@/components/formErrors';
 import { Screen } from '@/components/Screen';
@@ -12,12 +11,16 @@ import { TextField } from '@/components/TextField';
 import { showToast } from '@/components/Toast';
 import type { BirthProfileRequest } from '@/features/birth-profiles/api';
 import {
+  BirthDateField,
+  BirthPlaceField,
+  BirthTimeField,
+} from '@/features/birth-profiles/BirthSheetFields';
+import {
   birthProfileFormSchema,
   birthProfileServerFields,
   type BirthProfileFormValues,
 } from '@/features/birth-profiles/schema';
 import { GENDERS } from '@/features/me/api';
-import { PlaceField } from '@/features/places/PlaceField';
 import { errorMessage } from '@/lib/errors';
 
 interface BirthProfileFormProps {
@@ -109,11 +112,10 @@ export function BirthProfileForm({
         control={control}
         name="birthDate"
         render={({ field }) => (
-          <DateField
+          <BirthDateField
             label={t('birthProfile.date')}
             value={field.value}
             onChange={field.onChange}
-            maximumDate={new Date()}
             error={fieldError(errors.birthDate)}
           />
         )}
@@ -123,7 +125,7 @@ export function BirthProfileForm({
         control={control}
         name="birthTime"
         render={({ field }) => (
-          <TimeField
+          <BirthTimeField
             label={t('birthProfile.time')}
             value={timeUnknown ? null : field.value}
             onChange={field.onChange}
@@ -151,7 +153,7 @@ export function BirthProfileForm({
         control={control}
         name="place"
         render={({ field }) => (
-          <PlaceField
+          <BirthPlaceField
             label={t('birthProfile.place')}
             value={field.value}
             onChange={field.onChange}
