@@ -244,16 +244,15 @@ public sealed class AdminShopController(AdminShopService admin) : ControllerBase
         return NoContent();
     }
 
-    /// <summary>Add or remove stock with a reason (audited).</summary>
+    /// <summary>Set the stock to the final counted quantity (audited).</summary>
     /// <response code="404">Not found.</response>
-    /// <response code="409">`shop.stock_negative`.</response>
     [HttpPost("products/{id:guid}/stock")]
     [ProducesResponseType<AdminShopProductDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
-    public async Task<ActionResult<AdminShopProductDto>> AdjustStock(Guid id, AdjustStockRequest request, CancellationToken cancellationToken) =>
-        Ok(await admin.AdjustStockAsync(User.GetSubjectId(), User.GetAstrologerId(), id, request, cancellationToken));
+    public async Task<ActionResult<AdminShopProductDto>> SetStock(Guid id, SetStockRequest request, CancellationToken cancellationToken) =>
+        Ok(await admin.SetStockAsync(User.GetSubjectId(), User.GetAstrologerId(), id, request, cancellationToken));
 
     /// <summary>Orders, by status (default: every paid order, newest first).</summary>
     [HttpGet("orders")]

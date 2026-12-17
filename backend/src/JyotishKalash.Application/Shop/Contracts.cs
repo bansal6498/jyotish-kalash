@@ -287,7 +287,7 @@ public sealed record AdminShopProductDto(
     string Sku, long PricePaise, long MrpPaise, decimal GstRatePercent, string? HsnCode, int Stock, bool IsLowStock, int WeightGrams, bool IsCertified,
     string? CertificateInfo, bool IsFeatured, bool IsActive, int SortOrder, IReadOnlyList<string> Images);
 
-/// <summary>Product fields. Stock is set only when creating; change it later with a stock adjustment.</summary>
+/// <summary>Product fields. Stock is set only when creating; change it later by setting the stock count.</summary>
 /// <param name="CategoryId">Category.</param>
 /// <param name="NameEn">Name (English).</param>
 /// <param name="NameHi">Name (Hindi).</param>
@@ -342,16 +342,16 @@ public sealed partial class SaveShopProductRequestValidator : AbstractValidator<
     private static partial Regex Hsn();
 }
 
-/// <param name="Delta">Units to add (positive) or remove (negative).</param>
-/// <param name="Reason">Why, e.g. "New lot received" or "Damaged". Audited.</param>
-public sealed record AdjustStockRequest(int Delta, string Reason);
+/// <param name="Quantity">The final number of units on hand (not a change).</param>
+/// <param name="Reason">Optional note, e.g. "New lot received" or "Recount". Audited.</param>
+public sealed record SetStockRequest(int Quantity, string? Reason = null);
 
-public sealed class AdjustStockRequestValidator : AbstractValidator<AdjustStockRequest>
+public sealed class SetStockRequestValidator : AbstractValidator<SetStockRequest>
 {
-    public AdjustStockRequestValidator()
+    public SetStockRequestValidator()
     {
-        RuleFor(x => x.Delta).NotEqual(0).InclusiveBetween(-100_000, 100_000);
-        RuleFor(x => x.Reason).NotEmpty().MaximumLength(200);
+        RuleFor(x => x.Quantity).InclusiveBetween(0, 100_000);
+        RuleFor(x => x.Reason).MaximumLength(200);
     }
 }
 

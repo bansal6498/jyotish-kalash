@@ -173,8 +173,8 @@ public sealed class AdminShopService(
         await SaveOrConflictAsync(cancellationToken);
     }
 
-    /// <summary>Adds or removes stock with a reason. Uses the same concurrency check as sales, so a sale is never overwritten.</summary>
-    public async Task<AdminShopProductDto> AdjustStockAsync(Guid adminId, Guid? astrologerId, Guid id, AdjustStockRequest request, CancellationToken cancellationToken)
+    /// <summary>Sets the stock to the final counted quantity. Uses the same concurrency check as sales, so a sale is never silently overwritten.</summary>
+    public async Task<AdminShopProductDto> SetStockAsync(Guid adminId, Guid? astrologerId, Guid id, SetStockRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -185,14 +185,9 @@ public sealed class AdminShopService(
             var product = await db.ShopProducts.Include(p => p.Images).FirstOrDefaultAsync(p => p.Id == id && p.AstrologerId == astrologer, cancellationToken)
                 ?? throw new NotFoundException("Product");
             var before = product.Stock;
-            if (before + request.Delta < 0)
-            {
-                throw new ConflictException("shop.stock_negative", "Stock cannot go below zero.", $"Only {before} in stock.");
-            }
-
-            product.Stock = before + request.Delta;
-            audit.Record(ActorType.Admin, adminId, "shop_product.stock_adjust", nameof(ShopProduct), product.Id.ToString(),
-                new { before, after = product.Stock, request.Delta, request.Reason });
+            product.Stock = request.Quantity;
+            audit.Record(ActorType.Admin, adminId, "shop_product.stock_set", nameof(ShopProduct), product.Id.ToString(),
+                new { before, after = product.Stock, request.Reason });
             try
             {
                 await db.SaveChangesAsync(cancellationToken);
@@ -200,7 +195,7 @@ public sealed class AdminShopService(
             }
             catch (DbUpdateConcurrencyException) when (attempt < 5)
             {
-                // A sale changed the stock meanwhile: apply the delta to the new figure.
+                // A sale changed the stock meanwhile: retry; the admin's counted quantity still wins.
             }
         }
     }

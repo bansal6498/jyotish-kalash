@@ -272,19 +272,19 @@ public sealed class ShopTests(ApiFactory factory)
     }
 
     [Fact]
-    public async Task Stock_adjustment_needs_a_reason_and_cannot_go_negative()
+    public async Task Stock_is_set_to_the_final_quantity_and_cannot_be_negative()
     {
         using var owner = await OwnerAsync();
         var product = await ProductAsync(owner, stock: 2);
 
-        var missingReason = await owner.PostAsJsonAsync($"/api/v1/admin/shop/products/{product.Id}/stock", new AdjustStockRequest(5, ""), TestClient.Json, _ct);
-        Assert.Equal(HttpStatusCode.BadRequest, missingReason.StatusCode);
+        var negative = await owner.PostAsJsonAsync($"/api/v1/admin/shop/products/{product.Id}/stock", new SetStockRequest(-3, "Damaged"), TestClient.Json, _ct);
+        Assert.Equal(HttpStatusCode.BadRequest, negative.StatusCode);
 
-        var negative = await owner.PostAsJsonAsync($"/api/v1/admin/shop/products/{product.Id}/stock", new AdjustStockRequest(-3, "Damaged"), TestClient.Json, _ct);
-        Assert.Equal("shop.stock_negative", (await negative.ReadProblemAsync(HttpStatusCode.Conflict, _ct)).GetProperty("code").GetString());
+        var raised = await owner.PostAsJsonAsync($"/api/v1/admin/shop/products/{product.Id}/stock", new SetStockRequest(6, "New lot"), TestClient.Json, _ct);
+        Assert.Equal(6, (await raised.Content.ReadFromJsonAsync<AdminShopProductDto>(TestClient.Json, _ct))!.Stock);
 
-        var added = await owner.PostAsJsonAsync($"/api/v1/admin/shop/products/{product.Id}/stock", new AdjustStockRequest(4, "New lot"), TestClient.Json, _ct);
-        Assert.Equal(6, (await added.Content.ReadFromJsonAsync<AdminShopProductDto>(TestClient.Json, _ct))!.Stock);
+        var lowered = await owner.PostAsJsonAsync($"/api/v1/admin/shop/products/{product.Id}/stock", new SetStockRequest(0), TestClient.Json, _ct);
+        Assert.Equal(0, (await lowered.Content.ReadFromJsonAsync<AdminShopProductDto>(TestClient.Json, _ct))!.Stock);
     }
 
     [Fact]
@@ -324,7 +324,7 @@ public sealed class ShopTests(ApiFactory factory)
     [InlineData(typeof(ShopOrderDto))]
     [InlineData(typeof(PagedResult<ShopOrderListItemDto>))]
     [InlineData(typeof(SaveShopProductRequest))]
-    [InlineData(typeof(AdjustStockRequest))]
+    [InlineData(typeof(SetStockRequest))]
     [InlineData(typeof(AdminShopOrderDto))]
     [InlineData(typeof(UpdateShopOrderStatusRequest))]
     public void Shop_types_have_swagger_examples(Type type)

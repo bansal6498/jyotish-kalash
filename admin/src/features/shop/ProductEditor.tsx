@@ -37,7 +37,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { uploadImage } from '@/features/astrologer/api';
 import {
   toPaise,
-  useAdjustStock,
+  useSetStock,
   useCategories,
   useProduct,
   useSaveProduct,
@@ -429,32 +429,30 @@ function ProductForm({
 }
 
 const stockSchema = z.object({
-  delta: z
+  quantity: z
     .string()
     .trim()
-    .regex(/^-?\d{1,6}$/, 'shop.stock.deltaRule')
-    .refine((v) => Number(v) !== 0, 'shop.stock.deltaRule'),
-  reason: z.string().trim().min(2, 'validation.required').max(200, 'validation.nameLength200'),
+    .regex(/^\d{1,6}$/, 'shop.stock.quantityRule'),
+  reason: z.string().trim().max(200, 'validation.nameLength200'),
 });
 type StockValues = z.infer<typeof stockSchema>;
 
 function StockPanel({ product }: { product: ShopProduct }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const adjust = useAdjustStock(product.id);
+  const setStock = useSetStock(product.id);
   const form = useForm<StockValues>({
     resolver: zodResolver(stockSchema),
-    defaultValues: { delta: '', reason: '' },
+    defaultValues: { quantity: String(product.stock), reason: '' },
   });
   const { errors } = form.formState;
 
   const onSubmit = form.handleSubmit((v) => {
-    adjust.mutate(
-      { delta: Number(v.delta), reason: v.reason.trim() },
+    setStock.mutate(
+      { quantity: Number(v.quantity), reason: v.reason.trim() || undefined },
       {
         onSuccess: () => {
           toast.success(t('shop.stock.saved'));
-          form.reset();
           setOpen(false);
         },
         onError: (error) => toast.error(errorMessage(t, error)),
@@ -474,6 +472,7 @@ function StockPanel({ product }: { product: ShopProduct }) {
       <Button
         variant="outline"
         onClick={() => {
+          form.reset({ quantity: String(product.stock), reason: '' });
           setOpen(true);
         }}
       >
@@ -487,16 +486,16 @@ function StockPanel({ product }: { product: ShopProduct }) {
           </DialogHeader>
           <form id="stock-form" className="grid gap-3" onSubmit={(e) => void onSubmit(e)}>
             <Field
-              id="stock-delta"
-              label={t('shop.stock.delta')}
-              hint={t('shop.stock.deltaHint')}
-              error={fieldError(t, errors.delta)}
+              id="stock-quantity"
+              label={t('shop.stock.quantity')}
+              hint={t('shop.stock.quantityHint')}
+              error={fieldError(t, errors.quantity)}
             >
               <Input
-                id="stock-delta"
+                id="stock-quantity"
                 inputMode="numeric"
-                {...form.register('delta')}
-                aria-invalid={!!errors.delta}
+                {...form.register('quantity')}
+                aria-invalid={!!errors.quantity}
               />
             </Field>
             <Field
@@ -520,8 +519,8 @@ function StockPanel({ product }: { product: ShopProduct }) {
             >
               {t('common.cancel')}
             </Button>
-            <Button type="submit" form="stock-form" disabled={adjust.isPending}>
-              {adjust.isPending && <Loader2 className="animate-spin" />}
+            <Button type="submit" form="stock-form" disabled={setStock.isPending}>
+              {setStock.isPending && <Loader2 className="animate-spin" />}
               {t('common.save')}
             </Button>
           </DialogFooter>

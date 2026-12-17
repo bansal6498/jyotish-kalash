@@ -259,10 +259,10 @@ export function useReorderProducts() {
   });
 }
 
-export function useAdjustStock(productId: string) {
+export function useSetStock(productId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (request: { delta: number; reason: string }) =>
+    mutationFn: (request: { quantity: number; reason?: string }) =>
       apiRequest<ShopProduct>(`/admin/shop/products/${productId}/stock`, {
         method: 'POST',
         body: request,

@@ -78,7 +78,7 @@ internal static class ShopExamples
         [typeof(SaveShopProductRequest)] = () => new SaveShopProductRequest(
             CategoryId, "Yellow Sapphire 5.25 ct", "पुखराज 5.25 कैरेट", "Natural Ceylon yellow sapphire.", "प्राकृतिक सीलोन पुखराज।",
             "Strengthens Jupiter.", "गुरु ग्रह को बल देता है।", "YS-525", 5150_00, 6000_00, 3, "7103", 2, true, "GIA lab report no. 2241234567", true, true, [Image], 4),
-        [typeof(AdjustStockRequest)] = () => new AdjustStockRequest(5, "New lot received"),
+        [typeof(SetStockRequest)] = () => new SetStockRequest(25, "New lot received"),
         [typeof(AdminShopOrderListItem)] = () => AdminOrderItem,
         [typeof(PagedResult<AdminShopOrderListItem>)] = () => new PagedResult<AdminShopOrderListItem>([AdminOrderItem], 1, 50, 1),
         [typeof(AdminShopOrderDto)] = () => new AdminShopOrderDto(Order, UserId, "Priya Sharma", "+919876543210", [ShopOrderStatus.Delivered]),

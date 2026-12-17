@@ -949,12 +949,12 @@
     },
     "stock": {
       "onHand": "In stock",
-      "adjust": "Adjust stock",
-      "dialogText": "Add received units or remove damaged ones. The reason is saved in the audit log.",
-      "delta": "Change",
-      "deltaHint": "Positive to add, negative to remove (e.g. -2).",
-      "deltaRule": "A whole number other than 0.",
-      "reason": "Reason",
+      "adjust": "Update stock",
+      "dialogText": "Enter the final number of units you have now. The note is saved in the audit log.",
+      "quantity": "Quantity in stock",
+      "quantityHint": "The final count, not a change (e.g. 12).",
+      "quantityRule": "A whole number, 0 or more.",
+      "reason": "Note (optional)",
       "saved": "Stock updated"
     },
     "orders": {
