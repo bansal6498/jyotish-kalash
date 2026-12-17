@@ -81,7 +81,7 @@ function ChoghadiyaCard({ now, next }: { now: ChoghadiyaPeriod; next: Choghadiya
 }
 
 /**
- * Gold orbit rings and a few stars behind the hero. The rings sit exactly where NavyHeader draws
+ * Gold orbit rings behind the hero. The rings sit exactly where NavyHeader draws
  * its own, so at rest the two line up into one set across the header's edge.
  */
 function Backdrop() {
@@ -92,15 +92,6 @@ function Backdrop() {
           <Circle cx={260} cy={50} r={60} />
           <Circle cx={260} cy={50} r={90} />
           <Circle cx={260} cy={50} r={120} strokeDasharray="2 6" />
-        </G>
-      </Svg>
-      <Svg width={390} height={360} viewBox="0 0 390 360" style={styles.stars}>
-        <G fill={colors.ivory} fillOpacity={0.7}>
-          <Circle cx={30} cy={160} r={1} />
-          <Circle cx={150} cy={140} r={1.2} />
-          <Circle cx={200} cy={220} r={0.9} />
-          <Circle cx={60} cy={300} r={1} />
-          <Circle cx={250} cy={170} r={1} />
         </G>
       </Svg>
     </View>
@@ -285,7 +276,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   backdrop: { position: 'absolute', top: 0, right: 0 },
-  stars: { position: 'absolute', top: 0, left: 0 },
   flex: { flex: 1, minWidth: 0 },
   dateRow: {
     marginTop: 6,
