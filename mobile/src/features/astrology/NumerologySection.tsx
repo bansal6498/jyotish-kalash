@@ -16,7 +16,7 @@ import { colors, statusTones, type StatusTone } from '@/theme';
 
 type Kind = 'mulank' | 'bhagyank';
 
-/** One number: navy medallion with the digit, the Hindi name, English label, meaning and working. */
+/** One number: navy medallion with the digit, the name, its meaning and working. */
 function NumberCard({ kind, reduction }: { kind: Kind; reduction: Reduction }) {
   const { t } = useTranslation();
   const n = reduction.value;
@@ -25,7 +25,7 @@ function NumberCard({ kind, reduction }: { kind: Kind; reduction: Reduction }) {
       style={styles.card}
       accessible
       accessibilityLabel={t('numerology.a11y', {
-        name: t(`numerology.${kind}.english`),
+        name: t(`numerology.${kind}.meaning`),
         value: n,
         planet: t(`numerology.numbers.${n}.planet`),
       })}
@@ -39,9 +39,9 @@ function NumberCard({ kind, reduction }: { kind: Kind; reduction: Reduction }) {
         </View>
         <View style={styles.flex}>
           <AppText size={12.5} weight="bold" color="goldText">
-            {t(`numerology.${kind}.english`)}
+            {t(`numerology.${kind}.meaning`)}
           </AppText>
-          <SerifText size={24}>{t(`numerology.${kind}.hindi`)}</SerifText>
+          <SerifText size={24}>{t(`numerology.${kind}.name`)}</SerifText>
           <AppText size={12.5} color="inkMuted">
             {t(`numerology.${kind}.basis`)}
           </AppText>
@@ -84,7 +84,7 @@ const RELATION_TONE: Record<Relation, StatusTone> = {
   neutral: 'shadow',
 };
 
-/** A small secondary card: Hindi name, English label and the numbers as chips. */
+/** A small secondary card: name and the numbers as chips. */
 function RelationCard({
   relation,
   numbers,
@@ -94,7 +94,7 @@ function RelationCard({
 }) {
   const { t } = useTranslation();
   const tone = statusTones[RELATION_TONE[relation]];
-  const label = t(`numerology.relations.${relation}.english`);
+  const label = t(`numerology.relations.${relation}.name`);
   return (
     <View
       style={[styles.relation, { borderLeftColor: tone.fg }]}
@@ -106,9 +106,6 @@ function RelationCard({
     >
       <View style={styles.relationHead}>
         <AppText size={14} weight="bold" style={{ color: tone.fg }}>
-          {t(`numerology.relations.${relation}.hindi`)}
-        </AppText>
-        <AppText size={11.5} color="inkMuted">
           {label}
         </AppText>
       </View>

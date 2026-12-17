@@ -6,9 +6,6 @@ import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   FlatList,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -22,6 +19,7 @@ import Svg, { Circle, G } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
 import { useDateTimePicker } from '@/components/DateTimePickerSheet';
 import { usePanchang } from '@/features/astrology/api';
+import { PlaceSearchModal } from '@/features/astrology/kundli-form/PlaceSearchModal';
 import { tithiKey } from '@/features/astrology/labels';
 import {
   WEEKDAYS,
@@ -36,7 +34,6 @@ import {
 } from '@/features/astrology/types';
 import { useEffectivePanchangPlace } from '@/features/astrology/usePanchangPlace';
 import { Gradient, SerifText } from '@/features/home/ui';
-import { PlaceField } from '@/features/places/PlaceField';
 import { addDays, formatShortDate, fromIsoDate, toIsoDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { goBack } from '@/lib/navHistory';
@@ -801,43 +798,18 @@ export function PanchangPager({ initial }: { initial: PanchangTab }) {
         )}
       </View>
 
-      <Modal
-        visible={choosingPlace}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setChoosingPlace(false)}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.overlay}
-        >
-          <View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
-            <View style={styles.sheetHead}>
-              <SerifText size={22} accessibilityRole="header" style={styles.flex}>
-                {t('panchang.choosePlace')}
-              </SerifText>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('common.close')}
-                hitSlop={8}
-                onPress={() => setChoosingPlace(false)}
-              >
-                <Ionicons name="close" size={24} color={colors.ink} />
-              </Pressable>
-            </View>
-            <PlaceField
-              label={t('panchang.place')}
-              value={null}
-              onChange={(picked) => {
-                if (picked) {
-                  setPlace(picked);
-                  setChoosingPlace(false);
-                }
-              }}
-            />
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+      {/* Mounts only while open, so each search starts empty. */}
+      {choosingPlace && (
+        <PlaceSearchModal
+          visible
+          title={t('panchang.choosePlace')}
+          onClose={() => setChoosingPlace(false)}
+          onSelect={(picked) => {
+            setPlace(picked);
+            setChoosingPlace(false);
+          }}
+        />
+      )}
       {picker.sheet}
     </View>
   );
@@ -1132,16 +1104,4 @@ const styles = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 9, height: 9, borderRadius: 5 },
   legendText: { fontSize: 12 },
-
-  // Place sheet
-  overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(16,21,43,0.6)' },
-  sheet: {
-    backgroundColor: colors.ivory,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingTop: 20,
-    paddingHorizontal: 20,
-    gap: 12,
-  },
-  sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });
