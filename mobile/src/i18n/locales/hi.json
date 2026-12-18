@@ -1544,6 +1544,12 @@
     "orders": {
       "title": "मेरे ऑर्डर",
       "empty": "अभी कोई ऑर्डर नहीं है।",
+      "filter": {
+        "all": "सभी",
+        "consultations": "परामर्श",
+        "poojas": "पूजा",
+        "shop": "शॉप"
+      },
       "andMore": "{{name}} + {{count}} और"
     },
     "order": {

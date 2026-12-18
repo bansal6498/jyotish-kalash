@@ -8,8 +8,14 @@ import { ErrorState, LoadingState } from '@/components/StateViews';
 import { errorMessage } from '@/lib/errors';
 import { colors, spacing } from '@/theme';
 
+/** What the list reads from a query, so a result merged from several queries also fits. */
+export type ListQuery<T> = Pick<
+  UseQueryResult<T[]>,
+  'data' | 'isError' | 'error' | 'refetch' | 'isRefetching'
+>;
+
 interface ResourceListProps<T extends { id: string }> {
-  query: UseQueryResult<T[]>;
+  query: ListQuery<T>;
   renderItem: (item: T) => ReactElement;
   empty: ReactElement;
   footerNote?: string | undefined;
