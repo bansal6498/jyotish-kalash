@@ -116,7 +116,7 @@ export function ShopSection() {
   const { t } = useTranslation();
   return (
     <View style={styles.section}>
-      <SectionHeader title={t('home.shopTitle')} link="/shop" />
+      <SectionHeader title={t('home.shopBrowseTitle')} link="/shop" />
       <View style={styles.grid}>
         {TILES.map((tile) => (
           <Tile key={tile.key} tile={tile} />

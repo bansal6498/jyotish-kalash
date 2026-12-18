@@ -2,9 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
-import { Compass, VASTU_TEAL } from '@/features/home/Compass';
 import { Gradient, SectionHeader, SerifText } from '@/features/home/ui';
 import { colors } from '@/theme';
 
@@ -15,6 +15,7 @@ function BookCard({
   title,
   body,
   accent,
+  cta,
   onPress,
 }: {
   gradient: string[];
@@ -23,13 +24,13 @@ function BookCard({
   title: string;
   body: string;
   accent: string;
+  cta: string;
   onPress: () => void;
 }) {
-  const { t } = useTranslation();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${t('home.book')}: ${title}. ${body}`}
+      accessibilityLabel={`${cta}: ${title}. ${body}`}
       onPress={onPress}
       style={({ pressed }) => [styles.card, { borderColor: border }, pressed && styles.pressed]}
     >
@@ -46,14 +47,14 @@ function BookCard({
       </AppText>
       <View style={[styles.cta, { backgroundColor: accent }]}>
         <AppText weight="bold" color="night" style={styles.ctaText}>
-          {t('home.book')}
+          {cta}
         </AppText>
       </View>
     </Pressable>
   );
 }
 
-/** The two things the app sells most: an astrologer consultation and a Vastu consultation. */
+/** The two doors to what the app sells: astrologer / Vastu consultations, and the shop. */
 export function BookingSection() {
   const { t } = useTranslation();
   return (
@@ -65,27 +66,46 @@ export function BookingSection() {
           border="rgba(214,174,104,0.35)"
           art={
             <View style={styles.medallion}>
-              <Image
-                source={require('../../../assets/brand/logo-emblem-gold.png')}
-                style={styles.emblem}
-                resizeMode="contain"
-                accessibilityIgnoresInvertColors
-              />
+              {/* A North Indian Kundli chart (astrology) that is also a floor plan (Vastu). */}
+              <Svg
+                width={30}
+                height={30}
+                style={styles.chartIcon}
+                viewBox="0 0 32 32"
+                fill="none"
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              >
+                <Path
+                  d="M5 5h22v22H5zM5 5l22 22M27 5 5 27M16 5l11 11-11 11L5 16z"
+                  stroke={colors.gold}
+                  strokeWidth={1.3}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <Path d="M16 12.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill={colors.gold} />
+              </Svg>
             </View>
           }
           title={t('home.astrologerTitle')}
           body={t('home.astrologerBody')}
           accent={colors.gold}
+          cta={t('home.book')}
           onPress={() => router.navigate('/consult')}
         />
         <BookCard
-          gradient={['#1D4A50', colors.nightBar]}
-          border="rgba(127,209,185,0.35)"
-          art={<Compass direction="ne" size={48} />}
-          title={t('home.vastuTitle')}
-          body={t('home.vastuBody')}
-          accent={VASTU_TEAL}
-          onPress={() => router.navigate('/consult')}
+          gradient={['#4A2C5E', colors.nightBar]}
+          border="rgba(214,174,104,0.35)"
+          art={
+            <View style={styles.medallion}>
+              <Ionicons name="bag-handle-outline" size={26} color={colors.gold} />
+            </View>
+          }
+          title={t('home.shopTitle')}
+          body={t('home.shopCardBody')}
+          accent={colors.gold}
+          cta={t('home.explore')}
+          onPress={() => router.navigate('/shop')}
         />
       </View>
     </View>
@@ -120,7 +140,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emblem: { width: 30, height: 33 },
+  // Pinned to the middle of the 45px inner circle (48 minus the 1.5 borders): (45 - 30) / 2.
+  chartIcon: { position: 'absolute', top: 7.5, left: 7.5 },
   body: { marginTop: 2, fontSize: 12, lineHeight: 17, minHeight: 34 },
   cta: {
     marginTop: 10,
