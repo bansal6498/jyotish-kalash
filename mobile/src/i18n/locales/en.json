@@ -290,13 +290,36 @@
     "vastuTitle": "Vastu Expert",
     "vastuBody": "For your home, office or shop",
     "shopTitle": "Shop & Services",
-    "pujaItems": "Puja items",
     "poojaBook": "Book a Pooja",
     "soon": "Soon",
     "toolsTitle": "Free Astrology",
     "toolMatching": "Kundli Matching",
     "toolHoroscope": "Horoscope",
-    "dailyTitle": "Today's Guidance"
+    "dailyTitle": "Today's Guidance",
+    "soonSheet": {
+      "title": "We're building this",
+      "subtitle": "{{name}} is coming soon.",
+      "body": "Tap Notify me and we will let you know as soon as it is ready. Your vote also helps us decide what to build first.",
+      "notify": "Notify me",
+      "onList": "You're on the list",
+      "thanks": "Done! We will notify you about {{name}}."
+    },
+    "courses": "Courses",
+    "soonTools": {
+      "festivals": "Festivals",
+      "vivahMuhurat": "Vivah Muhurat",
+      "vastuTips": "Vastu Tips",
+      "zodiacSigns": "Zodiac Signs",
+      "gemstone": "Gemstone",
+      "numerology": "Numerology",
+      "babyNames": "Baby Names",
+      "tarot": "Tarot",
+      "mantras": "Mantras"
+    },
+    "doshaCta": {
+      "title": "Know your Mangal Dosh",
+      "body": "Check Manglik and Kaal Sarp dosha in your free Kundli."
+    }
   },
   "profileTab": {
     "manage": "Manage"
@@ -883,8 +906,7 @@
     "emptyPoint1": "36-point Ashtakoota score",
     "emptyPoint2": "Nadi and Bhakoot dosha check",
     "emptyPoint3": "Manglik status of both",
-    "formSubtitle": "Enter Birth Details of Both to Match",
-    "privacy": "Birth details stay private and are used only to match the Kundlis."
+    "formSubtitle": "Enter Birth Details of Both to Match"
   },
   "panchang": {
     "title": "Panchang",
@@ -998,10 +1020,8 @@
     "placeEmpty": "Search city, town or village",
     "date": "Date of birth",
     "time": "Time of birth",
-    "timeTip": "Tip: check the birth certificate or hospital record for the exact time.",
     "timeUnknown": "I don’t know my exact birth time",
     "save": "Save to my profiles",
-    "privacy": "Your details stay private and are used only to make your Kundli.",
     "typeInstead": "Type instead",
     "useWheel": "Use wheel",
     "selected": "Selected:",
@@ -1446,7 +1466,7 @@
   },
   "shop": {
     "title": "Shop",
-    "subtitle": "Gemstones, Rudraksha, Yantras and Puja Essentials",
+    "subtitle": "Gemstones, Rudraksha and Yantras",
     "searchLabel": "Search",
     "searchPlaceholder": "Search gemstones, malas, yantras…",
     "allCategories": "All",

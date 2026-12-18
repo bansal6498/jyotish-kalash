@@ -4,11 +4,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
 import { SectionHeader } from '@/features/home/ui';
+import { useComingSoon } from '@/stores/comingSoon';
 import { colors } from '@/theme';
 
-type TileKey = 'gems' | 'rudraksha' | 'yantra' | 'pujaItems' | 'poojaBook' | 'remedies';
+type TileKey = 'gems' | 'rudraksha' | 'yantra' | 'poojaBook' | 'remedies' | 'courses';
 
-// `ready: false` = the service is not open yet; the tile shows a "Soon" tag and does nothing.
+// `ready: false` = the service is not open yet; the tile shows a "Soon" tag and opens the notify sheet.
 // `category`: the shop category slug the tile opens (as seeded; an unknown one shows all).
 // `href`: a screen the tile opens instead of the shop (pooja booking).
 const TILES: {
@@ -46,14 +47,6 @@ const TILES: {
     category: 'yantras',
   },
   {
-    key: 'pujaItems',
-    bg: '#E6EEF2',
-    fg: '#2F5E73',
-    icon: 'M4 17h24c0 5-5 9-12 9S4 22 4 17zM16 6c2 2.5 3 4 3 5.5a3 3 0 0 1-6 0C13 10 14 8.5 16 6zM12 26l-2 3h12l-2-3',
-    ready: true,
-    category: 'puja-essentials',
-  },
-  {
     key: 'poojaBook',
     bg: '#FBE8E3',
     fg: '#B4533F',
@@ -68,6 +61,13 @@ const TILES: {
     icon: 'M7 4h13l5 5v19H7zM11 13h10M11 18h10M11 23h6',
     ready: false,
   },
+  {
+    key: 'courses',
+    bg: '#E9ECF8',
+    fg: '#3F4A9E',
+    icon: 'M5 6h8a4 4 0 0 1 3 2 4 4 0 0 1 3-2h8v18h-8a4 4 0 0 0-3 2 4 4 0 0 0-3-2H5zM16 8v18',
+    ready: false,
+  },
 ];
 
 function Tile({ tile }: { tile: (typeof TILES)[number] }) {
@@ -77,13 +77,11 @@ function Tile({ tile }: { tile: (typeof TILES)[number] }) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={tile.ready ? label : `${label}, ${t('common.comingSoon')}`}
-      accessibilityState={{ disabled: !tile.ready }}
-      disabled={!tile.ready}
-      onPress={() =>
-        tile.href
-          ? router.navigate(tile.href)
-          : router.navigate({ pathname: '/shop', params: { category: tile.category ?? '' } })
-      }
+      onPress={() => {
+        if (!tile.ready) useComingSoon.getState().show(tile.key, label);
+        else if (tile.href) router.navigate(tile.href);
+        else router.navigate({ pathname: '/shop', params: { category: tile.category ?? '' } });
+      }}
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
     >
       <View style={[styles.icon, { backgroundColor: tile.bg }]}>
@@ -113,7 +111,7 @@ function Tile({ tile }: { tile: (typeof TILES)[number] }) {
   );
 }
 
-/** Products and paid services: gemstones, Rudraksha, yantras, puja items, pooja booking, remedies. */
+/** Products and paid services: gemstones, Rudraksha, yantras, pooja booking, remedies, courses. */
 export function ShopSection() {
   const { t } = useTranslation();
   return (
@@ -122,6 +120,10 @@ export function ShopSection() {
       <View style={styles.grid}>
         {TILES.map((tile) => (
           <Tile key={tile.key} tile={tile} />
+        ))}
+        {/* Keeps a short last row the same width as the others instead of stretching it. */}
+        {Array.from({ length: (3 - (TILES.length % 3)) % 3 }, (_, i) => (
+          <View key={`filler-${i}`} style={styles.filler} />
         ))}
       </View>
     </View>
@@ -145,6 +147,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
   },
+  filler: { flexBasis: '30%', flexGrow: 1 },
   icon: {
     width: 40,
     height: 40,
