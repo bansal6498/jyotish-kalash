@@ -81,6 +81,11 @@ export default function ProfileTab() {
               onPress={() => router.navigate('/shop/orders')}
             />
             <ListItem
+              icon="videocam-outline"
+              title={t('consult.myTitle')}
+              onPress={() => router.navigate('/consult/my')}
+            />
+            <ListItem
               icon="flame-outline"
               title={t('pooja.my.title')}
               onPress={() => router.navigate('/pooja/bookings')}

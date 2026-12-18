@@ -1544,6 +1544,12 @@
     "orders": {
       "title": "My Orders",
       "empty": "No orders yet.",
+      "filter": {
+        "all": "All",
+        "consultations": "Consultations",
+        "poojas": "Poojas",
+        "shop": "Shop"
+      },
       "andMore": "{{name}} + {{count}} more"
     },
     "order": {
