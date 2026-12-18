@@ -80,7 +80,11 @@ function Tile({ tile }: { tile: (typeof TILES)[number] }) {
       onPress={() => {
         if (!tile.ready) useComingSoon.getState().show(tile.key, label);
         else if (tile.href) router.navigate(tile.href);
-        else router.navigate({ pathname: '/shop', params: { category: tile.category ?? '' } });
+        else
+          router.navigate({
+            pathname: '/shop/products',
+            params: { category: tile.category ?? '' },
+          });
       }}
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
     >

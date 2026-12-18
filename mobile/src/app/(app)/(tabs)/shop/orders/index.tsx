@@ -22,7 +22,7 @@ export default function MyOrdersScreen() {
             icon="receipt-outline"
             title={t('shop.orders.empty')}
             actionLabel={t('shop.cart.browse')}
-            onAction={() => router.navigate('/shop')}
+            onAction={() => router.navigate('/shop/products')}
           />
         }
         renderItem={(o) => (

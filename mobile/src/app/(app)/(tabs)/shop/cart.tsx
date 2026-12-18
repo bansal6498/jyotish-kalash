@@ -60,7 +60,7 @@ export default function CartScreen() {
           icon="bag-handle-outline"
           title={t('shop.cart.empty')}
           actionLabel={t('shop.cart.browse')}
-          onAction={() => router.navigate('/shop')}
+          onAction={() => router.navigate('/shop/products')}
         />
       </Screen>
     );

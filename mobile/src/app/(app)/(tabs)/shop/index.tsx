@@ -1,162 +1,152 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { NAVY_HEADER_RADIUS, NavyHeader, NavyIconButton } from '@/components/NavyHeader';
 import { Screen } from '@/components/Screen';
-import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
-import { TextField } from '@/components/TextField';
 import { SectionTitle } from '@/features/home/ui';
-import { useProducts, useShopCategories, type ProductListItem } from '@/features/shop/api';
-import { CartHeaderButton, ProductCard } from '@/features/shop/ui';
-import { errorMessage } from '@/lib/errors';
-import { useDebouncedValue } from '@/lib/useDebouncedValue';
+import { useShopCategories } from '@/features/shop/api';
+import { CartHeaderButton } from '@/features/shop/ui';
+import { useComingSoon } from '@/stores/comingSoon';
 import { useSignedIn } from '@/stores/session';
-import { colors } from '@/theme';
+import { colors, spacing } from '@/theme';
 
-const GAP = 12;
-const ALL = '';
+type IconName = ComponentProps<typeof Ionicons>['name'];
 
-export default function ShopScreen() {
+// Icons and tints for the seeded category slugs; any other category falls back to a plain tile.
+const CATEGORY_LOOK: Record<string, { icon: IconName; bg: string; fg: string }> = {
+  gemstones: { icon: 'diamond-outline', bg: '#EEEAF8', fg: colors.violet },
+  'rudraksha-malas': { icon: 'ellipse-outline', bg: '#F5E9DE', fg: '#8A4B2A' },
+  yantras: { icon: 'triangle-outline', bg: colors.goldWash, fg: colors.goldDeep },
+};
+const FALLBACK_LOOK = {
+  icon: 'sparkles-outline' as IconName,
+  bg: colors.goldWash,
+  fg: colors.goldDeep,
+};
+
+const SOON: { key: 'remedies' | 'courses'; icon: IconName; bg: string; fg: string }[] = [
+  { key: 'remedies', icon: 'document-text-outline', bg: '#ECEFE6', fg: '#4E6B3A' },
+  { key: 'courses', icon: 'book-outline', bg: '#E9ECF8', fg: '#3F4A9E' },
+];
+
+/** The Shop tab's first screen: book a pooja, browse by category, and see what is coming next. */
+export default function ShopStorefrontScreen() {
   const { t, i18n } = useTranslation();
   const signedIn = useSignedIn();
   const categories = useShopCategories();
-  // The category lives in the URL, so Home's tiles can open one.
-  const params = useLocalSearchParams<{ category?: string }>();
-  const wanted = params.category ?? ALL;
-  const category =
-    wanted !== ALL && categories.data?.some((c) => c.slug === wanted) === true ? wanted : ALL;
-  const setCategory = (slug: string) => router.setParams({ category: slug });
-  const [search, setSearch] = useState('');
-  const q = useDebouncedValue(search.trim(), 350);
-  const browsing = category === ALL && q === '';
-  const featured = useProducts({ featured: true });
-  const products = useProducts({ category: category || undefined, q: q || undefined });
-  const [width, setWidth] = useState(0);
-  const tile = width > 0 ? Math.floor((width - GAP) / 2) : 0;
-
-  const open = (p: ProductListItem) =>
-    router.push({ pathname: '/shop/product/[id]', params: { id: p.id } });
-
-  const header = (
-    <NavyHeader
-      title={t('shop.title')}
-      subtitle={t('shop.subtitle')}
-      back={false}
-      right={
-        signedIn ? (
-          <View style={styles.headerButtons}>
-            <NavyIconButton
-              icon="receipt-outline"
-              label={t('shop.orders.title')}
-              onPress={() => router.push('/shop/orders')}
-            />
-            <CartHeaderButton />
-          </View>
-        ) : undefined
-      }
-    />
-  );
-
-  const grid = (items: ProductListItem[]) => (
-    <View style={styles.grid}>
-      {tile > 0 &&
-        items.map((p) => (
-          <ProductCard key={p.id} product={p} width={tile} onPress={() => open(p)} />
-        ))}
-    </View>
-  );
-
-  const featuredItems = featured.data ?? [];
+  const openCategory = (slug: string) =>
+    router.navigate({ pathname: '/shop/products', params: { category: slug } });
 
   return (
     <Screen
-      header={header}
       edges={[]}
       headerOverlap={NAVY_HEADER_RADIUS}
-      refreshing={products.isRefetching}
-      onRefresh={() => {
-        void products.refetch();
-        void featured.refetch();
-        void categories.refetch();
-      }}
-    >
-      <View
-        style={styles.body}
-        onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
-      >
-        <TextField
-          label={t('shop.searchLabel')}
-          placeholder={t('shop.searchPlaceholder')}
-          value={search}
-          onChangeText={setSearch}
-          maxLength={100}
-          returnKeyType="search"
-          autoCorrect={false}
+      refreshing={categories.isRefetching}
+      onRefresh={() => void categories.refetch()}
+      header={
+        <NavyHeader
+          title={t('shop.title')}
+          subtitle={t('shop.store.subtitle')}
+          back={false}
+          right={
+            signedIn ? (
+              <View style={styles.headerButtons}>
+                <NavyIconButton
+                  icon="receipt-outline"
+                  label={t('shop.orders.title')}
+                  onPress={() => router.push('/shop/orders')}
+                />
+                <CartHeaderButton />
+              </View>
+            ) : undefined
+          }
         />
-
-        <ScrollView
-          horizontal
-          style={styles.chipScroller}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}
-          accessibilityRole="tablist"
+      }
+    >
+      <View style={styles.body}>
+        <Card
+          tone="primary"
+          accessibilityLabel={t('shop.store.poojaTitle')}
+          onPress={() => router.navigate('/pooja')}
+          style={styles.hero}
         >
-          {[
-            { id: ALL, slug: ALL, label: t('shop.allCategories') },
-            ...(categories.data ?? []).map((c) => ({
-              id: c.id,
-              slug: c.slug,
-              label: i18n.language === 'hi' ? c.nameHi : c.nameEn,
-            })),
-          ].map((c) => {
-            const selected = category === c.slug;
+          <View style={styles.heroIcon}>
+            <Ionicons name="flame-outline" size={30} color={colors.goldDeep} />
+          </View>
+          <View style={styles.flex}>
+            <AppText variant="title" color="ink">
+              {t('shop.store.poojaTitle')}
+            </AppText>
+            <AppText size={13} color="textMuted">
+              {t('shop.store.poojaBody')}
+            </AppText>
+          </View>
+          <Ionicons name="chevron-forward" size={22} color={colors.textMuted} />
+        </Card>
+
+        <SectionTitle>{t('shop.store.byCategory')}</SectionTitle>
+        <View style={styles.grid}>
+          {(categories.data ?? []).map((c) => {
+            const look = CATEGORY_LOOK[c.slug] ?? FALLBACK_LOOK;
+            const label = i18n.language === 'hi' ? c.nameHi : c.nameEn;
             return (
               <Pressable
-                key={c.id || 'all'}
-                accessibilityRole="tab"
-                accessibilityState={{ selected }}
-                onPress={() => setCategory(c.slug)}
-                style={({ pressed }) => [
-                  styles.chip,
-                  selected && styles.chipSelected,
-                  pressed && styles.pressed,
-                ]}
+                key={c.id}
+                accessibilityRole="button"
+                accessibilityLabel={label}
+                onPress={() => openCategory(c.slug)}
+                style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
               >
-                <AppText size={14} weight="medium" color={selected ? 'textOnPrimary' : 'ink'}>
-                  {c.label}
+                <View style={[styles.tileIcon, { backgroundColor: look.bg }]}>
+                  <Ionicons name={look.icon} size={22} color={look.fg} />
+                </View>
+                <AppText weight="bold" color="ink" numberOfLines={2} style={styles.tileLabel}>
+                  {label}
                 </AppText>
               </Pressable>
             );
           })}
-        </ScrollView>
+        </View>
+        <Button
+          title={t('shop.store.seeAll')}
+          variant="secondary"
+          onPress={() => router.navigate('/shop/products')}
+        />
 
-        {browsing && featuredItems.length > 0 && (
-          <>
-            <SectionTitle>{t('shop.featured')}</SectionTitle>
-            {grid(featuredItems.slice(0, 4))}
-            <SectionTitle>{t('shop.allProducts')}</SectionTitle>
-          </>
-        )}
-
-        {products.data === undefined ? (
-          products.isError ? (
-            <ErrorState
-              message={errorMessage(products.error, t)}
-              onRetry={() => void products.refetch()}
-            />
-          ) : (
-            <LoadingState />
-          )
-        ) : products.data.length === 0 ? (
-          <EmptyState
-            icon="bag-handle-outline"
-            title={browsing ? t('shop.emptyAll') : t('shop.emptyFilter')}
-          />
-        ) : (
-          grid(products.data)
-        )}
+        <SectionTitle>{t('shop.store.comingSoon')}</SectionTitle>
+        {SOON.map((s) => {
+          const title = t(`shop.services.${s.key}.title`);
+          return (
+            <Card
+              key={s.key}
+              accessibilityLabel={`${title}, ${t('common.comingSoon')}`}
+              onPress={() => useComingSoon.getState().show(s.key, title)}
+              style={styles.soonCard}
+            >
+              <View style={[styles.tileIcon, { backgroundColor: s.bg }]}>
+                <Ionicons name={s.icon} size={22} color={s.fg} />
+              </View>
+              <View style={styles.flex}>
+                <AppText weight="bold" color="ink">
+                  {title}
+                </AppText>
+                <AppText size={13} color="textMuted">
+                  {t(`shop.services.${s.key}.body`)}
+                </AppText>
+              </View>
+              <View style={styles.soonTag}>
+                <AppText weight="bold" color="goldDeep" style={styles.soonText}>
+                  {t('home.soon')}
+                </AppText>
+              </View>
+            </Card>
+          );
+        })}
       </View>
     </Screen>
   );
@@ -164,18 +154,47 @@ export default function ShopScreen() {
 
 const styles = StyleSheet.create({
   body: { gap: 14 },
+  flex: { flex: 1, gap: 2 },
   headerButtons: { flexDirection: 'row', gap: 8 },
-  chipScroller: { flexGrow: 0 },
-  chips: { gap: 8, paddingRight: 8, alignItems: 'center' },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
+  hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 20 },
+  heroIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.surface,
   },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  pressed: { opacity: 0.7 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  tile: {
+    flexBasis: '30%',
+    flexGrow: 1,
+    minHeight: 96,
+    borderRadius: 18,
+    paddingVertical: 12,
+    paddingHorizontal: 6,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  tileIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tileLabel: { fontSize: 12.5, textAlign: 'center' },
+  pressed: { opacity: 0.75 },
+  soonCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  soonTag: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 8,
+    backgroundColor: colors.goldWash,
+  },
+  soonText: { fontSize: 11, lineHeight: 16 },
 });

@@ -1,13 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import type { ComponentProps, ReactNode } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
 import { SectionHeader } from '@/features/home/ui';
 import { useComingSoon } from '@/stores/comingSoon';
 import { colors } from '@/theme';
+
+const COLUMNS = 4;
+const CIRCLE = 58;
 
 const ICON = {
   stroke: colors.gold,
@@ -129,12 +133,24 @@ function Tool({ item, style }: { item: Item; style: object }) {
 export function ToolsSection() {
   const { t } = useTranslation();
   const items = useItems();
+  const [width, setWidth] = useState(0);
+  // Four columns whose outer circles sit on the section's edges (like the cards above and below),
+  // not inset by the empty space around each circle inside its column.
+  const column = width > 0 ? (width - CIRCLE) / (COLUMNS - 1) : 0;
+  const bleed = width > 0 ? (column - CIRCLE) / 2 : 0;
   return (
-    <View style={styles.section}>
+    <View
+      style={styles.section}
+      onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
+    >
       <SectionHeader title={t('home.toolsTitle')} />
-      <View style={styles.grid}>
+      <View style={[styles.grid, { marginHorizontal: -bleed }]}>
         {items.map((item) => (
-          <Tool key={item.key} item={item} style={styles.gridTool} />
+          <Tool
+            key={item.key}
+            item={item}
+            style={column > 0 ? { width: column } : styles.gridTool}
+          />
         ))}
       </View>
     </View>
@@ -147,9 +163,9 @@ const styles = StyleSheet.create({
   gridTool: { width: '25%' },
   tool: { minWidth: 0, alignItems: 'center', gap: 6 },
   circle: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: CIRCLE,
+    height: CIRCLE,
+    borderRadius: CIRCLE / 2,
     backgroundColor: colors.night,
     borderWidth: 1.5,
     borderColor: 'rgba(214,174,104,0.55)',
