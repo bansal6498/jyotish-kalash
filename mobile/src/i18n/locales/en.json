@@ -1591,6 +1591,27 @@
       "not_cancellable": "This order can no longer be cancelled.",
       "changed": "This order just changed. Pull down to refresh.",
       "invoice_unavailable": "The invoice is ready once the order is paid."
+    },
+    "products": {
+      "title": "Products"
+    },
+    "store": {
+      "subtitle": "Poojas, gemstones, Rudraksha and more",
+      "poojaTitle": "Book a Pooja",
+      "poojaBody": "Have a pooja performed by a priest on your behalf or with you",
+      "byCategory": "Shop by Category",
+      "seeAll": "See all products",
+      "comingSoon": "Coming soon"
+    },
+    "services": {
+      "remedies": {
+        "title": "Remedies",
+        "body": "Personal remedy reports from your chart"
+      },
+      "courses": {
+        "title": "Courses",
+        "body": "Learn astrology step by step"
+      }
     }
   },
   "pooja": {
