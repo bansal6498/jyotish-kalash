@@ -10,6 +10,8 @@ import { HERO_GRADIENT, SerifText } from '@/features/home/ui';
 import { ProfileAvatar } from '@/features/home/ProfileAvatar';
 import { NotificationBell } from '@/features/notifications/ui';
 import { BookingSection } from '@/features/home/BookingSection';
+import { ComingSoonSheet } from '@/features/home/ComingSoonSheet';
+import { DoshaCta } from '@/features/home/DoshaCta';
 import { DailySection } from '@/features/home/DailySection';
 import { HoroscopeSection } from '@/features/home/HoroscopeSection';
 import { ShopSection } from '@/features/home/ShopSection';
@@ -65,6 +67,7 @@ export default function HomeScreen() {
           topInset={insets.top + 10}
           greeting={
             <View style={styles.greeting}>
+              <ProfileAvatar name={name} photoUrl={me?.photoUrl} />
               <View style={styles.greetingText}>
                 {name ? (
                   <AppText variant="caption" color="gold" numberOfLines={1}>
@@ -83,7 +86,6 @@ export default function HomeScreen() {
               </View>
               <View style={styles.headerActions}>
                 <NotificationBell />
-                <ProfileAvatar name={name} photoUrl={me?.photoUrl} />
               </View>
             </View>
           }
@@ -92,9 +94,11 @@ export default function HomeScreen() {
         <BookingSection />
         <ShopSection />
         <ToolsSection />
+        <DoshaCta />
         <HoroscopeSection />
         <DailySection />
       </ScrollView>
+      <ComingSoonSheet />
     </View>
   );
 }

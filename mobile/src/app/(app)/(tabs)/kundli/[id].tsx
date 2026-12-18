@@ -15,7 +15,7 @@ export default function KundliScreen() {
   const wanted = section === 'manglik' ? 'dosha' : section;
   const initialSection = KUNDLI_SECTIONS.find((s) => s === wanted);
   return id === KUNDLI_PREVIEW_ID ? (
-    <PreviewKundli />
+    <PreviewKundli initialSection={initialSection} />
   ) : (
     <SavedKundli id={id} initialSection={initialSection} />
   );
@@ -52,7 +52,7 @@ function SavedKundli({ id, initialSection }: { id: string; initialSection?: Kund
   );
 }
 
-function PreviewKundli() {
+function PreviewKundli({ initialSection }: { initialSection?: KundliSection }) {
   const { t } = useTranslation();
   const preview = useLastKundliPreview().data;
   if (!preview) {
@@ -62,5 +62,12 @@ function PreviewKundli() {
       </Screen>
     );
   }
-  return <KundliPage name={preview.name} birth={preview.birth} kundli={preview} />;
+  return (
+    <KundliPage
+      name={preview.name}
+      birth={preview.birth}
+      kundli={preview}
+      initialSection={initialSection}
+    />
+  );
 }

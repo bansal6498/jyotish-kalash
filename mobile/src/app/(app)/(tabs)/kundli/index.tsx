@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
-import { useState, type ComponentProps } from 'react';
+import { router, useFocusEffect, useNavigation } from 'expo-router';
+import { useCallback, useEffect, useState, type ComponentProps } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -10,6 +10,7 @@ import { AppText } from '@/components/AppText';
 import { useFieldError } from '@/components/formErrors';
 import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { Screen } from '@/components/Screen';
+import { useKundliIntent } from '@/stores/kundliIntent';
 import { showToast } from '@/components/Toast';
 import { useIsOnline } from '@/components/useIsOnline';
 import { KUNDLI_PREVIEW_ID, useKundliPreview } from '@/features/astrology/api';
@@ -80,7 +81,26 @@ export default function KundliFormScreen() {
     defaultValues: emptyKundliForm,
   });
   const values = useWatch({ control });
+  // Home's "Know your Mangal Dosh" asks for a section to open once the Kundli is ready. Taken on
+  // every visit, so it applies to this visit only (back from the result, or later visits, get none).
+  const [section, setSection] = useState<string | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      setSection(useKundliIntent.getState().take());
+    }, []),
+  );
   const [picked, setPicked] = useState<string | null>(null);
+  // Leaving the Kundli tab (Home, another footer tab) starts the next visit with an empty form.
+  // Opening a Kundli from here only moves within the tab, so Back keeps what was typed.
+  const navigation = useNavigation();
+  useEffect(
+    () =>
+      navigation.getParent()?.addListener('blur', () => {
+        reset(emptyKundliForm);
+        setPicked(null);
+      }),
+    [navigation, reset],
+  );
   const [sheet, setSheet] = useState<'place' | 'date' | 'time' | null>(null);
 
   const saved = profiles.data ?? [];
@@ -104,7 +124,11 @@ export default function KundliFormScreen() {
   ].filter(Boolean).length;
   const total = 5;
 
-  const openKundli = (id: string) => router.push({ pathname: '/kundli/[id]', params: { id } });
+  const openKundli = (id: string) =>
+    router.push({
+      pathname: '/kundli/[id]',
+      params: section ? { id, section } : { id },
+    });
 
   const submit = handleSubmit(async (form) => {
     const details = toBirthDetails(form);
@@ -313,19 +337,6 @@ export default function KundliFormScreen() {
           )}
         />
 
-        {/* Place of birth */}
-        <View style={styles.field}>
-          <FieldLabel>{t('kundliForm.place')}</FieldLabel>
-          <PlaceBox
-            compact
-            label={t('kundliForm.place')}
-            place={place}
-            onPress={() => setSheet('place')}
-            error={errors.place !== undefined}
-          />
-          <FieldError message={fieldError(errors.place)} />
-        </View>
-
         {/* Date and time of birth */}
         <View style={styles.field}>
           <View style={styles.twoCol}>
@@ -339,7 +350,6 @@ export default function KundliFormScreen() {
                   values.birthDate ? formatShortDate(values.birthDate, i18n.language) : undefined
                 }
                 placeholder={t('birthProfile.selectDate')}
-                highlight
                 error={errors.birthDate !== undefined}
                 onPress={() => setSheet('date')}
               />
@@ -358,7 +368,6 @@ export default function KundliFormScreen() {
                       : undefined
                 }
                 placeholder={t('birthProfile.selectTime')}
-                highlight={values.birthDate != null}
                 disabled={timeUnknown}
                 error={errors.birthTime !== undefined}
                 onPress={() => setSheet('time')}
@@ -366,9 +375,19 @@ export default function KundliFormScreen() {
             </View>
           </View>
           <FieldError message={fieldError(errors.birthDate) ?? fieldError(errors.birthTime)} />
-          <AppText variant="caption" color="inkMuted">
-            {t('kundliForm.timeTip')}
-          </AppText>
+        </View>
+
+        {/* Place of birth */}
+        <View style={styles.field}>
+          <FieldLabel>{t('kundliForm.place')}</FieldLabel>
+          <PlaceBox
+            compact
+            label={t('kundliForm.place')}
+            place={place}
+            onPress={() => setSheet('place')}
+            error={errors.place !== undefined}
+          />
+          <FieldError message={fieldError(errors.place)} />
         </View>
 
         {/* Birth time not known + Save, side by side */}
@@ -413,13 +432,6 @@ export default function KundliFormScreen() {
             {t('guest.kundliNotSaved')}
           </AppText>
         )}
-      </View>
-
-      <View style={styles.privacy}>
-        <Ionicons name="lock-closed-outline" size={15} color={colors.inkMuted} />
-        <AppText variant="caption" color="inkMuted" style={styles.flex}>
-          {t('kundliForm.privacy')}
-        </AppText>
       </View>
 
       {/* Sheets mount only while open, so each starts from the current value. */}
@@ -661,7 +673,6 @@ const styles = StyleSheet.create({
   toggles: { flexDirection: 'row', gap: 8 },
   screenContent: { padding: 12, gap: 8, paddingTop: 8 + NAVY_HEADER_RADIUS },
   screenFooter: { paddingHorizontal: 16, paddingVertical: 8 },
-  privacy: { flexDirection: 'row', gap: 8, paddingHorizontal: 6 },
   footer: { gap: 8 },
   cta: {
     height: 50,

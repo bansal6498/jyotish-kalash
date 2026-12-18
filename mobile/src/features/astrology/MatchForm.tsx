@@ -210,13 +210,6 @@ export function MatchForm({
         onOpen={(kind) => setSheet({ who: 'girl', kind })}
       />
 
-      <View style={styles.privacy}>
-        <Ionicons name="lock-closed-outline" size={15} color={colors.inkMuted} />
-        <AppText variant="caption" color="inkMuted" style={styles.flex}>
-          {t('matching.privacy')}
-        </AppText>
-      </View>
-
       {/* Sheets mount only while open, so each starts from the current value. */}
       {sheet?.kind === 'place' && (
         <PlaceSearchModal
@@ -611,7 +604,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  privacy: { flexDirection: 'row', gap: 8, paddingHorizontal: 6 },
   footer: { gap: 8 },
   cta: {
     height: 56,

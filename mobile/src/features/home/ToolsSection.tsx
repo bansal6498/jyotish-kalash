@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { AppText } from '@/components/AppText';
 import { SectionHeader } from '@/features/home/ui';
+import { useComingSoon } from '@/stores/comingSoon';
 import { colors } from '@/theme';
 
 const ICON = {
@@ -33,60 +34,108 @@ function MatchIcon() {
   );
 }
 
-function Tool({
-  icon,
-  label,
-  href,
-  badge,
-}: {
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+interface Item {
+  key: string;
   icon: ReactNode;
   label: string;
-  href: Href;
+  /** Opens this screen. Items without one are "Coming soon" and open the notify sheet. */
+  href?: Href;
   badge?: string;
-}) {
+}
+
+// Tiles that are not built yet. They show a "Soon" tag and open the "We're building this" sheet.
+const SOON = [
+  { key: 'festivals', icon: 'flame-outline' },
+  { key: 'vivahMuhurat', icon: 'heart-outline' },
+  { key: 'vastuTips', icon: 'home-outline' },
+  { key: 'zodiacSigns', icon: 'planet-outline' },
+  { key: 'gemstone', icon: 'diamond-outline' },
+  { key: 'numerology', icon: 'calculator-outline' },
+  { key: 'babyNames', icon: 'happy-outline' },
+  { key: 'tarot', icon: 'albums-outline' },
+  { key: 'mantras', icon: 'musical-notes-outline' },
+] as const satisfies readonly { key: string; icon: IconName }[];
+
+function useItems(): Item[] {
+  const { t } = useTranslation();
+  return [
+    { key: 'kundli', icon: <KundliIcon />, label: t('nav.kundli'), href: '/kundli' },
+    {
+      key: 'matching',
+      icon: <MatchIcon />,
+      label: t('home.toolMatching'),
+      href: '/matching',
+      badge: '36',
+    },
+    {
+      key: 'horoscope',
+      icon: <Ionicons name="sparkles-outline" size={24} color={colors.gold} />,
+      label: t('home.toolHoroscope'),
+      href: '/horoscope',
+    },
+    {
+      key: 'panchang',
+      icon: <Ionicons name="calendar-outline" size={24} color={colors.gold} />,
+      label: t('panchang.title'),
+      href: '/panchang',
+    },
+    ...SOON.map(({ key, icon }) => ({
+      key,
+      icon: <Ionicons name={icon} size={24} color={colors.gold} />,
+      label: t(`home.soonTools.${key}`),
+    })),
+  ];
+}
+
+function Tool({ item, style }: { item: Item; style: object }) {
+  const { t } = useTranslation();
+  const soon = item.href === undefined;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={() => router.navigate(href)}
-      style={({ pressed }) => [styles.tool, pressed && styles.pressed]}
+      accessibilityLabel={soon ? `${item.label}, ${t('common.comingSoon')}` : item.label}
+      onPress={() =>
+        item.href ? router.navigate(item.href) : useComingSoon.getState().show(item.key, item.label)
+      }
+      style={({ pressed }) => [styles.tool, style, pressed && styles.pressed]}
     >
-      <View style={styles.circle}>
-        {icon}
-        {badge !== undefined && (
+      <View style={[styles.circle, soon && styles.circleSoon]}>
+        {item.icon}
+        {item.badge !== undefined && (
           <View style={styles.badge}>
             <AppText weight="bold" color="night" style={styles.badgeText}>
-              {badge}
+              {item.badge}
+            </AppText>
+          </View>
+        )}
+        {soon && (
+          <View style={styles.soonTag}>
+            <AppText weight="bold" color="goldDeep" style={styles.soonText}>
+              {t('home.soon')}
             </AppText>
           </View>
         )}
       </View>
-      <AppText weight="medium" color="ink" numberOfLines={1} style={styles.label}>
-        {label}
+      <AppText weight="medium" color="ink" numberOfLines={2} style={styles.label}>
+        {item.label}
       </AppText>
     </Pressable>
   );
 }
 
-/** Free astrology tools that bring people back to the app. */
+/** Free astrology tools that bring people back to the app, plus the "Coming soon" tiles. */
 export function ToolsSection() {
   const { t } = useTranslation();
+  const items = useItems();
   return (
     <View style={styles.section}>
       <SectionHeader title={t('home.toolsTitle')} />
-      <View style={styles.row}>
-        <Tool icon={<KundliIcon />} label={t('nav.kundli')} href="/kundli" />
-        <Tool icon={<MatchIcon />} label={t('home.toolMatching')} href="/matching" badge="36" />
-        <Tool
-          icon={<Ionicons name="sparkles-outline" size={24} color={colors.gold} />}
-          label={t('home.toolHoroscope')}
-          href="/horoscope"
-        />
-        <Tool
-          icon={<Ionicons name="calendar-outline" size={24} color={colors.gold} />}
-          label={t('panchang.title')}
-          href="/panchang"
-        />
+      <View style={styles.grid}>
+        {items.map((item) => (
+          <Tool key={item.key} item={item} style={styles.gridTool} />
+        ))}
       </View>
     </View>
   );
@@ -94,8 +143,9 @@ export function ToolsSection() {
 
 const styles = StyleSheet.create({
   section: { marginTop: 22, marginHorizontal: 20 },
-  row: { marginTop: 10, flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  tool: { flex: 1, minWidth: 0, alignItems: 'center', gap: 6 },
+  grid: { marginTop: 10, flexDirection: 'row', flexWrap: 'wrap', rowGap: 14 },
+  gridTool: { width: '25%' },
+  tool: { minWidth: 0, alignItems: 'center', gap: 6 },
   circle: {
     width: 58,
     height: 58,
@@ -107,6 +157,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     boxShadow: '0 6px 14px rgba(16,21,43,0.18)',
   },
+  circleSoon: { opacity: 0.8 },
   badge: {
     position: 'absolute',
     top: -4,
@@ -122,6 +173,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badgeText: { fontSize: 10.5, lineHeight: 14 },
-  label: { fontSize: 12.5 },
+  soonTag: {
+    position: 'absolute',
+    bottom: -6,
+    paddingHorizontal: 6,
+    borderRadius: 8,
+    backgroundColor: colors.goldWash,
+    borderWidth: 1,
+    borderColor: colors.ivory,
+  },
+  soonText: { fontSize: 9.5, lineHeight: 15 },
+  label: { fontSize: 12.5, lineHeight: 16, textAlign: 'center' },
   pressed: { opacity: 0.75 },
 });
