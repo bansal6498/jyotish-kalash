@@ -34,8 +34,8 @@ Legend: Home / Kundli / Consult / Shop are footer tabs. Profile and Matching are
 | B7  | Home → Tools: Horoscope → Back                           | Home                                                                        |
 | B8  | Home → Tools: Panchang → Back                            | Home                                                                        |
 | B9  | Home → Horoscope section sign tile → Back                | Home                                                                        |
-| B10 | Home → Book Astrologer / Vastu Book → Back/footer        | Consult root; no back arrow                                                 |
-| B11 | Home → Shop & Services tile (category) → footer Home     | Home                                                                        |
+| B10 | Home → Book Astrologer & Vastu → Back/footer        | Consult root; no back arrow                                                 |
+| B11 | Home → Shop & Services card (Explore) → shop; category tile → footer Home     | Home                                                                        |
 | B12 | Home → Shop & Services "See all" → footer Home           | Home                                                                        |
 | B13 | Panchang: in-page round Back button                      | Home                                                                        |
 | B14 | Choghadiya/Panchang from Home, Android hardware Back     | Home                                                                        |

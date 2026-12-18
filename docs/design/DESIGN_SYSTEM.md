@@ -42,7 +42,8 @@ Keep Home short: about two screens on a 6" phone.
 
 Feature accents (used inside one section, on navy):
 - Kundli Matching: rose `#E59AB5` (icon), `#F0B4C9` (text); gradient `#3A2B5E → nightBar`.
-- Vastu: teal `#7FD1B9`; gradient `#1D3A44 → nightBar`.
+- Vastu: teal `#7FD1B9`; gradient `#1D3A44 → nightBar`. On Home, Vastu is part of the "Astrologer & Vastu" booking card, whose icon is a gold North Indian Kundli chart that also reads as a floor plan.
+- Shop & Services booking card: plum gradient `#4A2C5E → nightBar`, gold bag icon, "Explore" CTA.
 - Kundli card gradient: `#2B2A6B → nightBar`.
 - Status: good = green, neutral = gold, bad = rose/red pill (e.g. "Inauspicious") on a
   translucent tint of the same colour.
