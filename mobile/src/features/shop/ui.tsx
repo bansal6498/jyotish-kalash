@@ -16,6 +16,7 @@ import {
   type ShopOrderListItem,
   type ShopOrderStatus,
 } from '@/features/shop/schemas';
+import { WishlistHeart } from '@/features/wishlist/ui';
 import { colors } from '@/theme';
 
 /** Navy-header cart button with an item-count badge; opens the cart. */
@@ -157,6 +158,9 @@ export function ProductCard({
             </AppText>
           </View>
         )}
+        <View style={styles.heart}>
+          <WishlistHeart kind="product" itemId={product.id} />
+        </View>
       </View>
       <View style={styles.tileBody}>
         <AppText size={14} weight="medium" color="ink" numberOfLines={2}>
@@ -405,6 +409,7 @@ const styles = StyleSheet.create({
     borderColor: colors.cardBorder,
     overflow: 'hidden',
   },
+  heart: { position: 'absolute', top: 8, right: 8 },
   tileBody: { padding: 10, gap: 4 },
   certified: {
     position: 'absolute',

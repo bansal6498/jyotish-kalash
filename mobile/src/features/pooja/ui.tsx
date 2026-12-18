@@ -9,6 +9,7 @@ import type {
   PoojaListItem,
 } from '@/features/pooja/schemas';
 import { formatDisplayDate } from '@/lib/dates';
+import { WishlistHeart } from '@/features/wishlist/ui';
 import { colors } from '@/theme';
 
 const STATUS_TONES: Record<PoojaBookingStatus, { bg: string; fg: string }> = {
@@ -78,6 +79,7 @@ export function PoojaCard({ pooja, onPress }: { pooja: PoojaListItem; onPress: (
           {pooja.placeCount > 1 ? t('pooja.fromPrice', { price }) : price}
         </AppText>
       </View>
+      <WishlistHeart kind="pooja" itemId={pooja.id} />
       <Ionicons name="chevron-forward" size={16} color={colors.inkMuted} />
     </Pressable>
   );

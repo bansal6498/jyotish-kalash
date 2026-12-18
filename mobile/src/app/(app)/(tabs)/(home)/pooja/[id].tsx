@@ -15,6 +15,7 @@ import { usePooja, type Pooja } from '@/features/pooja/api';
 import { PoojaImage } from '@/features/pooja/ui';
 import { errorMessage } from '@/lib/errors';
 import { usePreferences } from '@/stores/preferences';
+import { WishlistHeaderButton } from '@/features/wishlist/ui';
 import { useSignedIn } from '@/stores/session';
 import { colors } from '@/theme';
 
@@ -22,7 +23,12 @@ export default function PoojaScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
   const query = usePooja(id);
-  const header = <NavyHeader title={t('pooja.detailTitle')} />;
+  const header = (
+    <NavyHeader
+      title={t('pooja.detailTitle')}
+      right={<WishlistHeaderButton kind="pooja" itemId={id} />}
+    />
+  );
 
   if (query.data === undefined) {
     return (

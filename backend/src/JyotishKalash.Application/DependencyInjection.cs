@@ -83,6 +83,7 @@ public static class DependencyInjection
         services.AddScoped<AccountDeletionService>();
         services.AddScoped<BirthProfileService>();
         services.AddScoped<AddressService>();
+        services.AddScoped<WishlistService>();
         services.AddScoped<PlaceSearchService>();
         services.AddScoped<AdminUsersService>();
         services.AddScoped<AdminAccountsService>();
