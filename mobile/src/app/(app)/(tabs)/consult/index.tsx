@@ -16,6 +16,7 @@ import { AstrologerCard, ModeIcon } from '@/features/consultations/ui';
 import { SectionTitle } from '@/features/home/ui';
 import { errorMessage } from '@/lib/errors';
 import { useSignedIn } from '@/stores/session';
+import { WishlistHeart } from '@/features/wishlist/ui';
 import { colors } from '@/theme';
 
 export default function ConsultScreen() {
@@ -123,6 +124,7 @@ function TypeCard({ type, onPress }: { type: ConsultationType; onPress: () => vo
           {`${t('consult.minutes', { count: type.durationMinutes })} · ${t(`consult.mode.${type.mode}`)}`}
         </AppText>
       </View>
+      <WishlistHeart kind="consultation" itemId={type.id} />
       <View style={styles.price}>
         <AppText weight="bold" color="goldDeep">
           {formatRupees(type.pricePaise, i18n.language)}

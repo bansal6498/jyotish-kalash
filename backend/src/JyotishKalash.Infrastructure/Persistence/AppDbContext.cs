@@ -24,6 +24,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<Address> Addresses => Set<Address>();
 
+    public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
+
     public DbSet<Astrologer> Astrologers => Set<Astrologer>();
 
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();

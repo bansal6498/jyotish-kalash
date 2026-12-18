@@ -27,6 +27,7 @@ import {
 } from '@/features/shop/api';
 import { CartHeaderButton, PriceTag, ProductImage, QuantityStepper } from '@/features/shop/ui';
 import { errorMessage } from '@/lib/errors';
+import { WishlistHeaderButton } from '@/features/wishlist/ui';
 import { usePreferences } from '@/stores/preferences';
 import { useSignedIn } from '@/stores/session';
 import { colors } from '@/theme';
@@ -39,7 +40,12 @@ export default function ProductScreen() {
   const header = (
     <NavyHeader
       title={t('shop.productTitle')}
-      right={signedIn ? <CartHeaderButton /> : undefined}
+      right={
+        <View style={styles.headerActions}>
+          <WishlistHeaderButton kind="product" itemId={id} />
+          {signedIn && <CartHeaderButton />}
+        </View>
+      }
     />
   );
 
@@ -271,6 +277,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   body: { gap: 14 },
   flex: { flex: 1, minWidth: 0 },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 8 },

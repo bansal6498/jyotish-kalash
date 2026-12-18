@@ -414,3 +414,9 @@ Claude updates this file at the end of every sub-phase.
 - `npm run export:web` builds against the staging API; `npm run deploy:web:staging` deploys to a new Static Web App `swa-jk-web-staging` (Bicep + `deploy-staging.sh web`). **Not deployed.**
 - Checked: mobile lint, typecheck, format and 266 Jest tests (24 new for the web code); `expo export -p web`; in the browser at 375 × 812 against staging (through a local CORS proxy): language, phone screen, guest Home, Kundli form and result, PDF print call, Hindi switch, Panchang date sheet, desktop column.
 - **Blocked / to do:** staging CORS for the web origin is in Bicep (applied by `deploy-staging.sh infra`); the Firebase web app config + authorised domains must be added before OTP login works on the web (see `mobile/WEB.md`). Not yet tried on a real iPhone (home-screen install, print sheet).
+
+## Wishlist (2026-12-18)
+
+- Signed-in users can save poojas, consultation types and shop products with a heart. API: `GET /api/v1/me/wishlist`, `PUT|DELETE /api/v1/me/wishlist/{pooja|consultation|product}/{itemId}` (idempotent, 204). One table `WishlistItems` (migration `AddWishlist`), unique on user + kind + item, no FK to the target; items that are no longer live drop out of the list. Limit 200 per user (409 `wishlist.limit_reached`). Removed on account deletion.
+- App: heart on shop tiles, pooja rows, consultation sessions and the product and pooja headers; guests are sent to login. "Wishlist" screen under Profile (`/wishlist`) with en/hi strings.
+- Checked: `dotnet test` (870 passed, 2 skipped, incl. 3 new wishlist tests); mobile lint, typecheck and 344 Jest tests. Not tried on a device.

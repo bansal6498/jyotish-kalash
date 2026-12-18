@@ -1760,5 +1760,17 @@
     "updateButton": "Update now",
     "maintenanceTitle": "Under Maintenance",
     "maintenanceMessage": "We are improving the app. Please try again in a little while."
+  },
+  "wishlist": {
+    "title": "Wishlist",
+    "add": "Save to wishlist",
+    "remove": "Remove from wishlist",
+    "empty": "Nothing saved yet",
+    "emptyHint": "Tap the heart on a pooja, consultation or product to save it here.",
+    "kind": {
+      "pooja": "Pooja",
+      "consultation": "Consultation",
+      "product": "Shop"
+    }
   }
 }

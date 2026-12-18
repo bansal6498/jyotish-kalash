@@ -76,6 +76,11 @@ export default function ProfileTab() {
               onPress={() => router.push('/payments')}
             />
             <ListItem
+              icon="heart-outline"
+              title={t('wishlist.title')}
+              onPress={() => router.push('/wishlist')}
+            />
+            <ListItem
               icon="bag-handle-outline"
               title={t('shop.orders.title')}
               onPress={() => router.navigate('/shop/orders')}

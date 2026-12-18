@@ -24,6 +24,8 @@ public interface IAppDbContext
 
     DbSet<Address> Addresses { get; }
 
+    DbSet<WishlistItem> WishlistItems { get; }
+
     DbSet<Astrologer> Astrologers { get; }
 
     DbSet<AdminUser> AdminUsers { get; }

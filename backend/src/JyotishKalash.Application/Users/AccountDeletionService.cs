@@ -113,6 +113,7 @@ public sealed partial class AccountDeletionService(
         db.DeviceTokens.RemoveRange(await db.DeviceTokens.Where(d => d.UserId == userId).ToListAsync(cancellationToken));
         db.Notifications.RemoveRange(await db.Notifications.Where(n => n.UserId == userId).ToListAsync(cancellationToken));
         db.NotificationPreferences.RemoveRange(await db.NotificationPreferences.Where(p => p.UserId == userId).ToListAsync(cancellationToken));
+        db.WishlistItems.RemoveRange(await db.WishlistItems.Where(w => w.UserId == userId).ToListAsync(cancellationToken));
         db.ShopCartItems.RemoveRange(await db.ShopCartItems.Where(i => i.UserId == userId).ToListAsync(cancellationToken));
 
         // Records kept for accounts and tax: personal fields removed. Unpaid holds lapse, as they would on their own.

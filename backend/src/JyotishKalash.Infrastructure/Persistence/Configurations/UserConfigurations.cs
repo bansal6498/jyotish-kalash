@@ -54,3 +54,12 @@ internal sealed class AddressConfiguration : IEntityTypeConfiguration<Address>
         builder.HasIndex(a => a.UserId);
     }
 }
+
+internal sealed class WishlistItemConfiguration : IEntityTypeConfiguration<WishlistItem>
+{
+    public void Configure(EntityTypeBuilder<WishlistItem> builder)
+    {
+        builder.HasIndex(w => new { w.UserId, w.Kind, w.ItemId }).IsUnique();
+        builder.HasOne<User>().WithMany().HasForeignKey(w => w.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
