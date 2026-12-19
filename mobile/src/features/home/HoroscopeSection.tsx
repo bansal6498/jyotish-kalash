@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
+import { Button } from '@/components/Button';
 import { useDailyHoroscopes } from '@/features/astrology/api';
 import { ZODIAC_SIGNS, type ZodiacSign } from '@/features/astrology/types';
 import { useMoonSign } from '@/features/astrology/useMoonSign';
@@ -95,7 +96,15 @@ export function HoroscopeSection() {
         style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       >
         {sign === undefined ? (
-          <AppText color="inkMuted">{t('horoscope.homeNoSign')}</AppText>
+          <View style={styles.noSign}>
+            <AppText color="inkMuted">{t('horoscope.homeNoSign')}</AppText>
+            <Button
+              title={t('horoscope.addBirthDetails')}
+              variant="secondary"
+              fullWidth={false}
+              onPress={() => router.push('/kundli')}
+            />
+          </View>
         ) : text ? (
           <SerifText size={15.5} numberOfLines={3} style={styles.text}>
             {text}
@@ -153,6 +162,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.hairline,
   },
+  noSign: { gap: 12, alignItems: 'flex-start' },
   text: { lineHeight: 23 },
   pressed: { opacity: 0.75 },
 });
