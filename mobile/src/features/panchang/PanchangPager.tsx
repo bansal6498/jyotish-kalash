@@ -109,10 +109,10 @@ function TodayPill({ isToday, onPress }: { isToday: boolean; onPress: () => void
   );
 }
 
-export type PanchangTab = 'panchang' | 'chogadia';
-const TABS: PanchangTab[] = ['panchang', 'chogadia'];
+export type PanchangTab = 'panchang' | 'choghadiya';
+const TABS: PanchangTab[] = ['panchang', 'choghadiya'];
 
-/** Panchang | Chogadia switch; follows the swipe and jumps on tap. */
+/** Panchang | Choghadiya switch; follows the swipe and jumps on tap. */
 function TabSwitch({ active, onPick }: { active: number; onPick: (i: number) => void }) {
   const { t } = useTranslation();
   return (
@@ -139,7 +139,7 @@ function TabSwitch({ active, onPick }: { active: number; onPick: (i: number) => 
   );
 }
 
-/** "Chogadia now: Labh · till 09:34" strip in the hero, only while today is shown. */
+/** "Choghadiya now: Labh · till 09:34" strip in the hero, only while today is shown. */
 function NowStrip({ period }: { period: ChoghadiyaPeriod }) {
   const { t } = useTranslation();
   const quality = choghadiyaQuality(period.name);
@@ -418,9 +418,9 @@ function PanchangPage({ panchang: p, placeName }: { panchang: Panchang; placeNam
   );
 }
 
-// ---------- Chogadia page ----------
+// ---------- Choghadiya page ----------
 
-/** One Chogadia cell: tinted by quality; the running one turns navy and gold. */
+/** One Choghadiya cell: tinted by quality; the running one turns navy and gold. */
 function Cell({ period, now }: { period: ChoghadiyaPeriod | undefined; now: number }) {
   const { t } = useTranslation();
   if (!period) return <View style={styles.cell} />;
@@ -474,26 +474,26 @@ function Cell({ period, now }: { period: ChoghadiyaPeriod | undefined; now: numb
   );
 }
 
-/** Day header in pale gold with a sun; night header in navy with a moon. */
+/**
+ * Day and night column labels. Both are plain outlined labels, so neither reads as selected: the
+ * only filled, dark cell on the page is the running slot.
+ */
 function ColumnHead({ night, from, to }: { night: boolean; from: string; to: string | null }) {
   const { t } = useTranslation();
   return (
-    <View style={[styles.head, night ? styles.headNight : styles.headDay]}>
-      <Ionicons
-        name={night ? 'moon' : 'sunny'}
-        size={18}
-        color={night ? colors.gold : colors.goldDeep}
-      />
+    <View style={styles.head}>
+      <View style={[styles.headIcon, night ? styles.headIconNight : styles.headIconDay]}>
+        <Ionicons
+          name={night ? 'moon' : 'sunny'}
+          size={16}
+          color={night ? colors.violet : colors.goldDeep}
+        />
+      </View>
       <View style={styles.flex}>
-        <AppText
-          weight="bold"
-          color={night ? 'ivory' : 'ink'}
-          numberOfLines={1}
-          style={styles.headTitle}
-        >
+        <AppText weight="bold" color="ink" numberOfLines={1} style={styles.headTitle}>
           {t(night ? 'choghadiya.night' : 'choghadiya.day')}
         </AppText>
-        <AppText color={night ? 'lavender' : 'inkMuted'} numberOfLines={1} style={styles.headTime}>
+        <AppText color="inkMuted" numberOfLines={1} style={styles.headTime}>
           {to ? t('panchang.range', { from, to }) : from}
         </AppText>
       </View>
@@ -517,8 +517,8 @@ function Legend() {
   );
 }
 
-/** Day and night Chogadia side by side, eight rows each. */
-function ChogadiaPage({ panchang: p, now }: { panchang: Panchang; now: number }) {
+/** Day and night Choghadiya side by side, eight rows each. */
+function ChoghadiyaPage({ panchang: p, now }: { panchang: Panchang; now: number }) {
   const day = p.choghadiya.filter((c) => !c.isNight);
   const night = p.choghadiya.filter((c) => c.isNight);
   const rows = Math.max(day.length, night.length);
@@ -546,8 +546,8 @@ function ChogadiaPage({ panchang: p, now }: { panchang: Panchang; now: number })
 // ---------- Screen ----------
 
 /**
- * Panchang and Chogadia for one date and city, as two pages side by side: swipe or tap the switch
- * to move between them. `initial` is the page it opens on (Home's Panchang link vs its Chogadia card).
+ * Panchang and Choghadiya for one date and city, as two pages side by side: swipe or tap the switch
+ * to move between them. `initial` is the page it opens on (Home's Panchang link vs its Choghadiya card).
  */
 export function PanchangPager({ initial }: { initial: PanchangTab }) {
   const { t, i18n } = useTranslation();
@@ -649,7 +649,7 @@ export function PanchangPager({ initial }: { initial: PanchangTab }) {
           </View>
         );
       } else {
-        content = <ChogadiaPage panchang={p} now={now} />;
+        content = <ChoghadiyaPage panchang={p} now={now} />;
       }
     }
     return (
@@ -672,7 +672,8 @@ export function PanchangPager({ initial }: { initial: PanchangTab }) {
         <View style={styles.header}>
           <RoundButton icon="arrow-back" label={t('common.back')} onPress={goBack} />
           <TabSwitch active={page} onPick={goTo} />
-          <TodayPill isToday={date === today} onPress={() => setDate(today)} />
+          {/* Only useful once another date is shown; on today it is just another control. */}
+          {date !== today && <TodayPill isToday={false} onPress={() => setDate(today)} />}
         </View>
 
         <View style={styles.selectors}>
@@ -737,7 +738,8 @@ export function PanchangPager({ initial }: { initial: PanchangTab }) {
           </Pressable>
         </View>
 
-        {running && <NowStrip period={running} />}
+        {/* The Choghadiya tab already marks the running slot in its table. */}
+        {running && page === 0 && <NowStrip period={running} />}
       </View>
 
       <View style={styles.pager} onLayout={onPagerLayout}>
@@ -1032,7 +1034,7 @@ const styles = StyleSheet.create({
   timeValue: { fontSize: 13.5 },
   note: { fontSize: 12, marginTop: 2 },
 
-  // Chogadia page
+  // Choghadiya page
   tableCard: { flexGrow: 1, paddingHorizontal: 10, paddingTop: 10, paddingBottom: 6 },
   row: { flexDirection: 'row', gap: 8 },
   cellRow: { flexGrow: 1, marginTop: 7 },
@@ -1042,12 +1044,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 14,
+    paddingHorizontal: 4,
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.hairline,
   },
-  headDay: { backgroundColor: colors.goldWash },
-  headNight: { backgroundColor: colors.night },
+  headIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headIconDay: { backgroundColor: colors.goldWash },
+  headIconNight: { backgroundColor: '#EEEAF8' },
   headTitle: { fontSize: 14.5, lineHeight: 19 },
   headTime: { fontSize: 11.5, lineHeight: 15 },
   cell: {

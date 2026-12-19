@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ComingSoonSheet } from '@/features/home/ComingSoonSheet';
 import { Gradient, HERO_GRADIENT } from '@/features/home/ui';
 import { useLanguage } from '@/components/useLanguage';
 import { useNavTrail } from '@/lib/navHistory';
@@ -36,7 +37,7 @@ function useActiveTab(): string | undefined {
 }
 
 // Docked footer: the Home header's shape flipped (full width, rounded top corners) with a gold-lit active tab.
-const TAB_BAR_CONTENT = 85;
+const TAB_BAR_CONTENT = 78;
 const DOCK_RADIUS = 32;
 const GLOW = colors.gold; // app gold, lights the active tab
 const GLOW_INK = colors.night; // navy icon on the lit circle
@@ -47,67 +48,70 @@ export default function TabsLayout() {
   const language = useLanguage();
   const insets = useSafeAreaInsets();
   return (
-    <Tabs
-      screenListeners={({ navigation, route }) => ({
-        // The tab bar re-applies the params Profile/Home left on the tab (screen: 'orders'), which
-        // reopens that screen. Clear its stack and open the first screen ourselves instead.
-        tabPress: (e) => {
-          if (navigation.isFocused()) return;
-          e.preventDefault();
-          const stackKey = navigation
-            .getState()
-            .routes.find((r: { key: string }) => r.key === route.key)?.state?.key;
-          if (stackKey) navigation.dispatch({ type: 'POP_TO_TOP', target: stackKey });
-          navigation.navigate(route.name, { screen: 'index' });
-        },
-      })}
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: GLOW,
-        tabBarInactiveTintColor: colors.lavenderMuted,
-        tabBarBackground: () => <DockBackground />,
-        // Size the icon slot to the 36pt circle (the default slot is smaller, so the circle overflowed it) and set the circle-to-name gap.
-        tabBarIconStyle: { width: 36, height: 36, marginBottom: 8 },
-        tabBarStyle: {
-          position: 'relative',
-          backgroundColor: 'transparent',
-          borderTopWidth: 0,
-          // Content height plus the safe-area inset so the bar runs under the home indicator.
-          height: TAB_BAR_CONTENT + insets.bottom,
-          paddingBottom: insets.bottom + 3, // plus the item's 5pt = 8pt below the label
-          paddingTop: 9, // plus the tab item's own 5pt = 14pt above the circle
-          borderTopLeftRadius: DOCK_RADIUS,
-          borderTopRightRadius: DOCK_RADIUS,
-          shadowColor: '#000',
-          shadowOpacity: 0.3,
-          shadowRadius: 14,
-          shadowOffset: { width: 0, height: -4 },
-          elevation: 12,
-        },
-      }}
-    >
-      {TABS.map((tab) => (
-        <Tabs.Screen
-          key={tab.name}
-          name={tab.name}
-          options={{
-            title: t(tab.title),
-            // Let a long label (e.g. Hindi) wrap to two lines instead of cutting it.
-            tabBarLabel: () => (
-              <TabLabel name={tab.name} title={t(tab.title)} language={language} />
-            ),
-            tabBarIcon: () => <TabIcon name={tab.name} icon={tab.icon} />,
-          }}
-        />
-      ))}
-      {HIDDEN_TABS.map((name) => (
-        <Tabs.Screen
-          key={name}
-          name={name}
-          options={{ tabBarButton: () => null, tabBarItemStyle: { display: 'none' } }}
-        />
-      ))}
-    </Tabs>
+    <>
+      <Tabs
+        screenListeners={({ navigation, route }) => ({
+          // The tab bar re-applies the params Profile/Home left on the tab (screen: 'orders'), which
+          // reopens that screen. Clear its stack and open the first screen ourselves instead.
+          tabPress: (e) => {
+            if (navigation.isFocused()) return;
+            e.preventDefault();
+            const stackKey = navigation
+              .getState()
+              .routes.find((r: { key: string }) => r.key === route.key)?.state?.key;
+            if (stackKey) navigation.dispatch({ type: 'POP_TO_TOP', target: stackKey });
+            navigation.navigate(route.name, { screen: 'index' });
+          },
+        })}
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: GLOW,
+          tabBarInactiveTintColor: colors.lavenderMuted,
+          tabBarBackground: () => <DockBackground />,
+          // Size the icon slot to the 36pt circle (the default slot is smaller, so the circle overflowed it) and set the circle-to-name gap.
+          tabBarIconStyle: { width: 36, height: 36, marginBottom: 8 },
+          tabBarStyle: {
+            position: 'relative',
+            backgroundColor: 'transparent',
+            borderTopWidth: 0,
+            // Content height plus the safe-area inset so the bar runs under the home indicator.
+            height: TAB_BAR_CONTENT + insets.bottom,
+            paddingBottom: insets.bottom, // the item's own 5pt = 5pt below the label; the inset covers the home indicator
+            paddingTop: 7, // plus the tab item's own 5pt = 12pt above the circle
+            borderTopLeftRadius: DOCK_RADIUS,
+            borderTopRightRadius: DOCK_RADIUS,
+            shadowColor: '#000',
+            shadowOpacity: 0.3,
+            shadowRadius: 14,
+            shadowOffset: { width: 0, height: -4 },
+            elevation: 12,
+          },
+        }}
+      >
+        {TABS.map((tab) => (
+          <Tabs.Screen
+            key={tab.name}
+            name={tab.name}
+            options={{
+              title: t(tab.title),
+              // Let a long label (e.g. Hindi) wrap to two lines instead of cutting it.
+              tabBarLabel: () => (
+                <TabLabel name={tab.name} title={t(tab.title)} language={language} />
+              ),
+              tabBarIcon: () => <TabIcon name={tab.name} icon={tab.icon} />,
+            }}
+          />
+        ))}
+        {HIDDEN_TABS.map((name) => (
+          <Tabs.Screen
+            key={name}
+            name={name}
+            options={{ tabBarButton: () => null, tabBarItemStyle: { display: 'none' } }}
+          />
+        ))}
+      </Tabs>
+      <ComingSoonSheet />
+    </>
   );
 }
 

@@ -109,7 +109,7 @@ export function NavyHeader({
             {title}
           </SerifText>
           {subtitle !== undefined && (
-            <AppText variant="caption" color="lavender" numberOfLines={1}>
+            <AppText variant="caption" color="lavender" numberOfLines={2}>
               {subtitle}
             </AppText>
           )}

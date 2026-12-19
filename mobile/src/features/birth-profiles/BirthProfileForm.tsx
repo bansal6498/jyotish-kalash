@@ -6,6 +6,7 @@ import { CheckboxRow } from '@/components/CheckboxRow';
 import { ChipGroup } from '@/components/ChipGroup';
 import { FormFooter } from '@/components/FormFooter';
 import { applyServerFieldErrors, useFieldError } from '@/components/formErrors';
+import { NAVY_HEADER_RADIUS } from '@/components/NavyHeader';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
 import { showToast } from '@/components/Toast';
@@ -66,6 +67,8 @@ export function BirthProfileForm({
 
   return (
     <Screen
+      edges={[]}
+      headerOverlap={NAVY_HEADER_RADIUS}
       header={header}
       footer={
         <FormFooter

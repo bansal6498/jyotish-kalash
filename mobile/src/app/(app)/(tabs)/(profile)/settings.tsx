@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
-import { Header } from '@/components/Header';
+import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { LanguageOption } from '@/components/LanguageOption';
 import { ListItem } from '@/components/ListItem';
 import { Screen } from '@/components/Screen';
@@ -44,7 +44,11 @@ export default function SettingsScreen() {
     ]);
 
   return (
-    <Screen header={<Header title={t('nav.settings')} />}>
+    <Screen
+      edges={[]}
+      headerOverlap={NAVY_HEADER_RADIUS}
+      header={<NavyHeader title={t('nav.settings')} />}
+    >
       <AppText variant="label" color="textMuted">
         {t('settings.language')}
       </AppText>

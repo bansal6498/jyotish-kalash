@@ -15,6 +15,7 @@ export const colors = {
   textOnPrimary: '#F8F6F0',
   border: '#E6E0D2',
   borderStrong: '#CFC6B2',
+  switchOff: '#A39A85', // off-state switch track, about 2.8:1 on white
   error: '#B3261E',
   errorSoft: '#FCE8E6',
   success: '#2E7D32',

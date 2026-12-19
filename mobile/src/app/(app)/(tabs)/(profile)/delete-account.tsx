@@ -6,7 +6,7 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { CheckboxRow } from '@/components/CheckboxRow';
-import { Header } from '@/components/Header';
+import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { ListItem } from '@/components/ListItem';
 import { Screen } from '@/components/Screen';
 import { showToast } from '@/components/Toast';
@@ -55,7 +55,11 @@ export default function DeleteAccountScreen() {
     ]);
 
   return (
-    <Screen header={<Header title={t('deleteAccount.title')} />}>
+    <Screen
+      edges={[]}
+      headerOverlap={NAVY_HEADER_RADIUS}
+      header={<NavyHeader title={t('deleteAccount.title')} />}
+    >
       <AppText>{t('deleteAccount.intro')}</AppText>
 
       <Card>

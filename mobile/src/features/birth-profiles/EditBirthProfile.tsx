@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
-import { Header } from '@/components/Header';
+import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { Screen } from '@/components/Screen';
 import { EmptyState, LoadingState } from '@/components/StateViews';
 import { showToast } from '@/components/Toast';
@@ -26,11 +26,11 @@ export function EditBirthProfile({
   const save = useSaveBirthProfile(id);
   const remove = useConfirmDeleteBirthProfile();
   const profile = list.data?.find((p) => p.id === id);
-  const header = <Header title={t('nav.editBirthProfile')} />;
+  const header = <NavyHeader title={t('nav.editBirthProfile')} />;
 
   if (!profile) {
     return (
-      <Screen header={header} scroll={false}>
+      <Screen edges={[]} headerOverlap={NAVY_HEADER_RADIUS} header={header} scroll={false}>
         {list.data ? (
           <EmptyState icon="alert-circle-outline" title={t('errors.notFound')} />
         ) : (

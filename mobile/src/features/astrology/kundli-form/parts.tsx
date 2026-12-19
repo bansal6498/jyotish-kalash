@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
   },
   trackCompact: { width: 42, height: 24, borderRadius: 12, padding: 3 },
   knobCompact: { width: 18, height: 18, borderRadius: 9 },
-  inputBoxCompact: { height: 40, paddingHorizontal: 12, borderRadius: 12 },
+  inputBoxCompact: { height: 44, paddingHorizontal: 12, borderRadius: 12 },
   placeBoxCompact: {
     minHeight: 44,
     paddingVertical: 4,
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
   },
   placeIconCompact: { width: 30, height: 30, borderRadius: 8 },
   toggleRowCompact: { flex: 1, minHeight: 44, paddingHorizontal: 10, gap: 8, borderRadius: 12 },
-  boxCompact: { height: 40, paddingHorizontal: 10, gap: 6, borderRadius: 12 },
+  boxCompact: { height: 44, paddingHorizontal: 10, gap: 6, borderRadius: 12 },
   dim: { opacity: 0.5 },
   box: {
     flexDirection: 'row',

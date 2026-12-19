@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
-import { Header } from '@/components/Header';
+import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { ResourceList } from '@/components/ResourceList';
 import { Screen } from '@/components/Screen';
 import { EmptyState } from '@/components/StateViews';
@@ -33,7 +33,12 @@ export default function WishlistScreen() {
   const { t } = useTranslation();
   const query = useWishlist();
   return (
-    <Screen scroll={false} header={<Header title={t('wishlist.title')} />}>
+    <Screen
+      edges={[]}
+      headerOverlap={NAVY_HEADER_RADIUS}
+      scroll={false}
+      header={<NavyHeader title={t('wishlist.title')} />}
+    >
       <ResourceList
         query={query}
         gap={12}

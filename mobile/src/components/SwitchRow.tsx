@@ -33,7 +33,8 @@ export function SwitchRow({
         value={value}
         onValueChange={onValueChange}
         disabled={disabled === true}
-        trackColor={{ false: colors.borderStrong, true: colors.primary }}
+        trackColor={{ false: colors.switchOff, true: colors.gold }}
+        ios_backgroundColor={colors.switchOff}
         thumbColor={colors.surface}
       />
     </View>
