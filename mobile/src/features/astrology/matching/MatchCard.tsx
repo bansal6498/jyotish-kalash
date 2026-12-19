@@ -59,9 +59,15 @@ export function MatchCard({
         </ScoreRing>
 
         <View style={styles.info}>
-          <SerifText size={19} numberOfLines={2}>
-            {names}
-          </SerifText>
+          {/* Boy on one line, girl on the next, so a long name never orphans a letter. */}
+          <View>
+            <SerifText size={19} numberOfLines={1}>
+              {`${item.boyName} &`}
+            </SerifText>
+            <SerifText size={19} numberOfLines={1}>
+              {item.girlName}
+            </SerifText>
+          </View>
           <View style={styles.metaRow}>
             <Tag tone={verdictTone[item.verdict]} text={verdict} />
             <AppText size={13.5} weight="medium" color="inkMuted" numberOfLines={1}>

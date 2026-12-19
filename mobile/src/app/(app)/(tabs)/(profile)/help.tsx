@@ -1,7 +1,7 @@
 import { Linking, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/AppText';
-import { Header } from '@/components/Header';
+import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { ListItem } from '@/components/ListItem';
 import { Screen } from '@/components/Screen';
 import { ErrorState, LoadingState } from '@/components/StateViews';
@@ -29,7 +29,9 @@ export default function HelpScreen() {
 
   return (
     <Screen
-      header={<Header title={t('nav.help')} />}
+      edges={[]}
+      headerOverlap={NAVY_HEADER_RADIUS}
+      header={<NavyHeader title={t('nav.help')} />}
       refreshing={config.isRefetching}
       onRefresh={() => void config.refetch()}
     >

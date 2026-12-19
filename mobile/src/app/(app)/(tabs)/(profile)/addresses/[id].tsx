@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
-import { Header } from '@/components/Header';
+import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { Screen } from '@/components/Screen';
 import { EmptyState, LoadingState } from '@/components/StateViews';
 import { showToast } from '@/components/Toast';
@@ -18,11 +18,11 @@ export default function EditAddressScreen() {
   const save = useSaveAddress(id);
   const remove = useDeleteAddress();
   const address = list.data?.find((a) => a.id === id);
-  const header = <Header title={t('nav.editAddress')} />;
+  const header = <NavyHeader title={t('nav.editAddress')} />;
 
   if (!address) {
     return (
-      <Screen header={header} scroll={false}>
+      <Screen edges={[]} headerOverlap={NAVY_HEADER_RADIUS} header={header} scroll={false}>
         {list.data ? (
           <EmptyState icon="alert-circle-outline" title={t('errors.notFound')} />
         ) : (

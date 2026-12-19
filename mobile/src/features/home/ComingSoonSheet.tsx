@@ -5,7 +5,7 @@ import { showToast } from '@/components/Toast';
 import { BottomSheet } from '@/features/astrology/kundli-form/BottomSheet';
 import { useComingSoon } from '@/stores/comingSoon';
 
-/** One sheet for every "Coming soon" tile on Home. Render it once on the Home screen. */
+/** One sheet for every "Coming soon" tile (Home, Shop). Rendered once in the tabs layout. */
 export function ComingSoonSheet() {
   const { t } = useTranslation();
   const open = useComingSoon((s) => s.open);

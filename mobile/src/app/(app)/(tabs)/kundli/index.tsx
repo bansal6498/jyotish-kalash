@@ -114,16 +114,6 @@ export default function KundliFormScreen() {
   const atLimit = saved.length >= MAX_BIRTH_PROFILES;
   const timeUnknown = values.timeUnknown === true;
 
-  // Progress: name, gender, place, date and time (or "time not known").
-  const filled = [
-    (values.name ?? '').trim().length > 0,
-    values.gender !== undefined,
-    values.place != null,
-    values.birthDate != null,
-    timeUnknown || values.birthTime != null,
-  ].filter(Boolean).length;
-  const total = 5;
-
   const openKundli = (id: string) =>
     router.push({
       pathname: '/kundli/[id]',
@@ -205,77 +195,73 @@ export default function KundliFormScreen() {
     >
       <MatchingCard />
 
-      {signedIn && (
-        <View style={styles.saved}>
-          <View style={styles.savedHead}>
+      {signedIn && saved.length === 0 && (
+        <View style={styles.savedHead}>
+          <View style={styles.flex} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('kundli.savedTitle')}
+            onPress={() => router.push('/kundli/saved')}
+            hitSlop={6}
+            style={({ pressed }) => [styles.savedPill, pressed && styles.pressed]}
+          >
+            <Ionicons name="albums-outline" size={15} color={colors.goldDeep} />
+            <AppText variant="caption" weight="bold" color="goldDeep">
+              {t('kundli.savedShort')}
+            </AppText>
+          </Pressable>
+        </View>
+      )}
+      {signedIn && saved.length > 0 && (
+        <View style={styles.quickLine}>
+          <QuickAvatar
+            label={t('kundliForm.new')}
+            selected={false}
+            onPress={() => pickProfile(null)}
+            isNew
+          />
+          <View style={styles.quickDivider} />
+          <View style={styles.quickScrollWrap}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.quickScroll}
+              contentContainerStyle={styles.quickRow}
+            >
+              {saved.map((p) => (
+                <QuickAvatar
+                  key={p.id}
+                  label={p.name.trim().split(/\s+/)[0] ?? p.name}
+                  selected={selectedId === p.id}
+                  onPress={() => pickProfile(p)}
+                />
+              ))}
+            </ScrollView>
+            <EdgeFade side="left" />
+            <EdgeFade side="right" />
+          </View>
+          <View style={styles.quickDivider} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('kundli.savedTitle')}
+            onPress={() => router.push('/kundli/saved')}
+            style={({ pressed }) => [styles.quickItem, pressed && styles.pressed]}
+          >
+            <View style={[styles.avatar, styles.avatarSaved]}>
+              <Ionicons name="albums-outline" size={19} color={colors.goldDeep} />
+            </View>
             <AppText
               variant="caption"
               weight="bold"
               color="goldDeep"
-              style={[styles.eyebrow, styles.flex]}
+              numberOfLines={1}
+              style={styles.quickLabel}
             >
-              {saved.length > 0 ? t('kundliForm.quickPick').toUpperCase() : ''}
+              {t('kundliForm.savedCount', { count: saved.length })}
             </AppText>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('kundli.savedTitle')}
-              onPress={() => router.push('/kundli/saved')}
-              hitSlop={6}
-              style={({ pressed }) => [styles.savedPill, pressed && styles.pressed]}
-            >
-              <Ionicons name="albums-outline" size={15} color={colors.goldDeep} />
-              <AppText variant="caption" weight="bold" color="goldDeep">
-                {saved.length > 0
-                  ? t('kundliForm.savedCount', { count: saved.length })
-                  : t('kundli.savedShort')}
-              </AppText>
-            </Pressable>
-          </View>
-          {saved.length > 0 && (
-            <View style={styles.quickLine}>
-              <QuickAvatar
-                label={t('kundliForm.new')}
-                selected={false}
-                onPress={() => pickProfile(null)}
-                isNew
-              />
-              <View style={styles.quickDivider} />
-              <View style={styles.quickScrollWrap}>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  style={styles.quickScroll}
-                  contentContainerStyle={styles.quickRow}
-                >
-                  {saved.map((p) => (
-                    <QuickAvatar
-                      key={p.id}
-                      label={p.name.trim().split(/\s+/)[0] ?? p.name}
-                      selected={selectedId === p.id}
-                      onPress={() => pickProfile(p)}
-                    />
-                  ))}
-                </ScrollView>
-                <EdgeFade side="left" />
-                <EdgeFade side="right" />
-              </View>
-            </View>
-          )}
+          </Pressable>
         </View>
       )}
-
-      <View style={styles.progressRow}>
-        <View
-          style={styles.track}
-          accessibilityRole="progressbar"
-          accessibilityValue={{ min: 0, max: total, now: filled }}
-        >
-          <View style={[styles.fill, { width: `${(filled / total) * 100}%` }]} />
-        </View>
-        <AppText variant="caption" weight="bold" color="inkMuted">
-          {t('kundliForm.progress', { filled, total })}
-        </AppText>
-      </View>
 
       <View style={styles.card}>
         {/* Full name */}
@@ -377,6 +363,23 @@ export default function KundliFormScreen() {
           <FieldError message={fieldError(errors.birthDate) ?? fieldError(errors.birthTime)} />
         </View>
 
+        {/* Right under the time picker, where the question comes up */}
+        <Controller
+          control={control}
+          name="timeUnknown"
+          render={({ field }) => (
+            <FullToggle
+              compact
+              label={t('kundliForm.timeUnknown')}
+              value={field.value}
+              onChange={(value) => {
+                field.onChange(value);
+                if (value) setValue('birthTime', null, { shouldValidate: true });
+              }}
+            />
+          )}
+        />
+
         {/* Place of birth */}
         <View style={styles.field}>
           <FieldLabel>{t('kundliForm.place')}</FieldLabel>
@@ -390,43 +393,26 @@ export default function KundliFormScreen() {
           <FieldError message={fieldError(errors.place)} />
         </View>
 
-        {/* Birth time not known + Save, side by side */}
-        <View style={styles.toggles}>
+        {/* Save toggle, last: optional */}
+        {signedIn && (
           <Controller
             control={control}
-            name="timeUnknown"
+            name="save"
             render={({ field }) => (
-              <ToggleRow
+              <FullToggle
                 compact
-                label={t('kundliForm.timeUnknown')}
-                value={field.value}
-                onChange={(value) => {
-                  field.onChange(value);
-                  if (value) setValue('birthTime', null, { shouldValidate: true });
-                }}
+                label={
+                  atLimit
+                    ? t('kundli.saveLimit', { max: MAX_BIRTH_PROFILES })
+                    : t('kundliForm.save')
+                }
+                value={field.value && !atLimit}
+                onChange={field.onChange}
+                disabled={atLimit}
               />
             )}
           />
-          {signedIn && (
-            <Controller
-              control={control}
-              name="save"
-              render={({ field }) => (
-                <ToggleRow
-                  compact
-                  label={
-                    atLimit
-                      ? t('kundli.saveLimit', { max: MAX_BIRTH_PROFILES })
-                      : t('kundliForm.save')
-                  }
-                  value={field.value && !atLimit}
-                  onChange={field.onChange}
-                  disabled={atLimit}
-                />
-              )}
-            />
-          )}
-        </View>
+        )}
         {!signedIn && (
           <AppText variant="caption" color="inkMuted">
             {t('guest.kundliNotSaved')}
@@ -471,6 +457,15 @@ export default function KundliFormScreen() {
   );
 }
 
+/** Compact toggle on its own line; the row wrapper gives the compact row's flex a width to fill. */
+function FullToggle(props: ComponentProps<typeof ToggleRow>) {
+  return (
+    <View style={styles.toggleLine}>
+      <ToggleRow {...props} />
+    </View>
+  );
+}
+
 /** Entry to Kundli Matching, so the tool is reachable from here and not only from the tab bar. */
 function MatchingCard() {
   const { t } = useTranslation();
@@ -487,9 +482,6 @@ function MatchingCard() {
           <Ionicons name="heart" size={22} color="#E59AB5" />
         </View>
         <View style={styles.flex}>
-          <AppText variant="caption" weight="bold" style={styles.matchEyebrow}>
-            {t('kundliForm.matchCardEyebrow').toUpperCase()}
-          </AppText>
           <SerifText size={18} color="ivory">
             {t('kundliForm.matchCardTitle')}
           </SerifText>
@@ -572,16 +564,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(214,174,104,0.28)',
   },
-  matchMain: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  matchMain: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
   matchIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(229,154,181,0.16)',
   },
-  matchEyebrow: { letterSpacing: 1, color: '#F0B4C9' },
   matchGo: {
     width: 36,
     height: 36,
@@ -603,10 +594,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  saved: { gap: 4 },
   savedHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 4 },
-  eyebrow: { letterSpacing: 1 },
-  quickLine: { flexDirection: 'row', gap: 14 },
+  toggleLine: { flexDirection: 'row' },
+  quickLine: { flexDirection: 'row', gap: 10 },
+  avatarSaved: { borderColor: colors.goldDeep, backgroundColor: colors.surface },
   quickScroll: { flex: 1 },
   quickDivider: {
     width: StyleSheet.hairlineWidth,
@@ -640,9 +631,6 @@ const styles = StyleSheet.create({
     boxShadow: '0 0 12px rgba(214,174,104,0.35)',
   },
   quickLabel: { maxWidth: 60, fontSize: 11 },
-  progressRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
-  track: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '#ECE5D6', overflow: 'hidden' },
-  fill: { height: 6, borderRadius: 3, backgroundColor: '#E8A852' },
   card: {
     gap: 10,
     padding: 12,
@@ -656,7 +644,7 @@ const styles = StyleSheet.create({
   segment: { flexDirection: 'row', gap: 8 },
   genderPill: {
     flex: 1,
-    height: 40,
+    height: 44,
     borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.borderStrong,
@@ -670,8 +658,8 @@ const styles = StyleSheet.create({
   genderSelected: { backgroundColor: colors.night, borderColor: colors.night },
   twoCol: { flexDirection: 'row', gap: 10 },
   col: { flex: 1, gap: 4, minWidth: 0 },
-  toggles: { flexDirection: 'row', gap: 8 },
-  screenContent: { padding: 12, gap: 8, paddingTop: 8 + NAVY_HEADER_RADIUS },
+  toggles: { gap: 10 },
+  screenContent: { padding: 16, gap: 10, paddingTop: 8 + NAVY_HEADER_RADIUS },
   screenFooter: { paddingHorizontal: 16, paddingVertical: 8 },
   footer: { gap: 8 },
   cta: {

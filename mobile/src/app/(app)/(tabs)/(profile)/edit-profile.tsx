@@ -7,7 +7,7 @@ import { PhotoPicker } from '@/features/me/PhotoPicker';
 import { ChipGroup } from '@/components/ChipGroup';
 import { FormFooter } from '@/components/FormFooter';
 import { applyServerFieldErrors, useFieldError } from '@/components/formErrors';
-import { Header } from '@/components/Header';
+import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { Screen } from '@/components/Screen';
 import { ErrorState, LoadingState } from '@/components/StateViews';
 import { TextField } from '@/components/TextField';
@@ -62,7 +62,9 @@ function EditProfileForm({ me }: { me: Me }) {
 
   return (
     <Screen
-      header={<Header title={t('nav.editProfile')} />}
+      edges={[]}
+      headerOverlap={NAVY_HEADER_RADIUS}
+      header={<NavyHeader title={t('nav.editProfile')} />}
       footer={
         <FormFooter
           submitLabel={t('common.save')}
@@ -127,7 +129,12 @@ export default function EditProfileScreen() {
   const me = useMe();
   if (me.data) return <EditProfileForm me={me.data} />;
   return (
-    <Screen header={<Header title={t('nav.editProfile')} />} scroll={false}>
+    <Screen
+      edges={[]}
+      headerOverlap={NAVY_HEADER_RADIUS}
+      header={<NavyHeader title={t('nav.editProfile')} />}
+      scroll={false}
+    >
       {me.isError ? (
         <ErrorState message={errorMessage(me.error, t)} onRetry={() => void me.refetch()} />
       ) : (

@@ -95,7 +95,7 @@ export function AstrologerCard({
           <Ionicons name="language-outline" size={15} color={colors.gold} />
           <AppText size={13} color="lavender">
             {t('consult.speaks', {
-              languages: astrologer.languages
+              languages: [...new Set(astrologer.languages)]
                 .map((code) => t(`consult.lang.${code}`, { defaultValue: code }))
                 .join(', '),
             })}

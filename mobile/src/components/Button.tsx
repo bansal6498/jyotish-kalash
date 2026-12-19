@@ -15,8 +15,9 @@ const variantStyles: Record<
   Variant,
   { bg: string; pressed: string; text: ColorName; border?: string }
 > = {
-  primary: { bg: colors.primary, pressed: colors.primaryPressed, text: 'textOnPrimary' },
-  // Solid gold call to action from the Home design (e.g. "Book consultation").
+  // One primary treatment app-wide: solid gold with navy text, as on Home (DESIGN_SYSTEM.md).
+  primary: { bg: colors.gold, pressed: colors.goldPressed, text: 'night' },
+  // Kept as an alias of primary for existing call sites.
   gold: { bg: colors.gold, pressed: colors.goldPressed, text: 'night' },
   secondary: {
     bg: colors.surface,

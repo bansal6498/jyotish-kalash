@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { BrandLogo } from '@/components/BrandLogo';
 import { Card } from '@/components/Card';
-import { Header } from '@/components/Header';
+import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { Screen } from '@/components/Screen';
 import { useHealth } from '@/features/health/api';
 import { appVersion, env } from '@/lib/env';
@@ -28,7 +28,11 @@ export default function AboutScreen() {
       : t('common.loading');
 
   return (
-    <Screen header={<Header title={t('nav.about')} />}>
+    <Screen
+      edges={[]}
+      headerOverlap={NAVY_HEADER_RADIUS}
+      header={<NavyHeader title={t('nav.about')} />}
+    >
       <Card>
         <BrandLogo height={96} style={styles.logo} />
         <AppText variant="heading" align="center">

@@ -17,17 +17,25 @@ import { colors, spacing } from '@/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-// Icons and tints for the seeded category slugs; any other category falls back to a plain tile.
-const CATEGORY_LOOK: Record<string, { icon: IconName; bg: string; fg: string }> = {
+type Look = { icon: IconName; bg: string; fg: string };
+
+// Icons and tints per category slug. Slugs are admin-editable, so a few also match on a keyword;
+// anything else falls back to a plain tile.
+const CATEGORY_LOOK: Record<string, Look> = {
   gemstones: { icon: 'diamond-outline', bg: '#EEEAF8', fg: colors.violet },
-  'rudraksha-malas': { icon: 'ellipse-outline', bg: '#F5E9DE', fg: '#8A4B2A' },
-  yantras: { icon: 'triangle-outline', bg: colors.goldWash, fg: colors.goldDeep },
+  'rudraksha-malas': { icon: 'radio-button-on-outline', bg: '#F5E9DE', fg: '#8A4B2A' },
+  yantras: { icon: 'shapes-outline', bg: colors.goldWash, fg: colors.goldDeep },
+  'puja-essentials': { icon: 'flower-outline', bg: '#FBE8EC', fg: '#B0405A' },
 };
-const FALLBACK_LOOK = {
-  icon: 'sparkles-outline' as IconName,
-  bg: colors.goldWash,
-  fg: colors.goldDeep,
-};
+const KEYWORD_LOOK: { match: string; look: Look }[] = [
+  { match: 'vastu', look: { icon: 'home-outline', bg: '#E3F1EC', fg: '#2F7A64' } },
+  { match: 'puja', look: CATEGORY_LOOK['puja-essentials'] as Look },
+  { match: 'other', look: { icon: 'cube-outline', bg: '#E9ECF8', fg: '#3F4A9E' } },
+];
+const FALLBACK_LOOK: Look = { icon: 'sparkles-outline', bg: colors.goldWash, fg: colors.goldDeep };
+
+const lookFor = (slug: string): Look =>
+  CATEGORY_LOOK[slug] ?? KEYWORD_LOOK.find((k) => slug.includes(k.match))?.look ?? FALLBACK_LOOK;
 
 const SOON: { key: 'remedies' | 'courses'; icon: IconName; bg: string; fg: string }[] = [
   { key: 'remedies', icon: 'document-text-outline', bg: '#ECEFE6', fg: '#4E6B3A' },
@@ -92,7 +100,7 @@ export default function ShopStorefrontScreen() {
         <SectionTitle>{t('shop.store.byCategory')}</SectionTitle>
         <View style={styles.grid}>
           {(categories.data ?? []).map((c) => {
-            const look = CATEGORY_LOOK[c.slug] ?? FALLBACK_LOOK;
+            const look = lookFor(c.slug);
             const label = i18n.language === 'hi' ? c.nameHi : c.nameEn;
             return (
               <Pressable
@@ -119,34 +127,32 @@ export default function ShopStorefrontScreen() {
         />
 
         <SectionTitle>{t('shop.store.comingSoon')}</SectionTitle>
-        {SOON.map((s) => {
-          const title = t(`shop.services.${s.key}.title`);
-          return (
-            <Card
-              key={s.key}
-              accessibilityLabel={`${title}, ${t('common.comingSoon')}`}
-              onPress={() => useComingSoon.getState().show(s.key, title)}
-              style={styles.soonCard}
-            >
-              <View style={[styles.tileIcon, { backgroundColor: s.bg }]}>
-                <Ionicons name={s.icon} size={22} color={s.fg} />
-              </View>
-              <View style={styles.flex}>
-                <AppText weight="bold" color="ink">
+        <View style={styles.soonRow}>
+          {SOON.map((s) => {
+            const title = t(`shop.services.${s.key}.title`);
+            return (
+              <Pressable
+                key={s.key}
+                accessibilityRole="button"
+                accessibilityLabel={`${title}, ${t('common.comingSoon')}`}
+                onPress={() => useComingSoon.getState().show(s.key, title)}
+                style={({ pressed }) => [styles.soonCard, pressed && styles.pressed]}
+              >
+                <View style={[styles.soonIcon, { backgroundColor: s.bg }]}>
+                  <Ionicons name={s.icon} size={18} color={s.fg} />
+                </View>
+                <AppText weight="bold" color="ink" size={13} numberOfLines={2} style={styles.flex}>
                   {title}
                 </AppText>
-                <AppText size={13} color="textMuted">
-                  {t(`shop.services.${s.key}.body`)}
-                </AppText>
-              </View>
-              <View style={styles.soonTag}>
-                <AppText weight="bold" color="goldDeep" style={styles.soonText}>
-                  {t('home.soon')}
-                </AppText>
-              </View>
-            </Card>
-          );
-        })}
+                <View style={styles.soonTag}>
+                  <AppText weight="bold" color="goldDeep" style={styles.soonText}>
+                    {t('home.soon')}
+                  </AppText>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </Screen>
   );
@@ -189,7 +195,25 @@ const styles = StyleSheet.create({
   },
   tileLabel: { fontSize: 12.5, textAlign: 'center' },
   pressed: { opacity: 0.75 },
-  soonCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  soonRow: { flexDirection: 'row', gap: 10 },
+  soonCard: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 10,
+    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+  },
+  soonIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   soonTag: {
     paddingHorizontal: 8,
     paddingVertical: 2,

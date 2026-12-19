@@ -10,6 +10,8 @@ export interface TextFieldProps extends TextInputProps {
   hint?: string | undefined;
   optionalLabel?: string;
   prefix?: string;
+  /** Hide the visible label (it still names the input for screen readers). */
+  hideLabel?: boolean;
 }
 
 export function TextField({
@@ -18,6 +20,7 @@ export function TextField({
   hint,
   optionalLabel,
   prefix,
+  hideLabel,
   style,
   onFocus,
   onBlur,
@@ -29,12 +32,14 @@ export function TextField({
 
   return (
     <View style={styles.container}>
-      <AppText variant="label" color="text">
-        {label}
-        {optionalLabel !== undefined && (
-          <AppText variant="caption" color="textMuted">{` (${optionalLabel})`}</AppText>
-        )}
-      </AppText>
+      {hideLabel !== true && (
+        <AppText variant="label" color="text">
+          {label}
+          {optionalLabel !== undefined && (
+            <AppText variant="caption" color="textMuted">{` (${optionalLabel})`}</AppText>
+          )}
+        </AppText>
+      )}
       <View style={[styles.inputRow, { borderColor }]}>
         {prefix !== undefined && (
           <AppText color="textMuted" style={styles.prefix}>

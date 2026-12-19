@@ -943,8 +943,8 @@
     "homeSummary": "{{tithi}} · {{nakshatra}}",
     "homeRahu": "Rahu Kaal {{range}}",
     "homeSetPlace": "Choose your city to see today’s Panchang.",
-    "choghadiyaNow": "Chogadia now",
-    "choghadiyaNowA11y": "Chogadia now: {{name}}, {{quality}}, till {{time}}",
+    "choghadiyaNow": "Choghadiya now",
+    "choghadiyaNowA11y": "Choghadiya now: {{name}}, {{quality}}, till {{time}}",
     "choghadiyaNext": "Next: {{name}} at {{time}}",
     "choghadiyaQuality": {
       "good": "Auspicious",
@@ -960,16 +960,16 @@
       "shubh": "Shubh",
       "rog": "Rog"
     },
-    "choghadiyaOpen": "Open the Chogadia table"
+    "choghadiyaOpen": "Open the Choghadiya table"
   },
   "choghadiya": {
-    "title": "Chogadia",
+    "title": "Choghadiya",
     "day": "Day",
     "night": "Night",
     "now": "Now",
     "today": "Today",
-    "setPlace": "Choose your city to see the Chogadia.",
-    "noData": "Chogadia is not available for this date. Please try again later.",
+    "setPlace": "Choose your city to see the Choghadiya.",
+    "noData": "Choghadiya is not available for this date. Please try again later.",
     "cellA11y": "{{name}}, {{quality}}, {{from}} to {{to}}"
   },
   "horoscope": {

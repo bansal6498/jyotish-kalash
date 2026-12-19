@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { AddButton } from '@/components/AddButton';
-import { Header } from '@/components/Header';
+import { NAVY_HEADER_RADIUS, NavyHeader, NavyIconButton } from '@/components/NavyHeader';
 import { ListItem } from '@/components/ListItem';
 import { ResourceList } from '@/components/ResourceList';
 import { Screen } from '@/components/Screen';
@@ -17,11 +16,20 @@ export default function BirthProfilesScreen() {
 
   return (
     <Screen
+      edges={[]}
+      headerOverlap={NAVY_HEADER_RADIUS}
       scroll={false}
       header={
-        <Header
+        <NavyHeader
           title={t('nav.birthProfiles')}
-          right={<AddButton label={t('nav.addBirthProfile')} onPress={add} disabled={atLimit} />}
+          right={
+            <NavyIconButton
+              icon="add"
+              label={t('nav.addBirthProfile')}
+              onPress={add}
+              disabled={atLimit}
+            />
+          }
         />
       }
     >

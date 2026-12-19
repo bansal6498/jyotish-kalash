@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Header } from '@/components/Header';
+import { NavyHeader } from '@/components/NavyHeader';
 import { showToast } from '@/components/Toast';
 import { useSaveAddress } from '@/features/addresses/api';
 import { AddressForm } from '@/features/addresses/AddressForm';
@@ -14,7 +14,7 @@ export default function NewAddressScreen() {
   const me = useMe();
   return (
     <AddressForm
-      header={<Header title={t('nav.addAddress')} />}
+      header={<NavyHeader title={t('nav.addAddress')} />}
       defaultValues={emptyAddressForm({
         name: me.data?.name ?? '',
         phone: me.data ? localDigits(me.data.phoneNumber) : '',

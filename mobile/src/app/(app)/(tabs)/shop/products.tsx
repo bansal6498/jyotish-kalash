@@ -67,6 +67,7 @@ export default function ShopProductsScreen() {
     </View>
   );
 
+  // A lone featured item would just repeat under All products with an empty half-row beside it.
   const featuredItems = featured.data ?? [];
 
   return (
@@ -87,6 +88,7 @@ export default function ShopProductsScreen() {
       >
         <TextField
           label={t('shop.searchLabel')}
+          hideLabel
           placeholder={t('shop.searchPlaceholder')}
           value={search}
           onChangeText={setSearch}
@@ -131,7 +133,7 @@ export default function ShopProductsScreen() {
           })}
         </ScrollView>
 
-        {browsing && featuredItems.length > 0 && (
+        {browsing && featuredItems.length >= 2 && (
           <>
             <SectionTitle>{t('shop.featured')}</SectionTitle>
             {grid(featuredItems.slice(0, 4))}

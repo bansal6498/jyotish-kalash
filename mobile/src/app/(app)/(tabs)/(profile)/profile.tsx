@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { Header } from '@/components/Header';
+import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { ListItem } from '@/components/ListItem';
 import { Screen } from '@/components/Screen';
 import { formatIndianMobile } from '@/features/auth/phoneNumber';
@@ -23,8 +23,9 @@ export default function ProfileTab() {
 
   return (
     <Screen
-      edges={['top']}
-      header={<Header title={t('nav.profile')} back />}
+      edges={[]}
+      headerOverlap={NAVY_HEADER_RADIUS}
+      header={<NavyHeader title={t('nav.profile')} back />}
       refreshing={me.isRefetching}
       onRefresh={() => void me.refetch()}
     >

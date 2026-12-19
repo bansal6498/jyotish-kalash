@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Header } from '@/components/Header';
+import { NavyHeader } from '@/components/NavyHeader';
 import { showToast } from '@/components/Toast';
 import { useSaveBirthProfile } from '@/features/birth-profiles/api';
 import { BirthProfileForm } from '@/features/birth-profiles/BirthProfileForm';
@@ -11,7 +11,7 @@ export default function NewBirthProfileScreen() {
   const save = useSaveBirthProfile(undefined);
   return (
     <BirthProfileForm
-      header={<Header title={t('nav.addBirthProfile')} />}
+      header={<NavyHeader title={t('nav.addBirthProfile')} />}
       defaultValues={emptyBirthProfileForm()}
       submitLabel={t('common.save')}
       onSubmit={async (request) => {

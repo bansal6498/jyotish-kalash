@@ -10,7 +10,6 @@ import { HERO_GRADIENT, SerifText } from '@/features/home/ui';
 import { ProfileAvatar } from '@/features/home/ProfileAvatar';
 import { NotificationBell } from '@/features/notifications/ui';
 import { BookingSection } from '@/features/home/BookingSection';
-import { ComingSoonSheet } from '@/features/home/ComingSoonSheet';
 import { DoshaCta } from '@/features/home/DoshaCta';
 import { DailySection } from '@/features/home/DailySection';
 import { HoroscopeSection } from '@/features/home/HoroscopeSection';
@@ -113,7 +112,6 @@ export default function HomeScreen() {
           </View>
         </View>
       </View>
-      <ComingSoonSheet />
     </View>
   );
 }
