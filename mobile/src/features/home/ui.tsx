@@ -64,9 +64,9 @@ export function SectionHeader({
       {link !== undefined && (
         <Pressable
           accessibilityRole="link"
-          hitSlop={10}
+          hitSlop={{ top: 4, bottom: 4, left: 12, right: 12 }}
           onPress={() => router.navigate(link)}
-          style={({ pressed }) => pressed && headerStyles.pressed}
+          style={({ pressed }) => [headerStyles.link, pressed && headerStyles.pressed]}
         >
           <AppText variant="caption" weight="bold" color="goldDeep">
             {`${linkLabel ?? t('home.seeAll')} →`}
@@ -80,6 +80,8 @@ export function SectionHeader({
 const headerStyles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1, minWidth: 0 },
+  /** 44pt tall touch target; the text stays the same size. */
+  link: { minHeight: 44, justifyContent: 'center' },
   pressed: { opacity: 0.6 },
 });
 

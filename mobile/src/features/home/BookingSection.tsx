@@ -42,7 +42,7 @@ function BookCard({
       <SerifText size={17} color="ivory" numberOfLines={1} adjustsFontSizeToFit>
         {title}
       </SerifText>
-      <AppText color="lavenderMuted" numberOfLines={2} style={styles.body}>
+      <AppText color="lavenderMuted" style={styles.body}>
         {body}
       </AppText>
       <View style={[styles.cta, { backgroundColor: accent }]}>
@@ -142,7 +142,8 @@ const styles = StyleSheet.create({
   },
   // Pinned to the middle of the 45px inner circle (48 minus the 1.5 borders): (45 - 30) / 2.
   chartIcon: { position: 'absolute', top: 7.5, left: 7.5 },
-  body: { marginTop: 2, fontSize: 12, lineHeight: 17, minHeight: 34 },
+  // No line cap: narrow phones (SE) and Hindi wrap to a third line. Growing keeps both CTAs aligned.
+  body: { marginTop: 2, fontSize: 12, lineHeight: 17, minHeight: 34, flexGrow: 1 },
   cta: {
     marginTop: 10,
     height: 36,
