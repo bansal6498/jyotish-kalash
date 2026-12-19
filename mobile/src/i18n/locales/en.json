@@ -235,7 +235,7 @@
       "friday": "ॐ शुं शुक्राय नमः",
       "saturday": "ॐ शं शनैश्चराय नमः"
     },
-    "lunarDate": "{{month}} {{paksha}} {{tithi}}",
+    "lunarDate": "{{paksha}} {{tithi}}",
     "pakshaShort": {
       "shukla": "Shukla",
       "krishna": "Krishna"
@@ -297,6 +297,7 @@
     "toolMatching": "Kundli Matching",
     "toolHoroscope": "Horoscope",
     "dailyTitle": "Today's Guidance",
+    "tithiTill": "till {{time}}",
     "soonSheet": {
       "title": "We're building this",
       "subtitle": "{{name}} is coming soon.",

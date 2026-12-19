@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
 import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,6 +33,20 @@ export default function HomeScreen() {
     extrapolate: 'clamp',
   });
   const [headerHeight, setHeaderHeight] = useState(insets.top + 10 + 56);
+  // The profile row slides away while reading down and returns on the first scroll up, so the pinned header
+  // does not cost small screens (SE: ~14%) while scrolling. The status-bar strip stays.
+  const hideBy = Math.max(0, headerHeight - insets.top);
+  const headerShift = useMemo(() => {
+    const y = scrollY.interpolate({
+      inputRange: [0, 1],
+      outputRange: [0, 1],
+      extrapolateLeft: 'clamp',
+    });
+    return Animated.diffClamp(y, 0, Math.max(1, hideBy)).interpolate({
+      inputRange: [0, Math.max(1, hideBy)],
+      outputRange: [0, -hideBy],
+    });
+  }, [scrollY, hideBy]);
 
   const { t } = useTranslation();
   const me = useMe().data;
@@ -85,11 +99,23 @@ export default function HomeScreen() {
       </Animated.ScrollView>
       {/* Pinned over the scroll view so the profile row stays at the top while content scrolls under it. */}
       <View
+        pointerEvents="box-none"
         style={[styles.header, { paddingTop: insets.top + 10 }]}
         onLayout={(e) => setHeaderHeight(Math.round(e.nativeEvent.layout.height))}
       >
-        <Animated.View pointerEvents="none" style={[styles.headerBg, { opacity: barOpacity }]} />
-        <View style={styles.greeting}>
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.headerBg,
+            { opacity: barOpacity, transform: [{ translateY: headerShift }] },
+          ]}
+        />
+        {/* Stays put under the status bar once the row has slid up. */}
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.statusStrip, { height: insets.top, opacity: barOpacity }]}
+        />
+        <Animated.View style={[styles.greeting, { transform: [{ translateY: headerShift }] }]}>
           <ProfileAvatar name={name} photoUrl={me?.photoUrl} />
           <View style={styles.greetingText}>
             {name ? (
@@ -110,7 +136,7 @@ export default function HomeScreen() {
           <View style={styles.headerActions}>
             <NotificationBell />
           </View>
-        </View>
+        </Animated.View>
       </View>
     </View>
   );
@@ -170,6 +196,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 6,
   },
+  statusStrip: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: '#1F2252' },
   greeting: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 20 },
   greetingText: { flex: 1, minWidth: 0 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 10 },

@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs, useSegments } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ComingSoonSheet } from '@/features/home/ComingSoonSheet';
 import { Gradient, HERO_GRADIENT } from '@/features/home/ui';
@@ -38,6 +38,9 @@ function useActiveTab(): string | undefined {
 
 // Docked footer: the Home header's shape flipped (full width, rounded top corners) with a gold-lit active tab.
 const TAB_BAR_CONTENT = 78;
+// Short screens (iPhone SE: 667pt) get a slimmer dock: the full one costs ~12% of their height.
+const COMPACT_BELOW = 700;
+const TAB_BAR_CONTENT_COMPACT = 62;
 const DOCK_RADIUS = 32;
 const GLOW = colors.gold; // app gold, lights the active tab
 const GLOW_INK = colors.night; // navy icon on the lit circle
@@ -47,6 +50,8 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   const language = useLanguage();
   const insets = useSafeAreaInsets();
+  const compact = useWindowDimensions().height < COMPACT_BELOW;
+  const pill = compact ? 30 : 36;
   return (
     <>
       <Tabs
@@ -69,13 +74,13 @@ export default function TabsLayout() {
           tabBarInactiveTintColor: colors.lavenderMuted,
           tabBarBackground: () => <DockBackground />,
           // Size the icon slot to the 36pt circle (the default slot is smaller, so the circle overflowed it) and set the circle-to-name gap.
-          tabBarIconStyle: { width: 36, height: 36, marginBottom: 8 },
+          tabBarIconStyle: { width: pill, height: pill, marginBottom: compact ? 3 : 8 },
           tabBarStyle: {
             position: 'relative',
             backgroundColor: 'transparent',
             borderTopWidth: 0,
             // Content height plus the safe-area inset so the bar runs under the home indicator.
-            height: TAB_BAR_CONTENT + insets.bottom,
+            height: (compact ? TAB_BAR_CONTENT_COMPACT : TAB_BAR_CONTENT) + insets.bottom,
             paddingBottom: insets.bottom, // the item's own 5pt = 5pt below the label; the inset covers the home indicator
             paddingTop: 7, // plus the tab item's own 5pt = 12pt above the circle
             borderTopLeftRadius: DOCK_RADIUS,
@@ -94,11 +99,18 @@ export default function TabsLayout() {
             name={tab.name}
             options={{
               title: t(tab.title),
+              // Explicit label so VoiceOver reads just the name, not the composed icon + label text.
+              tabBarAccessibilityLabel: t(tab.title),
               // Let a long label (e.g. Hindi) wrap to two lines instead of cutting it.
               tabBarLabel: () => (
-                <TabLabel name={tab.name} title={t(tab.title)} language={language} />
+                <TabLabel
+                  name={tab.name}
+                  title={t(tab.title)}
+                  language={language}
+                  compact={compact}
+                />
               ),
-              tabBarIcon: () => <TabIcon name={tab.name} icon={tab.icon} />,
+              tabBarIcon: () => <TabIcon name={tab.name} icon={tab.icon} size={pill} />,
             }}
           />
         ))}
@@ -131,10 +143,12 @@ function TabLabel({
   name,
   title,
   language,
+  compact,
 }: {
   name: string;
   title: string;
   language: 'en' | 'hi';
+  compact: boolean;
 }) {
   const focused = useActiveTab() === name;
   return (
@@ -143,8 +157,8 @@ function TabLabel({
       style={{
         color: focused ? GLOW : colors.lavenderMuted,
         fontFamily: fontFamily(language, focused ? 'bold' : 'medium'),
-        fontSize: 15,
-        lineHeight: language === 'hi' ? 22 : 18, // Devanagari needs taller lines
+        fontSize: compact ? 13 : 15,
+        lineHeight: language === 'hi' ? (compact ? 19 : 22) : compact ? 16 : 18, // Devanagari needs taller lines
         textAlign: 'center',
       }}
     >
@@ -156,11 +170,21 @@ function TabLabel({
   );
 }
 
-function TabIcon({ name, icon }: { name: string; icon: IconName }) {
+function TabIcon({ name, icon, size }: { name: string; icon: IconName; size: number }) {
   const focused = useActiveTab() === name;
   return (
-    <View style={[styles.iconPill, focused && styles.iconPillActive]}>
-      <Ionicons name={icon} size={20} color={focused ? GLOW_INK : colors.lavenderMuted} />
+    <View
+      style={[
+        styles.iconPill,
+        { width: size, height: size, borderRadius: size / 2 },
+        focused && styles.iconPillActive,
+      ]}
+    >
+      <Ionicons
+        name={icon}
+        size={size < 36 ? 18 : 20}
+        color={focused ? GLOW_INK : colors.lavenderMuted}
+      />
     </View>
   );
 }

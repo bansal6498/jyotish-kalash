@@ -125,12 +125,16 @@ function DateBlock({ panchang, now }: { panchang: Panchang | undefined; now: Dat
           {`${month}, ${weekday}`}
         </AppText>
         {panchang && (
-          <AppText variant="caption" color="lavender">
+          <AppText weight="bold" color="gold" style={styles.tithiLine}>
             {t('home.lunarDate', {
-              month: t(`astro.month.${panchang.lunarMonth}`),
               paksha: t(`home.pakshaShort.${panchang.tithi.paksha}`),
               tithi: t(`astro.tithi.${tithiKey(panchang.tithi.number)}`),
             })}
+            {panchang.tithi.endsAt && (
+              <AppText variant="caption" color="lavender" style={styles.tithiTill}>
+                {`  ${t('home.tithiTill', { time: wallTime(panchang.tithi.endsAt) })}`}
+              </AppText>
+            )}
           </AppText>
         )}
       </View>
@@ -196,6 +200,9 @@ export function TodayHero({ topInset, greeting }: { topInset: number; greeting?:
     ? currentChoghadiya(p.choghadiya, now, beforeSunrise ? (previous?.choghadiya ?? []) : [])
     : null;
   const openPanchang = () => router.push('/panchang');
+  const cityLabel = place
+    ? t('home.changeCity', { place: place.placeName.split(',')[0] })
+    : t('panchang.choosePlace');
 
   return (
     <View style={[styles.hero, { paddingTop: topInset }]}>
@@ -224,22 +231,27 @@ export function TodayHero({ topInset, greeting }: { topInset: number; greeting?:
       <View style={styles.footer}>
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={cityLabel}
           onPress={openPanchang}
           style={({ pressed }) => [styles.cityButton, pressed && styles.pressed]}
         >
-          <Ionicons name="location-outline" size={14} color={colors.gold} />
+          <Ionicons
+            name="location-outline"
+            size={14}
+            color={colors.gold}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
           <AppText variant="caption" color="ivory" numberOfLines={1} style={styles.cityText}>
-            {place
-              ? t('home.changeCity', { place: place.placeName.split(',')[0] })
-              : t('panchang.choosePlace')}
+            {cityLabel}
           </AppText>
         </Pressable>
         {place !== null && (
           <Pressable
             accessibilityRole="link"
             onPress={openPanchang}
-            hitSlop={8}
-            style={({ pressed }) => pressed && styles.pressed}
+            hitSlop={{ top: 4, bottom: 4, left: 12, right: 12 }}
+            style={({ pressed }) => [styles.fullLink, pressed && styles.pressed]}
           >
             <AppText variant="caption" weight="bold" color="gold">
               {`${t('home.fullPanchang')} →`}
@@ -269,6 +281,8 @@ const styles = StyleSheet.create({
   },
   dayNumber: { lineHeight: 58, includeFontPadding: false },
   monthLine: { fontSize: 15 },
+  tithiLine: { fontSize: 16, lineHeight: 21 },
+  tithiTill: { fontSize: 12.5 },
   chips: {
     marginTop: 10,
     marginHorizontal: 20,
@@ -311,7 +325,7 @@ const styles = StyleSheet.create({
   message: { marginTop: 16, marginHorizontal: 20 },
   loading: { marginVertical: 24 },
   footer: {
-    marginTop: 10,
+    marginTop: 2,
     marginHorizontal: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -319,16 +333,13 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   cityButton: {
-    minHeight: 40,
+    minHeight: 44,
     flexShrink: 1,
-    paddingHorizontal: 14,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(214,174,104,0.5)',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
   cityText: { flexShrink: 1 },
   pressed: { opacity: 0.7 },
+  fullLink: { minHeight: 44, justifyContent: 'center' },
 });
