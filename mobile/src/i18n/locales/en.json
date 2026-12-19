@@ -979,6 +979,7 @@
     "yourSign": "Your Moon sign",
     "notPublished": "Today’s horoscope for {{sign}} will be published soon.",
     "homeNoSign": "Add your birth details to see your sign’s horoscope.",
+    "addBirthDetails": "Add birth details",
     "homeTitle": "Your Day Today",
     "periodTabs": "Horoscope period",
     "tabDaily": "Daily",
