@@ -60,6 +60,7 @@ const SOON = [
   { key: 'babyNames', icon: 'happy-outline' },
   { key: 'tarot', icon: 'albums-outline' },
   { key: 'mantras', icon: 'musical-notes-outline' },
+  { key: 'katha', icon: 'book-outline' },
 ] as const satisfies readonly { key: string; icon: IconName }[];
 
 function useItems(): Item[] {
