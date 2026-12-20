@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Tabs, useSegments } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ComingSoonSheet } from '@/features/home/ComingSoonSheet';
 import { Gradient, HERO_GRADIENT } from '@/features/home/ui';
@@ -41,6 +41,9 @@ const TAB_BAR_CONTENT = 78;
 // Short screens (iPhone SE: 667pt) get a slimmer dock: the full one costs ~12% of their height.
 const COMPACT_BELOW = 700;
 const TAB_BAR_CONTENT_COMPACT = 62;
+// Android: icon + tall (Devanagari) label overflow the iOS content height and run into the gesture handle
+// drawn in the bottom inset, so give the dock a few extra points of content height there.
+const ANDROID_EXTRA = Platform.OS === 'android' ? 8 : 0;
 const DOCK_RADIUS = 32;
 const GLOW = colors.gold; // app gold, lights the active tab
 const GLOW_INK = colors.night; // navy icon on the lit circle
@@ -80,7 +83,8 @@ export default function TabsLayout() {
             backgroundColor: 'transparent',
             borderTopWidth: 0,
             // Content height plus the safe-area inset so the bar runs under the home indicator.
-            height: (compact ? TAB_BAR_CONTENT_COMPACT : TAB_BAR_CONTENT) + insets.bottom,
+            height:
+              (compact ? TAB_BAR_CONTENT_COMPACT : TAB_BAR_CONTENT) + ANDROID_EXTRA + insets.bottom,
             paddingBottom: insets.bottom, // the item's own 5pt = 5pt below the label; the inset covers the home indicator
             paddingTop: 7, // plus the tab item's own 5pt = 12pt above the circle
             borderTopLeftRadius: DOCK_RADIUS,
@@ -173,18 +177,21 @@ function TabLabel({
 function TabIcon({ name, icon, size }: { name: string; icon: IconName; size: number }) {
   const focused = useActiveTab() === name;
   return (
-    <View
-      style={[
-        styles.iconPill,
-        { width: size, height: size, borderRadius: size / 2 },
-        focused && styles.iconPillActive,
-      ]}
-    >
-      <Ionicons
-        name={icon}
-        size={size < 36 ? 18 : 20}
-        color={focused ? GLOW_INK : colors.lavenderMuted}
-      />
+    <View style={{ width: size, height: size }} collapsable={false}>
+      {/* Android: toggling a view's background/radius in place renders the lit circle as a square after a tab
+          switch, so the circle is its own view that mounts only while the tab is active (iOS glow via shadow). */}
+      {focused && (
+        <View
+          style={[StyleSheet.absoluteFill, styles.iconPillActive, { borderRadius: size / 2 }]}
+        />
+      )}
+      <View style={[styles.iconPill, { width: size, height: size, borderRadius: size / 2 }]}>
+        <Ionicons
+          name={icon}
+          size={size < 36 ? 18 : 20}
+          color={focused ? GLOW_INK : colors.lavenderMuted}
+        />
+      </View>
     </View>
   );
 }
@@ -214,6 +221,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.55,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 0 },
-    elevation: 6,
+    // No `elevation` here: on Android it draws a square shadow/glow behind the round circle (iOS-only glow).
   },
 });

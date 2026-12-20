@@ -3,12 +3,10 @@ import { router } from 'expo-router';
 import { Linking, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
-import { LanguageOption } from '@/components/LanguageOption';
 import { ListItem } from '@/components/ListItem';
 import { Screen } from '@/components/Screen';
 import { SwitchRow } from '@/components/SwitchRow';
 import { showToast } from '@/components/Toast';
-import { useLanguage } from '@/components/useLanguage';
 import {
   NOTIFICATION_CATEGORIES,
   useNotificationSettings,
@@ -16,26 +14,17 @@ import {
   type NotificationCategory,
 } from '@/features/notifications/api';
 import { pushSupported } from '@/features/notifications/push';
-import { LANGUAGES, type Language } from '@/i18n';
 import { errorMessage } from '@/lib/errors';
 import { usePreferences } from '@/stores/preferences';
 import { usePush } from '@/stores/push';
 import { useSession, useSignedIn } from '@/stores/session';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius } from '@/theme';
 import { showAlert } from '@/lib/alert';
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
-  const language = useLanguage();
-  const setLanguage = usePreferences((s) => s.setLanguage);
   const signOut = useSession((s) => s.signOut);
   const signedIn = useSignedIn();
-
-  const changeLanguage = (next: Language) => {
-    if (next === language) return;
-    setLanguage(next); // (app)/_layout saves it to the profile
-    showToast(t('toast.languageSaved'));
-  };
 
   const confirmLogout = () =>
     showAlert(t('settings.logoutTitle'), t('settings.logoutMessage'), [
@@ -49,22 +38,6 @@ export default function SettingsScreen() {
       headerOverlap={NAVY_HEADER_RADIUS}
       header={<NavyHeader title={t('nav.settings')} />}
     >
-      <AppText variant="label" color="textMuted">
-        {t('settings.language')}
-      </AppText>
-      <View style={styles.group} accessibilityRole="radiogroup">
-        {LANGUAGES.map((l) => (
-          <LanguageOption
-            key={l}
-            language={l}
-            label={t(`language.${l}`)}
-            hint={t(`language.${l}Hint`)}
-            selected={l === language}
-            onPress={() => changeLanguage(l)}
-          />
-        ))}
-      </View>
-
       {signedIn && <NotificationSettings />}
 
       {signedIn && (
@@ -150,6 +123,5 @@ function NotificationSettings() {
 }
 
 const styles = StyleSheet.create({
-  group: { gap: spacing.md },
   list: { borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border },
 });
