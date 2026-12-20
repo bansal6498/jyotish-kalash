@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
+import { LanguageToggle } from '@/components/LanguageToggle';
 import { NAVY_HEADER_RADIUS, NavyHeader } from '@/components/NavyHeader';
 import { ListItem } from '@/components/ListItem';
 import { Screen } from '@/components/Screen';
@@ -25,7 +26,7 @@ export default function ProfileTab() {
     <Screen
       edges={[]}
       headerOverlap={NAVY_HEADER_RADIUS}
-      header={<NavyHeader title={t('nav.profile')} back />}
+      header={<NavyHeader title={t('nav.profile')} back right={<LanguageToggle />} />}
       refreshing={me.isRefetching}
       onRefresh={() => void me.refetch()}
     >
